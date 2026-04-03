@@ -1,0 +1,141 @@
+{
+  "productid": 18069,
+  "dressmadefor": null,
+  "standard": "",
+  "gender": "N/A",
+  "image1": "/assets/img/1769870003232-ecma.webp",
+  "image2": "",
+  "image3": "",
+  "image4": null,
+  "image5": "",
+  "image6": "",
+  "image7": "",
+  "hide": "N",
+  "weight": "24",
+  "length": "",
+  "width": "",
+  "height": "",
+  "color": "",
+  "taste": "",
+  "brand": "",
+  "featured": "1",
+  "special": "1",
+  "deals": "1",
+  "popular": "1",
+  "preorder": null,
+  "verified": 1,
+  "rejected": 0,
+  "hsn": 6203,
+  "itemName": "Keywords Music Book",
+  "sizeChart": "",
+  "serviceId": 17,
+  "branchId": 1,
+  "companyId": 1,
+  "vendorId": 0,
+  "productDescription": "productdescription22",
+  "createdBy": null,
+  "createdOn": {
+    "$date": "2026-01-13T10:45:19.529Z"
+  },
+  "modifiedBy": null,
+  "modifiedOn": null,
+  "disabledBy": null,
+  "disabledOn": null,
+  "schoolId": "",
+  "sortOrder": 123,
+  "discStartDate": "",
+  "discEndDate": "",
+  "discType": "",
+  "discAmt": "",
+  "weightAfterPackaging": "0",
+  "divideBy": "0",
+  "volWeight": "0",
+  "specialNote": "0",
+  "newArrival": "1",
+  "paymentMethod": "PrePaid",
+  "productType": null,
+  "singleProduct": "0",
+  "metaTitle": [
+    ""
+  ],
+  "metaKeywords": [
+    ""
+  ],
+  "metaDescription": [
+    ""
+  ],
+  "videoPath": "0",
+  "kitQty": "",
+  "kitDisplayType": "",
+  "shippingCharges": "",
+  "shippingMethod": "",
+  "userManual": "",
+  "countryOfOrigin": "India",
+  "certificatePath": "",
+  "bulletPt1": "b11",
+  "bulletPt2": "b22",
+  "bulletPt3": "b33",
+  "bulletPt4": "b44",
+  "bulletPt5": "b55",
+  "bulletPt6": "b66",
+  "displayType": "0",
+  "childCategoryName": "Guitar Lessons",
+  "childCategoryId": {
+    "$oid": "69930c0a5590ff2b3a51e411"
+  },
+  "subCategoryName": "STRING INSTRUMENTS",
+  "subCategoryId": {
+    "$oid": "69930a015e13d5486e67aa8c"
+  },
+  "categoryName": "Music & Arts",
+  "categoryId": {
+    "$oid": "699309395590ff2b3a51e40a"
+  },
+  "primaryCategoryName": "HOBBIES & SKILLS",
+  "primaryCategoryId": {
+    "$oid": "699304569fd84f8ae883093c"
+  },
+  "__v": 0,
+  "active": "1",
+  "productDetailsObjId": {
+    "$oid": "6966223f7118a64a064533ee"
+  }
+}
+
+{
+  "id": 30066,
+  "size": "",
+  "colour": "",
+  "hsn": "6203",
+  "weight": "22",
+  "publisher": "",
+  "barcode": "",
+  "series": "",
+  "productId": {
+    "$oid": "6966223f7118a64a064533e1"
+  },
+  "salePrice": 799,
+  "skuCode": "sku-1236",
+  "mrpPrice": 999,
+  "shippingPrice": null,
+  "gstType": "n/a",
+  "startDate": null,
+  "endDate": null,
+  "paymentMethod": null,
+  "createdBy": null,
+  "createdOn": null,
+  "modifiedOn": null,
+  "modifiedBy": null,
+  "itemDesc": "",
+  "disabledBy": null,
+  "disabledOn": null,
+  "branchId": null,
+  "companyId": null,
+  "kitLabel": "",
+  "itemType": "Loose Allowed",
+  "proImage": "",
+  "avlQty": 12,
+  "allowedBasedOn": "",
+  "cadPrice": 0,
+  "__v": 0
+}

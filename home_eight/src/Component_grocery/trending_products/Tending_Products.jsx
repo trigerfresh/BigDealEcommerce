@@ -1,0 +1,230 @@
+import React, { useEffect, useState } from 'react'
+import Slider from 'react-slick'
+import 'slick-carousel/slick/slick.css'
+import 'slick-carousel/slick/slick-theme.css'
+import defaultImg from './3.jpg'
+
+const TendingProducts = () => {
+  const [products, setProducts] = useState([])
+
+  useEffect(() => {
+    const fetchProducts = async () => {
+      try {
+        const res = await fetch('http://localhost:2600/api/special')
+        const data = await res.json()
+        setProducts(data.data)
+      } catch (err) {
+        console.log('Error while fetching data', err)
+      }
+    }
+    fetchProducts()
+  }, [])
+
+  const settings = {
+    dots: false,
+    infinite: true,
+    speed: 500,
+    slidesToShow: 5,
+    slidesToScroll: 1,
+    arrows: false,
+    responsive: [
+      { breakpoint: 992, settings: { slidesToShow: 3 } },
+      { breakpoint: 768, settings: { slidesToShow: 2 } },
+      { breakpoint: 576, settings: { slidesToShow: 1 } },
+    ],
+  }
+
+  return (
+    <>
+      <div className="title8 section-big-pt-space">
+        <h4>Trending Products</h4>
+      </div>
+
+      <Slider {...settings}>
+        {products.map((product) => (
+          <div key={product.id} style={{ padding: '10px' }}>
+            <div className="product-card" style={productCardStyle}>
+              {product.tag && <div style={tagStyle}>{product.tag}</div>}
+
+              <div
+                style={{
+                  position: 'relative',
+                  width: '100%',
+                  height: '250px',
+                  marginBottom: '10px',
+                }}
+              >
+                <img
+                  src={product.image1 || defaultImg}
+                  alt={product.title}
+                  className="product-img-zoom"
+                  style={{
+                    width: '100%',
+                    height: '100%',
+                    objectFit: 'contain',
+                    transition: 'transform 0.4s ease',
+                  }}
+                />
+
+                {/* Hover UI Section */}
+                <div className="hover-actions-container">
+                  <div style={sideIconsContainer}>
+                    <div style={iconStyle} title="Compare/Refresh">
+                      <i className="fa fa-shopping-cart"></i>
+                    </div>
+                    <div style={iconStyle} title="Add to Wishlist">
+                      <i className="fa fa-heart"></i>
+                    </div>
+                    <div style={iconStyle} title="Quick View">
+                      <i className="fa fa-eye"></i>
+                    </div>
+                    {/* REFRESH ICON ADDED HERE */}
+                    <div style={iconStyle} title="Compare/Refresh">
+                      <i className="fa fa-retweet"></i>
+                    </div>
+                  </div>
+
+                  {/* ADD TO CART WITH ICON */}
+                  <button style={buttonStyle}>
+                    <i
+                      className="fa fa-shopping-cart"
+                      style={{ marginRight: '8px' }}
+                    ></i>
+                    Add To Cart
+                  </button>
+                </div>
+              </div>
+
+              <div style={{ color: '#ffb400', fontSize: '18px' }}>
+                ★ ★ ★ ★ ★
+              </div>
+              <div
+                style={{
+                  fontWeight: 'bold',
+                  padding: '0 10px',
+                  color: '#000',
+                  fontSize: '14px',
+                  height: '40px',
+                  overflow: 'hidden',
+                }}
+              >
+                {product.title}
+              </div>
+              <div style={{ marginTop: '5px' }}>
+                <span style={{ fontWeight: 'bold', color: '#ff6a00' }}>
+                  {product.price}
+                </span>
+                <span
+                  style={{
+                    textDecoration: 'line-through',
+                    color: '#999',
+                    marginLeft: '5px',
+                    fontWeight: 'bold',
+                  }}
+                >
+                  ${product.price}
+                </span>
+              </div>
+            </div>
+          </div>
+        ))}
+      </Slider>
+
+      <style>{`
+        .hover-actions-container {
+          opacity: 0;
+          visibility: hidden;
+          transition: 0.3s ease-in-out;
+        }
+        
+        .product-card:hover .hover-actions-container {
+          opacity: 1;
+          visibility: visible;
+        }
+
+        .product-card:hover .product-img-zoom {
+          transform: scale(1.08);
+        }
+
+        .product-card:hover {
+          box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+          border-color: #ff6a00 !important;
+        }
+
+        /* Icon hover effect */
+        .fa:hover {
+          color: #ff6a00;
+        }
+      `}</style>
+    </>
+  )
+}
+
+// Inline Styles for cleaner look
+const productCardStyle = {
+  height: '390px',
+  background: '#fff',
+  textAlign: 'center',
+  position: 'relative',
+  overflow: 'hidden',
+  border: '1px solid #eee',
+  borderRadius: '10px',
+  margin: '5px',
+  transition: 'all 0.3s ease',
+}
+
+const tagStyle = {
+  position: 'absolute',
+  top: '10px',
+  left: '10px',
+  background: '#ffff',
+  color: '#2fbb2f',
+  padding: '3px 8px',
+  fontSize: '11px',
+  fontWeight: 'bold',
+  borderRadius: '4px',
+  textTransform: 'uppercase',
+  zIndex: 2,
+  boxShadow: '0 2px 5px rgba(0,0,0,0.1)',
+}
+
+const sideIconsContainer = {
+  position: 'absolute',
+  right: '10px',
+  top: '15px',
+  display: 'flex',
+  flexDirection: 'column',
+  zIndex: 10,
+}
+
+const buttonStyle = {
+  position: 'absolute',
+  bottom: '0px',
+  left: '0',
+  background: '#ff6a00',
+  color: '#fff',
+  border: 'none',
+  padding: '12px',
+  cursor: 'pointer',
+  width: '100%',
+  zIndex: 9,
+  fontWeight: 'bold',
+  fontSize: '13px',
+  borderRadius: '10px',
+}
+
+const iconStyle = {
+  width: '35px',
+  height: '35px',
+  background: '#ffffff',
+  border: '1px solid #eee',
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  cursor: 'pointer',
+  borderRadius: '50%', // Circle icons look better for side actions
+  marginBottom: '8px',
+  transition: '0.2s',
+}
+
+export default TendingProducts

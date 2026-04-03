@@ -1,0 +1,31 @@
+Courier,Zone,Pincode,Type(COD/Prepared),Area,S/C Code,S/C Description,Region,State Code,State Description,Product,ECOM Zone,Declared Value,TAT
+Ecom Express,West,680673,Prepaid,Rural,SC781,Service Center 29,Pune,GJ,Gujarat,Standard,A,12708,3 Days
+BlueDart,Central,519534,COD,Semi-Urban,SC163,Service Center 9,Mumbai,MH,Maharashtra,Economy,B,7987,5 Days
+Delhivery,East,223966,Prepaid,Rural,SC161,Service Center 14,Kolkata,GJ,Gujarat,Economy,C,19648,2 Days
+BlueDart,West,650180,COD,Semi-Urban,SC238,Service Center 47,Delhi,GJ,Gujarat,Express,C,7147,2 Days
+Delhivery,East,448446,Prepaid,Semi-Urban,SC345,Service Center 41,Bangalore,MH,Maharashtra,Economy,C,9594,4 Days
+Ecom Express,South,125310,COD,Urban,SC908,Service Center 7,Delhi,WB,West Bengal,Express,C,13078,6 Days
+XpressBees,South,195924,Prepaid,Rural,SC250,Service Center 50,Pune,WB,West Bengal,Standard,A,9534,3 Days
+Delhivery,West,521177,Prepaid,Semi-Urban,SC586,Service Center 7,Kolkata,DL,Delhi,Standard,C,12569,4 Days
+DTDC,Central,379512,Prepaid,Semi-Urban,SC869,Service Center 27,Delhi,DL,Delhi,Standard,C,17131,4 Days
+BlueDart,South,194872,COD,Urban,SC971,Service Center 1,Mumbai,MH,Maharashtra,Economy,C,2291,5 Days
+BlueDart,North,713424,COD,Rural,SC922,Service Center 24,Mumbai,WB,West Bengal,Express,B,11701,2 Days
+DTDC,East,575893,Prepaid,Urban,SC781,Service Center 7,Kolkata,MH,Maharashtra,Standard,C,13811,2 Days
+Ecom Express,West,149178,COD,Urban,SC139,Service Center 20,Pune,MH,Maharashtra,Standard,A,5625,5 Days
+Delhivery,South,187313,COD,Semi-Urban,SC470,Service Center 12,Mumbai,GJ,Gujarat,Standard,A,15172,7 Days
+Delhivery,South,157741,COD,Semi-Urban,SC449,Service Center 24,Pune,WB,West Bengal,Economy,C,4698,7 Days
+DTDC,West,783166,Prepaid,Urban,SC599,Service Center 5,Bangalore,MH,Maharashtra,Standard,C,17564,4 Days
+Ecom Express,South,223480,COD,Rural,SC388,Service Center 29,Bangalore,MH,Maharashtra,Express,A,4005,4 Days
+BlueDart,Central,200476,Prepaid,Urban,SC913,Service Center 34,Bangalore,WB,West Bengal,Express,C,8719,6 Days
+BlueDart,Central,118210,COD,Urban,SC188,Service Center 12,Mumbai,GJ,Gujarat,Economy,B,15752,7 Days
+DTDC,East,404776,COD,Urban,SC142,Service Center 25,Mumbai,DL,Delhi,Standard,B,5092,2 Days
+Delhivery,Central,610790,Prepaid,Semi-Urban,SC442,Service Center 3,Pune,MH,Maharashtra,Standard,A,3634,4 Days
+BlueDart,Central,774148,Prepaid,Rural,SC221,Service Center 35,Mumbai,WB,West Bengal,Standard,C,8438,3 Days
+DTDC,West,797812,Prepaid,Urban,SC589,Service Center 21,Bangalore,DL,Delhi,Standard,C,9583,5 Days
+Delhivery,Central,343106,COD,Urban,SC752,Service Center 12,Kolkata,MH,Maharashtra,Express,B,8610,5 Days
+XpressBees,North,720094,Prepaid,Urban,SC920,Service Center 4,Delhi,MH,Maharashtra,Express,B,17096,3 Days
+Ecom Express,East,317483,COD,Semi-Urban,SC701,Service Center 33,Mumbai,KA,Karnataka,Standard,B,6187,3 Days
+DTDC,South,730030,Prepaid,Urban,SC902,Service Center 12,Pune,MH,Maharashtra,Standard,B,19668,5 Days
+Delhivery,Central,658515,Prepaid,Rural,SC629,Service Center 3,Delhi,DL,Delhi,Standard,B,5656,6 Days
+DTDC,North,446029,Prepaid,Urban,SC468,Service Center 4,Kolkata,KA,Karnataka,Economy,A,15176,7 Days
+Delhivery,West,656997,Prepaid,Urban,SC408,Service Center 38,Bangalore,GJ,Gujarat,Express,A,17194,2 Days

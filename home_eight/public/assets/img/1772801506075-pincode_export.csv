@@ -1,0 +1,9 @@
+﻿Courier,Zone,Pincode,Type(COD/Prepared),Area,S/C Code,S/C Description,Region,State Code,State Description,Product,ECOM Zone,Declared Value,TAT
+Ecom Express,West,680673,Prepaid,Rural,SC781,Service Center 29,Pune,GJ,Gujarat,Standard,A,12708,3 Days
+BlueDart,Central,519534,COD,Semi-Urban,SC163,Service Center 9,Mumbai,MH,Maharashtra,Economy,B,7987,5 Days
+Delhivery,East,223966,Prepaid,Rural,SC161,Service Center 14,Kolkata,GJ,Gujarat,Economy,C,19648,2 Days
+BlueDart,West,650180,COD,Semi-Urban,SC238,Service Center 47,Delhi,GJ,Gujarat,Express,C,7147,2 Days
+Delhivery,East,448446,Prepaid,Semi-Urban,SC345,Service Center 41,Bangalore,MH,Maharashtra,Economy,C,9594,4 Days
+Ecom Express,South,125310,COD,Urban,SC908,Service Center 7,Delhi,WB,West Bengal,Express,C,13078,6 Days
+XpressBees,South,195924,Prepaid,Rural,SC250,Service Center 50,Pune,WB,West Bengal,Standard,A,9534,3 Days
+Delhivery,West,521177,Prepaid,Semi-Urban,SC586,Service Center 7,Kolkata,DL,Delhi,Standard,C,12569,4 Days

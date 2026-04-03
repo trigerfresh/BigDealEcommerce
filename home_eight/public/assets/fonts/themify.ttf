@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <script type="module">import { injectIntoGlobalHook } from "/@react-refresh";
+injectIntoGlobalHook(window);
+window.$RefreshReg$ = () => {};
+window.$RefreshSig$ = () => (type) => type;</script>
+
+    <script type="module" src="/@vite/client"></script>
+
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link
+      href="https://fonts.googleapis.com/css?family=PT+Sans:400,700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css?family=Raleway&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Aclonica&display=swap"
+      rel="stylesheet"
+    />
+
+    <link
+      href="https://fonts.googleapis.com/css2?family=Rubik:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,300;0,400;0,700;0,900;1,300;1,400;1,700;1,900&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css"
+    />
+    <!--<link
+      rel="stylesheet"
+      type="text/css"
+      href="../assets/css/font-awesome.css"
+    />-->
+    <link rel="stylesheet" type="text/css" href="/assets/css/themify.css" />
+
+    <!--Slick slider css-->
+    <link rel="stylesheet" type="text/css" href="/assets/css/slick.css" />
+    <link rel="stylesheet" type="text/css" href="/assets/css/slick-theme.css" />
+
+    <!--Animate css-->
+    <link rel="stylesheet" type="text/css" href="/assets/css/animate.css" />
+    <!-- Bootstrap css -->
+    <link rel="stylesheet" type="text/css" href="/assets/css/bootstrap.css" />
+    <link
+      rel="stylesheet"
+      type="text/css"
+      href="/assets/css/color8.css"
+      media="screen"
+      id="color"
+    />
+
+    <!--Theme css -->
+    <link
+      rel="stylesheet"
+      type="text/css"
+      href="/assets/css/color7.css"
+      media="screen"
+      id="color"
+    />
+
+    <link
+      rel="stylesheet"
+      type="text/css"
+      href="/assets/css/color11.css"
+      media="screen"
+      id="color"
+    />
+
+    <link
+      rel="stylesheet"
+      type="text/css"
+      href="/assets/css/color5.css"
+      media="screen"
+      id="color"
+    />
+
+    <link
+      rel="stylesheet"
+      type="text/css"
+      href="/assets/css/color10.css"
+      media="screen"
+      id="color"
+    />
+
+    <title>home_eight</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx?t=1772539790771"></script>
+
+    <!-- latest jquery-->
+    <script src="/assets/js/jquery-3.3.1.min.js"></script>
+
+    <!-- slick js-->
+    <script src="/assets/js/slick.js"></script>
+    <!-- tool tip js -->
+    <script src="/assets/js/tippy-popper.min.js"></script>
+    <script src="/assets/js/tippy-bundle.iife.min.js"></script>
+
+    <!-- popper js-->
+    <script src="/assets/js/popper.min.js"></script>
+
+    <!-- menu js-->
+    <script src="/assets/js/menu.js"></script>
+
+    <!-- father icon -->
+    <script src="/assets/js/feather.min.js"></script>
+    <script src="/assets/js/feather-icon.js"></script>
+
+    <!-- Bootstrap js-->
+    <script src="/assets/js/bootstrap.js"></script>
+
+    <!-- Bootstrap js-->
+    <script src="/assets/js/bootstrap-notify.min.js"></script>
+
+    <!-- Theme js-->
+    <script src="/assets/js/script.js"></script>
+    <script src="/assets/js/modal.js"></script>
+  </body>
+</html>

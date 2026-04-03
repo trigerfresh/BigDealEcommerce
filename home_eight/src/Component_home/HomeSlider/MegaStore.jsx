@@ -1,0 +1,433 @@
+import axios from 'axios'
+import React, { useEffect, useState } from 'react'
+import Slider from 'react-slick'
+// import MegaProduct from './MegaStoreProducts/MegaProduct'
+
+const MegaStore = () => {
+  const [banners, setBanners] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [offerBanners, setOfferBanners] = useState([])
+
+  const [hoveredBanner, setHoveredBanner] = useState(null)
+
+  useEffect(() => {
+    const fetchBanners = async () => {
+      try {
+        const res = await axios.get('http://localhost:2600/api/banners')
+
+        if (res.data.success) {
+          setBanners(res.data.data)
+        }
+      } catch (error) {
+        console.error('Banner API Error:', error.message)
+      }
+    }
+
+    const fetchOfferBanners = async () => {
+      try {
+        const res = await axios.get('http://localhost:2600/api/offer-banners')
+
+        if (res.data.success) {
+          setOfferBanners(res.data.data)
+        }
+      } catch (error) {
+        console.error('Offer Banner API Error:', error.message)
+      }
+    }
+
+    // 🔥 call one by one
+    fetchBanners()
+    fetchOfferBanners()
+
+    setLoading(false)
+  }, [])
+
+  const getOfferData = (index) => {
+    if (!offerBanners || offerBanners.length === 0) {
+      return {
+        image: 'https://via.placeholder.com/300x200',
+        title: 'Loading...',
+        url: '#',
+      }
+    }
+
+    return offerBanners[index] || offerBanners[0]
+  }
+
+  const offer = getOfferData(0)
+  const titleColor = offer.title_color
+
+  const overlayStyle = (isHovered) => ({
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    width: '100%',
+    height: '100%',
+    // zIndex: 5,
+
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexDirection: 'column',
+
+    opacity: isHovered ? 1 : 0,
+    visibility: isHovered ? 'visible' : 'hidden',
+
+    transition: 'all 0.4s ease-in-out',
+
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    cursor: 'pointer',
+  })
+
+  const settings = {
+    dots: false,
+    infinite: true,
+    speed: 500,
+    slidesToShow: 1,
+    slidesToScroll: 1,
+    autoplay: true,
+    arrows: false,
+  }
+
+  return (
+    <>
+      <section className="megastore-slide collection-banner section-py-space b-g-white">
+        <div className="container-fluid">
+          <div className="row mega-slide-block">
+            <div className="col-xl-9 col-lg-12">
+              <div className="row" style={{ marginLeft: '10px' }}>
+                {loading ? (
+                  <div style={{ padding: '20px', fontSize: '18px' }}>
+                    Loading banners...
+                  </div>
+                ) : (
+                  <Slider {...settings}>
+                    {banners.map((banner, index) => (
+                      <div key={index}>
+                        <div
+                          className="slide-main bg-size"
+                          onMouseEnter={() => setHoveredBanner(index)}
+                          onMouseLeave={() => setHoveredBanner(null)}
+                          style={{
+                            backgroundImage: `url(${banner.image})`,
+                            backgroundSize: 'cover',
+                            backgroundPosition: 'center center',
+                            display: 'block',
+                            position: 'relative',
+                            height: '450px',
+                            overflow: 'hidden',
+                          }}
+                        >
+                          {/* 1. Blackish Overlay Layer (No Text inside) */}
+                          <div
+                            style={overlayStyle(hoveredBanner === index)}
+                          ></div>
+
+                          {/* 2. Content Layer - Only visible on Hover */}
+                          <div
+                            className="slide-contain"
+                            style={{
+                              position: 'absolute',
+                              top: '50%',
+                              right: '10%',
+                              transform: 'translateY(-50%)',
+                              textAlign: 'right',
+                              zIndex: 3,
+                              // Hover Logic for Content
+                              opacity: hoveredBanner === index ? 1 : 0,
+                              visibility:
+                                hoveredBanner === index ? 'visible' : 'hidden',
+                              transition: 'all 0.5s ease-in-out',
+                            }}
+                          >
+                            <div>
+                              <h4
+                                style={{ color: banner.title_color || '#fff' }}
+                              >
+                                {banner.title.split(' ').slice(0, 2).join(' ')}
+                              </h4>
+                              <h2
+                                style={{ color: banner.title_color || '#fff' }}
+                              >
+                                {banner.title
+                                  .split(' ')
+                                  .slice(2, 4)
+                                  .join(' & ')}
+                              </h2>
+                              <h3
+                                style={{ color: banner.title_color || '#fff' }}
+                              >
+                                {banner.title.split(' ').slice(4, 8).join(' ')}
+                              </h3>
+                              <a
+                                href={banner.url}
+                                className="btn btn-rounded btn-md"
+                                style={{ marginTop: '15px' }}
+                              >
+                                Shop Now
+                              </a>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </Slider>
+                )}
+
+                {/* Left Banner 1 */}
+                <div className="col-md-6">
+                  <div
+                    className="collection-banner-main banner-18 banner-style7 collection-color13 p-left text-center ps-4 border"
+                    style={{
+                      position: 'relative',
+                      overflow: 'hidden',
+                    }} // Position relative zaroori hai
+                    onMouseEnter={() => setHoveredBanner(5)} // Jab mouse aaye
+                    onMouseLeave={() => setHoveredBanner(null)}
+                  >
+                    <div
+                      className="collection-img bg-size"
+                      style={{
+                        backgroundImage: `url(${getOfferData(0).image})`,
+                        backgroundSize: 'cover',
+                        display: 'block',
+                      }}
+                    >
+                      <img
+                        src={getOfferData(0).image}
+                        className="img-fluid bg-img"
+                        alt="banner"
+                        style={{
+                          display: 'none',
+                        }}
+                      />
+                    </div>
+                    <div
+                      className="collection-banner-contain"
+                      style={overlayStyle(hoveredBanner === 5)}
+                    >
+                      <div>
+                        <h3 style={{ color: titleColor }}>
+                          {getOfferData(0).title || 'image1'}
+                        </h3>
+                        <h4 style={{ color: titleColor }}>
+                          {getOfferData(0).subTitle || 'special offer'}
+                        </h4>
+                        <a
+                          href={getOfferData(0).url}
+                          className="btn btn-rounded btn-xs"
+                        >
+                          Shop Now
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Left Banner 2 */}
+                <div className="col-md-6">
+                  <div
+                    className="collection-banner-main banner-18 banner-style7 collection-color9 p-left text-center border"
+                    style={{
+                      position: 'relative',
+                      overflow: 'hidden',
+                    }} // Position relative zaroori hai
+                    onMouseEnter={() => setHoveredBanner(4)} // Jab mouse aaye
+                    onMouseLeave={() => setHoveredBanner(null)}
+                  >
+                    <div
+                      className="collection-img bg-size"
+                      style={{
+                        backgroundImage: `url(${getOfferData(1).image})`,
+                        backgroundSize: 'cover',
+                        display: 'block',
+                      }}
+                    >
+                      <img
+                        src={getOfferData(1).image}
+                        className="img-fluid bg-img"
+                        alt="banner"
+                        style={{ display: 'none' }}
+                      />
+                    </div>
+                    <div
+                      className="collection-banner-contain"
+                      style={overlayStyle(hoveredBanner === 4)}
+                    >
+                      <div>
+                        <h3 style={{ color: titleColor }}>
+                          {getOfferData(1).title || 'image2'}
+                        </h3>
+                        <h4 style={{ color: titleColor }}>
+                          {getOfferData(1).subTitle || 'weekend sale'}
+                        </h4>
+                        <a
+                          href={getOfferData(1).url}
+                          className="btn btn-rounded btn-xs"
+                        >
+                          Shop Now
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Right Column Banners */}
+            <div className="col-xl-3 col-lg-12">
+              <div className="row collection-p6">
+                {/* Right Banner 1 */}
+                <div className="col-xl-12 col-lg-4 col-md-6">
+                  <div
+                    className="collection-banner-main banner-17 banner-style7 collection-color14 p-left text-center border"
+                    style={{
+                      position: 'relative',
+                      overflow: 'hidden',
+                    }} // Position relative zaroori hai
+                    onMouseEnter={() => setHoveredBanner(3)} // Jab mouse aaye
+                    onMouseLeave={() => setHoveredBanner(null)}
+                  >
+                    <div
+                      className="collection-img bg-size"
+                      style={{
+                        backgroundImage: `url(${getOfferData(2).image})`,
+                        backgroundSize: 'cover',
+                        display: 'block',
+                      }}
+                    >
+                      <img
+                        src={getOfferData(2).image}
+                        className="img-fluid bg-img"
+                        alt="banner"
+                        style={{ display: 'none' }}
+                      />
+                    </div>
+                    <div
+                      className="collection-banner-contain"
+                      style={overlayStyle(hoveredBanner === 3)}
+                    >
+                      <div>
+                        <h3 style={{ color: titleColor }}>
+                          {getOfferData(2).title}
+                        </h3>
+                        <h4 style={{ color: titleColor }}>
+                          {getOfferData(2).subTitle || 'best choice'}
+                        </h4>
+                        <a
+                          href={getOfferData(2).url}
+                          className="btn btn-rounded btn-xs"
+                        >
+                          Shop Now
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Right Banner 2 */}
+                <div className="col-xl-12 col-lg-4 col-md-6">
+                  <div
+                    className="collection-banner-main banner-17 banner-style7 collection-color15 p-left text-center border"
+                    style={{
+                      position: 'relative',
+                      overflow: 'hidden',
+                    }} // Position relative zaroori hai
+                    onMouseEnter={() => setHoveredBanner(2)} // Jab mouse aaye
+                    onMouseLeave={() => setHoveredBanner(null)}
+                  >
+                    <div
+                      className="collection-img bg-size"
+                      style={{
+                        backgroundImage: `url(${getOfferData(4).image})`,
+                        backgroundSize: 'cover',
+                        display: 'block',
+                        // color: {banner.title_color}
+                      }}
+                    >
+                      <img
+                        src={getOfferData(4).image}
+                        className="img-fluid bg-img"
+                        alt="banner"
+                        style={{ display: 'none' }}
+                      />
+                    </div>
+                    <div
+                      className="collection-banner-contain"
+                      style={overlayStyle(hoveredBanner === 2)}
+                    >
+                      <div>
+                        <h3 style={{ color: titleColor }}>
+                          {getOfferData(4).title || 'Image2'}
+                        </h3>
+                        <h4 style={{ color: titleColor }}>
+                          {getOfferData(4).subTitle || 'now 70% off'}
+                        </h4>
+                        <a
+                          href={getOfferData(4).url}
+                          className="btn btn-rounded btn-xs"
+                        >
+                          Shop Now
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Right Banner 3 */}
+                <div className="col-xl-12 col-lg-4 col-md-12">
+                  <div
+                    className="collection-banner-main banner-18 banner-style7 p-left text-center border"
+                    style={{
+                      position: 'relative',
+                      overflow: 'hidden',
+                    }} // Position relative zaroori hai
+                    onMouseEnter={() => setHoveredBanner(1)} // Jab mouse aaye
+                    onMouseLeave={() => setHoveredBanner(null)}
+                  >
+                    <div
+                      className="collection-img bg-size"
+                      style={{
+                        backgroundImage: `url(${getOfferData(3).image})`,
+                        backgroundSize: 'cover',
+                        display: 'block',
+                      }}
+                    >
+                      <img
+                        src={getOfferData(5).image}
+                        className="img-fluid bg-img"
+                        alt="banner"
+                        style={{ display: 'none' }}
+                      />
+                    </div>
+                    <div
+                      className="collection-banner-contain"
+                      style={overlayStyle(hoveredBanner === 1)}
+                    >
+                      <div>
+                        <h3 style={{ color: titleColor }}>
+                          {getOfferData(5).title || 'Image5'}
+                        </h3>
+                        <h4 style={{ color: titleColor }}>
+                          {getOfferData(5).subTitle || 'special offer'}
+                        </h4>
+                        <a
+                          href={getOfferData(5).url}
+                          className="btn btn-rounded btn-xs"
+                        >
+                          Shop Now
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </>
+  )
+}
+
+export default MegaStore
