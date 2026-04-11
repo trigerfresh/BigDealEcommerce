@@ -8,7 +8,9 @@ const CollectionBanner = () => {
     fetch('http://localhost:2600/api/offer-banners')
       .then((res) => res.json())
       .then((data) => {
-        setBanners(data.data.slice(6, 10))
+        const bannerData = data?.data || data?.banners || []
+
+        setBanners(bannerData.slice(6, 10))
       })
       .catch((err) => console.error('Error fetching banners : ', err))
   }, [])
@@ -77,7 +79,16 @@ const CollectionBanner = () => {
                     style={overlayStyle(hoveredBanner === 1)}
                   >
                     <div>
-                      <h3 style={{ color: banner1.title_color }}>
+                      <h3
+                        style={{
+                          color: banner1.title_color,
+                          letterSpacing: '1px',
+                          fontWeight: 900,
+                          fontFamily: '"Days One", sans-serif',
+                          textTransform: 'capitalize',
+                          marginBottom: '11px',
+                        }}
+                      >
                         {banner1.title.split(' ').slice(0, 2).join(' ')}
                       </h3>
                       <h4 style={{ color: banner1.title_color }}>
@@ -129,7 +140,16 @@ const CollectionBanner = () => {
                         style={overlayStyle(hoveredBanner === 2)}
                       >
                         <div>
-                          <h3 style={{ color: banner1.title_color }}>
+                          <h3
+                            style={{
+                              color: banner1.title_color,
+                              letterSpacing: '1px',
+                              fontWeight: 900,
+                              fontFamily: '"Days One", sans-serif',
+                              textTransform: 'capitalize',
+                              marginBottom: '11px',
+                            }}
+                          >
                             {banner2.title.split(' ').slice(0, 2).join(' ')}
                           </h3>
                           <h4 style={{ color: banner1.title_color }}>
@@ -180,7 +200,16 @@ const CollectionBanner = () => {
                         style={overlayStyle(hoveredBanner === 3)}
                       >
                         <div>
-                          <h3 style={{ color: banner1.title_color }}>
+                          <h3
+                            style={{
+                              color: banner1.title_color,
+                              letterSpacing: '1px',
+                              fontWeight: 900,
+                              fontFamily: '"Days One", sans-serif',
+                              textTransform: 'capitalize',
+                              marginBottom: '11px',
+                            }}
+                          >
                             {banner3.title.split(' ').slice(0, 2).join(' ')}
                           </h3>
                           <h4 style={{ color: banner1.title_color }}>
@@ -233,8 +262,17 @@ const CollectionBanner = () => {
                     style={overlayStyle(hoveredBanner === 4)}
                   >
                     <div>
-                      <h3 style={{ color: banner1.title_color }}>
-                        {banner4.title.split(' ').slice(0, 2).join(' ')}
+                      <h3
+                        style={{
+                          color: banner4.title_color,
+                          letterSpacing: '1px',
+                          fontWeight: 900,
+                          fontFamily: '"Days One", sans-serif',
+                          textTransform: 'capitalize',
+                          marginBottom: '11px',
+                        }}
+                      >
+                        {banner4.title}
                       </h3>
                       <h4 style={{ color: banner1.title_color }}>
                         {banner4.title.split(' ').slice(2).join(' ')}

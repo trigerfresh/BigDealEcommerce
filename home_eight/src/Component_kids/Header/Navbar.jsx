@@ -34,51 +34,19 @@ const Navbar = () => {
     }
   }, [])
 
-  useEffect(() => {
-    const $ = window.$
-    if (!$) return
-
-    // Hide initially
-    $('.searchbar-input').hide()
-
-    // Open search
-    $('.mobile-search').on('click', function () {
-      $('.searchbar-input').fadeIn()
-      $('.searchbar-input').addClass('open')
-    })
-
-    // Close search
-    $('.close-searchbar').on('click', function () {
-      $('.searchbar-input').fadeOut()
-      $('.searchbar-input').removeClass('open')
-    })
-
-    // Cleanup (VERY IMPORTANT)
-    return () => {
-      $('.mobile-search').off('click')
-      $('.close-searchbar').off('click')
-    }
-  }, [])
-
   // Hamburger open
   useEffect(() => {
     const $ = window.$
     if (!$) return
 
-    //   // 1. Initial State: Ensure the mobile menu starts closed on small screens
-    //   // If the menu is meant to be a popup/sidebar on mobile, remove 'show' via JS if needed
-    //   if ($(window).width() < 991) {
-    //     $('.collapse-category').removeClass('show')
-    //   }
-
-    //   // --- Search Bar Logic ---
-    //   $('.searchbar-input').hide()
-    //   $('.mobile-search').on('click', function () {
-    //     $('.searchbar-input').fadeIn().addClass('open')
-    //   })
-    //   $('.close-searchbar').on('click', function () {
-    //     $('.searchbar-input').fadeOut().removeClass('open')
-    //   })
+    // --- Search Bar Logic ---
+    $('.searchbar-input').hide()
+    $('.mobile-search').on('click', function () {
+      $('.searchbar-input').fadeIn().addClass('open')
+    })
+    $('.close-searchbar').on('click', function () {
+      $('.searchbar-input').fadeOut().removeClass('open')
+    })
 
     //   // --- Hamburger Sidebar Logic (Main Navigation) ---
     $('.toggle-nav').on('click', function () {
@@ -107,8 +75,8 @@ const Navbar = () => {
     //   })
 
     return () => {
-      //     $('.mobile-search').off('click')
-      //     $('.close-searchbar').off('click')
+      $('.mobile-search').off('click')
+      $('.close-searchbar').off('click')
       $('.toggle-nav').off('click')
       $('.mobile-back').off('click')
       //     // $('.mobilecat-toggle').off('click')
@@ -1303,7 +1271,7 @@ const Navbar = () => {
               </div>
               <div className="icon-block">
                 <ul>
-                  <li className="mobile-search">
+                  <li className="mobile-search  p-1">
                     <Link>
                       <svg
                         version="1.1"
@@ -1384,7 +1352,7 @@ const Navbar = () => {
                       </div>
                       <form className="theme-form">
                         <div className="form-group">
-                          <label for="email">Email</label>
+                          <label htmlFor="email">Email</label>
                           <input
                             type="text"
                             className="form-control"
@@ -1394,7 +1362,7 @@ const Navbar = () => {
                           />
                         </div>
                         <div className="form-group">
-                          <label for="review">Password</label>
+                          <label htmlFor="review">Password</label>
                           <input
                             type="password"
                             className="form-control"
@@ -1430,7 +1398,7 @@ const Navbar = () => {
                   <li className="mobile-setting" onClick={() => openSetting()}>
                     <Link>
                       <svg
-                        enable-background="new 0 0 512 512"
+                        enableBackground="new 0 0 512 512"
                         viewBox="0 0 512 512"
                         xmlns="http://www.w3.org/2000/svg"
                       >
@@ -1459,19 +1427,19 @@ const Navbar = () => {
                       <div className="setting-block">
                         <div className="form-group">
                           <select>
-                            <option value="">language</option>
-                            <option value="">english</option>
-                            <option value="">french</option>
-                            <option value="">hindi</option>
+                            <option defaultValue="">language</option>
+                            <option defaultValue="">english</option>
+                            <option defaultValue="">french</option>
+                            <option defaultValue="">hindi</option>
                           </select>
                         </div>
                         <div className="form-group">
                           <select>
-                            <option value="">currency</option>
-                            <option value="">uro</option>
-                            <option value="">ruppees</option>
-                            <option value="">piund</option>
-                            <option value="">doller</option>
+                            <option defaultValue="">currency</option>
+                            <option defaultValue="">uro</option>
+                            <option defaultValue="">ruppees</option>
+                            <option defaultValue="">piund</option>
+                            <option defaultValue="">doller</option>
                           </select>
                         </div>
                       </div>
@@ -1541,7 +1509,7 @@ const Navbar = () => {
                                       <input
                                         className="qty-adj form-control"
                                         type="number"
-                                        value="1"
+                                        defaultValue="1"
                                       />
                                       <button className="qty-plus"></button>
                                     </div>
@@ -1585,7 +1553,7 @@ const Navbar = () => {
                                       <input
                                         className="qty-adj form-control"
                                         type="number"
-                                        value="1"
+                                        defaultValue="1"
                                       />
                                       <button className="qty-plus"></button>
                                     </div>
@@ -1629,7 +1597,7 @@ const Navbar = () => {
                                       <input
                                         className="qty-adj form-control"
                                         type="number"
-                                        value="1"
+                                        defaultValue="1"
                                       />
                                       <button className="qty-plus"></button>
                                     </div>
@@ -1688,7 +1656,7 @@ const Navbar = () => {
                   >
                     <Link>
                       <svg
-                        enable-background="new 0 0 512 512"
+                        enableBackground="new 0 0 512 512"
                         viewBox="0 0 512 512"
                         xmlns="http://www.w3.org/2000/svg"
                       >
@@ -1887,7 +1855,7 @@ const Navbar = () => {
                           <input
                             className="qty-adj form-control"
                             type="number"
-                            value="1"
+                            defaultValue="1"
                           />
                           <button className="qty-plus"></button>
                         </div>
@@ -1931,7 +1899,7 @@ const Navbar = () => {
                           <input
                             className="qty-adj form-control"
                             type="number"
-                            value="1"
+                            defaultValue="1"
                           />
                           <button className="qty-plus"></button>
                         </div>
@@ -1975,7 +1943,7 @@ const Navbar = () => {
                           <input
                             className="qty-adj form-control"
                             type="number"
-                            value="1"
+                            defaultValue="1"
                           />
                           <button className="qty-plus"></button>
                         </div>

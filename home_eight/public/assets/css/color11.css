@@ -519,7 +519,7 @@ html {
 }
 
 body {
-  font-family: 'PT Sans', sans-serif;
+  font-family: 'PT Sans', sans-serif !important;
   font-size: 14px;
   color: #777;
   background-color: rgba(65, 80, 181, 0.1) !important;
@@ -4239,16 +4239,18 @@ button {
   display: none;
 }
 .product .product-box .product-detail h3 {
-  font-weight: 700;
-  font-size: calc(14px + (16 - 14) * ((100vw - 320px) / (1920 - 320)));
-  text-transform: capitalize;
-  margin-top: 5px;
-  margin-bottom: 5px;
-  color: #444444;
-  max-width: 100%;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  font-weight: 700 !important;
+  font-size: calc(
+    14px + (16 - 14) * ((100vw - 320px) / (1920 - 320))
+  ) ;
+  text-transform: capitalize !important;
+  margin-top: 5px !important;
+  margin-bottom: 5px !important;
+  color: #444444 !important;
+  max-width: 100% !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
 }
 .product .product-box .product-detail h5 {
   color: #4150b5;
@@ -5068,7 +5070,7 @@ button {
    16. Header CSS start
 ==============================*/
 .top-header {
-  background-color: #4150b5 !important; 
+  background-color: #4150b5 !important;
   padding: 10px 0;
   z-index: 99;
 }
@@ -5084,7 +5086,7 @@ button {
   margin-right: 35px;
 }
 .top-header .top-header-left .shpping-order h6 {
-  font-family: 'Raleway', sans-serif, 'PT Sans', sans-serif;
+  font-family: 'Raleway', sans-serif, 'PT Sans', sans-serif !important;
   color: #ffffff;
   text-transform: capitalize;
   font-size: 13px;

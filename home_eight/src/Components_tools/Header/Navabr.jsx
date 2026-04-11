@@ -1192,7 +1192,7 @@ const Navbar = () => {
                     onClick={() => openSetting()}
                   >
                     <svg
-                      enable-background="new 0 0 512 512"
+                      enableBackground="new 0 0 512 512"
                       viewBox="0 0 512 512"
                       xmlns="http://www.w3.org/2000/svg"
                     >
@@ -1327,7 +1327,7 @@ const Navbar = () => {
                                       <input
                                         className="qty-adj form-control"
                                         type="number"
-                                        value="1"
+                                        defaultValue="1"
                                       />
                                       <button className="qty-plus"></button>
                                     </div>
@@ -1371,7 +1371,7 @@ const Navbar = () => {
                                       <input
                                         className="qty-adj form-control"
                                         type="number"
-                                        value="1"
+                                        defaultValue="1"
                                       />
                                       <button className="qty-plus"></button>
                                     </div>
@@ -1415,7 +1415,7 @@ const Navbar = () => {
                                       <input
                                         className="qty-adj form-control"
                                         type="number"
-                                        value="1"
+                                        defaultValue="1"
                                       />
                                       <button className="qty-plus"></button>
                                     </div>
@@ -1574,9 +1574,9 @@ const Navbar = () => {
             <input
               type="search"
               className="form-control typeahead tt-hint"
-              readonly=""
-              autocomplete="off"
-              spellcheck="false"
+              readOnly=""
+              autoComplete="off"
+              spellCheck="false"
               tabIndex="-1"
               dir="ltr"
               style={{
@@ -1594,8 +1594,8 @@ const Navbar = () => {
               type="search"
               className="form-control typeahead tt-input"
               placeholder="Search a Product"
-              autocomplete="off"
-              spellcheck="false"
+              autoComplete="off"
+              spellCheck="false"
               dir="auto"
               style={{
                 position: 'relative',

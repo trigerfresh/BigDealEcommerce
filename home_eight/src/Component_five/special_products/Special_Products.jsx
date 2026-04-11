@@ -15,7 +15,6 @@ const SpecialProducts = () => {
         const res = await fetch('http://localhost:2600/api/special')
         const data = await res.json()
         setProducts(data.data)
-        console.log(data)
       } catch (err) {
         console.error('Error while fetching data : ', err)
       }

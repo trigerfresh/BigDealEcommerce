@@ -167,7 +167,7 @@ const MainHeader = () => {
             <div className="header-right">
               <div className="icon-block">
                 <ul>
-                  <li className="mobile-search">
+                  <li className="mobile-search  p-1">
                     <a href="#">
                       <svg
                         version="1.1"
@@ -195,7 +195,10 @@ const MainHeader = () => {
                       </svg>
                     </a>
                   </li>
-                  <li className="mobile-user " onclick="openAccount()">
+                  <li
+                    className="mobile-user  p-1"
+                    onClick={() => openAccount()}
+                  >
                     <a href="#">
                       <svg
                         version="1.1"
@@ -226,10 +229,13 @@ const MainHeader = () => {
                       </svg>
                     </a>
                   </li>
-                  <li className="mobile-setting" onclick={() => openSetting()}>
+                  <li
+                    className="mobile-setting  p-1"
+                    onClick={() => openSetting()}
+                  >
                     <a href="#!">
                       <svg
-                        enable-background="new 0 0 512 512"
+                        enableBackground="new 0 0 512 512"
                         viewBox="0 0 512 512"
                         xmlns="http://www.w3.org/2000/svg"
                       >
@@ -238,7 +244,7 @@ const MainHeader = () => {
                       </svg>
                     </a>
                   </li>
-                  <li className="mobile-wishlist item-count">
+                  <li className="mobile-wishlist item-count ">
                     <a
                       href="#"
                       onClick={(e) => {
@@ -267,7 +273,7 @@ const MainHeader = () => {
                       <div className="cart-block">
                         <div className="cart-icon">
                           <svg
-                            enable-background="new 0 0 512 512"
+                            enableBackground="new 0 0 512 512"
                             viewBox="0 0 512 512"
                             xmlns="http://www.w3.org/2000/svg"
                           >

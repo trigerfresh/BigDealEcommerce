@@ -1,10 +1,14 @@
-import React, { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import Slider from 'react-slick'
 import defaultImg from './2.jpg'
+import { useCart } from '../../context/CartContext'
+import { Link, useNavigate } from 'react-router-dom'
 
 const Deals = () => {
   const [products, setProducts] = useState([])
   const [loading, setLoading] = useState(true)
+  const { fetchCart } = useCart()
+  const navigate = useNavigate()
 
   useEffect(() => {
     const fetchProducts = async () => {
@@ -17,7 +21,7 @@ const Deals = () => {
 
         const data = await res.json()
         setProducts(data.data)
-        console.log('Products :', data)
+        console.log(data.data)
       } catch (err) {
         console.error('Error fetching data : ', err)
       } finally {
@@ -26,6 +30,41 @@ const Deals = () => {
     }
     fetchProducts()
   }, [])
+
+  const handleAddToCart = async (product) => {
+    try {
+      const token = localStorage.getItem('token')
+
+      if (!token) {
+        alert('Please login first')
+        return
+      }
+
+      const res = await fetch('http://localhost:2600/api/cart/add', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          productid: product.id,
+          quantity: 1,
+          unit_price: product.price,
+        }),
+      })
+
+      const data = await res.json()
+
+      if (res.ok) {
+        alert('Added to cart ✅')
+        fetchCart()
+      } else {
+        alert(data.message)
+      }
+    } catch (err) {
+      console.error(err)
+    }
+  }
 
   const settings = {
     dots: false,
@@ -54,10 +93,15 @@ const Deals = () => {
     return <p style={{ textAlign: 'center' }}>Loading products...</p>
   }
 
+  const handleProductClick = (id) => {
+    console.log('Navigating to: ', `/deals/${id}`) // Updated route
+    navigate(`/deals/${id}`) // Correct route for Deal Product Info page
+  }
+
   return (
     <>
       <div className="title8 section-mb-space ">
-        <h4>deal of the day</h4>
+        <h4 style={{ fontFamily: "'PT Sans', sans-serif" }}>deal of the day</h4>
       </div>
 
       <section className="hotdeal-second section-big-mb-space">
@@ -72,7 +116,7 @@ const Deals = () => {
                     <div className="hotdeal-box">
                       <div className="img-wrapper">
                         <a
-                          href="product-page(left-sidebar).html"
+                          href="#"
                           className="bg-size"
                           style={{
                             backgroundImage: `url(${product.image1 || defaultImg})`,
@@ -94,18 +138,37 @@ const Deals = () => {
                       </div>
                       <div className="hotdeal-contain">
                         <div>
-                          <h3>{product.title}</h3>
-                          <h5>
-                            {/* {product.description}{' '} */}
-                            <span className="price">$80</span>
-                          </h5>
-                          <p>{product.productDescription}</p>
-                          <a
-                            href="#"
+                          <Link
+                            to={`/deals/${product.productid}`}
+                            key={product.productid}
+                          >
+                            <h3>{product.item_name}</h3>
+                            <h5>
+                              {product.mrp_price}{' '}
+                              <span className="price">
+                                ₹{product.sale_price}
+                              </span>
+                            </h5>
+                            <p
+                              style={{
+                                fontFamily: "'PT Sans', sans-serif",
+                                color: '#777',
+                              }}
+                            >
+                              <div
+                                dangerouslySetInnerHTML={{
+                                  __html: product.product_description,
+                                }}
+                              />
+                            </p>
+                          </Link>
+                          <button
                             className="btn btn-solid btn-sm add-cartnoty"
+                            onClick={() => handleAddToCart(product)}
+                            style={{ fontFamily: "'PT Sans', sans-serif" }}
                           >
                             add to cart
-                          </a>
+                          </button>
                         </div>
                       </div>
                     </div>

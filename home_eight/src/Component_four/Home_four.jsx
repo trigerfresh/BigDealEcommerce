@@ -42,7 +42,7 @@ const Home_four = () => {
 
   if (loading) {
     return (
-      <div class="loader-wrapper">
+      <div className="loader-wrapper">
         <div>
           <img src="../assets/images/loader.gif" alt="loader" />
         </div>

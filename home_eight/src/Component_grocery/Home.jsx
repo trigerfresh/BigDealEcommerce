@@ -39,7 +39,7 @@ const Home_grocery = () => {
 
   if (loading) {
     return (
-      <div class="loader-wrapper">
+      <div className="loader-wrapper">
         <div>
           <img src="../assets/images/grocery/loader.gif" alt="loader" />
         </div>

@@ -1,25 +1,24 @@
 import React, { useEffect, useState } from 'react'
 import axios from 'axios'
 import { Link } from 'react-router-dom'
+import noImage from '/assets/img/sof.png'
+import { useCart } from '../context/CartContext'
 
-// ✅ BASE URLS
+// BASE URLS
 const API_URL = 'http://localhost:2600/api'
 const IMAGE_BASE_URL = 'https://orozone.in/uatcms/'
 
-import noImage from '/assets/img/sof.png'
-
 const WishlistPage = () => {
   const [wishlist, setWishlist] = useState([])
+  const [loading, setLoading] = useState(true)
+  const { fetchCart } = useCart()
 
   // ✅ FETCH WISHLIST
   const fetchWishlist = async () => {
     try {
       const token = localStorage.getItem('token')
-
       const res = await axios.get(`${API_URL}/wishlist`, {
-        headers: {
-          ...(token && { Authorization: `Bearer ${token}` }),
-        },
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
       })
 
       if (res.data.success) {
@@ -27,6 +26,8 @@ const WishlistPage = () => {
       }
     } catch (error) {
       console.log('Wishlist Error:', error)
+    } finally {
+      setLoading(false)
     }
   }
 
@@ -34,10 +35,67 @@ const WishlistPage = () => {
     fetchWishlist()
   }, [])
 
+  // ✅ ADD TO CART
+  const handleAddToCart = async (product) => {
+    try {
+      const qty = Number(product.quantity) || 0
+
+      if (qty <= 0) {
+        alert('Out of Stock')
+        return
+      }
+
+      const token = localStorage.getItem('token')
+      if (!token) {
+        alert('Please login.')
+        return
+      }
+
+      const res = await fetch(`${API_URL}/cart/add`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          productid: product.productid,
+          quantity: 1, // ✅ always 1 add
+          unit_price: product.sale_price, // ✅ FIXED
+        }),
+      })
+
+      const data = await res.json()
+
+      if (res.ok) {
+        alert('Added to cart ✅')
+        fetchCart()
+
+        // ✅ Reduce quantity in UI instantly
+        setWishlist((prev) =>
+          prev.map((p) =>
+            p.productid === product.productid
+              ? {
+                  ...p,
+                  quantity: (Number(p.quantity) || 0) - 1,
+                }
+              : p,
+          ),
+        )
+      } else {
+        alert(data.message)
+      }
+    } catch (err) {
+      console.error('Error in handleAddToCart:', err)
+    }
+  }
+
   // ✅ REMOVE ITEM
   const removeItem = async (id) => {
     try {
-      await axios.delete(`${API_URL}/wishlist/${id}`)
+      const token = localStorage.getItem('token')
+      await axios.delete(`${API_URL}/wishlist/${id}`, {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      })
       fetchWishlist()
     } catch (error) {
       console.error(error)
@@ -47,202 +105,135 @@ const WishlistPage = () => {
   // ✅ IMAGE FIX
   const getImage = (img) => {
     if (!img || img.trim() === '') return noImage
-
     if (img.startsWith('http')) return img
-
     return IMAGE_BASE_URL + img.replace(/\\/g, '/')
   }
 
   return (
-    <>
-      <section className="wishlist-section">
-        <div className="container">
-          {/* HEADER */}
-          <div className="wishlist-header">
-            <div className="wishlist-title-wrapper">
-              <h3 className="wishlist-title">My Wishlist</h3>
-            </div>
-
-            <div className="wishlist-breadcrumb">
-              <Link to="/">Home</Link>
-              <span>&gt;</span>
-              <span className="active">Wishlist</span>
-            </div>
+    <section className="wishlist-section">
+      <div className="container">
+        <div className="wishlist-header">
+          <h3 className="wishlist-title text-center m-1">My Wishlist</h3>
+          <div className="wishlist-breadcrumb  text-end">
+            <Link to="/">Home</Link>
+            <span>&gt;</span>
+            <span className="active">Wishlist</span>
           </div>
-
-          {/* EMPTY */}
-          {wishlist.length === 0 ? (
-            <div className="empty-wishlist">
-              <p>Your wishlist is empty 😢</p>
-            </div>
-          ) : (
-            <div className="row g-4">
-              {wishlist.map((item) => (
-                <div className="col-md-3 col-sm-6" key={item.id}>
-                  <div className="wishlist-card">
-                    {/* IMAGE */}
-                    <div className="wishlist-img">
-                      <img
-                        src={getImage(item.image1)}
-                        alt={item.item_name}
-                        onError={(e) => (e.target.src = noImage)}
-                      />
-                    </div>
-
-                    {/* BODY */}
-                    <div className="wishlist-body">
-                      <h6>{item.item_name}</h6>
-
-                      <p className="price">₹{item.unit_price}</p>
-
-                      <button
-                        className="remove-btn"
-                        onClick={() => removeItem(item.id)}
-                      >
-                        Remove
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
         </div>
-      </section>
 
-      {/* ✅ FULL CSS */}
-      <style>{`
+        {loading ? (
+          <div className="text-center m-5">
+            <div className="spinner-border text-primary"></div>
+          </div>
+        ) : wishlist.length === 0 ? (
+          <div className="empty-wishlist">
+            <p>Your wishlist is empty 😢</p>
+          </div>
+        ) : (
+          <>
+            <h5 className="mb-3">Total Items: {wishlist.length}</h5>
 
-      .wishlist-section{
-        background:#f6f7fb;
-        padding:40px 0 80px;
-        min-height:70vh;
-      }
+            <div className="table-responsive">
+              <table className="table table-bordered table-hover align-middle text-center">
+                <thead className="table-dark">
+                  <tr>
+                    {/* <th>#</th> */}
+                    <th style={{ textAlign: 'left' }}>Product Name</th>
+                    <th>Image</th>
+                    <th>Price</th>
+                    {/* <th>Quantity</th> */}
+                    <th>Status</th> {/* ✅ NEW */}
+                    <th>Action</th>
+                  </tr>
+                </thead>
 
-      .wishlist-header{
-        position:relative;
-        display:flex;
-        align-items:center;
-        margin-bottom:35px;
-      }
+                <tbody>
+                  {wishlist.map((item, index) => {
+                    const qty = Number(item.quantity) || 0
 
-      .wishlist-title-wrapper{
-        position:absolute;
-        left:50%;
-        transform:translateX(-50%);
-      }
+                    return (
+                      <tr key={item.id}>
+                        {/* <td>{index + 1}</td> */}
 
-      .wishlist-title{
-        font-size:28px;
-        font-weight:700;
-        margin:0;
-      }
+                        <td style={{ textAlign: 'left' }}>{item.item_name}</td>
 
-      .wishlist-breadcrumb{
-        margin-left:auto;
-        font-size:14px;
-        color:#777;
-      }
+                        <td>
+                          <img
+                            src={getImage(item.image1)}
+                            alt={item.item_name}
+                            style={{
+                              width: '70px',
+                              height: '70px',
+                              objectFit: 'contain',
+                            }}
+                            onError={(e) => (e.target.src = noImage)}
+                          />
+                        </td>
 
-      .wishlist-breadcrumb a{
-        text-decoration:none;
-        color:#007bff;  
-        margin:0 5px;
-      }
+                        {/* ✅ FIXED PRICE */}
+                        <td>
+                          ₹{item.sale_price}{' '}
+                          {item.mrp_price > item.sale_price && (
+                            <small
+                              style={{
+                                textDecoration: 'line-through',
+                                color: '#888',
+                              }}
+                            >
+                              ₹{item.mrp_price}
+                            </small>
+                          )}
+                        </td>
 
-      .wishlist-breadcrumb span{
-        margin:0 4px;
-      }
+                        {/* <td>{qty}</td> */}
 
-      .wishlist-breadcrumb .active{
-        font-weight:600;
-      }
+                        {/* ✅ OUT OF STOCK LABEL */}
+                        <td>
+                          {qty <= 0 ? (
+                            <span className="badge bg-danger">
+                              Out of Stock
+                            </span>
+                          ) : (
+                            <span className="badge bg-success">In Stock</span>
+                          )}
+                        </td>
 
-      /* CARD FIX */
-      .wishlist-card{
-        background:#fff;
-        border-radius:12px;
-        overflow:hidden;
-        border:1px solid #eee;
-        transition:0.3s;
-        text-align:center;
-        height:100%;
-        display:flex;
-        flex-direction:column;
-      }
+                        <td>
+                          <button
+                            className="btn btn-danger btn-sm"
+                            onClick={() => removeItem(item.id)}
+                          >
+                            <i className="fa fa-trash"></i>
+                          </button>
 
-      .wishlist-card:hover{
-        transform:translateY(-6px);
-        box-shadow:0 18px 30px rgba(0,0,0,0.12);
-      }
+                          <button
+                            className="btn btn-success btn-sm m-1"
+                            onClick={() => handleAddToCart(item)}
+                            disabled={qty <= 0}
+                          >
+                            <i className="fa fa-shopping-cart"></i>
+                          </button>
+                        </td>
+                      </tr>
+                    )
+                  })}
+                </tbody>
+              </table>
 
-      /* IMAGE FIX (IDENTICAL SIZE) */
-      .wishlist-img{
-        width:100%;
-        height:200px;
-        background:#fafafa;
-        display:flex;
-        align-items:center;
-        justify-content:center;
-        padding:10px;
-        overflow:hidden;
-      }
+              <div>
+                <Link to="/" className="btn btn-success btn-sm p-2">
+                  Continue Shopping
+                </Link>
 
-      .wishlist-img img{
-        width:100%;
-        height:100%;
-        object-fit:contain; /* 🔥 change to cover if needed */
-        transition:0.3s;
-      }
-
-      .wishlist-card:hover img{
-        transform:scale(1.05);
-      }
-
-      /* BODY FIX */
-      .wishlist-body{
-        padding:15px;
-        flex:1;
-        display:flex;
-        flex-direction:column;
-        justify-content:space-between;
-      }
-
-      .wishlist-body h6{
-        font-weight:600;
-        min-height:40px;
-        color:#444;
-      }
-
-      .price{
-        margin:5px 0;
-        color:#888;
-      }
-
-      .remove-btn{
-        margin-top:10px;
-        background:#ff4d4f;
-        border:none;
-        color:#fff;
-        padding:8px 18px;
-        border-radius:20px;
-        cursor:pointer;
-        transition:0.3s;
-      }
-
-      .remove-btn:hover{
-        background:#e63946;
-      }
-
-      .empty-wishlist{
-        text-align:center;
-        padding:80px 0;
-        color:#777;
-        font-size:16px;
-      }
-
-      `}</style>
-    </>
+                <Link to="/checkout" className="btn btn-primary btn-sm m-1 p-2">
+                  Checkout
+                </Link>
+              </div>
+            </div>
+          </>
+        )}
+      </div>
+    </section>
   )
 }
 

@@ -7,7 +7,7 @@ const Collection_Banner = () => {
   useEffect(() => {
     fetch('http://localhost:2600/api/offer-banners')
       .then((res) => res.json())
-      .then((data) => setBanners(data.data))
+      .then((data) => setBanners((data?.data || []).slice(2, 5)))
       .catch((err) => console.error(err))
   }, [])
 
@@ -40,6 +40,7 @@ const Collection_Banner = () => {
           {banners.slice(0, 3).map((banner, index) => (
             <div
               className="col-md-4"
+              key={index}
               style={{
                 position: 'relative',
                 overflow: 'hidden',

@@ -19,8 +19,6 @@ const Special_Products = () => {
         } else {
           setProducts([])
         }
-
-        console.log('Special Products:', data)
       } catch (err) {
         console.error('Error while fetching data : ', err)
       }
@@ -118,7 +116,7 @@ const Special_Products = () => {
                                 {/* ICONS */}
                                 <div className="product-icon">
                                   <button
-                                    onclick="openCart()"
+                                    // onclick="openCart()"
                                     className="tooltip-left"
                                     data-tippy-content="Add to cart"
                                     tabIndex="-1"
@@ -130,9 +128,9 @@ const Special_Products = () => {
                                       viewBox="0 0 24 24"
                                       fill="none"
                                       stroke="currentColor"
-                                      stroke-width="2"
-                                      stroke-linecap="round"
-                                      stroke-linejoin="round"
+                                      strokeWidth="2"
+                                      strokeLinecap="round"
+                                      strokeLinejoin="round"
                                       className="feather feather-shopping-cart"
                                     >
                                       <circle cx="9" cy="21" r="1"></circle>
@@ -153,9 +151,9 @@ const Special_Products = () => {
                                       viewBox="0 0 24 24"
                                       fill="none"
                                       stroke="currentColor"
-                                      stroke-width="2"
-                                      stroke-linecap="round"
-                                      stroke-linejoin="round"
+                                      strokeWidth="2"
+                                      strokeLinecap="round"
+                                      strokeLinejoin="round"
                                       className="feather feather-heart"
                                     >
                                       <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
@@ -176,9 +174,9 @@ const Special_Products = () => {
                                       viewBox="0 0 24 24"
                                       fill="none"
                                       stroke="currentColor"
-                                      stroke-width="2"
-                                      stroke-linecap="round"
-                                      stroke-linejoin="round"
+                                      strokeWidth="2"
+                                      strokeLinecap="round"
+                                      strokeLinejoin="round"
                                       className="feather feather-eye"
                                     >
                                       <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
@@ -198,9 +196,9 @@ const Special_Products = () => {
                                       viewBox="0 0 24 24"
                                       fill="none"
                                       stroke="currentColor"
-                                      stroke-width="2"
-                                      stroke-linecap="round"
-                                      stroke-linejoin="round"
+                                      strokeWidth="2"
+                                      strokeLinecap="round"
+                                      strokeLinejoin="round"
                                       className="feather feather-refresh-cw"
                                     >
                                       <polyline points="23 4 23 10 17 10"></polyline>

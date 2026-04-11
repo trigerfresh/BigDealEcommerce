@@ -16,7 +16,7 @@ const Footer_1 = () => {
                     <div className="footer-logo">
                       <a href="index.html">
                         <img
-                          src="../assets/images/mega-store/logo.png"
+                          src="../assets/images/mega-store/logo1.png"
                           className="img-fluid"
                           alt="logo"
                         />
@@ -29,7 +29,7 @@ const Footer_1 = () => {
                     </p>
                     <ul className="paymant">
                       <li>
-                        <a href="javascript:void(0)">
+                        <a href="#">
                           <img
                             src="../assets/images/layout1/pay/1.png"
                             className="img-fluid"
@@ -38,7 +38,7 @@ const Footer_1 = () => {
                         </a>
                       </li>
                       <li>
-                        <a href="javascript:void(0)">
+                        <a href="#">
                           <img
                             src="../assets/images/layout1/pay/2.png"
                             className="img-fluid"
@@ -47,7 +47,7 @@ const Footer_1 = () => {
                         </a>
                       </li>
                       <li>
-                        <a href="javascript:void(0)">
+                        <a href="#">
                           <img
                             src="../assets/images/layout1/pay/3.png"
                             className="img-fluid"
@@ -56,7 +56,7 @@ const Footer_1 = () => {
                         </a>
                       </li>
                       <li>
-                        <a href="javascript:void(0)">
+                        <a href="#">
                           <img
                             src="../assets/images/layout1/pay/4.png"
                             className="img-fluid"
@@ -65,7 +65,7 @@ const Footer_1 = () => {
                         </a>
                       </li>
                       <li>
-                        <a href="javascript:void(0)">
+                        <a href="#">
                           <img
                             src="../assets/images/layout1/pay/5.png"
                             className="img-fluid"
@@ -83,19 +83,19 @@ const Footer_1 = () => {
                   <div className="footer-contant">
                     <ul>
                       <li>
-                        <a href="javascript:void(0)">about us</a>
+                        <a href="#">about us</a>
                       </li>
                       <li>
-                        <a href="javascript:void(0)">contact us</a>
+                        <a href="#">contact us</a>
                       </li>
                       <li>
-                        <a href="javascript:void(0)">terms &amp; conditions</a>
+                        <a href="#">terms &amp; conditions</a>
                       </li>
                       <li>
-                        <a href="javascript:void(0)">returns &amp; exchanges</a>
+                        <a href="#">returns &amp; exchanges</a>
                       </li>
                       <li>
-                        <a href="javascript:void(0)">shipping &amp; delivery</a>
+                        <a href="#">shipping &amp; delivery</a>
                       </li>
                     </ul>
                   </div>
@@ -138,7 +138,8 @@ const Footer_1 = () => {
                             placeholder="enter full name"
                           />
                           <span className="input-group-text">
-                            <i className="ti-user"></i>
+                            {/* <i className="fa fa-user"></i> */}
+                            <i class="fa fa-user-o" aria-hidden="true"></i>
                           </span>
                         </div>
                       </div>
@@ -150,15 +151,12 @@ const Footer_1 = () => {
                             placeholder="enter email address"
                           />
                           <span className="input-group-text">
-                            <i className="ti-email"></i>
+                            <i class="fa fa-envelope-o" aria-hidden="true"></i>
                           </span>
                         </div>
                       </div>
                       <div className="form-group mb-0">
-                        <a
-                          href="javascript:void(0)"
-                          className="btn btn-solid btn-sm"
-                        >
+                        <a href="#" className="btn btn-solid btn-sm">
                           submit now
                         </a>
                       </div>
@@ -182,27 +180,27 @@ const Footer_1 = () => {
               <div className="footer-right">
                 <ul className="sosiyal">
                   <li>
-                    <a href="javascript:void(0)">
+                    <a href="#">
                       <i className="fa fa-facebook"></i>
                     </a>
                   </li>
                   <li>
-                    <a href="javascript:void(0)">
+                    <a href="#">
                       <i className="fa fa-google-plus"></i>
                     </a>
                   </li>
                   <li>
-                    <a href="javascript:void(0)">
+                    <a href="#">
                       <i className="fa fa-twitter"></i>
                     </a>
                   </li>
                   <li>
-                    <a href="javascript:void(0)">
+                    <a href="#">
                       <i className="fa fa-instagram"></i>
                     </a>
                   </li>
                   <li>
-                    <a href="javascript:void(0)">
+                    <a href="#">
                       <i className="fa fa-rss"></i>
                     </a>
                   </li>

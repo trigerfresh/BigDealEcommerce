@@ -55,7 +55,7 @@ const MainHeader = () => {
                         <ul className="nav-cat title-font">
                           {categories.map((cat) => (
                             <li
-                              keu={cat._id}
+                              key={cat._id || cat.id}
                               style={{ listStyle: 'none', marginBottom: '5px' }}
                             >
                               <a

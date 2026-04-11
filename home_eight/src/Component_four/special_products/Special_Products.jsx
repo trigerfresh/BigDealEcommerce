@@ -16,7 +16,6 @@ const Special_Products = () => {
         if (data.success) {
           setProducts(data.data)
         }
-        console.log('API DATA : ', data)
       } catch (err) {
         console.error('Error while fetching data : ', err)
       }

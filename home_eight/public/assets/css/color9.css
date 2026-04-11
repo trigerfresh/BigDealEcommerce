@@ -5068,7 +5068,7 @@ button {
    16. Header CSS start
 ==============================*/
 .top-header {
-  background-color: #35a7b1;
+  background-color: #35a7b1 !important;
   padding: 10px 0;
   z-index: 99;
 }
@@ -5340,7 +5340,7 @@ button {
   outline: none;
   font-weight: 700;
   color: #939b9e;
-  background: url('../images/layout-1/drop-1.png') no-repeat scroll 10px 11px;
+  background: url('../images/layout-1/drop-1.png') no-repeat scroll 10px 20px;
   text-align: center;
   -moz-text-align-last: center;
   text-align-last: center;

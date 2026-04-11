@@ -47,15 +47,6 @@ const Navbar = () => {
       $('.collapse-category').removeClass('show')
     }
 
-    // --- Search Bar Logic ---
-    $('.searchbar-input').hide()
-    $('.mobile-search').on('click', function () {
-      $('.searchbar-input').fadeIn().addClass('open')
-    })
-    $('.close-searchbar').on('click', function () {
-      $('.searchbar-input').fadeOut().removeClass('open')
-    })
-
     // --- Hamburger Sidebar Logic (Main Navigation) ---
     $('.toggle-nav').on('click', function () {
       $('.sm-horizontal').css('right', '0px')
@@ -83,13 +74,41 @@ const Navbar = () => {
     })
 
     return () => {
-      $('.mobile-search').off('click')
-      $('.close-searchbar').off('click')
+      // $('.mobile-search').off('click')
+      // $('.close-searchbar').off('click')
       // $('.toggle-nav').off('click')
       // $('.mobile-back').off('click')
       // $('.mobilecat-toggle').off('click')
       // $('.back-btn').off('click')
       // $('.category-toggle').off('click')
+    }
+  }, [])
+
+  useEffect(() => {
+    const $ = window.$
+    if (!$) return
+
+    $('.search-overlay').hide()
+    $('.close-mobile-search').on('click', function () {
+      $('.search-overlay').fadeOut()
+    })
+    $('.mobile-search').on('click', function () {
+      $('.search-overlay').show()
+    })
+
+    $('.mobile-search').on('click', function () {
+      $('.searchbar-input').addClass('open')
+    })
+
+    $('.close-searchbar').on('click', function () {
+      $('.searchbar-input').removeClass('open')
+    })
+
+    // Cleanup
+    return () => {
+      $('.mobile-search').off('click')
+      $('.close-searchbar').off('click')
+      $('.close-mobile-search').off('click')
     }
   }, [])
 
@@ -1282,7 +1301,7 @@ const Navbar = () => {
                       </div>
                       <form className="theme-form">
                         <div className="form-group">
-                          <label for="email">Email</label>
+                          <label htmlFor="email">Email</label>
                           <input
                             type="text"
                             className="form-control"
@@ -1292,7 +1311,7 @@ const Navbar = () => {
                           />
                         </div>
                         <div className="form-group">
-                          <label for="review">Password</label>
+                          <label htmlFor="review">Password</label>
                           <input
                             type="password"
                             className="form-control"
@@ -1453,7 +1472,7 @@ const Navbar = () => {
                                       <input
                                         className="qty-adj form-control"
                                         type="number"
-                                        value="1"
+                                        defaultValue="1"
                                       />
                                       <button className="qty-plus"></button>
                                     </div>
@@ -1497,7 +1516,7 @@ const Navbar = () => {
                                       <input
                                         className="qty-adj form-control"
                                         type="number"
-                                        value="1"
+                                        defaultValue="1"
                                       />
                                       <button className="qty-plus"></button>
                                     </div>
@@ -1541,7 +1560,7 @@ const Navbar = () => {
                                       <input
                                         className="qty-adj form-control"
                                         type="number"
-                                        value="1"
+                                        defaultValue="1"
                                       />
                                       <button className="qty-plus"></button>
                                     </div>
@@ -1755,7 +1774,7 @@ const Navbar = () => {
                           <input
                             className="qty-adj form-control"
                             type="number"
-                            value="1"
+                            defaultValue="1"
                           />
                           <button className="qty-plus"></button>
                         </div>
@@ -1799,7 +1818,7 @@ const Navbar = () => {
                           <input
                             className="qty-adj form-control"
                             type="number"
-                            value="1"
+                            defaultValue="1"
                           />
                           <button className="qty-plus"></button>
                         </div>
@@ -1843,7 +1862,7 @@ const Navbar = () => {
                           <input
                             className="qty-adj form-control"
                             type="number"
-                            value="1"
+                            defaultValue="1"
                           />
                           <button className="qty-plus"></button>
                         </div>

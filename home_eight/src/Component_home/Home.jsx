@@ -6,6 +6,7 @@ import MainHeader from './HeaderCompnents/MainHeader'
 import TopHeader from './HeaderCompnents/TopHeader'
 import ShopBy from './HeaderCompnents/ShopBy'
 import Footer_1 from './Footer/Footer_1.jsx'
+// import '../../../home_eight/public/assets/css/color11.css'
 
 const Header = () => {
   const [loading, setLoading] = useState(true)
@@ -46,10 +47,10 @@ const Header = () => {
 
       {/* Header */}
       <header id="stickyheader" className="header-style2">
-        <TopHeader />
-        <MainHeader />
+        <TopHeader style={{ fontFamily: "'PT Sans', sans-serif" }} />
+        <MainHeader style={{ fontFamily: "'PT Sans', sans-serif" }} />
         <div className="category-header7">
-          <ShopBy />
+          <ShopBy style={{ fontFamily: "'PT Sans', sans-serif" }} />
         </div>
       </header>
 

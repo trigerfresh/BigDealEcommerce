@@ -9,7 +9,6 @@ const Product_Banner1 = () => {
       .then((res) => res.json())
       .then((data) => {
         setBanners(data.data.slice(5, 11))
-        console.log(data.data.slice(5, 11))
       })
       .catch((err) => console.error('Error fetching banners:', err))
   }, [])

@@ -1,7 +1,7 @@
-import sql from "mssql";
-import dotenv from "dotenv";
+import sql from 'mssql'
+import dotenv from 'dotenv'
 
-dotenv.config();
+dotenv.config()
 
 const config = {
   server: process.env.DB_SERVER,
@@ -10,7 +10,7 @@ const config = {
   password: process.env.DB_PASSWORD,
   port: Number(process.env.DB_PORT) || 1434,
   options: {
-    encrypt: process.env.DB_ENCRYPT === "true",
+    encrypt: process.env.DB_ENCRYPT === 'true',
     enableArithAbort: true,
     trustServerCertificate: true,
   },
@@ -19,71 +19,71 @@ const config = {
     min: 0,
     idleTimeoutMillis: 30000,
   },
-};
+}
 
 class Database {
   constructor() {
-    this.pool = null;
+    this.pool = null
   }
 
   async connect() {
     try {
-      this.pool = await sql.connect(config);
-      console.log("✅ Connected to SQL Server");
-      return this.pool;
+      this.pool = await sql.connect(config)
+      console.log('✅ Connected to SQL Server')
+      return this.pool
     } catch (error) {
-      console.error("❌ Database connection failed:", error.message);
-      throw error;
+      console.error('❌ Database connection failed:', error.message)
+      throw error
     }
   }
 
   async close() {
     try {
       if (this.pool) {
-        await this.pool.close();
-        console.log("📴 Database connection closed");
+        await this.pool.close()
+        console.log('📴 Database connection closed')
       }
     } catch (error) {
-      console.error("❌ Error closing database:", error.message);
+      console.error('❌ Error closing database:', error.message)
     }
   }
 
   async executeQuery(query, params = []) {
     try {
-      if (!this.pool) await this.connect();
+      if (!this.pool) await this.connect()
 
-      const request = this.pool.request();
+      const request = this.pool.request()
 
       params.forEach((param) => {
-        request.input(param.name, param.type, param.value);
-      });
+        request.input(param.name, param.type, param.value)
+      })
 
-      const result = await request.query(query);
-      return result.recordset;
+      const result = await request.query(query)
+      return result.recordset
     } catch (error) {
-      console.error("❌ Query execution failed:", error.message);
-      throw error;
+      console.error('❌ Query execution failed:', error.message)
+      throw error
     }
   }
 
   async executeNonQuery(query, params = []) {
     try {
-      if (!this.pool) await this.connect();
+      if (!this.pool) await this.connect()
 
-      const request = this.pool.request();
+      const request = this.pool.request()
 
       params.forEach((param) => {
-        request.input(param.name, param.type, param.value);
-      });
+        request.input(param.name, param.type, param.value)
+      })
 
-      const result = await request.query(query);
-      return result.rowsAffected[0];
+      const result = await request.query(query)
+      return result.rowsAffected[0]
     } catch (error) {
-      console.error("❌ Query execution failed:", error.message);
-      throw error;
+      console.error('❌ Query execution failed:', error.message)
+      throw error
     }
   }
 }
 
-const database = new Database();
-export default database;
+const database = new Database()
+export default database

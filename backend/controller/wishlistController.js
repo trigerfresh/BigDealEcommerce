@@ -63,9 +63,28 @@ export const getUserWishlist = async (req, res) => {
       computer_name,
     })
 
+    // ✅ Normalize & clean data before sending
+    const formattedData = result.map((item) => ({
+      id: item.id,
+      productid: item.productid,
+
+      item_name: item.item_name,
+      subtitle: item.subtitle,
+      product_description: item.product_description,
+      image1: item.image1,
+
+      // ✅ IMPORTANT: always send correct values
+      quantity: Number(item.quantity) || 0,
+      sale_price: Number(item.sale_price) || 0,
+      mrp_price: Number(item.mrp_price) || 0,
+
+      // optional (if you still need)
+      wishlist_qty: Number(item.wishlist_qty) || 0,
+    }))
+
     return res.json({
       success: true,
-      data: result,
+      data: formattedData,
     })
   } catch (err) {
     return res.status(500).json({

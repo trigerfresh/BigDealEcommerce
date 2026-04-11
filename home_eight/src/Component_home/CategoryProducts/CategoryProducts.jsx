@@ -86,6 +86,7 @@ const CategoryProducts = () => {
                           e.preventDefault()
                           setActiveTab(category.primary_categories_name)
                         }}
+                        style={{ fontFamily: "'PT Sans', sans-serif" }}
                       >
                         {category.primary_categories_name}
                       </a>
@@ -128,15 +129,26 @@ const CategoryProducts = () => {
 
                         <div className="media-body ms-3">
                           <div className="product-detail">
-                            <div className="product-category">
+                            <div
+                              className="product-category"
+                              style={{ fontFamily: "'PT Sans', sans-serif" }}
+                            >
                               {selectedCategory.primary_categories_name}
                             </div>
 
-                            <h3>{selectedCategory.primary_categories_name}</h3>
+                            <h3 style={{ fontFamily: "'PT Sans', sans-serif" }}>
+                              {selectedCategory.primary_categories_name}
+                            </h3>
 
-                            <p>{selectedCategory.description}</p>
+                            <p style={{ fontFamily: "'PT Sans', sans-serif" }}>
+                              {selectedCategory.description}
+                            </p>
 
-                            <a className="btn btn-rounded btn-sm" href="#">
+                            <a
+                              className="btn btn-rounded btn-sm"
+                              href="#"
+                              style={{ fontFamily: "'PT Sans', sans-serif" }}
+                            >
                               Shop Now
                             </a>
                           </div>

@@ -18,8 +18,6 @@ const Trending_Products1 = () => {
         } else {
           setProducts([])
         }
-
-        console.log('Special Products:', data)
       } catch (err) {
         console.error('Error while fetching data : ', err)
       }

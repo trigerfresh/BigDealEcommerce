@@ -175,9 +175,9 @@ const Navbar = () => {
                     <li className="back-btn">
                       <i className="fa fa-angle-left"></i> back
                     </li>
-                    {categories.map((cat) => (
+                    {categories.map((cat, index) => (
                       <li
-                        key={cat._id}
+                        key={cat._id || cat.id || index}
                         style={{ listStyle: 'none', marginBottom: '5px' }}
                       >
                         <a href={cat.url}>

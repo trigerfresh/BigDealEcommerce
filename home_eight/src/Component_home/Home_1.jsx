@@ -10,13 +10,12 @@ import CategoryProducts from './CategoryProducts/CategoryProducts.jsx'
 import DiscountBanner from './DiscountBanner/DiscountBanner'
 import HappyClients from './HappyClients/HappyClients.jsx'
 import FearturedBrands from './FeaturedBrands/FearturedBrands.jsx'
-import WishlistPage from '../pages/WishList.jsx'
 
 const Home_1 = () => {
   return (
     <>
-      <MegaStore />
-      <Services />
+      <MegaStore style={{ fontFamily: "'PT Sans', sans-serif" }} />
+      <Services style={{ fontFamily: "'PT Sans', sans-serif" }} />
       <NewProduct />
       <CollectionBanner />
       <SaleBanner />

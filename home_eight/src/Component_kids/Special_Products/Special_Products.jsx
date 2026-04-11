@@ -143,7 +143,7 @@ const Special_Products = () => {
                         fontWeight: 'bold',
                       }}
                     >
-                      {item.title.split(' ').slice(0, 4).join(' ')}
+                      {(item.title || '').split(' ').slice(0, 2).join(' ')}
                     </h6>
 
                     <h4 style={{ color: '#35a7b1', margin: '5px 0' }}>

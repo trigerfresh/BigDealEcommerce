@@ -36,22 +36,22 @@ const Navbar = () => {
     const $ = window.$
     if (!$) return
 
-    // Hide initially
-    $('.searchbar-input').hide()
+    // // Hide initially
+    // $('.searchbar-input').hide()
 
-    // Open search
+    // // Open search
     $('.mobile-search').on('click', function () {
-      $('.searchbar-input').fadeIn()
+      // $('.searchbar-input').fadeIn()
       $('.searchbar-input').addClass('open')
     })
 
-    // Close search
+    // // Close search
     $('.close-searchbar').on('click', function () {
-      $('.searchbar-input').fadeOut()
+      // $('.searchbar-input').fadeOut()
       $('.searchbar-input').removeClass('open')
     })
 
-    // Cleanup (VERY IMPORTANT)
+    // // Cleanup (VERY IMPORTANT)
     return () => {
       $('.mobile-search').off('click')
       $('.close-searchbar').off('click')
@@ -98,7 +98,6 @@ const Navbar = () => {
       try {
         const response = await axios.get('http://localhost:2600/api/categories')
         setCategories(response.data.data)
-        console.log(response.data)
       } catch (err) {
         console.error('Error fetching categories:', err)
       }
@@ -127,15 +126,6 @@ const Navbar = () => {
       $('.collapse-category').removeClass('show')
     }
 
-    // --- Search Bar Logic ---
-    $('.searchbar-input').hide()
-    $('.mobile-search').on('click', function () {
-      $('.searchbar-input').fadeIn().addClass('open')
-    })
-    $('.close-searchbar').on('click', function () {
-      $('.searchbar-input').fadeOut().removeClass('open')
-    })
-
     // --- Hamburger Sidebar Logic (Main Navigation) ---
     $('.toggle-nav').on('click', function () {
       $('.sm-horizontal').css('right', '0px')
@@ -163,8 +153,6 @@ const Navbar = () => {
     })
 
     return () => {
-      $('.mobile-search').off('click')
-      $('.close-searchbar').off('click')
       // $('.toggle-nav').off('click')
       // $('.mobile-back').off('click')
       // $('.mobilecat-toggle').off('click')
@@ -1580,7 +1568,7 @@ const Navbar = () => {
                                       <input
                                         className="qty-adj form-control"
                                         type="number"
-                                        value="1"
+                                        defaultValue="1"
                                       />
                                       <button className="qty-plus"></button>
                                     </div>
@@ -1624,7 +1612,7 @@ const Navbar = () => {
                                       <input
                                         className="qty-adj form-control"
                                         type="number"
-                                        value="1"
+                                        defaultValue="1"
                                       />
                                       <button className="qty-plus"></button>
                                     </div>
@@ -1669,7 +1657,7 @@ const Navbar = () => {
                                       <input
                                         className="qty-adj form-control"
                                         type="number"
-                                        value="1"
+                                        defaultValue="1"
                                       />
                                       <button className="qty-plus"></button>
                                     </div>

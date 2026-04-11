@@ -68,7 +68,7 @@ const Services = () => {
                 xmlns="http://www.w3.org/2000/svg"
                 viewBox="0 0 295.82 295.82"
                 xmlnsXlink="http://www.w3.org/1999/xlink"
-                enable-background="new 0 0 295.82 295.82"
+                enableBackground="new 0 0 295.82 295.82"
               >
                 {' '}
                 <g>

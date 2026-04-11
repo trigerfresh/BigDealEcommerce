@@ -55,20 +55,20 @@ const Team = () => {
                       </p>
                       <ul>
                         <li className="fb-color">
-                          <a href="#" tabindex="-1">
+                          <a href="#" tabIndex="-1">
                             {' '}
                             <i className="ti-facebook"></i>
                           </a>
                         </li>
                         <li className="twt-color">
                           {' '}
-                          <a href="#" tabindex="-1">
+                          <a href="#" tabIndex="-1">
                             <i className="ti-twitter-alt"></i>
                           </a>
                         </li>
                         <li className="print-color">
                           {' '}
-                          <a href="#" tabindex="-1">
+                          <a href="#" tabIndex="-1">
                             <i className="ti-pinterest"></i>
                           </a>
                         </li>
@@ -96,20 +96,20 @@ const Team = () => {
                       </p>
                       <ul>
                         <li className="fb-color">
-                          <a href="#" tabindex="-1">
+                          <a href="#" tabIndex="-1">
                             {' '}
                             <i className="ti-facebook"></i>
                           </a>
                         </li>
                         <li className="twt-color">
                           {' '}
-                          <a href="#" tabindex="-1">
+                          <a href="#" tabIndex="-1">
                             <i className="ti-twitter-alt"></i>
                           </a>
                         </li>
                         <li className="print-color">
                           {' '}
-                          <a href="#" tabindex="-1">
+                          <a href="#" tabIndex="-1">
                             <i className="ti-pinterest"></i>
                           </a>
                         </li>
@@ -137,20 +137,20 @@ const Team = () => {
                       </p>
                       <ul>
                         <li className="fb-color">
-                          <a href="#" tabindex="-1">
+                          <a href="#" tabIndex="-1">
                             {' '}
                             <i className="ti-facebook"></i>
                           </a>
                         </li>
                         <li className="twt-color">
                           {' '}
-                          <a href="#" tabindex="-1">
+                          <a href="#" tabIndex="-1">
                             <i className="ti-twitter-alt"></i>
                           </a>
                         </li>
                         <li className="print-color">
                           {' '}
-                          <a href="#" tabindex="-1">
+                          <a href="#" tabIndex="-1">
                             <i className="ti-pinterest"></i>
                           </a>
                         </li>
@@ -178,20 +178,20 @@ const Team = () => {
                       </p>
                       <ul>
                         <li className="fb-color">
-                          <a href="#" tabindex="-1">
+                          <a href="#" tabIndex="-1">
                             {' '}
                             <i className="ti-facebook"></i>
                           </a>
                         </li>
                         <li className="twt-color">
                           {' '}
-                          <a href="#" tabindex="-1">
+                          <a href="#" tabIndex="-1">
                             <i className="ti-twitter-alt"></i>
                           </a>
                         </li>
                         <li className="print-color">
                           {' '}
-                          <a href="#" tabindex="-1">
+                          <a href="#" tabIndex="-1">
                             <i className="ti-pinterest"></i>
                           </a>
                         </li>
@@ -219,20 +219,20 @@ const Team = () => {
                       </p>
                       <ul>
                         <li className="fb-color">
-                          <a href="#" tabindex="-1">
+                          <a href="#" tabIndex="-1">
                             {' '}
                             <i className="ti-facebook"></i>
                           </a>
                         </li>
                         <li className="twt-color">
                           {' '}
-                          <a href="#" tabindex="-1">
+                          <a href="#" tabIndex="-1">
                             <i className="ti-twitter-alt"></i>
                           </a>
                         </li>
                         <li className="print-color">
                           {' '}
-                          <a href="#" tabindex="-1">
+                          <a href="#" tabIndex="-1">
                             <i className="ti-pinterest"></i>
                           </a>
                         </li>

@@ -82,14 +82,10 @@ const CollectionBanner1 = () => {
                   className="collection-banner-contain"
                   style={overlayStyle(hoveredBanner === 1)}
                 >
-                  <div>
-                    <p style={{ color: slide1?.title_color }}>
-                      {renderTitle(slide1.title)}
-                    </p>
-                    <a
-                      href="product-page(left-sidebar).html"
-                      className="btn btn-rounded btn-xs"
-                    >
+                  <div style={{ color: slide1?.title_color }}>
+                    {renderTitle(slide1.title)}
+
+                    <a href="#" className="btn btn-rounded btn-xs">
                       shop now
                     </a>
                   </div>
@@ -125,14 +121,10 @@ const CollectionBanner1 = () => {
                   className="collection-banner-contain"
                   style={overlayStyle(hoveredBanner === 2)}
                 >
-                  <div>
-                    <p style={{ color: slide2?.title_color }}>
-                      {renderTitle(slide2.title)}
-                    </p>
-                    <a
-                      href="product-page(left-sidebar).html"
-                      className="btn btn-rounded btn-xs"
-                    >
+                  <div style={{ color: slide1?.title_color }}>
+                    {renderTitle(slide2.title)}
+
+                    <a href="#" className="btn btn-rounded btn-xs">
                       shop now
                     </a>
                   </div>

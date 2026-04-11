@@ -156,7 +156,7 @@ const Tab_Products1 = () => {
                                         <button
                                           className="tooltip-top"
                                           data-tippy-content="Add to cart"
-                                          onclick="openCart()"
+                                          // onclick="openCart()"
                                           tabIndex="-1"
                                         >
                                           {' '}

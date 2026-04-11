@@ -1,6 +1,8 @@
 import axios from 'axios'
 import React, { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
+import { logout } from '../utils/auth'
+import { useCart } from '../context/CartContext'
 
 const Profile = () => {
   const [user, setUser] = useState(null)
@@ -9,9 +11,16 @@ const Profile = () => {
   const [profilePic, setProfilePic] = useState(null)
   const [loading, setLoading] = useState(true)
 
+  const { setCartItems } = useCart()
+  const navigate = useNavigate()
+
   const token = localStorage.getItem('token')
 
   useEffect(() => {
+    if (!token) {
+      navigate('/')
+      return
+    }
     const fetchProfile = async () => {
       try {
         const res = await axios.get('http://localhost:2600/api/auth/profile', {
@@ -21,7 +30,12 @@ const Profile = () => {
         setFormData(res.data.user)
       } catch (err) {
         console.error(err)
-        alert('Failed to fetch profile')
+        if (err.response?.status === 401) {
+          logout()
+          navigate('/login')
+        } else {
+          alert('Failed to fetch profile')
+        }
       } finally {
         setLoading(false)
       }
@@ -78,6 +92,14 @@ const Profile = () => {
     }
   }
 
+  const handleLogout = async () => {
+    logout()
+    setUser(null)
+    setCartItems([])
+    window.dispatchEvent(new Event('authChange'))
+    navigate('/login')
+  }
+
   return (
     <div style={container}>
       {/* LEFT SIDEBAR */}
@@ -98,18 +120,30 @@ const Profile = () => {
         <ul style={menu}>
           <li>
             <Link to="/profile" style={linkStyle}>
-              👤 Profile
+              <i className="fa-regular fa-circle-user"></i> Profile
             </Link>
           </li>
           <li>
-            <Link to="/cartPage" style={linkStyle}>
+            <Link to="/userOrders" style={linkStyle}>
               📦 Orders
             </Link>
           </li>
           <li>
             <Link to="/wishlistPage" style={linkStyle}>
-              ❤️ Wishlist
+              <i className="fa-regular fa-heart"></i> Wishlist
             </Link>
+          </li>
+
+          <li>
+            <Link to="/cartPage" style={linkStyle}>
+              <i className="fa-solid fa-cart-arrow-down"></i> Cart
+            </Link>
+          </li>
+
+          <li>
+            <button onClick={handleLogout} style={linkStyle}>
+              <i className="fas fa-sign-out"></i> Logout
+            </button>
           </li>
         </ul>
       </div>

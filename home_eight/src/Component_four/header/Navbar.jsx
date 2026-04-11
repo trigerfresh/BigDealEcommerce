@@ -1364,7 +1364,7 @@ const Navbar = () => {
                         </div>
                         <form className="theme-form">
                           <div className="form-group">
-                            <label for="email">Email</label>
+                            <label htmlFor="email">Email</label>
                             <input
                               type="text"
                               className="form-control"
@@ -1374,7 +1374,7 @@ const Navbar = () => {
                             />
                           </div>
                           <div className="form-group">
-                            <label for="review">Password</label>
+                            <label htmlFor="review">Password</label>
                             <input
                               type="password"
                               className="form-control"

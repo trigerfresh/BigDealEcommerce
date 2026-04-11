@@ -56,7 +56,7 @@ const Category = () => {
               {categories.map((cat, index) => (
                 <div key={index}>
                   <div className="category-contain">
-                    <a href="category-page(left-sidebar).html">
+                    <a href="#">
                       <div className="img-wrapper">
                         <img
                           src={

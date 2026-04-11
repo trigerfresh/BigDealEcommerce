@@ -74,7 +74,7 @@ const Icons = () => {
         {/* Open setting start */}
         <li className="mobile-setting" onClick={() => openSetting()}>
           <svg
-            enable-background="new 0 0 512 512"
+            enableBackground="new 0 0 512 512"
             viewBox="0 0 512 512"
             xmlns="http://www.w3.org/2000/svg"
           >
@@ -101,19 +101,19 @@ const Icons = () => {
             <div className="setting-block">
               <div className="form-group">
                 <select>
-                  <option value="">language</option>
-                  <option value="">english</option>
-                  <option value="">french</option>
-                  <option value="">hindi</option>
+                  <option defaultValue="">language</option>
+                  <option defaultValue="">english</option>
+                  <option defaultValue="">french</option>
+                  <option defaultValue="">hindi</option>
                 </select>
               </div>
               <div className="form-group">
                 <select>
-                  <option value="">currency</option>
-                  <option value="">uro</option>
-                  <option value="">ruppees</option>
-                  <option value="">piund</option>
-                  <option value="">doller</option>
+                  <option defaultValue="">currency</option>
+                  <option defaultValue="">uro</option>
+                  <option defaultValue="">ruppees</option>
+                  <option defaultValue="">piund</option>
+                  <option defaultValue="">doller</option>
                 </select>
               </div>
             </div>
@@ -201,7 +201,7 @@ const Icons = () => {
                             <input
                               className="qty-adj form-control"
                               type="number"
-                              value="1"
+                              defaultValue="1"
                             />
                             <button className="qty-plus"></button>
                           </div>
@@ -245,7 +245,7 @@ const Icons = () => {
                             <input
                               className="qty-adj form-control"
                               type="number"
-                              value="1"
+                              defaultValue="1"
                             />
                             <button className="qty-plus"></button>
                           </div>
@@ -289,7 +289,7 @@ const Icons = () => {
                             <input
                               className="qty-adj form-control"
                               type="number"
-                              value="1"
+                              defaultValue="1"
                             />
                             <button className="qty-plus"></button>
                           </div>

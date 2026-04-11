@@ -94,10 +94,9 @@ const Collection_Banners = () => {
                       className="collection-banner-contain "
                       style={overlayStyle(hoveredBanner === 1)}
                     >
-                      <div>
-                        <p style={{ color: slide3?.title_color }}>
-                          {renderTitle(slide1?.title)}
-                        </p>
+                      <div style={{ color: slide3?.title_color }}>
+                        {renderTitle(slide1?.title)}
+
                         <a
                           href={slide1?.url}
                           className="btn btn-rounded btn-sm"
@@ -146,10 +145,8 @@ const Collection_Banners = () => {
                       className="collection-banner-contain "
                       style={overlayStyle(hoveredBanner === 2)}
                     >
-                      <div>
-                        <p style={{ color: slide2?.title_color }}>
-                          {renderTitle(slide2?.title)}
-                        </p>
+                      <div style={{ color: slide4?.title_color }}>
+                        {renderTitle(slide2?.title)}
 
                         <a
                           href={slide2?.url}
@@ -196,10 +193,9 @@ const Collection_Banners = () => {
                       className="collection-banner-contain"
                       style={overlayStyle(hoveredBanner === 3)}
                     >
-                      <div>
-                        <p style={{ color: slide3?.title_color }}>
-                          {renderTitle(slide3?.title)}
-                        </p>
+                      <div style={{ color: slide3?.title_color }}>
+                        {renderTitle(slide3?.title)}
+
                         <a
                           href={slide3?.url}
                           className="btn btn-rounded btn-sm"
@@ -245,10 +241,9 @@ const Collection_Banners = () => {
                       className="collection-banner-contain "
                       style={overlayStyle(hoveredBanner === 4)}
                     >
-                      <div>
-                        <p style={{ color: slide4?.title_color }}>
-                          {renderTitle(slide4?.title)}
-                        </p>
+                      <div style={{ color: slide4?.title_color }}>
+                        {renderTitle(slide4?.title)}
+
                         <a
                           href={slide4?.url}
                           className="btn btn-rounded btn-sm"

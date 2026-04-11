@@ -23,6 +23,8 @@ import db from './config/database.js'
 import cartRoutes from './routes/cartRoutes.js'
 import multer from 'multer'
 import productRoutes from './routes/productsRoutes.js'
+import checkoutRoutes from './routes/checkoutRoutes.js'
+import orderRoutes from './routes/orderRoutes.js'
 
 dotenv.config()
 
@@ -95,6 +97,8 @@ app.use('/api/cart', cartRoutes)
 app.use('/api/wishlist', wishListRoutes)
 app.use('/api/product', productRoutes)
 app.use('/admin', categoryRoutes)
+app.use('/api', checkoutRoutes)
+app.use('/api', orderRoutes)
 
 app.use((req, res) => {
   res.status(404).json({

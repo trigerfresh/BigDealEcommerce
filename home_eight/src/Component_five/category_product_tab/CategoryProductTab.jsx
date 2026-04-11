@@ -7,7 +7,7 @@ import 'slick-carousel/slick/slick-theme.css'
 
 const CategoryProductTab = () => {
   const [categories, setCategories] = useState([])
-  // const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(true)
   // Slider Settings
   const settings = {
     arrows: false,
@@ -21,16 +21,6 @@ const CategoryProductTab = () => {
       { breakpoint: 768, settings: { slidesToShow: 2 } },
     ],
   }
-
-  // const categories = [
-  //   { img: '1.png', name: 'flower' },
-  //   { img: '2.png', name: 'furniture' },
-  //   { img: '3.png', name: 'bag' },
-  //   { img: '4.png', name: 'tools' },
-  //   { img: '5.png', name: 'grocery' },
-  //   { img: '6.png', name: 'camera' },
-  //   { img: '7.png', name: 'shoes' },
-  // ]
 
   // 1. Fetch Categories/Products from Backend
   useEffect(() => {

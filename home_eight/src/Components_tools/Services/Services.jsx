@@ -35,7 +35,7 @@ const Services = () => {
       desc: 'Free Shipping World Wide',
       icon: (
         <svg
-          enable-background="new 0 0 24 24"
+          enableBackground="new 0 0 24 24"
           viewBox="0 0 24 24"
           xmlns="http://www.w3.org/2000/svg"
         >
@@ -92,7 +92,7 @@ const Services = () => {
       desc: 'Back Guarantee Under 7 Days',
       icon: (
         <svg
-          enable-background="new 0 0 480 480"
+          enableBackground="new 0 0 480 480"
           viewBox="0 0 480 480"
           xmlns="http://www.w3.org/2000/svg"
         >

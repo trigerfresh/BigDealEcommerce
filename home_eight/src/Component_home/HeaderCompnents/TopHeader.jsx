@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { getUser, setUser, logout } from '../../utils/auth'
 import { useCart } from '../../context/CartContext'
+import axios from 'axios'
 
 const TopHeader = () => {
   const [wishlist, setWishlist] = useState([])
@@ -39,9 +40,13 @@ const TopHeader = () => {
   }
 
   const total = wishlist.reduce(
-    (sum, item) => sum + item.unit_price * item.quantity,
+    (sum, item) =>
+      sum + Number(item.mrp_price || 0) * Number(item.wishlist_qty || 1), // ✅ FIX
     0,
   )
+
+  const taxAmount = total * 0.18
+  const finalAmount = total + taxAmount
 
   const [form, setForm] = useState({
     email: '',
@@ -51,10 +56,19 @@ const TopHeader = () => {
   const [user, setUserState] = useState(null)
   const [loading, setLoading] = useState(false)
 
-  // ✅ Load user from localStorage
   useEffect(() => {
-    const u = getUser()
-    setUserState(u)
+    const updateUser = () => {
+      const u = JSON.parse(localStorage.getItem('user'))
+      setUserState(u)
+    }
+
+    updateUser()
+
+    window.addEventListener('authChange', updateUser)
+
+    return () => {
+      window.removeEventListener('authChange', updateUser)
+    }
   }, [])
 
   // ✅ Handle input change
@@ -70,41 +84,53 @@ const TopHeader = () => {
     try {
       const res = await fetch('http://localhost:2600/api/auth/login', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(form),
       })
 
-      // ✅ Safe JSON parse
-      let data
-      try {
-        data = await res.json()
-      } catch {
-        throw new Error('Invalid server response')
-      }
+      const data = await res.json()
 
       if (res.ok) {
-        setUser(data) // save token
-        setUserState(data.user) // update UI instantly
+        // ✅ Save token
+        localStorage.setItem('token', data.token)
+
+        // ✅ 🔥 IMPORTANT: fresh profile fetch karo
+        const profileRes = await axios.get(
+          'http://localhost:2600/api/auth/profile',
+          {
+            headers: { Authorization: `Bearer ${data.token}` },
+          },
+        )
+
+        const userData = profileRes.data.user
+
+        // ✅ Save updated user with picture
+        localStorage.setItem('user', JSON.stringify(userData))
+
+        // ✅ UI update
+        setUserState(userData)
+
+        // ✅ trigger header refresh
+        window.dispatchEvent(new Event('authChange'))
+
         await fetchCart()
-        closeAccount() // close sidebar
+        closeAccount()
       } else {
         alert(data.message || 'Login failed')
       }
     } catch (err) {
-      console.error('Login error:', err)
-      alert('Server not reachable or CORS issue')
+      console.error(err)
+      alert('Server error')
     } finally {
       setLoading(false)
     }
   }
 
-  const handleLogout = () => {
-    logout() // localStorage clear
-    setUserState(null) // user UI clear
-    setCartItems([]) // ✅ cart clear (IMPORTANT)
-  }
+  // const handleLogout = () => {
+  //   logout() // localStorage clear
+  //   setUserState(null) // user UI clear
+  //   setCartItems([]) // ✅ cart clear (IMPORTANT)
+  // }
 
   // ================= UI FUNCTIONS =================
   const handleOpenWishlist = (e) => {
@@ -127,6 +153,29 @@ const TopHeader = () => {
     if (e) e.preventDefault()
     if (window.closeAccount) window.closeAccount()
   }
+
+  useEffect(() => {
+    const fetchUser = async () => {
+      const localUser = getUser()
+      if (!localUser) return
+
+      setUserState(localUser) // initially from localStorage
+
+      // ✅ Fetch fresh profile from API to get updated picture
+      try {
+        const token = localStorage.getItem('token')
+        const res = await axios.get('http://localhost:2600/api/auth/profile', {
+          headers: { Authorization: `Bearer ${token}` },
+        })
+        setUserState(res.data.user) // update state
+        localStorage.setItem('user', JSON.stringify(res.data.user)) // update localStorage
+      } catch (err) {
+        console.error('Failed to fetch user profile', err)
+      }
+    }
+
+    fetchUser()
+  }, [])
 
   return (
     <>
@@ -166,21 +215,23 @@ const TopHeader = () => {
                   {/* ✅ LOGIN / USER */}
                   <li>
                     {user ? (
-                      <>
-                        <Link to="/profile">
-                          <span style={{ marginRight: '10px' }}>
-                            Welcome,{' '}
-                            {user.fullname.split(' ').slice(0, 1).join(' ')}
-                          </span>
-                        </Link>
-
-                        <button
-                          onClick={handleLogout}
-                          className="btn btn-sm btn-solid"
-                        >
-                          Logout
-                        </button>
-                      </>
+                      <Link to="/profile">
+                        <img
+                          src={
+                            user.picture
+                              ? `http://localhost:2600/uploads/${user.picture}`
+                              : '/assets/img/sof.png'
+                          }
+                          alt="user"
+                          style={{
+                            width: '35px',
+                            height: '20px',
+                            borderRadius: '50%',
+                            objectFit: 'cover',
+                            cursor: 'pointer',
+                          }}
+                        />
+                      </Link>
                     ) : (
                       <a href="#" onClick={openAccount}>
                         <i className="fa fa-user"></i> Login
@@ -199,7 +250,7 @@ const TopHeader = () => {
         <a href="#" className="overlay" onClick={handleCloseWishlist}></a>
         <div className="cart-inner">
           <div className="cart_top">
-            <h3>my wishlist</h3>
+            <h3 style={{ fontFamily: "'PT Sans', sans-serif" }}>my wishlist</h3>
             <div className="close-cart">
               <a href="#" onClick={handleCloseWishlist}>
                 <i className="fa fa-times" aria-hidden="true"></i>
@@ -238,10 +289,14 @@ const TopHeader = () => {
 
                       <div className="media-body">
                         <a href="#">
-                          <h4>{item.item_name || 'Product'}</h4>
+                          <h4 style={{ fontFamily: "'PT Sans', sans-serif" }}>
+                            {item.item_name}
+                          </h4>
                         </a>
 
-                        <h6>₹{item.unit_price || item.unit_price}</h6>
+                        <h6 style={{ fontFamily: "'PT Sans', sans-serif" }}>
+                          ₹{item.mrp_price}
+                        </h6>
 
                         <div className="addit-box">
                           <div className="qty-box">
@@ -249,7 +304,7 @@ const TopHeader = () => {
                               <input
                                 className="qty-adj form-control"
                                 type="number"
-                                value={item.quantity}
+                                value={item.wishlist_qty}
                                 readOnly
                               />
                             </div>
@@ -268,18 +323,21 @@ const TopHeader = () => {
               )}
             </ul>
             <ul className="cart_total">
-              <li>
-                subtotal : <span>$1050.00</span>
+              <li style={{ fontFamily: "'PT Sans', sans-serif" }}>
+                subtotal : <span>₹{finalAmount}</span>
               </li>
               <li>
                 shpping <span>free</span>
               </li>
-              <li>
-                taxes <span>$0.00</span>
+              <li style={{ fontFamily: "'PT Sans', sans-serif" }}>
+                taxes <span>₹{total * 0.18}</span>
               </li>
               <li>
-                <div className="total">
-                  total<span>${total}</span>
+                <div
+                  className="total"
+                  style={{ fontFamily: "'PT Sans', sans-serif" }}
+                >
+                  total<span>₹{finalAmount}</span>
                 </div>
               </li>
               <li>
@@ -287,6 +345,7 @@ const TopHeader = () => {
                   <Link
                     to="/wishlistPage"
                     className="btn btn-solid btn-block btn-md"
+                    style={{ fontFamily: "'PT Sans', sans-serif" }}
                   >
                     view Wishlist
                   </Link>

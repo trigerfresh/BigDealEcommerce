@@ -15,6 +15,7 @@ import Footer from './footer/Footer'
 import New_Arrival_Products from './new_arrival_products/New_Arrival_Products'
 import Special_Products from './Special_Products/Special_Products'
 import Icons from './components/Icons'
+// import '../../../home_eight/public/assets/css/color9.css'
 
 const Home_kids = () => {
   const [loading, setLoading] = useState(true)

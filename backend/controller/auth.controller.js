@@ -241,13 +241,39 @@ export const resetPasswordWithOtp = async (req, res) => {
 
 //Update Profile
 
+// ================= UPDATE PROFILE =================
 export const updateProfile = async (req, res) => {
   try {
     const userId = req.user.id
     const { fullname, phone, city, address, zipcode } = req.body
 
-    const picture = req.file ? req.file.filename : null
-    let query = `UPDATE dbo.register SET fullname=@fullname, phone=@phone, city=@city, address=@address, zipcode=@zipcode`
+    // ✅ 1. Get existing user (for old image)
+    const existingUser = await db.executeQuery(
+      `SELECT picture FROM dbo.register WHERE id=@id`,
+      [{ name: 'id', type: sql.Int, value: userId }],
+    )
+
+    if (!existingUser.length) {
+      return res.status(404).json({ message: 'User not found' })
+    }
+
+    const oldImage = existingUser[0].picture
+
+    // ✅ 2. Decide image (IMPORTANT FIX)
+    const picture = req.file ? req.file.filename : oldImage
+
+    // ✅ 3. Update query
+    const query = `
+      UPDATE dbo.register 
+      SET 
+        fullname = @fullname,
+        phone = @phone,
+        city = @city,
+        address = @address,
+        zipcode = @zipcode,
+        picture = @picture
+      WHERE id = @id
+    `
 
     const params = [
       { name: 'fullname', type: sql.NVarChar, value: fullname },
@@ -255,19 +281,24 @@ export const updateProfile = async (req, res) => {
       { name: 'city', type: sql.NVarChar, value: city || null },
       { name: 'address', type: sql.NVarChar, value: address || null },
       { name: 'zipcode', type: sql.Int, value: zipcode || null },
+      { name: 'picture', type: sql.NVarChar, value: picture },
       { name: 'id', type: sql.Int, value: userId },
     ]
 
-    query += `, picture=@picture`
-    params.push({
-      name: 'picture',
-      type: sql.NVarChar,
-      value: picture,
-    })
-
-    query += ` WHERE id=@id`
-
     await db.executeNonQuery(query, params)
+
+    // ✅ OPTIONAL: delete old image (if new uploaded)
+    /*
+    if (req.file && oldImage) {
+      const fs = require('fs')
+      const path = require('path')
+
+      const oldPath = path.join(__dirname, '../uploads', oldImage)
+      if (fs.existsSync(oldPath)) {
+        fs.unlinkSync(oldPath)
+      }
+    }
+    */
 
     res.json({
       success: true,
@@ -280,15 +311,22 @@ export const updateProfile = async (req, res) => {
   }
 }
 
-//Get Profile
+// ================= GET PROFILE =================
 export const getProfile = async (req, res) => {
   try {
     const userId = req.user.id
 
     const user = await db.executeQuery(
-      `SELECT id, fullname, email, phone, city, address, zipcode, picture FROM dbo.register WHERE id = @id`,
+      `SELECT id, fullname, email, phone, city, address, zipcode, picture 
+       FROM dbo.register 
+       WHERE id = @id`,
       [{ name: 'id', type: sql.Int, value: userId }],
     )
+
+    if (!user.length) {
+      return res.status(404).json({ message: 'User not found' })
+    }
+
     res.json({
       success: true,
       user: user[0],

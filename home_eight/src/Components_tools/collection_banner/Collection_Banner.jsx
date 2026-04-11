@@ -38,7 +38,11 @@ const Collection_Banner = () => {
         <div className="row collection2">
           {/* Banner 1 */}
           {banners.map((banner, index) => (
-            <div className="col-md-4" style={{ position: 'relative' }}>
+            <div
+              className="col-md-4"
+              style={{ position: 'relative' }}
+              key={index}
+            >
               <div
                 className="collection-banner-main p-left text-center banner-style3 banner-13 border"
                 style={{

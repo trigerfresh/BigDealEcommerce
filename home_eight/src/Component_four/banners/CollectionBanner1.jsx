@@ -8,8 +8,7 @@ const CollectionBanner1 = () => {
     fetch('http://localhost:2600/api/offer-banners')
       .then((res) => res.json())
       .then((data) => {
-        setBanners(data.data.slice(2, 5))
-        console.log('Banners data', data.slice(2, 5))
+        setBanners((data?.data || []).slice(2, 5))
       })
       .catch((err) => console.error('Error fetching banners : ', err))
   }, [])

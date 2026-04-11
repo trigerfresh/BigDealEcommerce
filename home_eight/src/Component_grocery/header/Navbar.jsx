@@ -82,15 +82,6 @@ const Navbar = () => {
       $('.collapse-category').removeClass('show')
     }
 
-    // --- Search Bar Logic ---
-    $('.searchbar-input').hide()
-    $('.mobile-search').on('click', function () {
-      $('.searchbar-input').fadeIn().addClass('open')
-    })
-    $('.close-searchbar').on('click', function () {
-      $('.searchbar-input').fadeOut().removeClass('open')
-    })
-
     // --- Hamburger Sidebar Logic (Main Navigation) ---
     $('.toggle-nav').on('click', function () {
       $('.sm-horizontal').css('right', '0px')
@@ -118,8 +109,6 @@ const Navbar = () => {
     })
 
     return () => {
-      $('.mobile-search').off('click')
-      $('.close-searchbar').off('click')
       $('.toggle-nav').off('click')
       $('.mobile-back').off('click')
       $('.mobilecat-toggle').off('click')
@@ -981,7 +970,7 @@ const Navbar = () => {
                     onClick={() => openSetting()}
                   >
                     <svg
-                      enable-background="new 0 0 512 512"
+                      enableBackground="new 0 0 512 512"
                       viewBox="0 0 512 512"
                       xmlns="http://www.w3.org/2000/svg"
                     >
@@ -1008,19 +997,19 @@ const Navbar = () => {
                       <div className="setting-block">
                         <div className="form-group">
                           <select>
-                            <option value="">language</option>
-                            <option value="">english</option>
-                            <option value="">french</option>
-                            <option value="">hindi</option>
+                            <option defaultValue="">language</option>
+                            <option defaultValue="">english</option>
+                            <option defaultValue="">french</option>
+                            <option defaultValue="">hindi</option>
                           </select>
                         </div>
                         <div className="form-group">
                           <select>
-                            <option value="">currency</option>
-                            <option value="">uro</option>
-                            <option value="">ruppees</option>
-                            <option value="">piund</option>
-                            <option value="">doller</option>
+                            <option defaultValue="">currency</option>
+                            <option defaultValue="">uro</option>
+                            <option defaultValue="">ruppees</option>
+                            <option defaultValue="">piund</option>
+                            <option defaultValue="">doller</option>
                           </select>
                         </div>
                       </div>
@@ -1108,7 +1097,7 @@ const Navbar = () => {
                                       <input
                                         className="qty-adj form-control"
                                         type="number"
-                                        value="1"
+                                        defaultValue="1"
                                       />
                                       <button className="qty-plus"></button>
                                     </div>
@@ -1152,7 +1141,7 @@ const Navbar = () => {
                                       <input
                                         className="qty-adj form-control"
                                         type="number"
-                                        value="1"
+                                        defaultValue="1"
                                       />
                                       <button className="qty-plus"></button>
                                     </div>
@@ -1196,7 +1185,7 @@ const Navbar = () => {
                                       <input
                                         className="qty-adj form-control"
                                         type="number"
-                                        value="1"
+                                        defaultValue="1"
                                       />
                                       <button className="qty-plus"></button>
                                     </div>
@@ -1313,14 +1302,14 @@ const Navbar = () => {
               </div>
               <div className="store-locator">
                 <select>
-                  <option value="">store locations</option>
-                  <option value="store1">new delhi</option>
-                  <option value="store2">mumbai</option>
-                  <option value="store3">ludhiyana</option>
-                  <option value="store4">kolkata</option>
-                  <option value="store5">pune</option>
-                  <option value="store6">hariyana</option>
-                  <option value="store7">pondicheri</option>
+                  <option defaultValue="">store locations</option>
+                  <option defaultValue="store1">new delhi</option>
+                  <option defaultValue="store2">mumbai</option>
+                  <option defaultValue="store3">ludhiyana</option>
+                  <option defaultValue="store4">kolkata</option>
+                  <option defaultValue="store5">pune</option>
+                  <option defaultValue="store6">hariyana</option>
+                  <option defaultValue="store7">pondicheri</option>
                 </select>
               </div>
             </div>

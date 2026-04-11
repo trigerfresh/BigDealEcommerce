@@ -29,14 +29,14 @@ const Media_Banner = () => {
         settings: {
           vertical: true, // ✅ IMPORTANT
           verticalSwiping: true,
-          slidesToShow: 3,
+          slidesToShow: 2,
         },
       },
       {
         breakpoint: 480,
         settings: {
-          vertical: true,
-          verticalSwiping: true,
+          vertical: false,
+          verticalSwiping: false,
           slidesToShow: 1,
         },
       },
@@ -57,19 +57,19 @@ const Media_Banner = () => {
       {
         breakpoint: 1024, // tablet
         settings: {
-          slidesToShow: 1,
+          slidesToShow: 3,
         },
       },
       {
         breakpoint: 768, // mobile
         settings: {
-          slidesToShow: 1,
+          slidesToShow: 3,
         },
       },
       {
         breakpoint: 480, // small mobile
         settings: {
-          slidesToShow: 1,
+          slidesToShow: 3,
         },
       },
     ],
@@ -138,19 +138,14 @@ const Media_Banner = () => {
   useEffect(() => {
     const fetchProducts = async () => {
       try {
-        const res = await fetch('http://localhost:4000/api/products/special')
+        const res = await fetch('http://localhost:2600/api/special')
         const data = await res.json()
 
-        // --- SHUFFLE LOGIC START ---
-        // Hum data ko copy karke shuffle karenge taaki original data mutate na ho
-        const shuffled = [...data].sort(() => 0.5 - Math.random())
+        const shuffled = [...data.data].sort(() => 0.5 - Math.random())
 
-        // Shuffle ke baad sirf pehle 4 products lenge
         const limitedProducts = shuffled.slice(0, 4)
-        // --- SHUFFLE LOGIC END ---
 
         setProducts(limitedProducts)
-        console.log(limitedProducts)
         if (limitedProducts.length > 0) setSelectedProduct(limitedProducts[0])
       } catch (err) {
         console.error('Error fetching special products:', err)
@@ -177,7 +172,7 @@ const Media_Banner = () => {
     fetch('http://localhost:2600/api/offer-banners')
       .then((res) => res.json())
       .then((data) => {
-        setBanner(data.data.slice(4, 6))
+        setBanner((data?.data || []).slice(4, 6))
       })
       .catch((err) => console.error('Error fetching banners: ', err))
   }, [])
@@ -197,7 +192,13 @@ const Media_Banner = () => {
               <Slider {...settings}>
                 {groupedProducts.map((group, index) => (
                   <div key={index}>
-                    <div style={{ width: '', display: 'inline-block' }}>
+                    <div
+                      style={{
+                        width: '',
+                        display: 'inline-block',
+                        minHeight: '300px',
+                      }}
+                    >
                       <div className="media-banner">
                         <div className="media-banner-box">
                           <div className="media-heading">
@@ -206,11 +207,11 @@ const Media_Banner = () => {
                         </div>
 
                         {/* Grouped products map (2 items per slide) */}
-                        {group.map((product) => (
+                        {group.map((product, index) => (
                           <div
                             className="media-banner-box"
-                            key={product.id}
-                            style={{ height: '115px', width: '500px' }}
+                            key={product.id || product._id || index}
+                            style={{ height: '140px', width: '500px' }}
                           >
                             <div className="media">
                               <a href="#" tabIndex="0">
@@ -220,7 +221,7 @@ const Media_Banner = () => {
                                     '../assets/images/layout-1/media-banner/3.jpg'
                                   }
                                   className="img-fluid"
-                                  alt={product.title
+                                  alt={(product.title || '')
                                     .split(' ')
                                     .slice(0, 2)
                                     .join(' ')}
@@ -259,7 +260,7 @@ const Media_Banner = () => {
                                       </ul>
                                       <a href="#" tabIndex="0">
                                         <p>
-                                          {product.title
+                                          {(product.title || '')
                                             .split(' ')
                                             .slice(0, 2)
                                             .join(' ')}
@@ -272,7 +273,7 @@ const Media_Banner = () => {
                                       <button
                                         className="tooltip-top"
                                         data-tippy-content="Add to cart"
-                                        onclick="openCart()"
+                                        // onclick="openCart()"
                                         tabIndex="-1"
                                       >
                                         {' '}
@@ -392,15 +393,12 @@ const Media_Banner = () => {
 
           {banner1 && (
             <div
-              className="col-lg-2 col-sm-6  col-12 border"
-              style={{
-                position: 'relative',
-                overflow: 'hidden',
-              }} // Position relative zaroori hai
+              className="col-lg-2 col-md-2  col-12 border"
+              style={{ position: 'relative', overflow: 'hidden' }}
               onMouseEnter={() => setHoveredBanner(1)} // Jab mouse aaye
               onMouseLeave={() => setHoveredBanner(null)}
             >
-              <a href="product-page(left-sidebar).html">
+              <a href="#">
                 <div
                   className="Jewellery-banner bg-size"
                   style={{
@@ -437,7 +435,7 @@ const Media_Banner = () => {
             </div>
           )}
 
-          <div className="col-lg-7  col-sm-12 col-12">
+          <div className="col-lg-7  col-sm-12 col-12 border">
             <Slider {...mainSliderSettings}>
               {/* SLIDE START */}
               <div>

@@ -33,7 +33,7 @@ const Categoryu_Products = () => {
     dots: false,
     infinite: false,
     speed: 500,
-    slidesToShow: Math.min(categories.length, 6),
+    slidesToShow: Math.min(Math.max(categories.length, 1), 6),
     slidesToScroll: 1,
     arrows: categories.length > 6,
     responsive: [

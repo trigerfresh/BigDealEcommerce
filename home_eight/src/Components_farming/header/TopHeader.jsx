@@ -95,7 +95,7 @@ const TopHeader = () => {
                           <input
                             className="qty-adj form-control"
                             type="number"
-                            value="1"
+                            defaultValue="1"
                           />
                           <button className="qty-plus"></button>
                         </div>
@@ -139,7 +139,7 @@ const TopHeader = () => {
                           <input
                             className="qty-adj form-control"
                             type="number"
-                            value="1"
+                            defaultValue="1"
                           />
                           <button className="qty-plus"></button>
                         </div>
@@ -183,7 +183,7 @@ const TopHeader = () => {
                           <input
                             className="qty-adj form-control"
                             type="number"
-                            value="1"
+                            defaultValue="1"
                           />
                           <button className="qty-plus"></button>
                         </div>

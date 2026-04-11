@@ -1268,7 +1268,7 @@ const MainHeader = () => {
                           </div>
                           <form className="theme-form">
                             <div className="form-group">
-                              <label for="email">Email</label>
+                              <label htmlFor="email">Email</label>
                               <input
                                 type="text"
                                 className="form-control"
@@ -1278,7 +1278,7 @@ const MainHeader = () => {
                               />
                             </div>
                             <div className="form-group">
-                              <label for="review">Password</label>
+                              <label htmlFor="review">Password</label>
                               <input
                                 type="password"
                                 className="form-control"
@@ -1388,7 +1388,7 @@ const MainHeader = () => {
                                           <input
                                             className="qty-adj form-control"
                                             type="number"
-                                            value="1"
+                                            defaultValue="1"
                                           />
                                           <button className="qty-plus"></button>
                                         </div>
@@ -1432,7 +1432,7 @@ const MainHeader = () => {
                                           <input
                                             className="qty-adj form-control"
                                             type="number"
-                                            value="1"
+                                            defaultValue="1"
                                           />
                                           <button className="qty-plus"></button>
                                         </div>
@@ -1476,7 +1476,7 @@ const MainHeader = () => {
                                           <input
                                             className="qty-adj form-control"
                                             type="number"
-                                            value="1"
+                                            defaultValue="1"
                                           />
                                           <button className="qty-plus"></button>
                                         </div>
@@ -1595,7 +1595,7 @@ const MainHeader = () => {
                               <input
                                 className="qty-adj form-control"
                                 type="number"
-                                value="1"
+                                defaultValue="1"
                               />
                               <button className="qty-plus"></button>
                             </div>
@@ -1639,7 +1639,7 @@ const MainHeader = () => {
                               <input
                                 className="qty-adj form-control"
                                 type="number"
-                                value="1"
+                                defaultValue="1"
                               />
                               <button className="qty-plus"></button>
                             </div>
@@ -1683,7 +1683,7 @@ const MainHeader = () => {
                               <input
                                 className="qty-adj form-control"
                                 type="number"
-                                value="1"
+                                defaultValue="1"
                               />
                               <button className="qty-plus"></button>
                             </div>

@@ -27,7 +27,14 @@ const TopHeader = () => {
   }, [])
   return (
     <>
-      <div className="top-header">
+      <div
+        className="top-header"
+        style={{
+          backgroundColor: '#ff6000',
+          position: 'relative',
+          zIndex: 1,
+        }}
+      >
         <div className="custom-container">
           <div className="row">
             <div className="col-xl-5 col-md-7 col-sm-6">

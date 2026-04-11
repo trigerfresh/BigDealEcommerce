@@ -40,14 +40,14 @@ const MainHeader = () => {
                     </div>
                     <span
                       className="twitter-typeahead"
-                      style={{ position: 'relative', display: 'inline-block;' }}
+                      style={{ position: 'relative', display: 'inline-block' }}
                     >
                       <input
                         type="search"
                         className="form-control typeahead tt-hint"
-                        readonly=""
-                        autocomplete="off"
-                        spellcheck="false"
+                        readOnly=""
+                        autoComplete="off"
+                        spellCheck="false"
                         tabIndex="-1"
                         dir="ltr"
                         style={{
@@ -66,8 +66,8 @@ const MainHeader = () => {
                         type="search"
                         className="form-control typeahead tt-input"
                         placeholder="Search a Product"
-                        autocomplete="off"
-                        spellcheck="false"
+                        autoComplete="off"
+                        spellCheck="false"
                         dir="auto"
                         style={{
                           position: 'relative',
@@ -115,7 +115,7 @@ const MainHeader = () => {
                   <ul className="theme-color">
                     <li className="mobile-search icon-md-block">
                       <svg
-                        enable-background="new 0 0 512.002 512.002"
+                        enableBackground="new 0 0 512.002 512.002"
                         viewBox="0 0 512.002 512.002"
                         xmlns="http://www.w3.org/2000/svg"
                       >
@@ -218,19 +218,19 @@ const MainHeader = () => {
                         <div className="setting-block">
                           <div className="form-group">
                             <select>
-                              <option value="">language</option>
-                              <option value="">english</option>
-                              <option value="">french</option>
-                              <option value="">hindi</option>
+                              <option defaultValue="">language</option>
+                              <option defaultValue="">english</option>
+                              <option defaultValue="">french</option>
+                              <option defaultValue="">hindi</option>
                             </select>
                           </div>
                           <div className="form-group">
                             <select>
-                              <option value="">currency</option>
-                              <option value="">uro</option>
-                              <option value="">ruppees</option>
-                              <option value="">piund</option>
-                              <option value="">doller</option>
+                              <option defaultValue="">currency</option>
+                              <option defaultValue="">uro</option>
+                              <option defaultValue="">ruppees</option>
+                              <option defaultValue="">piund</option>
+                              <option defaultValue="">doller</option>
                             </select>
                           </div>
                         </div>
@@ -528,7 +528,7 @@ const MainHeader = () => {
                                 <input
                                   className="qty-adj form-control"
                                   type="number"
-                                  value="1"
+                                  defaultValue="1"
                                 />
                                 <button className="qty-plus"></button>
                               </div>
@@ -572,7 +572,7 @@ const MainHeader = () => {
                                 <input
                                   className="qty-adj form-control"
                                   type="number"
-                                  value="1"
+                                  defaultValue="1"
                                 />
                                 <button className="qty-plus"></button>
                               </div>
@@ -616,7 +616,7 @@ const MainHeader = () => {
                                 <input
                                   className="qty-adj form-control"
                                   type="number"
-                                  value="1"
+                                  defaultValue="1"
                                 />
                                 <button className="qty-plus"></button>
                               </div>

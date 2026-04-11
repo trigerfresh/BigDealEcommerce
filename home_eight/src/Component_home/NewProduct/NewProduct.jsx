@@ -14,21 +14,21 @@ const NewProduct = () => {
 
   const navigate = useNavigate()
 
-  useEffect(() => {
-    const fetchProducts = async () => {
-      try {
-        const res = await axios.get('http://localhost:2600/api/newProduct')
-
-        if (res.data.success) {
-          setProductData(res.data.data)
-        }
-      } catch (err) {
-        console.error('Error fetching products:', err)
-      } finally {
-        setLoading(false)
+  // 🔥 FETCH PRODUCTS (IMPORTANT: reusable for refresh)
+  const fetchProducts = async () => {
+    try {
+      const res = await axios.get('http://localhost:2600/api/newProduct')
+      if (res.data.success) {
+        setProductData(res.data.data)
       }
+    } catch (err) {
+      console.error('Error fetching products:', err)
+    } finally {
+      setLoading(false)
     }
+  }
 
+  useEffect(() => {
     fetchProducts()
   }, [])
 
@@ -41,6 +41,13 @@ const NewProduct = () => {
         return
       }
 
+      const stock = Number(product.quantity || 0)
+
+      if (stock <= 0) {
+        alert('Out of stock')
+        return
+      }
+
       const res = await fetch('http://localhost:2600/api/cart/add', {
         method: 'POST',
         headers: {
@@ -48,9 +55,9 @@ const NewProduct = () => {
           Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({
-          productid: product.id,
+          productid: product.productid,
           quantity: 1,
-          unit_price: product.price,
+          unit_price: product.mrp_price,
         }),
       })
 
@@ -59,12 +66,28 @@ const NewProduct = () => {
       if (res.ok) {
         alert('Added to cart ✅')
         fetchCart()
+
+        // ✅ update UI instantly
+        setProductData((prev) =>
+          prev.map((p) =>
+            p.productid === product.productid
+              ? {
+                  ...p,
+                  quantity: Math.max(Number(p.quantity || 0) - 1, 0),
+                }
+              : p,
+          ),
+        )
       } else {
         alert(data.message)
       }
     } catch (err) {
       console.error(err)
     }
+  }
+
+  const refreshProducts = async () => {
+    await fetchProducts()
   }
 
   //wishlist code
@@ -81,7 +104,7 @@ const NewProduct = () => {
             ...(token && { Authorization: `Bearer ${token}` }), // optional login
           },
           body: JSON.stringify({
-            productid: product.id,
+            productid: product.productid,
             product_desc_id: product.product_desc_id || product.id,
             quantity: 1,
             unit_price: product.price,
@@ -131,7 +154,7 @@ const NewProduct = () => {
   return (
     <>
       <div className="title8 section-big-pt-space">
-        <h4>new product</h4>
+        <h4 style={{ fontFamily: "'PT Sans', sans-serif" }}>new product</h4>
       </div>
 
       <section className="section-big-mb-space ratio_square product">
@@ -143,7 +166,7 @@ const NewProduct = () => {
                 className="product-slide-5 product-m no-arrow"
               >
                 {productData.map((product) => (
-                  <div key={product.id}>
+                  <div key={product.productid}>
                     <div style={{ padding: '0px 0px' }}>
                       {' '}
                       {/* Adds spacing between slides */}
@@ -182,8 +205,21 @@ const NewProduct = () => {
                           <div className="product-icon icon-inline">
                             <button
                               className="tooltip-top add-cartnoty"
-                              // data-tippy-content="Add to cart"
                               onClick={() => handleAddToCart(product)}
+                              disabled={Number(product.quantity || 0) <= 0}
+                              title={
+                                Number(product.quantity || 0) <= 0
+                                  ? 'Out of Stock'
+                                  : 'Add to cart'
+                              }
+                              style={{
+                                opacity:
+                                  Number(product.quantity || 0) <= 0 ? 0.3 : 1,
+                                cursor:
+                                  Number(product.quantity || 0) <= 0
+                                    ? 'not-allowed'
+                                    : 'pointer',
+                              }}
                             >
                               <svg
                                 xmlns="http://www.w3.org/2000/svg"
@@ -202,10 +238,11 @@ const NewProduct = () => {
                                 <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
                               </svg>
                             </button>
+
                             <a
                               href="#"
                               className="add-to-wish tooltip-top"
-                              data-tippy-content="Add to Wishlist"
+                              data-tippy-content="Compare"
                             >
                               <svg
                                 xmlns="http://www.w3.org/2000/svg"
@@ -217,16 +254,20 @@ const NewProduct = () => {
                                 strokeWidth="2"
                                 strokeLinecap="round"
                                 strokeLinejoin="round"
-                                className="feather feather-heart"
+                                className="feather feather-repeat"
                               >
-                                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                                <polyline points="17 1 21 5 17 9"></polyline>
+                                <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+                                <polyline points="7 23 3 19 7 15"></polyline>
+                                <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
                               </svg>
                             </a>
 
                             <a
-                              href="#"
                               className="tooltip-top"
-                              onClick={() => navigate(`/product/${product.id}`)}
+                              onClick={() =>
+                                navigate(`/newProduct/${product.productid}`)
+                              }
                             >
                               <svg
                                 xmlns="http://www.w3.org/2000/svg"
@@ -267,9 +308,58 @@ const NewProduct = () => {
                             </a>
                           </div>
                           <div className="new-label1">
-                            <div>new</div>
+                            <div
+                              style={{
+                                fontFamily: "'PT Sans', sans-serif",
+                                position: 'absolute',
+                                top: '0px',
+                                left: '0px',
+                                width: '50px',
+                                height: '50px',
+                                borderRadius: '50%',
+                                backgroundColor: '#4150b5',
+                                color: '#ffffff',
+                                // Flexbox properties
+                                display: 'flex',
+                                justifyContent: 'center',
+                                alignItems: 'center',
+                                // Vendor prefixes (Optional in modern React, but included for accuracy)
+                                WebkitBoxPack: 'center',
+                                msFlexPack: 'center',
+                                WebkitBoxAlign: 'center',
+                                msFlexAlign: 'center',
+                                // Transitions
+                                WebkitTransition: 'all 0.5s ease',
+                                transition: 'all 0.5s ease',
+                                // Typography
+                                textTransform: 'uppercase',
+                                fontWeight: 700,
+                                fontSize:
+                                  'calc(10px + (14 - 10) * ((100vw - 320px) / (1920 - 320)))',
+                              }}
+                            >
+                              new
+                            </div>
                           </div>
-                          <div className="on-sale1">on sale</div>
+                          <div
+                            className="on-sale1"
+                            style={{
+                              fontFamily: "'PT Sans', sans-serif",
+                              color: '#e62a16',
+                              textTransform: 'uppercase',
+                              position: 'absolute',
+                              top: '40px',
+                              right: '-10px',
+                              padding: '0 6px',
+                              fontSize:
+                                'calc(11px + (15 - 11) * ((100vw - 320px) / (1920 - 320)))',
+                              fontWeight: 700,
+                              WebkitTransform: 'rotate(-90deg)', // -webkit- prefix ke liye Capital 'W' use hota hai
+                              transform: 'rotate(-90deg)',
+                            }}
+                          >
+                            on sale
+                          </div>
                         </div>
 
                         {/* Fixed height for details ensures boxes align even if text lengths differ */}
@@ -280,16 +370,27 @@ const NewProduct = () => {
                           <a href="#">
                             <h3
                               style={{
-                                fontSize: '16px',
+                                fontWeight: 700,
+                                fontSize:
+                                  'calc(14px + (16 - 14) * ((100vw - 320px) / (1920 - 320)))',
                                 textTransform: 'capitalize',
+                                marginTop: '5px',
+                                marginBottom: '5px',
+                                color: '#444444',
+                                maxWidth: '100%',
+                                whiteSpace: 'nowrap',
+                                overflow: 'hidden',
+                                textOverflow: 'ellipsis',
+                                fontFamily: "'PT Sans', sans-serif",
                               }}
                             >
-                              {product.title}
+                              {product.item_name}
                             </h3>
                           </a>
                           <h5>
                             {product.productDescription}
-                            <span>${product.price}</span>${product.price}
+                            <span>₹{product.sale_price}</span> &nbsp; ₹
+                            {product.mrp_price}
                           </h5>
                         </div>
                       </div>

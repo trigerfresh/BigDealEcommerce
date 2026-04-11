@@ -4,10 +4,10 @@ const Banner = () => {
   const [slide1, setSlide1] = useState(null)
 
   useEffect(() => {
-    fetch('http://localhost:4000/api/offer-banners')
+    fetch('http://localhost:2600/api/offer-banners')
       .then((res) => res.json())
       .then((data) => {
-        setSlide1(data[5])
+        setSlide1(data.data[5])
       })
       .catch((err) => console.error(err))
   }, [])

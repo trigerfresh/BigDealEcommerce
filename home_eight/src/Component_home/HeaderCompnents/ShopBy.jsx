@@ -1,12 +1,30 @@
 import { useEffect, useState } from 'react'
 import ShopByCategory from './ShopByComponents/ShopByCategory'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import defaultImg from './cat_1.jpg'
 import axios from 'axios'
+import { useCart } from '../../context/CartContext'
+import { getUser, setUser, logout } from '../../utils/auth'
 
 const ShopBy = () => {
   const [categories, setCategories] = useState([])
   const [categoryOpen, setCategoryOpen] = useState(false)
+  const location = useLocation()
+
+  const { cartItems, setCartItems, fetchCart } = useCart()
+
+  const [user, setUserState] = useState(null)
+
+  useEffect(() => {
+    const u = getUser()
+    setUserState(u)
+  }, [])
+
+  const handleLogout = () => {
+    logout() // localStorage clear
+    setUser(null) // user UI clear
+    setCartItems([]) // ✅ cart clear (IMPORTANT)
+  }
 
   useEffect(() => {
     const $ = window.$
@@ -16,12 +34,11 @@ const ShopBy = () => {
     // If the menu is meant to be a popup/sidebar on mobile, remove 'show' via JS if needed
 
     // --- Search Bar Logic ---
-    $('.searchbar-input').hide()
     $('.mobile-search').on('click', function () {
-      $('.searchbar-input').fadeIn().addClass('open')
+      $('.searchbar-input').addClass('open')
     })
     $('.close-searchbar').on('click', function () {
-      $('.searchbar-input').fadeOut().removeClass('open')
+      $('.searchbar-input').removeClass('open')
     })
 
     return () => {
@@ -42,6 +59,10 @@ const ShopBy = () => {
     fetchCategories()
   }, [])
 
+  useEffect(() => {
+    setCategoryOpen(false)
+  }, [location.pathname])
+
   const openCart = (e) => {
     e.preventDefault()
     if (typeof window.openCart === 'function') {
@@ -60,13 +81,20 @@ const ShopBy = () => {
                   <a
                     className="category-toggle"
                     onClick={() => setCategoryOpen(!categoryOpen)}
-                    style={{ cursor: 'pointer' }}
+                    style={{
+                      fontFamily: "'PT Sans', sans-serif",
+                      cursor: 'pointer',
+                    }}
                   >
                     <i className="fa fa-bars"></i> Shop by category
                   </a>
 
                   <ul
                     className={`collapse-category ${categoryOpen ? 'open' : ''}`}
+                    style={{
+                      display: categoryOpen ? 'block' : 'none', // React state force karegi hidden rehne ke liye
+                      listStyle: 'none',
+                    }}
                   >
                     <li
                       className="back-btn"
@@ -81,8 +109,8 @@ const ShopBy = () => {
                         key={cat.id}
                         style={{ listStyle: 'none', marginBottom: '5px' }}
                       >
-                        <a
-                          href="#"
+                        <Link
+                          to={`/category/${encodeURIComponent(cat.primary_categories_name)}`}
                           style={{
                             display: 'flex',
                             alignItems: 'center',
@@ -98,10 +126,14 @@ const ShopBy = () => {
                             }
                             alt={cat.primary_categories_name}
                             style={{
-                              width: '40px',
-                              height: '30px',
+                              width: '60px',
+                              height: '40px',
                               objectFit: 'cover',
                               flexShrink: 0,
+                              border: '2px solid #f0f0f0',
+                              padding: '3px',
+                              borderRadius: '50%',
+                              marginRight: '10px',
                             }}
                             onError={(e) => {
                               e.currentTarget.src = defaultImg
@@ -109,15 +141,22 @@ const ShopBy = () => {
                           />
                           <span
                             style={{
-                              fontSize: '10px',
+                              // fontSize: '10px',
                               whiteSpace: 'nowrap',
                               overflow: 'hidden',
                               textOverflow: 'ellipsis',
+                              color: '#444444',
+                              fontSize: '16px',
+                              paddingBottom: '10px',
+                              paddingTop: '10px',
+                              display: 'block',
+                              width: '100%',
+                              lineHeight: 1,
                             }}
                           >
                             {cat.primary_categories_name}
                           </span>
-                        </a>
+                        </Link>
                       </li>
                     ))}
                   </ul>
@@ -143,7 +182,7 @@ const ShopBy = () => {
                   </div>
                 </div>
               </div>
-              <ShopByCategory />
+              <ShopByCategory style={{ fontFamily: "'PT Sans', sans-serif" }} />
               <div className="icon-block">
                 <ul className="theme-color">
                   <li className="mobile-search icon-md-block">
@@ -172,29 +211,31 @@ const ShopBy = () => {
                       </g>
                     </svg>
                   </li>
-                  <li className="mobile-user icon-desk-none  ms-1">
-                    <Link
-                      onClick={(e) => {
-                        e.preventDefault()
-                        if (typeof window.openAccount === 'function') {
-                          window.openAccount()
-                        }
-                      }}
-                    >
-                      <svg
-                        version="1.1"
-                        xmlns="http://www.w3.org/2000/svg"
-                        xmlnsXlink="http://www.w3.org/1999/xlink"
-                        x="0px"
-                        y="0px"
-                        viewBox="0 0 480 480"
-                        style={{ enableBackground: 'new 0 0 480 480' }}
-                        xmlSpace="preserve"
+
+                  {!user && (
+                    <li className="mobile-user icon-desk-none  ms-1">
+                      <Link
+                        onClick={(e) => {
+                          e.preventDefault()
+                          if (typeof window.openAccount === 'function') {
+                            window.openAccount()
+                          }
+                        }}
                       >
-                        <g>
+                        <svg
+                          version="1.1"
+                          xmlns="http://www.w3.org/2000/svg"
+                          xmlnsXlink="http://www.w3.org/1999/xlink"
+                          x="0px"
+                          y="0px"
+                          viewBox="0 0 480 480"
+                          style={{ enableBackground: 'new 0 0 480 480' }}
+                          xmlSpace="preserve"
+                        >
                           <g>
-                            <path
-                              d="M386.816,323.456l-69.984-14.016c-7.424-1.472-12.832-8.064-12.832-15.68v-16.064c4.608-6.4,8.928-14.944,13.408-23.872
+                            <g>
+                              <path
+                                d="M386.816,323.456l-69.984-14.016c-7.424-1.472-12.832-8.064-12.832-15.68v-16.064c4.608-6.4,8.928-14.944,13.408-23.872
                                 c3.424-6.752,8.576-16.928,10.88-19.328c13.568-13.28,28.032-29.76,32.448-51.232c4-19.456,0-29.568-4.64-37.568
                                 c0-15.648,0-44.288-5.44-64.928c-0.544-24.928-5.12-39.008-16.608-51.552c-8.128-8.768-20.096-10.816-29.696-12.448
                                 c-3.808-0.64-9.024-1.536-10.848-2.528C276.896,5.056,260.032,0.512,239.392,0c-42.24,1.6-94.08,28.384-111.424,76.544
@@ -211,12 +252,13 @@ const ShopBy = () => {
                                 c-2.656,12.992-12.864,24.416-23.456,34.784c-5.952,5.824-11.104,16-17.056,27.808c-3.456,6.912-9.312,18.496-12.032,21.152
                                 c-3.072,3.008-4.8,7.136-4.8,11.424v21.76c0,22.816,16.224,42.624,38.592,47.072l69.984,14.016
                                 c29.792,5.92,51.424,32.32,51.424,62.72V448z"
-                            />
+                              />
+                            </g>
                           </g>
-                        </g>
-                      </svg>
-                    </Link>
-                  </li>
+                        </svg>
+                      </Link>
+                    </li>
+                  )}
 
                   <li className="mobile-setting ms-1">
                     <Link
@@ -381,7 +423,10 @@ const ShopBy = () => {
                           </g>
                         </g>
                       </svg>
-                      <div className="item-count-contain inverce"> 3 </div>
+                      <div className="item-count-contain inverce">
+                        {' '}
+                        {(cartItems || []).length}
+                      </div>
                     </Link>
                   </li>
                 </ul>

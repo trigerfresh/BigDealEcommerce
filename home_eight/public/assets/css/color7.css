@@ -5068,7 +5068,7 @@ button {
    16. Header CSS start
 ==============================*/
 .top-header {
-  background-color: #c76d62;
+  background-color: #c76d62 !important;
   padding: 10px 0;
   z-index: 99;
 }

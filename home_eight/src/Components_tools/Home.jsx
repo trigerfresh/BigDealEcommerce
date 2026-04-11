@@ -15,6 +15,7 @@ import Footer from './footer/Footer.jsx'
 import Special_Products from './special_products/Special_Products.jsx'
 import Categoryu_Products from './Categoryu_Products.jsx'
 import Icons from './components/Icons.jsx'
+import '../../../home_eight/public/assets/css/color10.css'
 
 const Home_tools = () => {
   const [loading, setLoading] = useState([])
@@ -37,7 +38,7 @@ const Home_tools = () => {
 
   if (loading) {
     return (
-      <div class="loader-wrapper">
+      <div className="loader-wrapper">
         <div>
           <img src="../assets/images/tools/loader.gif" alt="loader" />
         </div>

@@ -82,8 +82,11 @@ const Products = () => {
         </div>
 
         {/* ONLY 2 PRODUCTS */}
-        {products?.slice(0, 2)?.map((product) => (
-          <div className="media-banner-box" key={product.id}>
+        {products?.slice(0, 2)?.map((product, index) => (
+          <div
+            className="media-banner-box"
+            key={product.id || product._id || index}
+          >
             <div className="media" style={{ alignItems: 'center' }}>
               {/* IMAGE */}
               <a href="#">
@@ -145,7 +148,7 @@ const Products = () => {
                       <button
                         className="tooltip-top"
                         data-tippy-content="Add to cart"
-                        onclick="openCart()"
+                        // onclick="openCart()"
                         tabIndex="-1"
                       >
                         {' '}

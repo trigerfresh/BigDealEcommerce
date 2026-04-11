@@ -86,7 +86,6 @@ const CartPage = () => {
     }
   }
 
-  // ================= MODAL UPDATE =================
   const handleUpdateFromModal = async (product, newQty) => {
     const token = localStorage.getItem('token')
     if (!token) return setIsLoggedIn(false)
@@ -123,102 +122,238 @@ const CartPage = () => {
     }
   }
 
-  // ================= TOTAL =================
-  const total = cartItems.reduce(
-    (sum, item) => sum + Number(item.final_amount || 0),
-    0,
-  )
+  const total = cartItems.reduce((sum, item) => {
+    const price = Number(item.unit_price) || 0
+    const qty = Number(item.quantity) || 0
+    return sum + price * qty
+  }, 0)
+
+  const tax = total * 0.18
+  const finalTotal = tax + total
+
+  const handleCheckout = () => {
+    localStorage.setItem('cart', JSON.stringify(cartItems))
+    navigate('/checkout')
+  }
 
   return (
-    <div style={styles.page}>
+    <div className="cart-page">
       {/* BREADCRUMB */}
-      <div style={styles.breadcrumb}>
-        <Link to="/" style={styles.link}>
-          Home
-        </Link>
+      <div className="breadcrumb">
+        <Link to="/">Home</Link>
         <span> &gt; </span>
-        <span style={{ fontWeight: 600 }}>Cart</span>
+        <span className="active">Cart</span>
       </div>
 
-      <h2 style={{ textAlign: 'center' }}>My Cart</h2>
+      <h2 className="title">My Cart</h2>
 
       {cartItems.length === 0 ? (
-        <p style={{ textAlign: 'center' }}>Cart is empty 😢</p>
+        <p className="empty">Cart is empty 😢</p>
       ) : (
-        <div style={styles.container}>
-          {/* ================= LEFT ================= */}
+        <div className="cart-container">
+          {/* LEFT */}
           <div>
             {cartItems.map((item) => (
-              <div key={item.cart_id} style={styles.card}>
+              <div key={item.cart_id} className="cart-card">
                 <img
                   src={item.image1}
                   alt=""
-                  style={styles.img}
                   onError={(e) =>
                     (e.target.src = '/assets/images/product/1.jpg')
                   }
                 />
 
-                <div style={{ flex: 1 }}>
+                <div className="cart-info">
                   <h4>{item.item_name}</h4>
                   <p>₹{item.unit_price}</p>
                   <p>
                     <b>Color:</b> {item.color || 'N/A'}
                   </p>
 
-                  {/* QTY */}
-                  <div>
+                  <div className="qty ">
                     <button onClick={() => updateQty(item, -1)}>-</button>
-                    <span style={{ margin: '0 10px' }}>{item.quantity}</span>
+                    <span className="p-2">{item.quantity}</span>
                     <button onClick={() => updateQty(item, 1)}>+</button>
                   </div>
                 </div>
 
-                {/* EDIT */}
-                <button
-                  onClick={() => {
-                    setSelectedItem(item)
-                    setShowModal(true)
-                  }}
-                  style={styles.editBtn}
-                >
-                  Edit
-                </button>
+                <div className="actions">
+                  <button
+                    onClick={() => {
+                      setSelectedItem(item)
+                      setShowModal(true)
+                    }}
+                    className="edit"
+                  >
+                    <i className="fa-regular fa-pen-to-square"></i>
+                  </button>
 
-                {/* REMOVE */}
-                <button
-                  onClick={() => removeItem(item.cart_id)}
-                  style={styles.removeBtn}
-                >
-                  Remove
-                </button>
+                  <button
+                    onClick={() => removeItem(item.cart_id)}
+                    className="remove"
+                  >
+                    <i className="fa-solid fa-trash"></i>
+                  </button>
+                </div>
               </div>
             ))}
           </div>
 
-          {/* ================= RIGHT ================= */}
-          <div style={styles.summary}>
+          {/* RIGHT */}
+          <div className="summary">
             <h3>Order Summary</h3>
             <p>Total Items: {cartItems.length}</p>
-            <h2>₹{total}</h2>
+            <h2>₹{finalTotal.toFixed(2)}</h2>
 
-            <button
-              style={styles.checkout}
-              onClick={() => navigate('/layout3/checkout')}
-            >
-              Checkout
-            </button>
+            <button onClick={handleCheckout}>Checkout</button>
           </div>
         </div>
       )}
 
-      {/* ================= MODAL ================= */}
+      {/* MODAL */}
       <EditCart
         show={showModal}
         onClose={() => setShowModal(false)}
         product={selectedItem}
         onSave={handleUpdateFromModal}
       />
+
+      {/* ✅ RESPONSIVE CSS */}
+      <style>{`
+      .cart-page{
+        padding:40px;
+        background:#f8f8f8;
+      }
+
+      .breadcrumb{
+        margin-bottom:20px;
+      }
+
+      .breadcrumb a{
+        text-decoration:none;
+        color:#007bff;
+      }
+
+      .title{
+        text-align:center;
+        margin-bottom:20px;
+      }
+
+      .cart-container{
+        max-width:1000px;
+        margin:auto;
+        display:grid;
+        grid-template-columns:3fr 1fr;
+        gap:20px;
+      }
+
+      .cart-card{
+        display:flex;
+        gap:15px;
+        background:#fff;
+        padding:15px;
+        border-radius:10px;
+        margin-bottom:15px;
+        align-items:center;
+      }
+
+      .cart-card img{
+        width:100px;
+        height:100px;
+        object-fit:cover;
+        border:1px solid #ccc;
+      }
+
+      .cart-info{
+        flex:1;
+      }
+
+      .qty button{
+        padding:4px 10px;
+      }
+
+      .actions{
+        display:flex;
+        flex-direction:column;
+        gap:8px;
+      }
+
+      .edit{
+        background:orange;
+        color:#fff;
+        border:none;
+        padding:8px;
+        cursor:pointer;
+      }
+
+      .remove{
+        background:red;
+        color:#fff;
+        border:none;
+        padding:8px;
+        cursor:pointer;
+      }
+
+      .summary{
+        background:#fff;
+        padding:20px;
+        border-radius:10px;
+        height:fit-content;
+      }
+
+      .summary button{
+        width:100%;
+        padding:12px;
+        background:#1e66d0;
+        color:#fff;
+        border:none;
+        margin-top:10px;
+        cursor:pointer;
+      }
+
+      .empty{
+        text-align:center;
+      }
+
+      /* ✅ TABLET */
+      @media (max-width: 768px){
+        .cart-container{
+          grid-template-columns:1fr;
+        }
+      }
+
+      /* ✅ MOBILE */
+      @media (max-width: 576px){
+
+        .cart-page{
+          padding:15px;
+        }
+
+        .cart-card{
+          flex-direction:column;
+          align-items:flex-start;
+        }
+
+        .cart-card img{
+          width:100%;
+          height:150px;
+        }
+
+        .actions{
+          flex-direction:row;
+          width:100%;
+          justify-content:space-between;
+        }
+
+        .edit, .remove{
+          flex:1;
+        }
+
+        .qty{
+          margin-top:8px;
+        }
+      }
+    `}</style>
     </div>
   )
 }

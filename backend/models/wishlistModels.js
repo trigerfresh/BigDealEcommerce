@@ -73,25 +73,38 @@ export const getWishlist = async (data) => {
     SELECT 
       w.id,
       w.productid,
-      w.quantity,
-      w.unit_price,
-      
+
+      w.quantity AS wishlist_qty,
+
+      -- ✅ FIXED: use qty instead of avl_qty
+      ISNULL(CAST(pdd.qty AS INT), 0) AS quantity,
+
+      ISNULL(pdd.sale_price, 0) AS sale_price,
+      ISNULL(pdd.mrp_price, 0) AS mrp_price,
+
       p.item_name,
       p.subtitle,
       p.product_description,
-      CONCAT('https://orozone.in/uatcms/', p.image1) AS image1
 
+      CONCAT('https://orozone.in/uatcms/', ISNULL(p.image1, '')) AS image1
 
     FROM Wishlist w
+
     LEFT JOIN products p 
       ON w.productid = p.productid
 
-    WHERE w.status = 'active'
-    AND (
+    LEFT JOIN product_detail_description pdd
+      ON p.productid = pdd.product_id
+
+    WHERE
+    (
       (@userid IS NOT NULL AND w.userid = @userid)
       OR
       (@userid IS NULL AND w.ip_address = @ip_address AND w.computer_name = @computer_name)
     )
+
+    AND w.productid IS NOT NULL
+    AND ISNULL(w.status, '') != 'deleted'
   `
 
   const params = [
@@ -99,6 +112,7 @@ export const getWishlist = async (data) => {
     { name: 'ip_address', type: sql.NVarChar, value: data.ip_address },
     { name: 'computer_name', type: sql.NVarChar, value: data.computer_name },
   ]
+
   return await db.executeQuery(query, params)
 }
 

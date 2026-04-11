@@ -77,6 +77,7 @@ const ShopByCategory = () => {
                     marginTop: 0,
                     minWidth: '10em',
                     maxWidth: '20em',
+                    fontFamily: "'PT Sans', sans-serif",
                   }}
                 >
                   <li>

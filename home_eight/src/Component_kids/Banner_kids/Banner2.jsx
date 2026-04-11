@@ -9,8 +9,14 @@ const Banner2 = () => {
     const fetchBanner = async () => {
       try {
         const res = await axios.get('http://localhost:2600/api/offer-banners')
-        if (res.data.data && res.data.data.length > 0) {
-          setBanner(res.data.data[5])
+        const list = Array.isArray(res.data?.data) ? res.data.data : []
+
+        if (list.length > 5) {
+          setBanner(list[5])
+        } else if (list.length > 0) {
+          setBanner(list[0])
+        } else {
+          setBanner(null)
         }
       } catch (err) {
         console.error('Error fetching banner:', err)
@@ -21,8 +27,7 @@ const Banner2 = () => {
 
   if (!banner) return <p>Loading banner...</p>
 
-  const titleWords = banner.title ? banner.title.split(' ') : []
-
+  const titleWords = (banner?.title || '').split(' ')
   // Overlay logic
   const overlayStyle = {
     position: 'absolute',

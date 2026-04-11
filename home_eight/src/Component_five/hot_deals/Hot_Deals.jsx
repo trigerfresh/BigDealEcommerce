@@ -36,8 +36,6 @@ const Hot_Deals = () => {
         const res = await fetch('http://localhost:2600/api/newProduct')
         const data = await res.json()
 
-        console.log('NEW PRODUCTS:', data)
-
         if (data.success && data.data.length > 0) {
           const shuffled = [...data.data].sort(() => 0.5 - Math.random())
           const limitedProducts = shuffled.slice(0, 8)
@@ -255,7 +253,7 @@ const Hot_Deals = () => {
                                 color: '#000',
                               }}
                             >
-                              {item.title.substring(0, 18)}...
+                              {(item.title || '').substring(0, 18)}...{' '}
                             </p>
                             <h6
                               className="mt-1"

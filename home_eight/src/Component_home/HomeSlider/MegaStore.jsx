@@ -142,7 +142,16 @@ const MegaStore = () => {
                           >
                             <div>
                               <h4
-                                style={{ color: banner.title_color || '#fff' }}
+                                style={{
+                                  color: banner.title_color || '#fff',
+                                  fontSize:
+                                    'calc(18px + (23 - 18) * ((100vw - 320px) / (1920 - 320)))',
+                                  letterSpacing: '1px',
+                                  fontWeight: 700,
+                                  fontFamily: '"Roboto", sans-serif',
+                                  textTransform: 'capitalize',
+                                  marginBottom: '11px',
+                                }}
                               >
                                 {banner.title.split(' ').slice(0, 2).join(' ')}
                               </h4>
@@ -198,7 +207,10 @@ const MegaStore = () => {
                         className="img-fluid bg-img"
                         alt="banner"
                         style={{
-                          display: 'none',
+                          width: '100%',
+                          height: '100%',
+                          objectFit: 'cover', // Ab ye perfect kaam karega
+                          display: 'block',
                         }}
                       />
                     </div>
@@ -207,10 +219,23 @@ const MegaStore = () => {
                       style={overlayStyle(hoveredBanner === 5)}
                     >
                       <div>
-                        <h3 style={{ color: titleColor }}>
-                          {getOfferData(0).title || 'image1'}
+                        <h3
+                          style={{
+                            color: titleColor,
+                            letterSpacing: '1px',
+                            fontWeight: 700,
+                            fontFamily: '"Days One", sans-serif',
+                            textTransform: 'capitalize',
+                            marginBottom: '11px',
+                          }}
+                        >
+                          {getOfferData(0).title}
                         </h3>
-                        <h4 style={{ color: titleColor }}>
+                        <h4
+                          style={{
+                            color: titleColor,
+                          }}
+                        >
                           {getOfferData(0).subTitle || 'special offer'}
                         </h4>
                         <a
@@ -247,7 +272,12 @@ const MegaStore = () => {
                         src={getOfferData(1).image}
                         className="img-fluid bg-img"
                         alt="banner"
-                        style={{ display: 'none' }}
+                        style={{
+                          width: '100%',
+                          height: '100%',
+                          objectFit: 'cover', // Ab ye perfect kaam karega
+                          display: 'block',
+                        }}
                       />
                     </div>
                     <div
@@ -255,10 +285,23 @@ const MegaStore = () => {
                       style={overlayStyle(hoveredBanner === 4)}
                     >
                       <div>
-                        <h3 style={{ color: titleColor }}>
+                        <h3
+                          style={{
+                            color: titleColor,
+                            letterSpacing: '1px',
+                            fontWeight: 700,
+                            fontFamily: '"Days One", sans-serif',
+                            textTransform: 'capitalize',
+                            marginBottom: '11px',
+                          }}
+                        >
                           {getOfferData(1).title || 'image2'}
                         </h3>
-                        <h4 style={{ color: titleColor }}>
+                        <h4
+                          style={{
+                            color: titleColor,
+                          }}
+                        >
                           {getOfferData(1).subTitle || 'weekend sale'}
                         </h4>
                         <a
@@ -294,13 +337,14 @@ const MegaStore = () => {
                         backgroundImage: `url(${getOfferData(2).image})`,
                         backgroundSize: 'cover',
                         display: 'block',
+                        objectFit: 'cover',
                       }}
                     >
                       <img
                         src={getOfferData(2).image}
                         className="img-fluid bg-img"
                         alt="banner"
-                        style={{ display: 'none' }}
+                        style={{ display: 'none', objectFit: 'cover' }}
                       />
                     </div>
                     <div
@@ -308,10 +352,23 @@ const MegaStore = () => {
                       style={overlayStyle(hoveredBanner === 3)}
                     >
                       <div>
-                        <h3 style={{ color: titleColor }}>
+                        <h3
+                          style={{
+                            color: titleColor,
+                            letterSpacing: '1px',
+                            fontWeight: 700,
+                            fontFamily: '"Days One", sans-serif',
+                            textTransform: 'capitalize',
+                            marginBottom: '11px',
+                          }}
+                        >
                           {getOfferData(2).title}
                         </h3>
-                        <h4 style={{ color: titleColor }}>
+                        <h4
+                          style={{
+                            color: titleColor,
+                          }}
+                        >
                           {getOfferData(2).subTitle || 'best choice'}
                         </h4>
                         <a
@@ -332,6 +389,7 @@ const MegaStore = () => {
                     style={{
                       position: 'relative',
                       overflow: 'hidden',
+                      objectFit: 'cover',
                     }} // Position relative zaroori hai
                     onMouseEnter={() => setHoveredBanner(2)} // Jab mouse aaye
                     onMouseLeave={() => setHoveredBanner(null)}
@@ -349,7 +407,7 @@ const MegaStore = () => {
                         src={getOfferData(4).image}
                         className="img-fluid bg-img"
                         alt="banner"
-                        style={{ display: 'none' }}
+                        style={{ display: 'none', objectFit: 'cover' }}
                       />
                     </div>
                     <div
@@ -357,10 +415,23 @@ const MegaStore = () => {
                       style={overlayStyle(hoveredBanner === 2)}
                     >
                       <div>
-                        <h3 style={{ color: titleColor }}>
+                        <h3
+                          style={{
+                            color: titleColor,
+                            letterSpacing: '1px',
+                            fontWeight: 700,
+                            fontFamily: '"Days One", sans-serif',
+                            textTransform: 'capitalize',
+                            marginBottom: '11px',
+                          }}
+                        >
                           {getOfferData(4).title || 'Image2'}
                         </h3>
-                        <h4 style={{ color: titleColor }}>
+                        <h4
+                          style={{
+                            color: titleColor,
+                          }}
+                        >
                           {getOfferData(4).subTitle || 'now 70% off'}
                         </h4>
                         <a
@@ -397,7 +468,12 @@ const MegaStore = () => {
                         src={getOfferData(5).image}
                         className="img-fluid bg-img"
                         alt="banner"
-                        style={{ display: 'none' }}
+                        style={{
+                          width: '100%',
+                          height: '100%',
+                          objectFit: 'cover', // Ab ye perfect kaam karega
+                          display: 'block',
+                        }}
                       />
                     </div>
                     <div
@@ -405,7 +481,16 @@ const MegaStore = () => {
                       style={overlayStyle(hoveredBanner === 1)}
                     >
                       <div>
-                        <h3 style={{ color: titleColor }}>
+                        <h3
+                          style={{
+                            color: titleColor,
+                            letterSpacing: '1px',
+                            fontWeight: 700,
+                            fontFamily: '"Days One", sans-serif',
+                            textTransform: 'capitalize',
+                            marginBottom: '11px',
+                          }}
+                        >
                           {getOfferData(5).title || 'Image5'}
                         </h3>
                         <h4 style={{ color: titleColor }}>

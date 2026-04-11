@@ -1,35 +1,13 @@
-import {
-  BrowserRouter,
-  Routes,
-  Route,
-  useLocation,
-  Navigate,
-} from 'react-router-dom'
+import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom'
+import { useEffect } from 'react'
+
 import 'slick-carousel/slick/slick.css'
 import 'slick-carousel/slick/slick-theme.css'
 
-import Home from './Component_eight/Home'
+import { CartProvider } from './context/CartContext'
+
 import Header from './Component_home/Home'
-import Home_nine from './Component_nine/Home'
-import Home_five from './Component_five/Home'
-
-import { useEffect } from 'react'
-
-import Layout3 from './components-layout3/layout3'
-import ChildCategoryPage from './components-layout3/pages/ChildCategories'
-import SubCategoryPage from './components-layout3/pages/SubCategories'
-import CategoryPage from './components-layout3/pages/Category'
-import Home3 from './components-layout3/Home3'
-// import ForgotPassword from './components-layout3/components/PopUp/ForgotPassword'
-import Register from './components-layout3/components/PopUp/Register'
-import Login from './components-layout3/components/PopUp/Login'
-// import CartPage from './components-layout3/components/PopUp/CartPage'
-import Checkout from './components-layout3/components/PopUp/Checkout'
-import ProductDetails from './components-layout3/pages/Products'
-// import AllProduct from './components-layout3/pages/AllProducts'
-// import Profile from './components-layout3/components/PopUp/Proflie'
-// import WishlistPage from './components-layout3/components/PopUp/AddtoWishlist'
-
+import Home_1 from './Component_home/Home_1'
 import Home_tools from './Components_tools/Home'
 import Home_kids from './Component_kids/Home'
 import Home_grocery from './Component_grocery/Home'
@@ -39,94 +17,95 @@ import Home_pets from './Component_pets/Home_pets'
 import Home_farming from './Components_farming/Home_farming'
 import Home_vegetables from './Component_vegetables/Home_vegetables'
 import Home_digi from './Digital_market/Home_digi'
-import Home_1 from './Component_home/Home_1'
-import RegisterPage from './Component_home/RegisterPage'
-import { CartProvider } from './context/CartContext'
+import Home_five from './Component_five/Home'
+import Home_nine from './Component_grocery/Home'
+import Home_eight from './Component_eight/Home'
+
 import CartPage from './pages/CartPage'
 import WishList from './pages/WishList'
 import ForgotPassword from './pages/ForgotPassword'
 import Profile from './pages/Profile'
-import ProductInfoPage from './pages/ProductInfoPage.jsx'
+import ProductInfoPage from './pages/ProductInfoPage'
+import Checkout from './pages/Checkout'
+import RegisterPage from './Component_home/RegisterPage'
+import Login from './components-layout3/components/PopUp/Login'
+import Orders from './pages/Orders'
+import Home3 from './components-layout3/Home3'
+import SubCategories from './pages/categoriesPages/SubCategories'
+import SubCategory from './pages/categoriesPages/SubCategory'
+import ChildCategories from './pages/categoriesPages/ChildCategories'
+import ProductInfoPage1 from './pages/categoriesPages/ProductInfoPage1'
+import DealsProductInfo from './pages/DealsProductInfo'
 
-const BASE_URL = import.meta.env.VITE_API_BASE_URL
+// other home imports...
 
-// ================= THEME LOADER =================
-const ThemeLoader = ({ children }) => {
+// ================= THEME HANDLER =================
+const ThemeHandler = ({ children }) => {
   const location = useLocation()
 
-  // ✅ Session handling (clean & single useEffect)
-  useEffect(() => {
-    let sessionId = localStorage.getItem('sessionId')
-
-    if (!sessionId) {
-      sessionId = crypto.randomUUID()
-      localStorage.setItem('sessionId', sessionId)
-    }
-
-    fetch(`${BASE_URL}/session/create-session`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'session-id': sessionId,
-      },
-      credentials: 'include',
-    }).catch(() => {}) // avoid crash if API fails
-  }, [])
-
-  // ✅ Theme CSS loader (fixed)
   useEffect(() => {
     let themeHref = ''
+    const path = location.pathname
 
-    if (
-      location.pathname.startsWith('/layout3') ||
-      location.pathname.startsWith('/category') ||
-      location.pathname.startsWith('/subcategory') ||
-      location.pathname.startsWith('/child-category') ||
-      location.pathname.startsWith('/product')
-    ) {
+    // ✅ Layout selection logic
+    if (path.startsWith('/layout3')) {
       themeHref = '/assets/css/color3.css'
-    } else if (location.pathname === '/') {
+    } else if (
+      path === '/' ||
+      path.startsWith('/cartPage') ||
+      path.startsWith('/checkout') ||
+      path.startsWith('/wishlistPage') ||
+      path.startsWith('/profile') ||
+      path.startsWith('/forgotPassword') ||
+      path.startsWith('/register') ||
+      path.startsWith('/product') ||
+      path.startsWith('/userOrders') ||
+      path.startsWith('/category/') ||
+      path.startsWith('/product-details/') ||
+      path.startsWith('/subcategory/') ||
+      path.startsWith('/childcategory/') ||
+      path.startsWith('/newProduct/') ||
+      path.startsWith('/deals/')
+    ) {
       themeHref = '/assets/css/color11.css'
-    } else if (location.pathname === '/home_five') {
-      themeHref = '/assets/css/color5.css'
-    } else if (location.pathname === '/home_nine') {
-      themeHref = '/assets/css/color8.css'
-    } else if (location.pathname === '/home_eight') {
-      themeHref = '/assets/css/color7.css'
-    } else if (location.pathname === '/home_tools') {
-      themeHref = '/assets/css/color10.css'
-    } else if (location.pathname === '/home_kids') {
-      themeHref = '/assets/css/color9.css'
-    } else if (location.pathname === '/home_grocery') {
-      themeHref = '/assets/css/color12.css'
-    } else if (location.pathname === '/home_two') {
-      themeHref = '/assets/css/color1.css'
-    } else if (location.pathname === '/home_four') {
-      themeHref = '/assets/css/color4.css'
-    } else if (location.pathname === '/home_pets') {
-      themeHref = '/assets/css/color13.css'
-    } else if (location.pathname === '/home_farming') {
-      themeHref = '/assets/css/color14.css'
-    } else if (location.pathname === '/home_vegetables') {
-      themeHref = '/assets/css/color6.css'
-    } else if (location.pathname === '/home_digital') {
-      themeHref = '/assets/css/color15.css'
-    }
+    } else if (path === '/home_five') themeHref = '/assets/css/color5.css'
+    else if (path === '/home_nine') themeHref = '/assets/css/color8.css'
+    else if (path === '/home_eight') themeHref = '/assets/css/color7.css'
+    else if (path === '/home_tools') themeHref = '/assets/css/color10.css'
+    else if (path === '/home_kids') themeHref = '/assets/css/color9.css'
+    else if (path === '/home_grocery') themeHref = '/assets/css/color12.css'
+    else if (path === '/home_two') themeHref = '/assets/css/color1.css'
+    else if (path === '/home_four') themeHref = '/assets/css/color4.css'
+    else if (path === '/home_pets') themeHref = '/assets/css/color13.css'
+    else if (path === '/home_farming') themeHref = '/assets/css/color14.css'
+    else if (path === '/home_vegetables') themeHref = '/assets/css/color6.css'
+    else if (path === '/home_digital') themeHref = '/assets/css/color15.css'
 
     if (!themeHref) return
 
-    let link = document.getElementById('theme-css')
+    // --- Dynamic Theme Switching Logic ---
+    const oldLink = document.getElementById('dynamic-theme')
 
-    // ✅ Create once
-    if (!link) {
-      link = document.createElement('link')
-      link.id = 'theme-css'
-      link.rel = 'stylesheet'
-      document.head.appendChild(link)
+    // Agar same theme pehle se hi hai, toh kuch mat karo
+    if (oldLink && oldLink.getAttribute('href') === themeHref) return
+
+    const newLink = document.createElement('link')
+    newLink.id = 'dynamic-theme' // ID hamesha same rakhein
+    newLink.rel = 'stylesheet'
+    newLink.type = 'text/css'
+    newLink.href = themeHref
+
+    // CSS load hone ka wait karein phir purani file hatayein
+    newLink.onload = () => {
+      const allThemeLinks = document.querySelectorAll(
+        'link[id="dynamic-theme"]',
+      )
+      if (allThemeLinks.length > 1) {
+        allThemeLinks[0].remove() // Pehle wali duplicate link remove karein
+      }
     }
 
-    // ✅ Only update href (no overlap issue)
-    link.href = themeHref
+    document.head.appendChild(newLink)
   }, [location.pathname])
 
   return children
@@ -135,27 +114,44 @@ const ThemeLoader = ({ children }) => {
 // ================= APP =================
 function App() {
   return (
-    <CartProvider>
-      <BrowserRouter>
-        <ThemeLoader>
+    <BrowserRouter>
+      <ThemeHandler>
+        <CartProvider>
           <Routes>
-            <Route path="/home_eight" element={<Home />} />
             <Route path="/" element={<Header />}>
               <Route index element={<Home_1 />} />
 
+              {/* ✅ Header routes */}
               <Route path="/wishlistPage" element={<WishList />} />
               <Route path="/cartPage" element={<CartPage />} />
               <Route path="/forgotPassword" element={<ForgotPassword />} />
-              <Route path="/product/:id" element={<ProductInfoPage />} />
+              <Route path="/newProduct/:id" element={<ProductInfoPage />} />
+              <Route path="/deals/:id" element={<DealsProductInfo />} />
               <Route path="/register" element={<RegisterPage />} />
               <Route path="/profile" element={<Profile />} />
+              <Route path="/checkout" element={<Checkout />} />
+              <Route path="/userOrders" element={<Orders />} />
+              <Route path="/category/:name" element={<SubCategories />} />
+              <Route
+                path="/subcategory/:subcategory_name"
+                element={<SubCategory />}
+              />
+              <Route
+                path="/childcategory/:subcategory_name"
+                element={<ChildCategories />}
+              />
+              <Route
+                path="/product-details/:id"
+                element={<ProductInfoPage1 />}
+              />
             </Route>
 
-            {/* Login and register route */}
+            {/* login outside header */}
             <Route path="/login" element={<Login />} />
 
             <Route path="/home_five" element={<Home_five />} />
             <Route path="/home_nine" element={<Home_nine />} />
+            <Route path="/home_eight" element={<Home_eight />} />
             <Route path="/home_tools" element={<Home_tools />} />
             <Route path="/home_kids" element={<Home_kids />} />
             <Route path="/home_grocery" element={<Home_grocery />} />
@@ -165,50 +161,11 @@ function App() {
             <Route path="/home_farming" element={<Home_farming />} />
             <Route path="/home_vegetables" element={<Home_vegetables />} />
             <Route path="/home_digital" element={<Home_digi />} />
-
-            {/* <Route
-              path="/layout3/layout3"
-              element={<Navigate to="/layout3" replace />}
-            /> */}
-
-            {/* <Route
-              path="/layout3/*"
-              element={
-                <Layout3>
-                  <Home3 />
-                </Layout3>
-              }
-            /> */}
-
-            {/* <Route
-              path="/layout3/category/:primaryCategoryId"
-              element={<CategoryPage />}
-            /> */}
-
-            {/* <Route
-              path="/layout3/category/:primaryCategoryId/:categoryId"
-              element={<SubCategoryPage />}
-            /> */}
-
-            {/* <Route
-              path="/layout3/subcategory/:subCategoryId"
-              element={<ChildCategoryPage />}
-            /> */}
-
-            {/* <Route path="/layout3/child-category/:id" element={<AllProduct />} /> */}
-
-            {/* <Route path="/layout3/product/:id" element={<ProductDetails />} />
-          <Route path="/layout3/forgot-password" element={<ForgotPassword />} /> */}
-            {/* <Route path="/layout3/register" element={<Register />} /> */}
-            {/* <Route path="/layout3/login" element={<Login />} />
-          <Route path="/layout3/profile" element={<Profile />} />
-          <Route path="/layout3/wishlist" element={<WishlistPage />} /> 
-            {/* <Route path="/layout3/cart" element={<CartPage />} /> */}
-            {/* <Route path="/layout3/checkout" element={<Checkout />} /> */}
+            <Route path="/layout3" element={<Home3 />} />
           </Routes>
-        </ThemeLoader>
-      </BrowserRouter>
-    </CartProvider>
+        </CartProvider>
+      </ThemeHandler>
+    </BrowserRouter>
   )
 }
 

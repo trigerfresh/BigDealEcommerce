@@ -3,32 +3,6 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 
 function Icons() {
-  //   useEffect(() => {
-  //     const $ = window.$
-  //     if (!$) return
-
-  //     $('.searchbar-input').hide()
-
-  //     // ✅ FIXED click (double trigger solve)
-  //     $('.mobile-search')
-  //       .off('click')
-  //       .on('click', function (e) {
-  //         e.preventDefault() // optional but safe
-  //         e.stopPropagation() // ❗ main fix
-
-  //         $('.searchbar-input').fadeIn().addClass('open')
-  //       })
-
-  //     $('.close-searchbar')
-  //       .off('click')
-  //       .on('click', function (e) {
-  //         e.preventDefault()
-  //         e.stopPropagation()
-
-  //         $('.searchbar-input').fadeOut().removeClass('open')
-  //       })
-  //   }, [])
-
   const openAccount = () => setIsOpen(true)
   const closeAccount = () => setIsOpen(false)
 
@@ -464,7 +438,7 @@ function Icons() {
                               <input
                                 className="qty-adj form-control"
                                 type="number"
-                                value="1"
+                                defaultValue="1"
                               />
                               <button className="qty-plus"></button>
                             </div>
@@ -508,7 +482,7 @@ function Icons() {
                               <input
                                 className="qty-adj form-control"
                                 type="number"
-                                value="1"
+                                defaultValue="1"
                               />
                               <button className="qty-plus"></button>
                             </div>
@@ -553,7 +527,7 @@ function Icons() {
                               <input
                                 className="qty-adj form-control"
                                 type="number"
-                                value="1"
+                                defaultValue="1"
                               />
                               <button className="qty-plus"></button>
                             </div>

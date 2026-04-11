@@ -14,4 +14,5 @@ export const getUser = () => {
 export const logout = () => {
   localStorage.removeItem('token')
   localStorage.removeItem('user')
+  window.dispatchEvent(new Event('authChange'))
 }

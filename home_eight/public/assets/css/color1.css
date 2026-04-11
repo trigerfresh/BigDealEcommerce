@@ -5068,7 +5068,7 @@ button {
    16. Header CSS start
 ==============================*/
 .top-header {
-  background-color: #ff6000;
+  background-color: #ff6000 !important;
   padding: 10px 0;
   z-index: 99;
 }
@@ -19112,10 +19112,10 @@ ul.sosiyal.sosiyal-inverse li:hover {
 .add_to_cart.right.open-side {
   right: 0;
 }
-.add_to_cart.top,
+/* .add_to_cart.top,
 .add_to_cart.bottom {
   width: 100%;
-}
+} */
 .add_to_cart.top .cart_media,
 .add_to_cart.bottom .cart_media {
   width: 100%;

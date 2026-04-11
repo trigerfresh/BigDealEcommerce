@@ -36,7 +36,7 @@ const Home_pets = () => {
 
   if (loading) {
     return (
-      <div class="loader-wrapper">
+      <div className="loader-wrapper">
         <div>
           <img src="../assets/images/pets/loader.gif" alt="loader" />
         </div>

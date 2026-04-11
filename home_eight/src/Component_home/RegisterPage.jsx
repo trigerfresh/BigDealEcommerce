@@ -62,7 +62,9 @@ const RegisterPage = () => {
           Join <span style={{ color: ' rgba(236, 167, 6, 0.5)' }}>BigDeal</span>
         </h1>
 
-        <h4>to unlock exclusive offers and the best shopping experience.</h4>
+        <h4 style={{ paddingLeft: '10px' }}>
+          to unlock exclusive offers and the best shopping experience.
+        </h4>
         <p style={styles.subtitle}>
           Create an account to explore amazing products and deals. Start your
           shopping journey today.
@@ -163,11 +165,21 @@ const styles = {
     boxShadow: '0 10px 30px rgba(0,0,0,0.1)',
     margin: '10px',
   },
-  title: { fontSize: '28px', fontWeight: 'bold', marginBottom: '10px' },
-  subtitle: { fontSize: '14px', color: '#555', marginBottom: '20px' },
+  title: {
+    fontSize: '28px',
+    fontWeight: 'bold',
+    marginBottom: '10px',
+    paddingLeft: '10px',
+  },
+  subtitle: {
+    fontSize: '14px',
+    color: '#555',
+    marginBottom: '20px',
+    paddingLeft: '10px',
+  },
   form: { display: 'flex', flexDirection: 'column', gap: '12px' },
   input: {
-    padding: '12px',
+    padding: '15px',
     borderRadius: '6px',
     border: '1px solid #ddd',
     fontSize: '14px',

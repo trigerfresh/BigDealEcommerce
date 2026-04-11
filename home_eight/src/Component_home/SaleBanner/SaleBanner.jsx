@@ -28,7 +28,7 @@ const SaleBanner = () => {
   return (
     <>
       <div className="title8 section-big-pt-space">
-        <h4>our category</h4>
+        <h4 style={{ fontFamily: "'PT Sans', sans-serif" }}>our category</h4>
       </div>
 
       <section className="category4 section-big-pb-space">
@@ -40,7 +40,7 @@ const SaleBanner = () => {
                 {/* ITEM 1 */}
                 <div>
                   <div className="category-box">
-                    <a href="category-page(left-sidebar).html">
+                    <a href="#">
                       <img
                         src="../assets/images/mega-store/category/1.jpg"
                         alt="category"
@@ -48,18 +48,17 @@ const SaleBanner = () => {
                       />
                     </a>
                     <div className="category-detail">
-                      <h2>Fashion & Clothing</h2>
-                      <ul>
+                      <h2 style={{ fontFamily: "'PT Sans', sans-serif" }}>
+                        Fashion & Clothing
+                      </h2>
+                      <ul style={{ fontFamily: "'PT Sans', sans-serif" }}>
                         <li>Winter Jackets</li>
                         <li>Office Blazer</li>
                         <li>Sports Watches</li>
                         <li>Professional Cap</li>
                         <li>Printed T-shirt</li>
                       </ul>
-                      <a
-                        href="category-page(left-sidebar).html"
-                        className="btn btn-rounded btn-md btn-block"
-                      >
+                      <a href="#" className="btn btn-rounded btn-md btn-block">
                         shop now
                       </a>
                     </div>
@@ -69,7 +68,7 @@ const SaleBanner = () => {
                 {/* ITEM 2 */}
                 <div>
                   <div className="category-box">
-                    <a href="category-page(left-sidebar).html">
+                    <a href="#">
                       <img
                         src="../assets/images/mega-store/category/2.jpg"
                         alt="category"
@@ -77,18 +76,17 @@ const SaleBanner = () => {
                       />
                     </a>
                     <div className="category-detail">
-                      <h2>Home Furniture</h2>
-                      <ul>
+                      <h2 style={{ fontFamily: "'PT Sans', sans-serif" }}>
+                        Home Furniture
+                      </h2>
+                      <ul style={{ fontFamily: "'PT Sans', sans-serif" }}>
                         <li>Chesterfield Chair</li>
                         <li>Bunching Table</li>
                         <li>Sofa Beds</li>
                         <li>Sleeper Sofas</li>
                         <li>Storage Cabinets</li>
                       </ul>
-                      <a
-                        href="category-page(left-sidebar).html"
-                        className="btn btn-rounded btn-md btn-block"
-                      >
+                      <a href="#" className="btn btn-rounded btn-md btn-block">
                         shop now
                       </a>
                     </div>
@@ -98,7 +96,7 @@ const SaleBanner = () => {
                 {/* ITEM 3 */}
                 <div>
                   <div className="category-box">
-                    <a href="category-page(left-sidebar).html">
+                    <a href="#">
                       <img
                         src="../assets/images/mega-store/category/3.jpg"
                         alt="category"
@@ -106,18 +104,17 @@ const SaleBanner = () => {
                       />
                     </a>
                     <div className="category-detail">
-                      <h2>Latest Electronics</h2>
-                      <ul>
+                      <h2 style={{ fontFamily: "'PT Sans', sans-serif" }}>
+                        Latest Electronics
+                      </h2>
+                      <ul style={{ fontFamily: "'PT Sans', sans-serif" }}>
                         <li>Sony OLED TV</li>
                         <li>Gaming Phone</li>
                         <li>Asus Zenbook Pro</li>
                         <li>LG 21:9 Monitor</li>
                         <li>Ceiling Fans</li>
                       </ul>
-                      <a
-                        href="category-page(left-sidebar).html"
-                        className="btn btn-rounded btn-md btn-block"
-                      >
+                      <a href="#" className="btn btn-rounded btn-md btn-block">
                         shop now
                       </a>
                     </div>
@@ -127,7 +124,7 @@ const SaleBanner = () => {
                 {/* ITEM 4 */}
                 <div>
                   <div className="category-box">
-                    <a href="category-page(left-sidebar).html">
+                    <a href="#">
                       <img
                         src="../assets/images/mega-store/category/4.jpg"
                         alt="category"
@@ -143,10 +140,7 @@ const SaleBanner = () => {
                         <li>Organic Cream</li>
                         <li>Body Lotion</li>
                       </ul>
-                      <a
-                        href="category-page(left-sidebar).html"
-                        className="btn btn-rounded btn-md btn-block"
-                      >
+                      <a href="#" className="btn btn-rounded btn-md btn-block">
                         shop now
                       </a>
                     </div>
@@ -156,7 +150,7 @@ const SaleBanner = () => {
                 {/* ITEM 5 */}
                 <div>
                   <div className="category-box">
-                    <a href="category-page(left-sidebar).html">
+                    <a href="#">
                       <img
                         src="../assets/images/mega-store/category/5.jpg"
                         alt="category"
@@ -172,10 +166,7 @@ const SaleBanner = () => {
                         <li>Barbecue Sauce</li>
                         <li>Fresh Coffee Powder</li>
                       </ul>
-                      <a
-                        href="category-page(left-sidebar).html"
-                        className="btn btn-rounded btn-md btn-block"
-                      >
+                      <a href="#" className="btn btn-rounded btn-md btn-block">
                         shop now
                       </a>
                     </div>

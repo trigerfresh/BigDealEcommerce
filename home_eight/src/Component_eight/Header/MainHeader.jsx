@@ -333,7 +333,7 @@ const MainHeader = () => {
                               <input
                                 className="qty-adj form-control"
                                 type="number"
-                                value="1"
+                                defaultValue="1"
                               />
                               <button className="qty-plus"></button>
                             </div>
@@ -377,7 +377,7 @@ const MainHeader = () => {
                               <input
                                 className="qty-adj form-control"
                                 type="number"
-                                value="1"
+                                defaultValue="1"
                               />
                               <button className="qty-plus"></button>
                             </div>
@@ -421,7 +421,7 @@ const MainHeader = () => {
                               <input
                                 className="qty-adj form-control"
                                 type="number"
-                                value="1"
+                                defaultValue="1"
                               />
                               <button className="qty-plus"></button>
                             </div>

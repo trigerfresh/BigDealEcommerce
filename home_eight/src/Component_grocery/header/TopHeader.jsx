@@ -78,7 +78,7 @@ const TopHeader = () => {
                             <input
                               className="qty-adj form-control"
                               type="number"
-                              value="1"
+                              defaultValue="1"
                             />
                             <button className="qty-plus"></button>
                           </div>
@@ -122,7 +122,7 @@ const TopHeader = () => {
                             <input
                               className="qty-adj form-control"
                               type="number"
-                              value="1"
+                              defaultValue="1"
                             />
                             <button className="qty-plus"></button>
                           </div>
@@ -166,7 +166,7 @@ const TopHeader = () => {
                             <input
                               className="qty-adj form-control"
                               type="number"
-                              value="1"
+                              defaultValue="1"
                             />
                             <button className="qty-plus"></button>
                           </div>
@@ -219,48 +219,52 @@ const TopHeader = () => {
         </div>
 
         {/* Open Account Started */}
-        <div id="myAccount" class="add_to_cart right account-bar">
-          <Link href="#" class="overlay" onClick={() => closeAccount()}></Link>
-          <div class="cart-inner">
-            <div class="cart_top">
+        <div id="myAccount" className="add_to_cart right account-bar">
+          <Link
+            href="#"
+            className="overlay"
+            onClick={() => closeAccount()}
+          ></Link>
+          <div className="cart-inner">
+            <div className="cart_top">
               <h3>my account</h3>
-              <div class="close-cart">
+              <div className="close-cart">
                 <Link href="#" onClick={() => closeAccount()}>
-                  <i class="fa fa-times" aria-hidden="true"></i>
+                  <i className="fa fa-times" aria-hidden="true"></i>
                 </Link>
               </div>
             </div>
-            <form class="theme-form">
-              <div class="form-group">
-                <label for="email">Email</label>
+            <form className="theme-form">
+              <div className="form-group">
+                <label htmlFor="email">Email</label>
                 <input
                   type="text"
-                  class="form-control"
+                  className="form-control"
                   id="email"
                   placeholder="Email"
                   required=""
                 />
               </div>
-              <div class="form-group">
-                <label for="review">Password</label>
+              <div className="form-group">
+                <label htmlFor="review">Password</label>
                 <input
                   type="password"
-                  class="form-control"
+                  className="form-control"
                   id="review"
                   placeholder="Enter your password"
                   required=""
                 />
               </div>
-              <div class="form-group">
-                <a href="#" class="btn btn-solid btn-md btn-block ">
+              <div className="form-group">
+                <a href="#" className="btn btn-solid btn-md btn-block ">
                   Login
                 </a>
               </div>
-              <div class="accout-fwd">
-                <a href="forget-pwd.html" class="d-block">
+              <div className="accout-fwd">
+                <a href="forget-pwd.html" className="d-block">
                   <h5>forget password?</h5>
                 </a>
-                <a href="register.html" class="d-block">
+                <a href="register.html" className="d-block">
                   <h6>
                     you have no account ?<span>signup now</span>
                   </h6>

@@ -1,8 +1,12 @@
 import express from 'express'
-import { getDealsProducts } from '../controller/dealsProductController.js'
+import {
+  getDealsProduct,
+  getDealsProductById,
+} from '../controller/dealsProductController.js'
 
 const router = express.Router()
 
-router.get('/deals', getDealsProducts)
+router.get('/deals', getDealsProduct)
+router.get('/deals/:id', getDealsProductById)
 
 export default router

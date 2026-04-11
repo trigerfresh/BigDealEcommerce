@@ -1,9 +1,24 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useCart } from '../../context/CartContext'
+import { getUser, setUser, logout } from '../../utils/auth'
 
 const MainHeader = () => {
+  const [user, setUserState] = useState(null)
+
   const { cartItems, setCartItems, fetchCart } = useCart()
+
+  // ✅ Load user from localStorage
+  useEffect(() => {
+    const u = getUser()
+    setUserState(u)
+  }, [])
+
+  const handleLogout = () => {
+    logout() // localStorage clear
+    setUser(null) // user UI clear
+    setCartItems([]) // ✅ cart clear (IMPORTANT)
+  }
 
   const updateQty = async (item, change) => {
     const newQty = item.quantity + change
@@ -52,10 +67,15 @@ const MainHeader = () => {
     }
   }
 
-  const total = cartItems.reduce(
-    (sum, item) => sum + Number(item.final_amount || 0),
-    0,
-  )
+  // Ensure cartItems is always an array
+  const total = (cartItems || []).reduce((sum, item) => {
+    const price = Number(item.unit_price) || 0
+    const qty = Number(item.quantity) || 0
+    return sum + price * qty
+  }, 0)
+
+  const tax = total * 0.18
+  const finalTotal = tax + total
 
   const openSetting = (e) => {
     e.preventDefault()
@@ -170,7 +190,12 @@ const MainHeader = () => {
                 <div className="header-search ajax-search the-basics">
                   <div className="input-group">
                     <div className="input-group-text">
-                      <select>
+                      <select
+                        style={{
+                          fontFamily: "'PT Sans', sans-serif",
+                          fontSize: '15px',
+                        }}
+                      >
                         <option>all category</option>
                         <option>hand tools</option>
                         <option>kitchen</option>
@@ -270,12 +295,16 @@ const MainHeader = () => {
                       </svg>
                     </li>
 
-                    <li
-                      className="mobile-user icon-desk-none"
-                      onClick={() => openAccount()}
-                    >
-                      <svg viewBox="0 0 512 512"></svg>
-                    </li>
+                    {!user && (
+                      <li
+                        className="mobile-user icon-desk-none"
+                        onClick={() => openAccount()}
+                      >
+                        <svg viewBox="0 0 512 512">
+                          {/* Your SVG path here */}
+                        </svg>
+                      </li>
+                    )}
 
                     <li className="mobile-setting" onClick={openSetting}>
                       <svg
@@ -313,7 +342,9 @@ const MainHeader = () => {
                       <Link className="overlay" onClick={closeSetting}></Link>
                       <div className="cart-inner">
                         <div className="cart_top">
-                          <h3>my setting</h3>
+                          <h3 style={{ fontFamily: "'PT Sans', sans-serif" }}>
+                            my setting
+                          </h3>
                           <div className="close-cart">
                             <Link onClick={closeSetting}>
                               <i className="fa fa-times" aria-hidden="true"></i>
@@ -322,7 +353,12 @@ const MainHeader = () => {
                         </div>
                         <div className="setting-block">
                           <div className="form-group">
-                            <select>
+                            <select
+                              style={{
+                                fontFamily: "'PT Sans', sans-serif",
+                                fontSize: '15px',
+                              }}
+                            >
                               <option value="">language</option>
                               <option value="">english</option>
                               <option value="">french</option>
@@ -330,7 +366,12 @@ const MainHeader = () => {
                             </select>
                           </div>
                           <div className="form-group">
-                            <select>
+                            <select
+                              style={{
+                                fontFamily: "'PT Sans', sans-serif",
+                                fontSize: '15px',
+                              }}
+                            >
                               <option value="">currency</option>
                               <option value="">uro</option>
                               <option value="">ruppees</option>
@@ -371,74 +412,75 @@ const MainHeader = () => {
 
                         <div className="cart_media">
                           <ul className="cart_product">
-                            {cartItems.map((item) => (
-                              <li key={item.cart_id}>
-                                <div className="media">
-                                  <img
-                                    alt="product"
-                                    className="me-3"
-                                    src={
-                                      item.product_image ||
-                                      '../assets/images/layout-5/product/1.jpg'
-                                    }
-                                  />
+                            <ul className="cart_product">
+                              {(cartItems || []).map((item) => (
+                                <li key={item.cart_id}>
+                                  <div className="media">
+                                    <img
+                                      alt="product"
+                                      className="me-3"
+                                      src={
+                                        item.product_image ||
+                                        '../assets/images/layout-5/product/1.jpg'
+                                      }
+                                    />
 
-                                  <div className="media-body">
-                                    <h4>Product #{item.product_desc_id}</h4>
+                                    <div className="media-body">
+                                      <h4>Product #{item.product_desc_id}</h4>
+                                      <h6>
+                                        ₹{item.unit_price} × {item.quantity}
+                                      </h6>
 
-                                    <h6>
-                                      ₹{item.unit_price} × {item.quantity}
-                                    </h6>
+                                      <div className="addit-box">
+                                        {/* Quantity Control */}
+                                        <div className="qty-box">
+                                          <div className="input-group">
+                                            <button
+                                              onClick={() =>
+                                                updateQty(item, -1)
+                                              }
+                                            >
+                                              -
+                                            </button>
+                                            <input
+                                              className="qty-adj form-control"
+                                              type="text"
+                                              value={item.quantity}
+                                              readOnly
+                                              style={{
+                                                width: '40px',
+                                                textAlign: 'center',
+                                              }}
+                                            />
+                                            <button
+                                              onClick={() => updateQty(item, 1)}
+                                            >
+                                              +
+                                            </button>
+                                          </div>
+                                        </div>
 
-                                    <div className="addit-box">
-                                      {/* ✅ Proper Quantity Control */}
-                                      <div className="qty-box">
-                                        <div className="input-group">
+                                        {/* Delete */}
+                                        <div className="pro-add">
                                           <button
-                                            onClick={() => updateQty(item, -1)}
+                                            onClick={() =>
+                                              removeItem(item.cart_id)
+                                            }
                                           >
-                                            -
-                                          </button>
-
-                                          <input
-                                            className="qty-adj form-control"
-                                            type="text"
-                                            value={item.quantity}
-                                            readOnly
-                                            style={{
-                                              width: '40px',
-                                              textAlign: 'center',
-                                            }}
-                                          />
-
-                                          <button
-                                            onClick={() => updateQty(item, 1)}
-                                          >
-                                            +
+                                            🗑
                                           </button>
                                         </div>
                                       </div>
-
-                                      {/* ✅ Delete */}
-                                      <div className="pro-add">
-                                        <button
-                                          onClick={() =>
-                                            removeItem(item.cart_id)
-                                          }
-                                        >
-                                          🗑
-                                        </button>
-                                      </div>
                                     </div>
                                   </div>
-                                </div>
-                              </li>
-                            ))}
+                                </li>
+                              ))}
+                            </ul>
                           </ul>
 
                           <ul className="cart_total">
                             <li>
-                              subtotal : <span>$1050.00</span>
+                              subtotal : <span>₹{total.toFixed(2)}</span>
                             </li>
 
                             <li>
@@ -446,12 +488,12 @@ const MainHeader = () => {
                             </li>
 
                             <li>
-                              taxes <span>$0.00</span>
+                              taxes <span>₹{tax}</span>
                             </li>
 
                             <li>
                               <div className="total">
-                                total <span>$1050.00</span>
+                                total <span>₹{finalTotal.toFixed(2)}</span>
                               </div>
                             </li>
 
@@ -490,18 +532,18 @@ const MainHeader = () => {
                           <g>
                             <path
                               d="M443.209,442.24l-27.296-299.68c-0.736-8.256-7.648-14.56-15.936-14.56h-48V96c0-25.728-9.984-49.856-28.064-67.936
-        C306.121,10.24,281.353,0,255.977,0c-52.928,0-96,43.072-96,96v32h-48c-8.288,0-15.2,6.304-15.936,14.56L68.809,442.208
-        c-1.632,17.888,4.384,35.712,16.48,48.96S114.601,512,132.553,512h246.88c17.92,0,35.136-7.584,47.232-20.8
-        C438.793,477.952,444.777,460.096,443.209,442.24z
-        M319.977,128h-128V96c0-35.296,28.704-64,64-64
-        c16.96,0,33.472,6.784,45.312,18.656C313.353,62.72,319.977,78.816,319.977,96V128z"
+C306.121,10.24,281.353,0,255.977,0c-52.928,0-96,43.072-96,96v32h-48c-8.288,0-15.2,6.304-15.936,14.56L68.809,442.208
+c-1.632,17.888,4.384,35.712,16.48,48.96S114.601,512,132.553,512h246.88c17.92,0,35.136-7.584,47.232-20.8
+C438.793,477.952,444.777,460.096,443.209,442.24z
+M319.977,128h-128V96c0-35.296,28.704-64,64-64
+c16.96,0,33.472,6.784,45.312,18.656C313.353,62.72,319.977,78.816,319.977,96V128z"
                             />
                           </g>
                         </g>
                       </svg>
 
                       <div className="item-count-contain inverce">
-                        {cartItems.length}
+                        {(cartItems || []).length}
                       </div>
                     </li>
                   </ul>
@@ -543,7 +585,7 @@ const MainHeader = () => {
                             />
 
                             <div className="media-body">
-                              <h4>Product #{item.item_name}</h4>
+                              <h4>{item.item_name}</h4>
 
                               <h6>
                                 ₹{item.unit_price} × {item.quantity}
@@ -585,33 +627,42 @@ const MainHeader = () => {
                   </ul>
                   <ul className="cart_total">
                     <li>
-                      subtotal : <span>${total}</span>
+                      subtotal : <span>₹{total.toFixed(2)}</span>
                     </li>
                     <li>
                       shipping <span>free</span>
                     </li>
                     <li>
-                      taxes <span>$0.00</span>
+                      taxes <span>₹{tax.toFixed(2)}</span>
                     </li>
                     <li>
                       <div className="total">
-                        total<span>${total}</span>
+                        total<span>₹{finalTotal.toFixed(2)}</span>
                       </div>
                     </li>
                     <li>
                       <div className="buttons">
                         <Link
                           to="/cartPage"
-                          className="btn btn-solid btn-sm m-2"
+                          className="btn btn-solid btn-sm p-3"
+                          style={{
+                            fontFamily: "'PT Sans', sans-serif",
+                            fontSize: '16px',
+                          }}
                         >
                           view cart
                         </Link>
-                        <a
+                        <Link
+                          to="/checkout"
                           href="checkout.html"
-                          className="btn btn-solid btn-sm m-2"
+                          className="btn btn-solid btn-sm p-3"
+                          style={{
+                            fontFamily: "'PT Sans', sans-serif",
+                            fontSize: '16px',
+                          }}
                         >
                           checkout
-                        </a>
+                        </Link>
                       </div>
                     </li>
                   </ul>

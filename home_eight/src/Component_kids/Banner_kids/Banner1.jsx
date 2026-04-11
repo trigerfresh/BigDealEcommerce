@@ -7,7 +7,7 @@ const Banner1 = () => {
   useEffect(() => {
     fetch('http://localhost:2600/api/offer-banners')
       .then((res) => res.json())
-      .then((data) => setBanners(data.data))
+      .then((data) => setBanners(Array.isArray(data.data) ? data.data : []))
       .catch((err) => console.error(err))
   }, [])
 

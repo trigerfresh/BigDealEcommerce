@@ -40,10 +40,26 @@ const SaleBanner_1 = () => {
           <div className="col-12 position-relative">
             <div className="sale-banenr-contain text-center p-right">
               <div>
-                <h4 style={{ color: banner.title_color }}>
+                <h4
+                  style={{
+                    color: banner.title_color,
+
+                    fontWeight: 600,
+                    fontFamily: '"Poppins", sans-serif',
+                    marginBottom: '14px',
+                  }}
+                >
                   {banner.title.split(' ').slice(0, 3).join(' ')}
                 </h4>
-                <h2 style={{ color: banner.title_color }}>
+                <h2
+                  style={{
+                    color: banner.title_color,
+                    fontFamily: '"Days One", sans-serif',
+                    fontWeight: 900,
+                    textTransform: 'capitalize',
+                    marginBottom: '15px',
+                  }}
+                >
                   {banner.title.split(' ').slice(3, 5).join(' ')}
                 </h2>
                 <h3>fashion trends</h3>
