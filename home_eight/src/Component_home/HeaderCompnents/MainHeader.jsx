@@ -15,8 +15,9 @@ const MainHeader = () => {
   const handleSearch = () => {
     if (!search.trim()) return
 
-    setSuggestions([]) // ✅ CLOSE DROPDOWN
+    setSuggestions([])
     navigate(`/search?q=${encodeURIComponent(search)}`)
+    setSearch('')
   }
 
   useEffect(() => {
@@ -103,7 +104,7 @@ const MainHeader = () => {
 
   // Ensure cartItems is always an array
   const total = (cartItems || []).reduce((sum, item) => {
-    const price = Number(item.unit_price) || 0
+    const price = Number(item.mrp_price) || 0
     const qty = Number(item.quantity) || 0
     return sum + price * qty
   }, 0)
@@ -328,7 +329,11 @@ const MainHeader = () => {
                       </div>
                     </span>
 
-                    <div className="input-group-text">
+                    <div
+                      className="input-group-text"
+                      style={{ cursor: 'pointer' }}
+                      onClick={handleSearch}
+                    >
                       <i className="fa fa-search"></i>
                     </div>
                   </div>
@@ -772,9 +777,11 @@ c16.96,0,33.472,6.784,45.312,18.656C313.353,62.72,319.977,78.816,319.977,96V128z
             {suggestions.map((item) => (
               <div
                 key={item.productid}
-                onClick={() =>
+                onClick={() => {
+                  setSearch('')
+                  setSuggestions([])
                   navigate(`/search?q=${encodeURIComponent(item.item_name)}`)
-                }
+                }}
                 style={{ cursor: 'pointer', padding: '5px' }}
               >
                 {item.item_name}

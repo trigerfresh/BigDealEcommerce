@@ -1,0 +1,26 @@
+dist/
+build/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+
+# temporary files
+*.tmp
+*.temp
+
+# coverage
+coverage/
+
+# cache
+.cache/
+
+home_eight/node_modules/
+backend/node_modules/
+
+home_eight/build/
+backend/dist/

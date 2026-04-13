@@ -46,7 +46,6 @@ const RelatedProducts = ({ category }) => {
       .catch((err) => console.error(err))
   }
 
-  // Ensure minimum 5 products
   const getMinimumFive = (items) => {
     const shuffled = [...items].sort(() => 0.5 - Math.random())
 
@@ -99,7 +98,9 @@ const RelatedProducts = ({ category }) => {
                   borderRadius: '6px',
                 }}
               />
-              <h5 className="pt-1">{prod.item_name}</h5>
+              <h5 className="pt-1">
+                {prod.item_name.split(' ').slice(0, 3).join(' ')}
+              </h5>
             </Link>
           </div>
         ))}
