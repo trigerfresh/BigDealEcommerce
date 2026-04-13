@@ -126,7 +126,7 @@ const WishlistPage = () => {
             <div className="spinner-border text-primary"></div>
           </div>
         ) : wishlist.length === 0 ? (
-          <div className="empty-wishlist">
+          <div className="empty-wishlist text-center m-1 p-3">
             <p>Your wishlist is empty 😢</p>
           </div>
         ) : (

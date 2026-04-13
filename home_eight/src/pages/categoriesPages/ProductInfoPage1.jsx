@@ -2,26 +2,36 @@ import React, { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { useCart } from '../../context/CartContext'
 import RelatedProducts from '../RelatedProducts'
+import BottomProducts from './BottomProducts'
 
 const ProductInfoPage = () => {
   const { id } = useParams()
   const [product, setProduct] = useState(null)
   const [notFound, setNotFound] = useState(false)
-  const { cartItems, fetchCart } = useCart() // ✅ use cartItems
+  const { cartItems, fetchCart } = useCart()
 
-  // Fetch product info
   const fetchProduct = async () => {
     try {
+      // ✅ HANDLE undefined route
+      if (!id || id === 'undefined') {
+        setNotFound(true)
+        setProduct(null)
+        return
+      }
+
       const res = await fetch(`http://localhost:2600/api/product/${id}`)
       const data = await res.json()
+
       if (data.success && data.data) {
         setProduct(data.data)
         setNotFound(false)
       } else {
+        setProduct(null)
         setNotFound(true)
       }
     } catch (err) {
       console.error(err)
+      setProduct(null)
       setNotFound(true)
     }
   }
@@ -34,29 +44,28 @@ const ProductInfoPage = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }, [id])
 
-  // Update product quantity live based on cart changes
   useEffect(() => {
     if (!product) return
-    // ✅ Safe check
+
     const cartItem = cartItems?.find(
       (item) => item.productid === product.productid,
     )
+
     setProduct((prev) => ({
       ...prev,
-      quantity: product.quantity - (cartItem?.quantity || 0),
+      quantity: (prev?.quantity || 0) - (cartItem?.quantity || 0),
       out_of_stock:
-        product.out_of_stock === 1 ||
-        product.quantity - (cartItem?.quantity || 0) <= 0
+        prev?.out_of_stock === 1 ||
+        (prev?.quantity || 0) - (cartItem?.quantity || 0) <= 0
           ? 1
           : 0,
     }))
   }, [cartItems, product?.productid])
-  // dependency ensures live update
 
-  // Add to wishlist
   const handleAddToWishlist = async (product) => {
     try {
       const token = localStorage.getItem('token')
+
       const res = await fetch(
         'http://localhost:2600/api/wishlist/addwishlist',
         {
@@ -73,22 +82,18 @@ const ProductInfoPage = () => {
           }),
         },
       )
+
       const data = await res.json()
       if (data.success) alert('Added to wishlist ❤️')
-      else alert(data.message)
     } catch (err) {
       console.error(err)
     }
   }
 
-  // Add to cart
   const handleAddToCart = async (product) => {
     try {
       const token = localStorage.getItem('token')
-      if (!token) {
-        alert('Please login.')
-        return
-      }
+      if (!token) return alert('Please login.')
 
       const res = await fetch('http://localhost:2600/api/cart/add', {
         method: 'POST',
@@ -104,15 +109,15 @@ const ProductInfoPage = () => {
       })
 
       const data = await res.json()
+
       if (res.ok) {
         alert('Added to cart ✅')
-        fetchCart() // update cart context
+        fetchCart()
 
-        // reduce quantity in UI instantly
         setProduct((prev) => ({
           ...prev,
-          quantity: prev.quantity - 1,
-          out_of_stock: prev.quantity - 1 <= 0 ? 1 : 0,
+          quantity: (prev?.quantity || 0) - 1,
+          out_of_stock: (prev?.quantity || 0) - 1 <= 0 ? 1 : 0,
         }))
       } else {
         alert(data.message)
@@ -122,39 +127,41 @@ const ProductInfoPage = () => {
     }
   }
 
+  // ✅ LOADING
   if (!product && !notFound)
     return <div className="text-center mt-5">Loading...</div>
 
-  if (notFound)
+  // ✅ NOT FOUND CASE (IMPORTANT FIX)
+  if (notFound || !id || id === 'undefined') {
     return (
       <div className="container mt-4">
         <div className="text-center m-5">
           <h4>No Products Found</h4>
         </div>
 
-        {/* ✅ Related Products niche show */}
+        {/* 🔥 SHOW RELATED PRODUCTS */}
         <RelatedProducts category="all" />
+
+        {/* 🔥 SHOW NEW PRODUCTS */}
+        <BottomProducts />
       </div>
     )
+  }
+
   const isInStock = product.quantity > 0 && product.out_of_stock === 0
 
   return (
     <div className="container mt-4">
       <div className="row">
-        {/* Product Image */}
         <div className="col-md-5 text-center">
           <img
             src={encodeURI(product.image) || '/assets/img/sof.png'}
             alt={product.item_name}
             className="img-fluid border p-2"
             style={{ maxHeight: '400px', objectFit: 'contain' }}
-            onError={(e) => {
-              e.currentTarget.src = '/assets/img/sof.png'
-            }}
           />
         </div>
 
-        {/* Product Details */}
         <div className="col-md-7">
           <h2 className="mb-3">{product.item_name}</h2>
           <div
@@ -229,7 +236,10 @@ const ProductInfoPage = () => {
 
       <div className="m-5">
         <h4>Product Details</h4>
-        <p>{product.product_description}</p>
+        <div
+          className="mb-1"
+          dangerouslySetInnerHTML={{ __html: product.product_description }}
+        />{' '}
       </div>
 
       {product.category && <RelatedProducts category={product.category} />}

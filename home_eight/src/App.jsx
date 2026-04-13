@@ -36,6 +36,7 @@ import SubCategory from './pages/categoriesPages/SubCategory'
 import ChildCategories from './pages/categoriesPages/ChildCategories'
 import ProductInfoPage1 from './pages/categoriesPages/ProductInfoPage1'
 import DealsProductInfo from './pages/DealsProductInfo'
+import SearchPage from './pages/SearchPage'
 
 // other home imports...
 
@@ -131,6 +132,8 @@ function App() {
               <Route path="/profile" element={<Profile />} />
               <Route path="/checkout" element={<Checkout />} />
               <Route path="/userOrders" element={<Orders />} />
+              <Route path="/search" element={<SearchPage />} />
+
               <Route path="/category/:name" element={<SubCategories />} />
               <Route
                 path="/subcategory/:subcategory_name"

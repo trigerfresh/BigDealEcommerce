@@ -5,6 +5,10 @@ import noImage from '/assets/img/sof.png'
 const RelatedProducts = ({ category }) => {
   const [products, setProducts] = useState([])
 
+  const shuffleArray = (array) => {
+    return [...array].sort(() => Math.random() - 0.5)
+  }
+
   useEffect(() => {
     if (!category) {
       fetchRandomProducts()
@@ -20,7 +24,9 @@ const RelatedProducts = ({ category }) => {
         const items = data.data || []
 
         if (items.length > 0) {
-          setProducts(getMinimumFive(items))
+          // setProducts(getMinimumFive(items))
+          const shuffled = shuffleArray(items)
+          setProducts(shuffled.slice(0, 5))
         } else {
           // Step 2: fallback to random
           fetchRandomProducts()
@@ -34,7 +40,8 @@ const RelatedProducts = ({ category }) => {
       .then((res) => res.json())
       .then((data) => {
         const items = data.data || []
-        setProducts(getMinimumFive(items))
+        const shuffled = shuffleArray(items)
+        setProducts(getMinimumFive(shuffled))
       })
       .catch((err) => console.error(err))
   }
@@ -92,7 +99,7 @@ const RelatedProducts = ({ category }) => {
                   borderRadius: '6px',
                 }}
               />
-              <h5>{prod.item_name}</h5>
+              <h5 className="pt-1">{prod.item_name}</h5>
             </Link>
           </div>
         ))}

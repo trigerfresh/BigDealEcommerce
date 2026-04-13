@@ -15,11 +15,17 @@ const NewProduct = () => {
   const navigate = useNavigate()
 
   // 🔥 FETCH PRODUCTS (IMPORTANT: reusable for refresh)
+
+  const shuffleArray = (array) => {
+    return [...array].sort(() => Math.random() - 0.5)
+  }
+
   const fetchProducts = async () => {
     try {
       const res = await axios.get('http://localhost:2600/api/newProduct')
       if (res.data.success) {
-        setProductData(res.data.data)
+        const shuffled = shuffleArray(res.data.data)
+        setProductData(shuffled)
       }
     } catch (err) {
       console.error('Error fetching products:', err)
@@ -159,6 +165,7 @@ const NewProduct = () => {
       <section className="section-big-mb-space ratio_square product">
         <div className="container-fluid">
           <div className="row">
+            <h3 style={{ marginBottom: '30px' }}>Recommended Products</h3>
             <div className="col-12 pr-0">
               <Slider
                 {...settings}

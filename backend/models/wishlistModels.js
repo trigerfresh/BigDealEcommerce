@@ -3,53 +3,52 @@ import sql from 'mssql'
 
 export const insertWishlistItem = async (data) => {
   const query = `
-    IF EXISTS (
-      SELECT 1 FROM Wishlist 
-      WHERE productid = @productid 
-      AND (
-        (userid = @userid AND @userid IS NOT NULL)
-        OR 
-        (ip_address = @ip_address AND computer_name = @computer_name)
-      )
-      AND status = 'active'
+  IF EXISTS (
+    SELECT 1 FROM Wishlist 
+    WHERE productid = @productid 
+    AND status = 'active'
+    AND (
+      -- ✅ same device (IMPORTANT CHANGE)
+      (ip_address = @ip_address AND computer_name = @computer_name)
     )
-    BEGIN
-      SELECT 'EXISTS' AS result
-    END
-    ELSE
-    BEGIN
-      INSERT INTO Wishlist (
-        userid,
-        ip_address,
-        computer_name,
-        productid,
-        product_desc_id,
-        quantity,
-        unit_price,
-        total_price,
-        final_amount,
-        status,
-        created_on
-      )
-      VALUES (
-        @userid,
-        @ip_address,
-        @computer_name,
-        @productid,
-        @product_desc_id,
-        @quantity,
-        @unit_price,
-        @total_price,
-        @final_amount,
-        'active',
-        GETDATE()
-      )
+  )
+  BEGIN
+    SELECT 'EXISTS' AS result
+  END
+  ELSE
+  BEGIN
+    INSERT INTO Wishlist (
+      userid,
+      ip_address,
+      computer_name,
+      productid,
+      product_desc_id,
+      quantity,
+      unit_price,
+      total_price,
+      final_amount,
+      status,
+      created_on
+    )
+    VALUES (
+      @userid,
+      @ip_address,
+      @computer_name,
+      @productid,
+      @product_desc_id,
+      @quantity,
+      @unit_price,
+      @total_price,
+      @final_amount,
+      'active',
+      GETDATE()
+    )
 
-      SELECT 'INSERTED' AS result
-    END
+    SELECT 'INSERTED' AS result
+  END
   `
 
-  const params = [
+  return await db.executeQuery(query, [
     { name: 'userid', type: sql.NVarChar, value: data.userid || null },
     { name: 'ip_address', type: sql.NVarChar, value: data.ip_address },
     { name: 'computer_name', type: sql.NVarChar, value: data.computer_name },
@@ -63,9 +62,7 @@ export const insertWishlistItem = async (data) => {
       type: sql.Decimal(10, 2),
       value: data.final_amount,
     },
-  ]
-
-  return await db.executeQuery(query, params) // ⚠️ CHANGE HERE
+  ])
 }
 
 export const getWishlist = async (data) => {
@@ -73,12 +70,9 @@ export const getWishlist = async (data) => {
     SELECT 
       w.id,
       w.productid,
-
       w.quantity AS wishlist_qty,
 
-      -- ✅ FIXED: use qty instead of avl_qty
       ISNULL(CAST(pdd.qty AS INT), 0) AS quantity,
-
       ISNULL(pdd.sale_price, 0) AS sale_price,
       ISNULL(pdd.mrp_price, 0) AS mrp_price,
 
@@ -97,23 +91,20 @@ export const getWishlist = async (data) => {
       ON p.productid = pdd.product_id
 
     WHERE
-    (
-      (@userid IS NOT NULL AND w.userid = @userid)
-      OR
-      (@userid IS NULL AND w.ip_address = @ip_address AND w.computer_name = @computer_name)
-    )
+      (
+        -- ✅ ALWAYS device-based wishlist
+        w.ip_address = @ip_address 
+        AND w.computer_name = @computer_name
+      )
 
     AND w.productid IS NOT NULL
     AND ISNULL(w.status, '') != 'deleted'
   `
 
-  const params = [
-    { name: 'userid', type: sql.NVarChar, value: data.userid || null },
+  return await db.executeQuery(query, [
     { name: 'ip_address', type: sql.NVarChar, value: data.ip_address },
     { name: 'computer_name', type: sql.NVarChar, value: data.computer_name },
-  ]
-
-  return await db.executeQuery(query, params)
+  ])
 }
 
 //Remove (soft delete)

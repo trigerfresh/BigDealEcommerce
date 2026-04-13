@@ -21,7 +21,6 @@ const Deals = () => {
 
         const data = await res.json()
         setProducts(data.data)
-        console.log(data.data)
       } catch (err) {
         console.error('Error fetching data : ', err)
       } finally {
@@ -142,7 +141,12 @@ const Deals = () => {
                             to={`/deals/${product.productid}`}
                             key={product.productid}
                           >
-                            <h3>{product.item_name}</h3>
+                            <h3>
+                              {product.item_name
+                                .split(' ')
+                                .slice(0, 3)
+                                .join(' ')}
+                            </h3>
                             <h5>
                               {product.mrp_price}{' '}
                               <span className="price">
@@ -157,7 +161,10 @@ const Deals = () => {
                             >
                               <div
                                 dangerouslySetInnerHTML={{
-                                  __html: product.product_description,
+                                  __html: product.product_description
+                                    .split(' ')
+                                    .slice(0, 2)
+                                    .join(' '),
                                 }}
                               />
                             </p>

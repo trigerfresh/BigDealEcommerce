@@ -1,12 +1,46 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useCart } from '../../context/CartContext'
 import { getUser, setUser, logout } from '../../utils/auth'
+import axios from 'axios'
 
 const MainHeader = () => {
   const [user, setUserState] = useState(null)
+  const [search, setSearch] = useState('')
+  const [suggestions, setSuggestions] = useState([])
+  const navigate = useNavigate()
 
   const { cartItems, setCartItems, fetchCart } = useCart()
+
+  const handleSearch = () => {
+    if (!search.trim()) return
+
+    setSuggestions([]) // ✅ CLOSE DROPDOWN
+    navigate(`/search?q=${encodeURIComponent(search)}`)
+  }
+
+  useEffect(() => {
+    const fetchSuggestions = async () => {
+      if (!search.trim()) {
+        setSuggestions([])
+        return
+      }
+
+      try {
+        const res = await axios.get(
+          `http://localhost:2600/api/search?q=${search}`,
+        )
+        setSuggestions(res.data.data || [])
+      } catch (err) {
+        console.error(err)
+        setSuggestions([])
+      }
+    }
+
+    const delay = setTimeout(fetchSuggestions, 400) // debounce
+
+    return () => clearTimeout(delay)
+  }, [search])
 
   // ✅ Load user from localStorage
   useEffect(() => {
@@ -115,15 +149,6 @@ const MainHeader = () => {
       $('.collapse-category').removeClass('show')
     }
 
-    // --- Search Bar Logic ---
-    $('.searchbar-input').hide()
-    $('.mobile-search').on('click', function () {
-      $('.searchbar-input').fadeIn().addClass('open')
-    })
-    $('.close-searchbar').on('click', function () {
-      $('.searchbar-input').fadeOut().removeClass('open')
-    })
-
     // --- Hamburger Sidebar Logic (Main Navigation) ---
     $('.toggle-nav').on('click', function () {
       $('.sm-horizontal').css('right', '0px')
@@ -151,13 +176,37 @@ const MainHeader = () => {
     })
 
     return () => {
-      $('.mobile-search').off('click')
-      $('.close-searchbar').off('click')
       $('.toggle-nav').off('click')
       $('.mobile-back').off('click')
       $('.mobilecat-toggle').off('click')
       $('.back-btn').off('click')
       $('.category-toggle').off('click')
+    }
+  }, [])
+
+  useEffect(() => {
+    const $ = window.$
+    if (!$) return
+
+    // // Hide initially
+    // $('.searchbar-input').hide()
+
+    // // Open search
+    $('.mobile-search').on('click', function () {
+      // $('.searchbar-input').fadeIn()
+      $('.searchbar-input').addClass('open')
+    })
+
+    // // Close search
+    $('.close-searchbar').on('click', function () {
+      $('.searchbar-input').fadeOut()
+      $('.searchbar-input').removeClass('open')
+    })
+
+    // // Cleanup (VERY IMPORTANT)
+    return () => {
+      $('.mobile-search').off('click')
+      $('.close-searchbar').off('click')
     }
   }, [])
 
@@ -176,7 +225,7 @@ const MainHeader = () => {
                   </div>
                   <div className="brand-logo logo-sm-center">
                     {' '}
-                    <a href="index.html">
+                    <a href="#">
                       {' '}
                       <img
                         src="../assets/images/mega-store/logo1.png"
@@ -233,13 +282,18 @@ const MainHeader = () => {
                         type="search"
                         className="form-control typeahead tt-input"
                         placeholder="Search a Product"
-                        autoComplete="off"
-                        spellCheck="false"
-                        dir="auto"
+                        // autoComplete="off"
+                        // spellCheck="false"
+                        // dir="auto"
                         style={{
                           position: 'relative',
                           verticalAlign: 'top',
                           backgroundColor: 'transparent',
+                        }}
+                        value={search}
+                        onChange={(e) => setSearch(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') handleSearch()
                         }}
                       />
                       <pre
@@ -282,7 +336,11 @@ const MainHeader = () => {
 
                 <div className="icon-block">
                   <ul className="theme-color">
-                    <li className="mobile-search icon-md-block">
+                    <li
+                      className="mobile-search icon-md-block"
+                      onClick={handleSearch}
+                      style={{ cursor: 'pointer' }}
+                    >
                       <svg
                         style={{ enableBackground: 'new 0 0 512 512' }}
                         viewBox="0 0 512.002 512.002"
@@ -588,7 +646,7 @@ c16.96,0,33.472,6.784,45.312,18.656C313.353,62.72,319.977,78.816,319.977,96V128z
                               <h4>{item.item_name}</h4>
 
                               <h6>
-                                ₹{item.unit_price} × {item.quantity}
+                                ₹{item.mrp_price} × {item.quantity}
                               </h6>
 
                               <div className="addit-box">
@@ -682,12 +740,48 @@ c16.96,0,33.472,6.784,45.312,18.656C313.353,62.72,319.977,78.816,319.977,96V128z
               type="text"
               className="form-control"
               placeholder="search your product"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  handleSearch()
+                }
+              }}
             />
             <div className="input-group-append">
               <span className="input-group-text close-searchbar"></span>
             </div>
           </div>
         </div>
+
+        {suggestions.length > 0 && (
+          <div
+            className="suggestion-box"
+            style={{
+              position: 'absolute',
+              background: 'white',
+              width: '47%',
+              alignItems: 'center',
+              justifyContent: 'center',
+              left: '28.5%',
+              border: '1px solid #ddd',
+              zIndex: 999,
+              marginTop: '5px',
+            }}
+          >
+            {suggestions.map((item) => (
+              <div
+                key={item.productid}
+                onClick={() =>
+                  navigate(`/search?q=${encodeURIComponent(item.item_name)}`)
+                }
+                style={{ cursor: 'pointer', padding: '5px' }}
+              >
+                {item.item_name}
+              </div>
+            ))}
+          </div>
+        )}
       </div>
     </>
   )

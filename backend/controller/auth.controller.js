@@ -114,37 +114,44 @@ export const register = async (req, res) => {
   }
 }
 
-// Login user
 export const login = async (req, res) => {
   try {
     const { email, password } = req.body
 
-    if (!email || !password)
-      return res.status(400).json({ error: 'Email and password required' })
+    const users = await db.executeQuery(
+      `SELECT * FROM dbo.register WHERE email = @email`,
+      [{ name: 'email', type: sql.NVarChar, value: email }],
+    )
 
-    // Fetch user by email
-    const query = `
-      SELECT * FROM dbo.register
-      WHERE email = @email
-    `
-
-    const users = await db.executeQuery(query, [
-      { name: 'email', type: sql.NVarChar, value: email },
-    ])
-
-    if (users.length === 0) {
+    if (users.length === 0)
       return res.status(401).json({ error: 'Invalid email or password' })
-    }
 
     const user = users[0]
 
-    // Compare passwords
     const isMatch = await bcrypt.compare(password, user.password)
-    if (!isMatch) {
+    if (!isMatch)
       return res.status(401).json({ error: 'Invalid email or password' })
-    }
 
-    // Generate JWT
+    // ✅ OPTIONAL merge
+    await db.executeNonQuery(
+      `
+      UPDATE Wishlist
+      SET userid = @userid
+      WHERE userid IS NULL
+      AND ip_address = @ip_address
+      AND computer_name = @computer_name
+      `,
+      [
+        { name: 'userid', type: sql.NVarChar, value: String(user.id) },
+        { name: 'ip_address', type: sql.NVarChar, value: req.ip },
+        {
+          name: 'computer_name',
+          type: sql.NVarChar,
+          value: req.headers['user-agent'],
+        },
+      ],
+    )
+
     const token = jwt.sign({ id: user.id, email: user.email }, JWT_SECRET, {
       expiresIn: '1d',
     })
@@ -159,7 +166,6 @@ export const login = async (req, res) => {
       },
     })
   } catch (error) {
-    console.error(error)
     res.status(500).json({ error: error.message })
   }
 }

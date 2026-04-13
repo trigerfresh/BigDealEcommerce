@@ -64,7 +64,7 @@ export const getCartByUser = async (userid) => {
       c.userid,
       c.productid,
       c.quantity,
-      c.unit_price,
+      pd.mrp_price,
       c.status,
       p.item_name,
       CONCAT('https://orozone.in/uatcms/', p.image1) AS image1,
@@ -73,7 +73,7 @@ export const getCartByUser = async (userid) => {
     INNER JOIN Products p ON c.productid = p.productid  -- join on correct column
 
         LEFT JOIN product_detail_description pd   -- ✅ NEW JOIN
-      ON c.product_desc_id = pd.id
+      ON c.productid = pd.product_id
 
     WHERE c.userid = @userid
       AND c.status IN ('Added', 'Added in cart')

@@ -25,6 +25,7 @@ import multer from 'multer'
 import productRoutes from './routes/productsRoutes.js'
 import checkoutRoutes from './routes/checkoutRoutes.js'
 import orderRoutes from './routes/orderRoutes.js'
+import searchRoute from './routes/searchRoutes.js'
 
 dotenv.config()
 
@@ -99,6 +100,7 @@ app.use('/api/product', productRoutes)
 app.use('/admin', categoryRoutes)
 app.use('/api', checkoutRoutes)
 app.use('/api', orderRoutes)
+app.use('/api', searchRoute)
 
 app.use((req, res) => {
   res.status(404).json({

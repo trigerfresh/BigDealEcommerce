@@ -7,23 +7,31 @@ const CartPage = () => {
   const { cartItems, setCartItems, fetchCart } = useCart()
   const navigate = useNavigate()
 
+  const [showModal, setShowModal] = useState(false)
+  const [selectedItem, setSelectedItem] = useState(null)
+
   // ✅ login state track karne ke liye
   const [isLoggedIn, setIsLoggedIn] = useState(!!localStorage.getItem('token'))
 
-  // ✅ redirect and fetch cart on login state change
+  // ================= FIX 1: Always fetch latest cart =================
   useEffect(() => {
     const token = localStorage.getItem('token')
-    if (!token) {
-      setCartItems([]) // clear cart
-      navigate('/') // redirect to home
-    } else {
-      fetchCart()
-    }
-  }, []) // empty dependency, runs on mount
 
-  // ✅ Modal state
-  const [showModal, setShowModal] = useState(false)
-  const [selectedItem, setSelectedItem] = useState(null)
+    if (!token) {
+      setCartItems([])
+      navigate('/')
+      return
+    }
+
+    fetchCart()
+  }, [fetchCart, navigate, setCartItems])
+
+  // ================= FIX 2: Sync cart to localStorage ALWAYS =================
+  useEffect(() => {
+    if (Array.isArray(cartItems)) {
+      localStorage.setItem('cart', JSON.stringify(cartItems))
+    }
+  }, [cartItems])
 
   // ================= UPDATE QTY =================
   const updateQty = async (item, change) => {
@@ -42,7 +50,7 @@ const CartPage = () => {
       body: JSON.stringify({
         cart_id: item.cart_id,
         quantity: newQty,
-        unit_price: item.unit_price,
+        unit_price: item.mrp_price,
       }),
     })
 
@@ -123,7 +131,7 @@ const CartPage = () => {
   }
 
   const total = cartItems.reduce((sum, item) => {
-    const price = Number(item.unit_price) || 0
+    const price = Number(item.mrp_price) || 0
     const qty = Number(item.quantity) || 0
     return sum + price * qty
   }, 0)
@@ -132,7 +140,9 @@ const CartPage = () => {
   const finalTotal = tax + total
 
   const handleCheckout = () => {
-    localStorage.setItem('cart', JSON.stringify(cartItems))
+    const latestCart = Array.isArray(cartItems) ? cartItems : []
+
+    localStorage.setItem('cart', JSON.stringify(latestCart)) // force fresh sync
     navigate('/checkout')
   }
 
@@ -165,7 +175,7 @@ const CartPage = () => {
 
                 <div className="cart-info">
                   <h4>{item.item_name}</h4>
-                  <p>₹{item.unit_price}</p>
+                  <p>₹{item.mrp_price}</p>
                   <p>
                     <b>Color:</b> {item.color || 'N/A'}
                   </p>
