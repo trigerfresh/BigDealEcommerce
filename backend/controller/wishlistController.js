@@ -6,19 +6,25 @@ import {
 
 export const addToWishlist = async (req, res) => {
   try {
+    if (!req.user) {
+      return res.status(401).json({
+        success: false,
+        message: 'Please login first',
+      })
+    }
     const { productid, product_desc_id, quantity, unit_price } = req.body
 
     const userid = req.user?.id || null
-    const ip_address = req.ip
-    const computer_name = req.headers['user-agent']
+    // const ip_address = req.ip
+    // const computer_name = req.headers['user-agent']
 
     const total_price = unit_price * quantity
     const final_amount = total_price
 
     const result = await insertWishlistItem({
       userid,
-      ip_address,
-      computer_name,
+      // ip_address,
+      // computer_name,
       productid,
       product_desc_id,
       quantity,
@@ -28,6 +34,8 @@ export const addToWishlist = async (req, res) => {
     })
 
     console.log('Wishlist API HIT ✅')
+    console.log('USER:', req.user)
+    console.log('USER ID:', userid)
 
     // ✅ DUPLICATE CHECK
     if (result?.[0]?.result === 'EXISTS') {
@@ -53,14 +61,21 @@ export const addToWishlist = async (req, res) => {
 
 export const getUserWishlist = async (req, res) => {
   try {
-    const userid = req.user?.id || null
-    const ip_address = req.ip
-    const computer_name = req.headers['user-agent']
+    // const userid = req.user?.id || null
+    // const ip_address = req.ip
+    // const computer_name = req.headers['user-agent']
+
+    if (!req.user?.id) {
+      return res.status(401).json({
+        success: false,
+        message: 'Login Required',
+      })
+    }
+
+    const userid = req.user.id
 
     const result = await getWishlist({
       userid,
-      ip_address,
-      computer_name,
     })
 
     // ✅ Normalize & clean data before sending

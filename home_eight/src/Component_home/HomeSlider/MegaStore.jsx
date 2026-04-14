@@ -105,19 +105,28 @@ const MegaStore = () => {
                     {banners.map((banner, index) => (
                       <div key={index}>
                         <div
-                          className="slide-main bg-size"
+                          className="slide-main bg-size border"
                           onMouseEnter={() => setHoveredBanner(index)}
                           onMouseLeave={() => setHoveredBanner(null)}
                           style={{
                             backgroundImage: `url(${banner.image})`,
-                            backgroundSize: 'cover',
-                            backgroundPosition: 'center center',
-                            display: 'block',
                             position: 'relative',
+                            width: '100%',
                             height: '450px',
                             overflow: 'hidden',
+                            backgroundSize: 'cover',
                           }}
                         >
+                          {/* <img
+                            src={banner.image}
+                            alt="banner"
+                            style={{
+                              width: '100%',
+                              height: '100%',
+                              objectFit: 'contain',
+                              position: 'relative',
+                            }}
+                          /> */}
                           {/* 1. Blackish Overlay Layer (No Text inside) */}
                           <div
                             style={overlayStyle(hoveredBanner === index)}
@@ -140,38 +149,57 @@ const MegaStore = () => {
                               transition: 'all 0.5s ease-in-out',
                             }}
                           >
-                            <div>
+                            <div style={{ position: 'relative', right: '15%' }}>
                               <h4
                                 style={{
                                   color: banner.title_color || '#fff',
-                                  fontSize:
-                                    'calc(18px + (23 - 18) * ((100vw - 320px) / (1920 - 320)))',
+                                  // fontSize: 'calc(18px + (23 - 18) * ((100vw - 320px) / (1920 - 320)))',
                                   letterSpacing: '1px',
                                   fontWeight: 700,
                                   fontFamily: '"Roboto", sans-serif',
                                   textTransform: 'capitalize',
                                   marginBottom: '11px',
+                                  textAlign: 'left',
                                 }}
                               >
                                 {banner.title.split(' ').slice(0, 2).join(' ')}
                               </h4>
                               <h2
-                                style={{ color: banner.title_color || '#fff' }}
+                                style={{
+                                  color: banner.title_color || '#fff',
+                                  // fontSize: 'calc(18px + (23 - 18) * ((100vw - 320px) / (1920 - 320)))',
+                                  letterSpacing: '1px',
+                                  fontWeight: 700,
+                                  fontFamily: '"Roboto", sans-serif',
+                                  textTransform: 'capitalize',
+                                  marginBottom: '11px',
+                                  textAlign: 'left',
+                                }}
                               >
                                 {banner.title
                                   .split(' ')
-                                  .slice(2, 4)
+                                  .slice(2, 3)
                                   .join(' & ')}
                               </h2>
                               <h3
-                                style={{ color: banner.title_color || '#fff' }}
+                                style={{
+                                  color: banner.title_color || '#fff',
+                                  letterSpacing: '1px',
+                                  fontWeight: 700,
+                                  fontFamily: '"Roboto", sans-serif',
+                                  textTransform: 'capitalize',
+                                  marginBottom: '11px',
+                                  textAlign: 'left',
+                                }}
                               >
-                                {banner.title.split(' ').slice(4, 8).join(' ')}
+                                {banner.title.split(' ').slice(3, 8).join(' ')}
                               </h3>
                               <a
                                 href={banner.url}
                                 className="btn btn-rounded btn-md"
-                                style={{ marginTop: '15px' }}
+                                style={{
+                                  marginTop: '15px',
+                                }}
                               >
                                 Shop Now
                               </a>

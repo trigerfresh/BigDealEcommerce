@@ -2,8 +2,7 @@ import React, { useEffect, useState } from 'react'
 import Slider from 'react-slick'
 import 'slick-carousel/slick/slick.css'
 import 'slick-carousel/slick/slick-theme.css'
-import defaultImg from './1.jpg'
-import defaultImg1 from './2.jpg'
+import download from './download.jfif'
 import axios from 'axios'
 import { useCart } from '../../context/CartContext'
 import { useNavigate } from 'react-router-dom'
@@ -112,6 +111,7 @@ const NewProduct = () => {
         },
       )
 
+      window.dispatchEvent(new Event('wishlistUpdated'))
       const data = await res.json()
 
       if (data.success) {
@@ -178,12 +178,12 @@ const NewProduct = () => {
                           <div className="product-front">
                             <a href="#">
                               <img
-                                src={product.image1 || defaultImg}
+                                src={product.image1 || download}
                                 className="img-fluid"
                                 alt={product.title}
                                 style={imageStyle}
                                 onError={(e) => {
-                                  e.currentTarget.src = defaultImg // fallback if image fails to load
+                                  e.currentTarget.src = download // fallback if image fails to load
                                 }}
                               />
                             </a>
@@ -191,12 +191,12 @@ const NewProduct = () => {
                           <div className="product-back">
                             <a href="#">
                               <img
-                                src={product.image2 || defaultImg1}
+                                src={product.image1 || download}
                                 className="img-fluid"
                                 alt={product.title}
                                 style={imageStyle}
                                 onError={(e) => {
-                                  e.currentTarget.src = defaultImg // fallback if image fails to load
+                                  e.currentTarget.src = download // fallback if image fails to load
                                 }}
                               />
                             </a>

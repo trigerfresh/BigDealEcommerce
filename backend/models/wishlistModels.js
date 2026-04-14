@@ -3,55 +3,46 @@ import sql from 'mssql'
 
 export const insertWishlistItem = async (data) => {
   const query = `
-  IF EXISTS (
-    SELECT 1 FROM Wishlist 
-    WHERE productid = @productid 
-    AND status = 'active'
-    AND (
-      -- ✅ same device (IMPORTANT CHANGE)
-      (ip_address = @ip_address AND computer_name = @computer_name)
-    )
+IF EXISTS (
+  SELECT 1 FROM Wishlist 
+  WHERE productid = @productid 
+  AND userid = @userid
+  AND status = 'active'
+)
+BEGIN
+  SELECT 'EXISTS' AS result
+END
+ELSE
+BEGIN
+  INSERT INTO Wishlist (
+    userid,
+    productid,
+    product_desc_id,
+    quantity,
+    unit_price,
+    total_price,
+    final_amount,
+    status,
+    created_on
   )
-  BEGIN
-    SELECT 'EXISTS' AS result
-  END
-  ELSE
-  BEGIN
-    INSERT INTO Wishlist (
-      userid,
-      ip_address,
-      computer_name,
-      productid,
-      product_desc_id,
-      quantity,
-      unit_price,
-      total_price,
-      final_amount,
-      status,
-      created_on
-    )
-    VALUES (
-      @userid,
-      @ip_address,
-      @computer_name,
-      @productid,
-      @product_desc_id,
-      @quantity,
-      @unit_price,
-      @total_price,
-      @final_amount,
-      'active',
-      GETDATE()
-    )
+  VALUES (
+    @userid,
+    @productid,
+    @product_desc_id,
+    @quantity,
+    @unit_price,
+    @total_price,
+    @final_amount,
+    'active',
+    GETDATE()
+  )
 
-    SELECT 'INSERTED' AS result
-  END
+  SELECT 'INSERTED' AS result
+END
   `
 
   return await db.executeQuery(query, [
-    { name: 'userid', type: sql.NVarChar, value: data.userid || null },
-    { name: 'ip_address', type: sql.NVarChar, value: data.ip_address },
-    { name: 'computer_name', type: sql.NVarChar, value: data.computer_name },
+    { name: 'userid', type: sql.Int, value: data.userid || null },
     { name: 'productid', type: sql.Int, value: data.productid },
     { name: 'product_desc_id', type: sql.Int, value: data.product_desc_id },
     { name: 'quantity', type: sql.Int, value: data.quantity },
@@ -91,19 +82,13 @@ export const getWishlist = async (data) => {
       ON p.productid = pdd.product_id
 
     WHERE
-      (
-        -- ✅ ALWAYS device-based wishlist
-        w.ip_address = @ip_address 
-        AND w.computer_name = @computer_name
-      )
-
-    AND w.productid IS NOT NULL
-    AND ISNULL(w.status, '') != 'deleted'
+      w.userid = @userid
+      AND w.productid IS NOT NULL
+      AND ISNULL(w.status, '') != 'deleted'
   `
 
   return await db.executeQuery(query, [
-    { name: 'ip_address', type: sql.NVarChar, value: data.ip_address },
-    { name: 'computer_name', type: sql.NVarChar, value: data.computer_name },
+    { name: 'userid', type: sql.NVarChar, value: data.userid },
   ])
 }
 

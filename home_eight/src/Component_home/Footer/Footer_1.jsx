@@ -139,7 +139,7 @@ const Footer_1 = () => {
                           />
                           <span className="input-group-text">
                             {/* <i className="fa fa-user"></i> */}
-                            <i class="fa fa-user-o" aria-hidden="true"></i>
+                            <i className="fa fa-user-o" aria-hidden="true"></i>
                           </span>
                         </div>
                       </div>
@@ -151,7 +151,10 @@ const Footer_1 = () => {
                             placeholder="enter email address"
                           />
                           <span className="input-group-text">
-                            <i class="fa fa-envelope-o" aria-hidden="true"></i>
+                            <i
+                              className="fa fa-envelope-o"
+                              aria-hidden="true"
+                            ></i>
                           </span>
                         </div>
                       </div>

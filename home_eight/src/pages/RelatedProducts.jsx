@@ -99,7 +99,7 @@ const RelatedProducts = ({ category }) => {
                 }}
               />
               <h5 className="pt-1">
-                {prod.item_name.split(' ').slice(0, 3).join(' ')}
+                {(prod.item_name || '').split(' ').slice(0, 3).join(' ')}
               </h5>
             </Link>
           </div>

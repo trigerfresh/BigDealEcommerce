@@ -11,6 +11,10 @@ const TopHeader = () => {
   const fetchWishlist = async () => {
     try {
       const token = localStorage.getItem('token')
+      if (!token) {
+        setWishlist([]) // ✅ clear
+        return
+      }
       const res = await fetch('http://localhost:2600/api/wishlist', {
         headers: {
           ...(token && { Authorization: `Bearer ${token}` }),
@@ -20,20 +24,43 @@ const TopHeader = () => {
 
       if (data.success) {
         setWishlist(data.data)
-        console.log('Products data ', data.data)
       }
     } catch (err) {
       console.error(err)
     }
   }
 
+  useEffect(() => {
+    const handleWishlistUpdate = () => {
+      fetchWishlist()
+    }
+
+    window.addEventListener('wishlistUpdated', handleWishlistUpdate)
+
+    return () => {
+      window.removeEventListener('wishlistUpdated', handleWishlistUpdate)
+    }
+  }, [])
+
   const removeWishlist = async (id) => {
     try {
-      await fetch(`http://localhost:2600/api/wishlist/${id}`, {
+      const token = localStorage.getItem('token')
+
+      const res = await fetch(`http://localhost:2600/api/wishlist/${id}`, {
         method: 'DELETE',
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
       })
 
-      fetchWishlist() // refresh
+      const data = await res.json()
+
+      if (res.ok) {
+        setWishlist((prev) => prev.filter((item) => item.id !== id))
+        window.dispatchEvent(new Event('wishlistUpdated'))
+      } else {
+        console.error('Delete failed:', data)
+      }
     } catch (err) {
       console.error(err)
     }
@@ -60,6 +87,9 @@ const TopHeader = () => {
     const updateUser = () => {
       const u = JSON.parse(localStorage.getItem('user'))
       setUserState(u)
+      if (!u) {
+        setWishlist([])
+      }
     }
 
     updateUser()
@@ -114,6 +144,10 @@ const TopHeader = () => {
         window.dispatchEvent(new Event('authChange'))
 
         await fetchCart()
+        setForm({
+          email: '',
+          password: '',
+        })
         closeAccount()
       } else {
         alert(data.message || 'Login failed')
@@ -126,11 +160,13 @@ const TopHeader = () => {
     }
   }
 
-  // const handleLogout = () => {
-  //   logout() // localStorage clear
-  //   setUserState(null) // user UI clear
-  //   setCartItems([]) // ✅ cart clear (IMPORTANT)
-  // }
+  const handleLogout = () => {
+    logout()
+    setUserState(null)
+    setCartItems([])
+    setWishlist([])
+    window.dispatchEvent(new Event('wishlistUpdated'))
+  }
 
   // ================= UI FUNCTIONS =================
   const handleOpenWishlist = (e) => {
@@ -207,9 +243,29 @@ const TopHeader = () => {
               <div className="top-header-right">
                 <ul>
                   <li>
-                    <a href="#" onClick={handleOpenWishlist}>
-                      <i className="fa fa-heart"></i> wishlist
-                    </a>
+                    <li>
+                      <a
+                        href="#"
+                        onClick={handleOpenWishlist}
+                        style={{ position: 'relative' }}
+                      >
+                        <i className="fa fa-heart"></i> wishlist
+                        <span
+                          style={{
+                            position: 'absolute',
+                            top: '-13px',
+                            right: '60px',
+                            background: 'red',
+                            color: '#fff',
+                            borderRadius: '50%',
+                            padding: '0px 5px',
+                            fontSize: '12px',
+                          }}
+                        >
+                          {wishlist.length}
+                        </span>
+                      </a>
+                    </li>
                   </li>
 
                   {/* ✅ LOGIN / USER */}
@@ -258,100 +314,101 @@ const TopHeader = () => {
             </div>
           </div>
           <div className="cart_media">
-            <ul className="cart_product">
-              {wishlist.length === 0 ? (
-                <li style={{ padding: '20px', textAlign: 'center' }}>
-                  Wishlist empty 😢
-                </li>
-              ) : (
-                wishlist.map((item) => (
-                  <li key={item.id}>
-                    <div className="media">
-                      <a href="#">
-                        <img
-                          alt="product"
-                          className="me-3"
-                          src={
-                            item.image1 ||
-                            '../assets/images/mega-store/product/1.jpg'
-                          }
-                          style={{
-                            width: '70px',
-                            height: '70px',
-                            objectFit: 'cover',
-                          }}
-                          onError={(e) => {
-                            e.currentTarget.src =
-                              '../assets/images/mega-store/product/1.jpg' // fallback if image fails to load
-                          }}
-                        />
-                      </a>
+            {!user ? (
+              // ❌ NOT LOGGED IN
+              <div style={{ padding: '20px', textAlign: 'center' }}>
+                <p>You need to login first 🔒</p>
+                <button className="btn btn-solid btn-sm" onClick={openAccount}>
+                  Login
+                </button>
+              </div>
+            ) : (
+              // ✅ LOGGED IN
+              <>
+                <ul className="cart_product">
+                  {wishlist.length === 0 ? (
+                    <li style={{ padding: '20px', textAlign: 'center' }}>
+                      Wishlist empty 😢
+                    </li>
+                  ) : (
+                    wishlist.map((item) => (
+                      <li key={item.id}>
+                        <div className="media">
+                          <a href="#">
+                            <img
+                              alt="product"
+                              className="me-3"
+                              src={
+                                item.image1 ||
+                                '../assets/images/mega-store/product/1.jpg'
+                              }
+                              style={{
+                                width: '70px',
+                                height: '70px',
+                                objectFit: 'cover',
+                              }}
+                            />
+                          </a>
 
-                      <div className="media-body">
-                        <a href="#">
-                          <h4 style={{ fontFamily: "'PT Sans', sans-serif" }}>
-                            {item.item_name}
-                          </h4>
-                        </a>
+                          <div className="media-body">
+                            <h4>{item.item_name}</h4>
+                            <h6>₹{item.mrp_price}</h6>
 
-                        <h6 style={{ fontFamily: "'PT Sans', sans-serif" }}>
-                          ₹{item.mrp_price}
-                        </h6>
+                            <div className="addit-box">
+                              <div className="qty-box">
+                                <input
+                                  className="qty-adj form-control"
+                                  value={item.wishlist_qty}
+                                  readOnly
+                                />
+                              </div>
 
-                        <div className="addit-box">
-                          <div className="qty-box">
-                            <div className="input-group">
-                              <input
-                                className="qty-adj form-control"
-                                type="number"
-                                value={item.wishlist_qty}
-                                readOnly
-                              />
+                              <div className="pro-add">
+                                <button
+                                  onClick={() => removeWishlist(item.id)}
+                                  style={{ background: 'none', border: 'none' }}
+                                >
+                                  <i className="fa fa-trash"></i>
+                                </button>
+                              </div>
                             </div>
                           </div>
-
-                          <div className="pro-add">
-                            <a href="#" onClick={() => removeWishlist(item.id)}>
-                              <i className="fa fa-trash"></i>
-                            </a>
-                          </div>
                         </div>
-                      </div>
+                      </li>
+                    ))
+                  )}
+                </ul>
+
+                {/* ✅ TOTALS */}
+                <ul className="cart_total">
+                  <li>
+                    subtotal : <span>₹{total}</span>
+                  </li>
+                  <li>
+                    shipping <span>free</span>
+                  </li>
+                  <li>
+                    taxes <span>₹{taxAmount}</span>
+                  </li>
+                  <li>
+                    <div className="total">
+                      total <span>₹{finalAmount}</span>
                     </div>
                   </li>
-                ))
-              )}
-            </ul>
-            <ul className="cart_total">
-              <li style={{ fontFamily: "'PT Sans', sans-serif" }}>
-                subtotal : <span>₹{finalAmount}</span>
-              </li>
-              <li>
-                shpping <span>free</span>
-              </li>
-              <li style={{ fontFamily: "'PT Sans', sans-serif" }}>
-                taxes <span>₹{total * 0.18}</span>
-              </li>
-              <li>
-                <div
-                  className="total"
-                  style={{ fontFamily: "'PT Sans', sans-serif" }}
-                >
-                  total<span>₹{finalAmount}</span>
-                </div>
-              </li>
-              <li>
-                <div className="buttons">
-                  <Link
-                    to="/wishlistPage"
-                    className="btn btn-solid btn-block btn-md"
-                    style={{ fontFamily: "'PT Sans', sans-serif" }}
-                  >
-                    view Wishlist
-                  </Link>
-                </div>
-              </li>
-            </ul>
+
+                  <li>
+                    <div className="buttons">
+                      <Link
+                        to="/wishlistPage"
+                        className="btn btn-solid btn-block btn-md"
+                      >
+                        view Wishlist
+                      </Link>
+                    </div>
+                  </li>
+                </ul>
+              </>
+            )}
           </div>
         </div>
       </div>
@@ -380,6 +437,7 @@ const TopHeader = () => {
                 className="form-control"
                 placeholder="Email"
                 onChange={handleChange}
+                value={form.email}
                 required
               />
             </div>
@@ -392,6 +450,7 @@ const TopHeader = () => {
                 className="form-control"
                 placeholder="Enter your password"
                 onChange={handleChange}
+                value={form.password}
                 required
               />
             </div>

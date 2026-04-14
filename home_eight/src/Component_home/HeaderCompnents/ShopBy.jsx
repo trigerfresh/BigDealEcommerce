@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import ShopByCategory from './ShopByComponents/ShopByCategory'
-import { Link, useLocation } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import defaultImg from './cat_1.jpg'
 import axios from 'axios'
 import { useCart } from '../../context/CartContext'
@@ -9,11 +9,25 @@ import { getUser, setUser, logout } from '../../utils/auth'
 const ShopBy = () => {
   const [categories, setCategories] = useState([])
   const [categoryOpen, setCategoryOpen] = useState(false)
+  const [wishlist, setWishlist] = useState([])
+
+  const [search, setSearch] = useState('')
+  const [suggestions, setSuggestions] = useState([])
+
   const location = useLocation()
+  const navigate = useNavigate()
 
   const { cartItems, setCartItems, fetchCart } = useCart()
 
   const [user, setUserState] = useState(null)
+
+  const handleSearch = () => {
+    if (!search.trim()) return
+
+    setSuggestions([])
+    navigate(`/search?q=${encodeURIComponent(search)}`)
+    setSearch('')
+  }
 
   useEffect(() => {
     const u = getUser()
@@ -30,10 +44,6 @@ const ShopBy = () => {
     const $ = window.$
     if (!$) return
 
-    // 1. Initial State: Ensure the mobile menu starts closed on small screens
-    // If the menu is meant to be a popup/sidebar on mobile, remove 'show' via JS if needed
-
-    // --- Search Bar Logic ---
     $('.mobile-search').on('click', function () {
       $('.searchbar-input').addClass('open')
     })
@@ -70,6 +80,44 @@ const ShopBy = () => {
     }
   }
 
+  const fetchWishlist = async () => {
+    try {
+      const token = localStorage.getItem('token')
+      if (!token) {
+        setWishlist([]) // ✅ clear
+        return
+      }
+      const res = await fetch('http://localhost:2600/api/wishlist', {
+        headers: {
+          ...(token && { Authorization: `Bearer ${token}` }),
+        },
+      })
+      const data = await res.json()
+
+      if (data.success) {
+        setWishlist(data.data)
+      }
+    } catch (err) {
+      console.error(err)
+    }
+  }
+
+  useEffect(() => {
+    fetchWishlist()
+  }, [])
+
+  useEffect(() => {
+    const handleWishlistUpdate = () => {
+      fetchWishlist()
+    }
+
+    window.addEventListener('wishlistUpdated', handleWishlistUpdate)
+
+    return () => {
+      window.removeEventListener('wishlistUpdated', handleWishlistUpdate)
+    }
+  }, [])
+
   return (
     <>
       <div className="container-fluid">
@@ -91,10 +139,10 @@ const ShopBy = () => {
 
                   <ul
                     className={`collapse-category ${categoryOpen ? 'open' : ''}`}
-                    style={{
-                      display: categoryOpen ? 'block' : 'none', // React state force karegi hidden rehne ke liye
-                      listStyle: 'none',
-                    }}
+                    // style={{
+                    //   display: categoryOpen ? 'block' : 'none', // React state force karegi hidden rehne ke liye
+                    //   listStyle: 'none',
+                    // }}
                   >
                     <li
                       className="back-btn"
@@ -355,7 +403,10 @@ const ShopBy = () => {
                         </g>
                       </g>
                     </svg>
-                    <div className="item-count-contain inverce"> 1 </div>
+                    <div className="item-count-contain inverce">
+                      {' '}
+                      {wishlist.length}{' '}
+                    </div>
                   </li>
                   <li
                     className="mobile-cart item-count icon-desk-none ms-1"
@@ -480,8 +531,17 @@ const ShopBy = () => {
             type="search"
             className="form-control typeahead"
             placeholder="Search a Product"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') handleSearch()
+            }}
           />
-          <span className="input-group-text close-searchbar">
+          <span
+            className="input-group-text close-searchbar"
+            onClick={handleSearch}
+            style={{ cursor: 'pointer' }}
+          >
             <svg viewBox="0 0 329.26933 329" xmlns="http://www.w3.org/2000/svg">
               <path d="m194.800781 164.769531 128.210938-128.214843c8.34375-8.339844 8.34375-21.824219 0-30.164063-8.339844-8.339844-21.824219-8.339844-30.164063 0l-128.214844 128.214844-128.210937-128.214844c-8.34375-8.339844-21.824219-8.339844-30.164063 0-8.34375 8.339844-8.34375 21.824219 0 30.164063l128.210938 128.214843-128.210938 128.214844c-8.34375 8.339844-8.34375 21.824219 0 30.164063 4.15625 4.160156 9.621094 6.25 15.082032 6.25 5.460937 0 10.921875-2.089844 15.082031-6.25l128.210937-128.214844 128.214844 128.214844c4.160156 4.160156 9.621094 6.25 15.082032 6.25 5.460937 0 10.921874-2.089844 15.082031-6.25 8.34375-8.339844 8.34375-21.824219 0-30.164063zm0 0" />
             </svg>

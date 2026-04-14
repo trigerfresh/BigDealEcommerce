@@ -4,12 +4,12 @@ import {
   getUserWishlist,
   deleteWishlistItem,
 } from '../controller/wishlistController.js'
-import { authMiddlewareOptional } from '../middleware/auth.middleware.js'
+import { authMiddleware } from '../middleware/auth.middleware.js'
 
 const router = express.Router()
 
-router.post('/addwishlist', authMiddlewareOptional, addToWishlist)
-router.get('/', authMiddlewareOptional, getUserWishlist)
-router.delete('/:id', deleteWishlistItem)
+router.post('/addwishlist', authMiddleware, addToWishlist)
+router.get('/', authMiddleware, getUserWishlist)
+router.delete('/:id', authMiddleware, deleteWishlistItem)
 
 export default router

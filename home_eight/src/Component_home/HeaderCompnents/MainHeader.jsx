@@ -140,6 +140,7 @@ const MainHeader = () => {
     }
   }
 
+  //Hamburger menu
   useEffect(() => {
     const $ = window.$
     if (!$) return
@@ -220,7 +221,7 @@ const MainHeader = () => {
             <div className="col-12">
               <div className="header-contain">
                 <div className="logo-block">
-                  <div className="mobilecat-toggle">
+                  <div className="mobilecat-toggle ">
                     {' '}
                     <i className="fa fa-bars sidebar-bar"></i>{' '}
                   </div>
@@ -468,110 +469,243 @@ const MainHeader = () => {
                                 e.preventDefault()
                                 closeWishlist()
                               }}
-                              // style={{ background: 'none', border: 'none' }}
                             ></Link>
                           </div>
                         </div>
 
                         <div className="cart_media">
-                          <ul className="cart_product">
-                            <ul className="cart_product">
-                              {(cartItems || []).map((item) => (
-                                <li key={item.cart_id}>
-                                  <div className="media">
-                                    <img
-                                      alt="product"
-                                      className="me-3"
-                                      src={
-                                        item.product_image ||
-                                        '../assets/images/layout-5/product/1.jpg'
-                                      }
-                                    />
+                          {!user ? (
+                            // ❌ NOT LOGGED IN
+                            <div className="text-center p-4">
+                              <h5>Please Login First 🔐</h5>
+                              <Link
+                                to="/login"
+                                className="btn btn-solid btn-md mt-3"
+                              >
+                                Login
+                              </Link>
+                            </div>
+                          ) : (
+                            // ✅ LOGGED IN → SHOW WISHLIST (currently cartItems use ho raha hai)
+                            <>
+                              <ul className="cart_product">
+                                {(cartItems || []).map((item) => (
+                                  <li key={item.cart_id}>
+                                    <div className="media">
+                                      <img
+                                        alt="product"
+                                        className="me-3"
+                                        src={
+                                          item.product_image ||
+                                          '../assets/images/layout-5/product/1.jpg'
+                                        }
+                                      />
 
-                                    <div className="media-body">
-                                      <h4>Product #{item.product_desc_id}</h4>
-                                      <h6>
-                                        ₹{item.unit_price} × {item.quantity}
-                                      </h6>
+                                      <div className="media-body">
+                                        <h4>Product #{item.product_desc_id}</h4>
+                                        <h6>
+                                          ₹{item.unit_price} × {item.quantity}
+                                        </h6>
 
-                                      <div className="addit-box">
-                                        {/* Quantity Control */}
-                                        <div className="qty-box">
-                                          <div className="input-group">
+                                        <div className="addit-box">
+                                          {/* Quantity Control */}
+                                          <div className="qty-box">
+                                            <div className="input-group">
+                                              <button
+                                                onClick={() =>
+                                                  updateQty(item, -1)
+                                                }
+                                              >
+                                                -
+                                              </button>
+
+                                              <input
+                                                className="qty-adj form-control"
+                                                type="text"
+                                                value={item.quantity}
+                                                readOnly
+                                                style={{
+                                                  width: '40px',
+                                                  textAlign: 'center',
+                                                }}
+                                              />
+
+                                              <button
+                                                onClick={() =>
+                                                  updateQty(item, 1)
+                                                }
+                                              >
+                                                +
+                                              </button>
+                                            </div>
+                                          </div>
+
+                                          {/* Delete */}
+                                          <div className="pro-add">
                                             <button
                                               onClick={() =>
-                                                updateQty(item, -1)
+                                                removeItem(item.cart_id)
                                               }
                                             >
-                                              -
-                                            </button>
-                                            <input
-                                              className="qty-adj form-control"
-                                              type="text"
-                                              value={item.quantity}
-                                              readOnly
-                                              style={{
-                                                width: '40px',
-                                                textAlign: 'center',
-                                              }}
-                                            />
-                                            <button
-                                              onClick={() => updateQty(item, 1)}
-                                            >
-                                              +
+                                              🗑
                                             </button>
                                           </div>
                                         </div>
+                                      </div>
+                                    </div>
+                                  </li>
+                                ))}
+                              </ul>
 
-                                        {/* Delete */}
-                                        <div className="pro-add">
-                                          <button
-                                            onClick={() =>
-                                              removeItem(item.cart_id)
-                                            }
-                                          >
-                                            🗑
-                                          </button>
+                              <ul className="cart_total">
+                                <li>
+                                  subtotal : <span>₹{total.toFixed(2)}</span>
+                                </li>
+
+                                <li>
+                                  shipping <span>free</span>
+                                </li>
+
+                                <li>
+                                  taxes <span>₹{tax}</span>
+                                </li>
+
+                                <li>
+                                  <div className="total">
+                                    total <span>₹{finalTotal.toFixed(2)}</span>
+                                  </div>
+                                </li>
+
+                                <li>
+                                  <div className="buttons">
+                                    <Link
+                                      to="/wishlist"
+                                      className="btn btn-solid btn-block btn-md"
+                                    >
+                                      view wishlist
+                                    </Link>
+                                  </div>
+                                </li>
+                              </ul>
+                            </>
+                          )}
+                        </div>
+                        <div className="cart_media">
+                          {!user ? (
+                            // ❌ NOT LOGGED IN
+                            <div className="text-center p-4">
+                              <h5>You need to login first 🔐</h5>
+                              <Link
+                                to="/login"
+                                className="btn btn-solid btn-md mt-3"
+                              >
+                                Login
+                              </Link>
+                            </div>
+                          ) : (
+                            // ✅ LOGGED IN → SHOW WISHLIST + TOTAL
+                            <>
+                              <ul className="cart_product">
+                                {(cartItems || []).map((item) => (
+                                  <li key={item.cart_id}>
+                                    <div className="media">
+                                      <img
+                                        alt="product"
+                                        className="me-3"
+                                        src={
+                                          item.product_image ||
+                                          '../assets/images/layout-5/product/1.jpg'
+                                        }
+                                      />
+
+                                      <div className="media-body">
+                                        <h4>Product #{item.product_desc_id}</h4>
+                                        <h6>
+                                          ₹{item.unit_price} × {item.quantity}
+                                        </h6>
+
+                                        <div className="addit-box">
+                                          {/* Quantity Control */}
+                                          <div className="qty-box">
+                                            <div className="input-group">
+                                              <button
+                                                onClick={() =>
+                                                  updateQty(item, -1)
+                                                }
+                                              >
+                                                -
+                                              </button>
+
+                                              <input
+                                                className="qty-adj form-control"
+                                                type="text"
+                                                value={item.quantity}
+                                                readOnly
+                                                style={{
+                                                  width: '40px',
+                                                  textAlign: 'center',
+                                                }}
+                                              />
+
+                                              <button
+                                                onClick={() =>
+                                                  updateQty(item, 1)
+                                                }
+                                              >
+                                                +
+                                              </button>
+                                            </div>
+                                          </div>
+
+                                          {/* Delete */}
+                                          <div className="pro-add">
+                                            <button
+                                              onClick={() =>
+                                                removeItem(item.cart_id)
+                                              }
+                                            >
+                                              🗑
+                                            </button>
+                                          </div>
                                         </div>
                                       </div>
                                     </div>
+                                  </li>
+                                ))}
+                              </ul>
+
+                              <ul className="cart_total">
+                                <li>
+                                  subtotal : <span>₹{total.toFixed(2)}</span>
+                                </li>
+
+                                <li>
+                                  shipping <span>free</span>
+                                </li>
+
+                                <li>
+                                  taxes <span>₹{tax}</span>
+                                </li>
+
+                                <li>
+                                  <div className="total">
+                                    total <span>₹{finalTotal.toFixed(2)}</span>
                                   </div>
                                 </li>
-                              ))}
-                            </ul>
-                          </ul>
 
-                          <ul className="cart_total">
-                            <li>
-                              subtotal : <span>₹{total.toFixed(2)}</span>
-                            </li>
-
-                            <li>
-                              shipping <span>free</span>
-                            </li>
-
-                            <li>
-                              taxes <span>₹{tax}</span>
-                            </li>
-
-                            <li>
-                              <div className="total">
-                                total <span>₹{finalTotal.toFixed(2)}</span>
-                              </div>
-                            </li>
-
-                            <li>
-                              <div className="buttons">
-                                <a
-                                  href="#"
-                                  onClick={(e) => e.preventDefault()}
-                                  className="btn btn-solid btn-block btn-md"
-                                >
-                                  view wishlist
-                                </a>
-                              </div>
-                            </li>
-                          </ul>
+                                <li>
+                                  <div className="buttons">
+                                    <Link
+                                      to="/wishlist"
+                                      className="btn btn-solid btn-block btn-md"
+                                    >
+                                      view wishlist
+                                    </Link>
+                                  </div>
+                                </li>
+                              </ul>
+                            </>
+                          )}
                         </div>
                       </div>
                     </div>
@@ -631,104 +765,118 @@ c16.96,0,33.472,6.784,45.312,18.656C313.353,62.72,319.977,78.816,319.977,96V128z
                 {/* Product List */}
 
                 <div className="cart_media">
-                  <ul className="cart_product">
-                    {cartItems.length === 0 ? (
-                      <p style={{ padding: '10px' }}>Cart is empty</p>
-                    ) : (
-                      cartItems.map((item) => (
-                        <li key={item.cart_id}>
-                          <div className="media">
-                            <img
-                              alt="product"
-                              className="me-3"
-                              src={
-                                item.image1 ||
-                                '../assets/images/layout-5/product/1.jpg'
-                              }
-                            />
+                  {!user ? (
+                    <div style={{ padding: '20px', textAlign: 'center' }}>
+                      <p>You need to login first 🔒</p>
+                      {/* <button
+                        className="btn btn-solid btn-sm"
+                        onClick={openAccount}
+                      >
+                        Login
+                      </button> */}
+                    </div>
+                  ) : (
+                    <>
+                      <ul className="cart_product">
+                        {cartItems.length === 0 ? (
+                          <p style={{ padding: '10px' }}>Cart is empty</p>
+                        ) : (
+                          cartItems.map((item) => (
+                            <li key={item.cart_id}>
+                              <div className="media">
+                                <img
+                                  alt="product"
+                                  className="me-3"
+                                  src={
+                                    item.image1 ||
+                                    '../assets/images/layout-5/product/1.jpg'
+                                  }
+                                />
 
-                            <div className="media-body">
-                              <h4>{item.item_name}</h4>
+                                <div className="media-body">
+                                  <h4>{item.item_name}</h4>
 
-                              <h6>
-                                ₹{item.mrp_price} × {item.quantity}
-                              </h6>
+                                  <h6>
+                                    ₹{item.mrp_price} × {item.quantity}
+                                  </h6>
 
-                              <div className="addit-box">
-                                <div className="qty-box">
-                                  <div className="input-group">
-                                    <button
-                                      onClick={() => updateQty(item, -1)}
-                                    ></button>
+                                  <div className="addit-box">
+                                    <div className="qty-box">
+                                      <div className="input-group">
+                                        <button
+                                          onClick={() => updateQty(item, -1)}
+                                        ></button>
 
-                                    <input
-                                      className="qty-adj form-control"
-                                      type="number"
-                                      value={item.quantity}
-                                      readOnly
-                                    />
+                                        <input
+                                          className="qty-adj form-control"
+                                          type="number"
+                                          value={item.quantity}
+                                          readOnly
+                                        />
 
-                                    <button
-                                      onClick={() => updateQty(item, 1)}
-                                    ></button>
+                                        <button
+                                          onClick={() => updateQty(item, 1)}
+                                        ></button>
+                                      </div>
+                                    </div>
+
+                                    <div className="pro-add">
+                                      <button
+                                        onClick={() => removeItem(item.cart_id)}
+                                      >
+                                        🗑
+                                      </button>
+                                    </div>
                                   </div>
                                 </div>
-
-                                <div className="pro-add">
-                                  <button
-                                    onClick={() => removeItem(item.cart_id)}
-                                  >
-                                    🗑
-                                  </button>
-                                </div>
                               </div>
-                            </div>
+                            </li>
+                          ))
+                        )}
+                      </ul>
+                      <ul className="cart_total">
+                        <li>
+                          subtotal : <span>₹{total.toFixed(2)}</span>
+                        </li>
+                        <li>
+                          shipping <span>free</span>
+                        </li>
+                        <li>
+                          taxes <span>₹{tax.toFixed(2)}</span>
+                        </li>
+                        <li>
+                          <div className="total">
+                            total<span>₹{finalTotal.toFixed(2)}</span>
                           </div>
                         </li>
-                      ))
-                    )}
-                  </ul>
-                  <ul className="cart_total">
-                    <li>
-                      subtotal : <span>₹{total.toFixed(2)}</span>
-                    </li>
-                    <li>
-                      shipping <span>free</span>
-                    </li>
-                    <li>
-                      taxes <span>₹{tax.toFixed(2)}</span>
-                    </li>
-                    <li>
-                      <div className="total">
-                        total<span>₹{finalTotal.toFixed(2)}</span>
-                      </div>
-                    </li>
-                    <li>
-                      <div className="buttons">
-                        <Link
-                          to="/cartPage"
-                          className="btn btn-solid btn-sm p-3"
-                          style={{
-                            fontFamily: "'PT Sans', sans-serif",
-                            fontSize: '16px',
-                          }}
-                        >
-                          view cart
-                        </Link>
-                        <Link
-                          to="/checkout"
-                          href="checkout.html"
-                          className="btn btn-solid btn-sm p-3"
-                          style={{
-                            fontFamily: "'PT Sans', sans-serif",
-                            fontSize: '16px',
-                          }}
-                        >
-                          checkout
-                        </Link>
-                      </div>
-                    </li>
-                  </ul>
+                        <li>
+                          <div className="buttons">
+                            <Link
+                              to="/cartPage"
+                              className="btn btn-solid btn-sm p-3"
+                              style={{
+                                fontFamily: "'PT Sans', sans-serif",
+                                fontSize: '16px',
+                              }}
+                            >
+                              view cart
+                            </Link>
+                            <Link
+                              to="/checkout"
+                              href="checkout.html"
+                              className="btn btn-solid btn-sm p-3"
+                              style={{
+                                fontFamily: "'PT Sans', sans-serif",
+                                fontSize: '16px',
+                              }}
+                            >
+                              checkout
+                            </Link>
+                          </div>
+                        </li>
+                      </ul>
+                    </>
+                  )}
                 </div>
               </div>
             </div>

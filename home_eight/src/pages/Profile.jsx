@@ -97,7 +97,8 @@ const Profile = () => {
     setUser(null)
     setCartItems([])
     window.dispatchEvent(new Event('authChange'))
-    navigate('/login')
+    window.dispatchEvent(new Event('wishlistUpdated'))
+    navigate('/')
   }
 
   return (
