@@ -37,6 +37,9 @@ const SubCategories = () => {
     padding: '10px 15px',
     display: 'block',
     cursor: 'pointer',
+    whiteSpace: 'nowrap',
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
   })
 
   return (
@@ -44,13 +47,21 @@ const SubCategories = () => {
       {/* --- Desktop Navbar (Visible > 1024px) --- */}
       <div className="category-navbar d-none d-lg-block p-3 mb-4 border rounded">
         <ul
-          className="d-flex align-items-center gap-3 mb-0"
-          style={{ listStyle: 'none', padding: 0 }}
+          className="d-flex align-items-center gap-5 mb-0"
+          style={{
+            listStyle: 'none',
+
+            flexWrap: 'nowrap',
+            // overflowX: 'auto',
+          }}
         >
           {mainItems.map((item) => (
             <li key={item.id}>
               <span
-                style={{ ...linkStyle(item.category_name), padding: '5px 8px' }}
+                style={{
+                  ...linkStyle(item.category_name),
+                  padding: '5px 8px',
+                }}
                 onClick={() => handleCategoryClick(item.category_name)}
               >
                 {item.category_name}

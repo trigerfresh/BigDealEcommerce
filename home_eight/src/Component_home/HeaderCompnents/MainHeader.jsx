@@ -50,14 +50,31 @@ const MainHeader = () => {
   }, [])
 
   const handleLogout = () => {
-    logout() // localStorage clear
-    setUser(null) // user UI clear
-    setCartItems([]) // ✅ cart clear (IMPORTANT)
+    logout()
+    setUser(null)
+    setCartItems([])
   }
 
   const updateQty = async (item, change) => {
-    const newQty = item.quantity + change
+    const stock = Number(item.qty || 0) // ✅ correct field
+    const currentQty = Number(item.quantity || 0)
+
+    // ❌ OUT OF STOCK
+    if (stock <= 0) {
+      alert('Out of stock')
+      return
+    }
+
+    const newQty = currentQty + change
+
+    // ❌ minimum limit
     if (newQty < 1) return
+
+    // ❌ maximum limit
+    if (newQty > stock) {
+      alert(`Only ${stock} items available`)
+      return
+    }
 
     const token = localStorage.getItem('token')
 
@@ -70,17 +87,14 @@ const MainHeader = () => {
       body: JSON.stringify({
         cart_id: item.cart_id,
         quantity: newQty,
-        unit_price: item.unit_price,
+        unit_price: item.mrp_price,
       }),
     })
 
     if (res.ok) {
-      // ✅ update UI instantly
       setCartItems((prev) =>
         prev.map((i) =>
-          i.cart_id === item.cart_id
-            ? { ...i, quantity: newQty, final_amount: newQty * i.unit_price }
-            : i,
+          i.cart_id === item.cart_id ? { ...i, quantity: newQty } : i,
         ),
       )
     }
@@ -799,12 +813,23 @@ c16.96,0,33.472,6.784,45.312,18.656C313.353,62.72,319.977,78.816,319.977,96V128z
                                   <h6>
                                     ₹{item.mrp_price} × {item.quantity}
                                   </h6>
+                                  {Number(item.qty) <= 0 && (
+                                    <p
+                                      style={{
+                                        color: 'red',
+                                        fontWeight: 'bold',
+                                      }}
+                                    >
+                                      Out of Stock
+                                    </p>
+                                  )}
 
                                   <div className="addit-box">
                                     <div className="qty-box">
                                       <div className="input-group">
                                         <button
                                           onClick={() => updateQty(item, -1)}
+                                          disabled={item.quantity <= 1}
                                         ></button>
 
                                         <input
@@ -816,6 +841,19 @@ c16.96,0,33.472,6.784,45.312,18.656C313.353,62.72,319.977,78.816,319.977,96V128z
 
                                         <button
                                           onClick={() => updateQty(item, 1)}
+                                          disabled={
+                                            item.quantity >=
+                                              Number(item.qty || 0) ||
+                                            Number(item.qty) <= 0
+                                          }
+                                          title={
+                                            Number(item.qty) <= 0
+                                              ? 'Out of Stock'
+                                              : item.quantity >=
+                                                  Number(item.qty)
+                                                ? 'Stock limit reached'
+                                                : ''
+                                          }
                                         ></button>
                                       </div>
                                     </div>

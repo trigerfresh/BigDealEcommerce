@@ -84,7 +84,14 @@ const ProductInfoPage = () => {
       )
 
       const data = await res.json()
-      if (data.success) alert('Added to wishlist ❤️')
+      if (data.success) {
+        alert('Added to wishlist ❤️')
+        window.dispatchEvent(
+          new CustomEvent('wishlistUpdated', {
+            detail: { time: Date.now() },
+          }),
+        )
+      }
     } catch (err) {
       console.error(err)
     }
@@ -174,13 +181,13 @@ const ProductInfoPage = () => {
             {product.sku_code || 'N/A'}
           </div>
 
-          <div className="mb-2">
+          {/* <div className="mb-2">
             <b>Category: </b>
             {product.primary_categories_name}
-          </div>
+          </div> */}
 
           <div className="mb-2">
-            <b>Subcategory: </b>
+            <b>Category: </b>
             {product.category}
           </div>
 

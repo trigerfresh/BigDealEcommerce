@@ -77,8 +77,10 @@ const DealsProductInfo = () => {
         },
       )
       const data = await res.json()
-      if (data.success) alert('Added to wishlist ❤️')
-      else alert(data.message)
+      if (data.success) {
+        alert('Added to wishlist ❤️')
+        window.dispatchEvent(new Event('wishlistUpdated'))
+      } else alert(data.message)
     } catch (err) {
       console.error(err)
     }

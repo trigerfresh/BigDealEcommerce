@@ -9,6 +9,17 @@ const MegaStore = () => {
   const [offerBanners, setOfferBanners] = useState([])
 
   const [hoveredBanner, setHoveredBanner] = useState(null)
+  const [isMobile, setIsMobile] = useState(window.innerWidth < 768)
+
+  useEffect(() => {
+    const handleResize = () => {
+      setIsMobile(window.innerWidth < 768)
+    }
+
+    window.addEventListener('resize', handleResize)
+
+    return () => window.removeEventListener('resize', handleResize)
+  }, [])
 
   useEffect(() => {
     const fetchBanners = async () => {
@@ -109,24 +120,34 @@ const MegaStore = () => {
                           onMouseEnter={() => setHoveredBanner(index)}
                           onMouseLeave={() => setHoveredBanner(null)}
                           style={{
-                            backgroundImage: `url(${banner.image})`,
+                            // backgroundImage: `url(${banner.image})`,
                             position: 'relative',
                             width: '100%',
-                            height: '450px',
+                            height: '460px',
                             overflow: 'hidden',
                             backgroundSize: 'cover',
+                            backgroundImage: !isMobile
+                              ? `url(${banner.image})`
+                              : 'none',
                           }}
                         >
-                          {/* <img
-                            src={banner.image}
-                            alt="banner"
-                            style={{
-                              width: '100%',
-                              height: '100%',
-                              objectFit: 'contain',
-                              position: 'relative',
-                            }}
-                          /> */}
+                          {isMobile && (
+                            <img
+                              src={banner.image}
+                              alt="banner"
+                              style={{
+                                backgroundImage: `url(${banner.image})`,
+                                position: 'relative',
+                                width: '100%',
+                                height: '460px',
+                                overflow: 'hidden',
+                                backgroundSize: 'cover',
+                                // backgroundImage: !isMobile
+                                //   ? `url(${banner.image})`
+                                //   : 'none',
+                              }}
+                            />
+                          )}
                           {/* 1. Blackish Overlay Layer (No Text inside) */}
                           <div
                             style={overlayStyle(hoveredBanner === index)}

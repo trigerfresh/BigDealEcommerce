@@ -19,8 +19,6 @@ export const addToCart = async (req, res) => {
       WHERE product_id = @productid
     `
 
-    console.log(stockQuery)
-
     const stockResult = await db.executeQuery(stockQuery, [
       { name: 'productid', type: sql.Int, value: productid },
     ])

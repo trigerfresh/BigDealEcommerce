@@ -11,7 +11,7 @@ const IMAGE_BASE_URL = 'https://orozone.in/uatcms/'
 const WishlistPage = () => {
   const [wishlist, setWishlist] = useState([])
   const [loading, setLoading] = useState(true)
-  const { fetchCart } = useCart()
+  const { cartItems, setCartItems, fetchCart } = useCart()
 
   // ✅ FETCH WISHLIST
   const fetchWishlist = async () => {
@@ -89,6 +89,78 @@ const WishlistPage = () => {
     }
   }
 
+  const updateCartQty = async (item, change) => {
+    const cartItem = getCartItem(item.productid)
+
+    // अगर cart में नहीं है → पहले add करो
+    if (!cartItem && change === 1) {
+      return handleAddToCart(item)
+    }
+
+    if (!cartItem) return
+
+    const newQty = cartItem.quantity + change
+
+    // ❌ अगर qty 0 हो गई → remove
+    if (newQty <= 0) {
+      return removeQty(cartItem.cart_id)
+    }
+
+    try {
+      const token = localStorage.getItem('token')
+
+      const res = await fetch(`${API_URL}/cart/update`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          cart_id: cartItem.cart_id,
+          quantity: newQty,
+          unit_price: cartItem.unit_price,
+        }),
+      })
+
+      if (res.ok) {
+        setCartItems((prev) =>
+          prev.map((c) =>
+            c.cart_id === cartItem.cart_id
+              ? {
+                  ...c,
+                  quantity: newQty,
+                }
+              : c,
+          ),
+        )
+      }
+    } catch (err) {
+      console.error(err)
+    }
+  }
+
+  const getCartItem = (productid) => {
+    return cartItems.find((c) => c.productid === productid)
+  }
+  const removeQty = async (cart_id) => {
+    const token = localStorage.getItem('token')
+    if (!token) return setIsLoggedIn(false)
+
+    const res = await fetch(`http://localhost:2600/api/cart/${cart_id}`, {
+      method: 'DELETE',
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    })
+
+    if (res.ok) {
+      setCartItems((prev) => prev.filter((i) => i.cart_id !== cart_id))
+    } else if (res.status === 401) {
+      localStorage.removeItem('token')
+      setIsLoggedIn(false)
+    }
+  }
+
   // ✅ REMOVE ITEM
   const removeItem = async (id) => {
     try {
@@ -142,7 +214,7 @@ const WishlistPage = () => {
                     <th>Image</th>
                     <th>Price</th>
                     {/* <th>Quantity</th> */}
-                    <th>Status</th> {/* ✅ NEW */}
+                    <th>Add To Cart</th> {/* ✅ NEW */}
                     <th>Action</th>
                   </tr>
                 </thead>
@@ -188,7 +260,7 @@ const WishlistPage = () => {
                         {/* <td>{qty}</td> */}
 
                         {/* ✅ OUT OF STOCK LABEL */}
-                        <td>
+                        {/* <td>
                           {qty <= 0 ? (
                             <span className="badge bg-danger">
                               Out of Stock
@@ -196,6 +268,31 @@ const WishlistPage = () => {
                           ) : (
                             <span className="badge bg-success">In Stock</span>
                           )}
+                        </td> */}
+
+                        <td>
+                          {/* 🗑 REMOVE WISHLIST */}
+
+                          {/* 🛒 CART CONTROLS */}
+                          <div className="d-inline-flex align-items-center ms-2">
+                            <button
+                              className="btn btn-sm btn-secondary"
+                              onClick={() => updateCartQty(item, -1)}
+                            >
+                              -
+                            </button>
+
+                            <span className="mx-2">
+                              {getCartItem(item.productid)?.quantity || 0}
+                            </span>
+
+                            <button
+                              className="btn btn-sm btn-success"
+                              onClick={() => updateCartQty(item, 1)}
+                            >
+                              +
+                            </button>
+                          </div>
                         </td>
 
                         <td>
@@ -206,13 +303,13 @@ const WishlistPage = () => {
                             <i className="fa fa-trash"></i>
                           </button>
 
-                          <button
+                          {/* <button
                             className="btn btn-success btn-sm m-1"
                             onClick={() => handleAddToCart(item)}
                             disabled={qty <= 0}
                           >
                             <i className="fa fa-shopping-cart"></i>
-                          </button>
+                          </button> */}
                         </td>
                       </tr>
                     )

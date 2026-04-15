@@ -17,7 +17,8 @@ export const getCategories = async () => {
 // Subcategories
 export const getSubCategories = async (categoryName) => {
   try {
-    const query = `SELECT * from categories WHERE category = @categoryName AND active = 0 and sow = 1`
+    const query = `SELECT * from categories 
+    WHERE category = @categoryName AND active = 0 and sow = 1`
     const result = await db.executeQuery(query, [
       { name: 'categoryName', type: sql.NVarChar, value: categoryName },
     ])

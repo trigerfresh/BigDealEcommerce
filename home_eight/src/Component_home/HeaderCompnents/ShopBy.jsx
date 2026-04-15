@@ -30,8 +30,24 @@ const ShopBy = () => {
   }
 
   useEffect(() => {
-    const u = getUser()
-    setUserState(u)
+    const updateUser = () => {
+      const u = getUser()
+      setUserState(u)
+
+      if (u) {
+        fetchWishlist() // ✅ login ke baad auto fetch
+      } else {
+        setWishlist([])
+      }
+    }
+
+    updateUser()
+
+    window.addEventListener('authChange', updateUser)
+
+    return () => {
+      window.removeEventListener('authChange', updateUser)
+    }
   }, [])
 
   const handleLogout = () => {
@@ -84,7 +100,7 @@ const ShopBy = () => {
     try {
       const token = localStorage.getItem('token')
       if (!token) {
-        setWishlist([]) // ✅ clear
+        setWishlist([])
         return
       }
       const res = await fetch('http://localhost:2600/api/wishlist', {
@@ -103,6 +119,7 @@ const ShopBy = () => {
   }
 
   useEffect(() => {
+    setWishlist([])
     fetchWishlist()
   }, [])
 

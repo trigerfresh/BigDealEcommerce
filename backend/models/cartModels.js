@@ -64,6 +64,7 @@ export const getCartByUser = async (userid) => {
       c.userid,
       c.productid,
       c.quantity,
+      pd.qty,
       pd.mrp_price,
       c.status,
       p.item_name,

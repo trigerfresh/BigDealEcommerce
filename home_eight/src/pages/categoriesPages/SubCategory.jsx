@@ -9,6 +9,8 @@ const SubCategory = () => {
   const [showDropdown, setShowDropdown] = useState(false)
   const [categoryName, setCategoryName] = useState('')
   const [loading, setLoading] = useState(true)
+  const [parentCategory, setParentCategory] = useState('')
+  const [subCategory, setSubCategory] = useState('')
 
   // Fetch subcategory data
   useEffect(() => {
@@ -21,7 +23,12 @@ const SubCategory = () => {
         if (data.success && data.data.length > 0) {
           const item = data.data[0]
           setItems(data.data)
-          setCategoryName(item.category_name)
+          // setCategoryName(item.category_name)
+          if (Array.isArray(item.category)) {
+            setParentCategory(item.category[0]) // Machinery
+            setSubCategory(item.category[1]) // Factory Setup
+          }
+          console.log(data.data)
         } else {
           setItems([]) // Empty items if no subcategory or products are found
         }
@@ -117,25 +124,28 @@ const SubCategory = () => {
         <Link to="/" style={{ paddingRight: '5px' }}>
           Home
         </Link>
+
         <span> &gt; </span>
 
         {/* Parent Category */}
-        {categoryName && (
+        {parentCategory && (
           <>
             <Link
-              to={`/category/${encodeURIComponent(categoryName)}`}
-              style={{ paddingLeft: '5px', color: '#777' }}
+              to={`/category/${encodeURIComponent(parentCategory)}`}
+              style={{ padding: '0 5px', color: '#777' }}
             >
-              {categoryName}
+              {parentCategory}
             </Link>
             <span> &gt; </span>
           </>
         )}
 
         {/* Subcategory */}
-        <span style={{ paddingLeft: '5px', color: '#000', fontWeight: 'bold' }}>
-          {subcategory_name}
-        </span>
+        {subCategory && (
+          <span style={{ paddingLeft: '5px', fontWeight: 'bold' }}>
+            {subCategory}
+          </span>
+        )}
       </div>
 
       {/* Product Grid or message if no products found */}

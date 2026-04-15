@@ -3,6 +3,7 @@ import React, { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { logout } from '../utils/auth'
 import { useCart } from '../context/CartContext'
+import defaultImg from './download.png'
 
 const Profile = () => {
   const [user, setUser] = useState(null)
@@ -111,7 +112,7 @@ const Profile = () => {
               ? URL.createObjectURL(profilePic)
               : user.picture
                 ? `http://localhost:2600/uploads/${user.picture}`
-                : '/assets/img/sof.png'
+                : '/assets/img/download.png'
           }
           alt="profile"
           style={profileImg}

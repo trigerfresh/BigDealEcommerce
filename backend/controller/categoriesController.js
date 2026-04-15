@@ -53,12 +53,16 @@ export const fetchSubCategoryByName = async (req, res) => {
 
     // 1️⃣ Fetch subcategories first
     const subcategoryQuery = `
-      SELECT * 
-      FROM subcategories 
-      WHERE subcategory_name = @subcategory_name
-        AND active = '0'
-        AND sow = '1'
-    `
+      SELECT 
+      a.*, 
+      b.category AS main_category
+      FROM subcategories a 
+      LEFT JOIN categories b 
+      ON a.category = b.category_name
+      WHERE a.subcategory_name = @subcategory_name
+      AND a.active = '0'
+      AND a.sow = '1'
+      `
 
     const subResult = await db.executeQuery(subcategoryQuery, [
       { name: 'subcategory_name', type: sql.NVarChar, value: subcategory_name },
@@ -84,7 +88,8 @@ export const fetchSubCategoryByName = async (req, res) => {
         p.featured,
         p.special,
         p.deals,
-        p.subcategory,
+        p.category AS subcategory,         
+        c.category AS category,           
         p.image1,
         p.category,
         p.quantity_purchase,
@@ -93,6 +98,8 @@ export const fetchSubCategoryByName = async (req, res) => {
       FROM products p
       LEFT JOIN product_detail_description d
         ON p.productid = d.product_id
+      LEFT JOIN categories c
+  ON p.category = c.category_name
       WHERE p.category = @category
     `
 
@@ -108,6 +115,8 @@ export const fetchSubCategoryByName = async (req, res) => {
       new_arrival: item.new_arrival,
       featured: item.featured,
       special: item.special,
+      category: item.category,
+      sub_category: item.sub_category,
       deals: item.deals,
       stock_status: item.out_of_stock > 0 ? 'Out of Stock' : 'In Stock',
       stock: item.quantity_purchase || 0,

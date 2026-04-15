@@ -24,7 +24,7 @@ const CartPage = () => {
     }
 
     fetchCart()
-  }, [fetchCart, navigate, setCartItems])
+  }, [navigate, setCartItems])
 
   // ================= FIX 2: Sync cart to localStorage ALWAYS =================
   useEffect(() => {
@@ -33,13 +33,27 @@ const CartPage = () => {
     }
   }, [cartItems])
 
-  // ================= UPDATE QTY =================
   const updateQty = async (item, change) => {
-    const newQty = item.quantity + change
+    const stock = Number(item.qty || 0) // ✅ correct field
+    const currentQty = Number(item.quantity || 0)
+
+    // ❌ OUT OF STOCK
+    if (stock <= 0) {
+      alert('Out of stock')
+      return
+    }
+
+    const newQty = currentQty + change
+
     if (newQty < 1) return
 
+    if (newQty > stock) {
+      alert(`Only ${stock} items available`)
+      return
+    }
+
     const token = localStorage.getItem('token')
-    if (!token) return setIsLoggedIn(false) // safety
+    if (!token) return setIsLoggedIn(false)
 
     const res = await fetch('http://localhost:2600/api/cart/update', {
       method: 'PUT',
@@ -66,11 +80,6 @@ const CartPage = () => {
             : i,
         ),
       )
-    } else if (res.status === 401) {
-      // unauthorized → logout
-      localStorage.removeItem('token')
-      setIsLoggedIn(false)
-      navigate('/')
     }
   }
 
@@ -175,15 +184,39 @@ const CartPage = () => {
 
                 <div className="cart-info">
                   <h4>{item.item_name}</h4>
+                  {Number(item.qty || 0) <= 0 && (
+                    <p style={{ color: 'red', fontWeight: 'bold' }}>
+                      Out of Stock
+                    </p>
+                  )}
                   <p>₹{item.mrp_price}</p>
                   <p>
                     <b>Color:</b> {item.color || 'N/A'}
                   </p>
 
-                  <div className="qty ">
-                    <button onClick={() => updateQty(item, -1)}>-</button>
+                  <div className="qty">
+                    {/* MINUS */}
+                    <button
+                      onClick={() => updateQty(item, -1)}
+                      disabled={item.quantity <= 1}
+                    >
+                      -
+                    </button>
+
                     <span className="p-2">{item.quantity}</span>
-                    <button onClick={() => updateQty(item, 1)}>+</button>
+
+                    {/* PLUS */}
+                    <button
+                      onClick={() => updateQty(item, 1)}
+                      disabled={item.quantity >= Number(item.qty || 0)} // ✅ FIXED
+                      title={
+                        item.quantity >= Number(item.qty || 0)
+                          ? 'Stock limit reached'
+                          : ''
+                      }
+                    >
+                      +
+                    </button>
                   </div>
                 </div>
 

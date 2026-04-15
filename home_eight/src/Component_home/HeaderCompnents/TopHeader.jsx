@@ -3,23 +3,27 @@ import { Link } from 'react-router-dom'
 import { getUser, setUser, logout } from '../../utils/auth'
 import { useCart } from '../../context/CartContext'
 import axios from 'axios'
+import { useCallback } from 'react'
 
 const TopHeader = () => {
   const [wishlist, setWishlist] = useState([])
   const { fetchCart, setCartItems } = useCart()
 
-  const fetchWishlist = async () => {
+  const fetchWishlist = useCallback(async () => {
     try {
       const token = localStorage.getItem('token')
+
       if (!token) {
-        setWishlist([]) // ✅ clear
+        setWishlist([])
         return
       }
+
       const res = await fetch('http://localhost:2600/api/wishlist', {
         headers: {
-          ...(token && { Authorization: `Bearer ${token}` }),
+          Authorization: `Bearer ${token}`,
         },
       })
+
       const data = await res.json()
 
       if (data.success) {
@@ -28,10 +32,15 @@ const TopHeader = () => {
     } catch (err) {
       console.error(err)
     }
-  }
+  }, [])
 
   useEffect(() => {
-    const handleWishlistUpdate = () => {
+    fetchWishlist() // initial load
+  }, [fetchWishlist])
+
+  useEffect(() => {
+    const handleWishlistUpdate = (e) => {
+      console.log('wishlistUpdated fired', e.detail) // debug
       fetchWishlist()
     }
 
@@ -40,7 +49,7 @@ const TopHeader = () => {
     return () => {
       window.removeEventListener('wishlistUpdated', handleWishlistUpdate)
     }
-  }, [])
+  }, [fetchWishlist])
 
   const removeWishlist = async (id) => {
     try {
@@ -89,6 +98,8 @@ const TopHeader = () => {
       setUserState(u)
       if (!u) {
         setWishlist([])
+      } else {
+        fetchWishlist() // ✅ only when user exists
       }
     }
 
@@ -144,10 +155,13 @@ const TopHeader = () => {
         window.dispatchEvent(new Event('authChange'))
 
         await fetchCart()
+        await fetchWishlist()
+
         setForm({
           email: '',
           password: '',
         })
+
         closeAccount()
       } else {
         alert(data.message || 'Login failed')
@@ -276,11 +290,11 @@ const TopHeader = () => {
                           src={
                             user.picture
                               ? `http://localhost:2600/uploads/${user.picture}`
-                              : '/assets/img/sof.png'
+                              : '/assets/img/download.png'
                           }
                           alt="user"
                           style={{
-                            width: '35px',
+                            width: '30px',
                             height: '20px',
                             borderRadius: '50%',
                             objectFit: 'cover',
