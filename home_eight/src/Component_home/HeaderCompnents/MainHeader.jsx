@@ -825,21 +825,39 @@ c16.96,0,33.472,6.784,45.312,18.656C313.353,62.72,319.977,78.816,319.977,96V128z
                                   )}
 
                                   <div className="addit-box">
-                                    <div className="qty-box">
-                                      <div className="input-group">
+                                    <div className="pro-add">
+                                      <div className="d-inline-flex align-items-center ms-2">
                                         <button
+                                          style={{
+                                            height: '30px',
+                                          }}
+                                          className="btn btn-sm btn-secondary"
                                           onClick={() => updateQty(item, -1)}
                                           disabled={item.quantity <= 1}
-                                        ></button>
+                                        >
+                                          -
+                                        </button>
 
-                                        <input
-                                          className="qty-adj form-control"
-                                          type="number"
-                                          value={item.quantity}
-                                          readOnly
-                                        />
+                                        <span className="mx-1">
+                                          <input
+                                            className=""
+                                            type="number"
+                                            value={
+                                              item.quantity || item.qty || 0
+                                            }
+                                            readOnly
+                                            style={{
+                                              width: '30px', // 👈 control width
+                                              textAlign: 'center',
+                                            }}
+                                          />
+                                        </span>
 
                                         <button
+                                          style={{
+                                            height: '30px',
+                                          }}
+                                          className="btn btn-sm btn-success"
                                           onClick={() => updateQty(item, 1)}
                                           disabled={
                                             item.quantity >=
@@ -854,13 +872,18 @@ c16.96,0,33.472,6.784,45.312,18.656C313.353,62.72,319.977,78.816,319.977,96V128z
                                                 ? 'Stock limit reached'
                                                 : ''
                                           }
-                                        ></button>
+                                        >
+                                          +
+                                        </button>
                                       </div>
-                                    </div>
-
-                                    <div className="pro-add">
+                                      <br />
                                       <button
+                                        className="btn btn-danger btn-sm m-1"
                                         onClick={() => removeItem(item.cart_id)}
+                                        style={{
+                                          height: '30px',
+                                          borderRadius: '50%',
+                                        }}
                                       >
                                         🗑
                                       </button>

@@ -8,13 +8,16 @@ import { getUser, setUser, logout } from '../../utils/auth'
 
 const ShopBy = () => {
   const [categories, setCategories] = useState([])
-  const [categoryOpen, setCategoryOpen] = useState(false)
+  const location = useLocation()
+
+  const [categoryOpen, setCategoryOpen] = useState(() => {
+    return location.pathname === '/'
+  })
   const [wishlist, setWishlist] = useState([])
 
   const [search, setSearch] = useState('')
   const [suggestions, setSuggestions] = useState([])
 
-  const location = useLocation()
   const navigate = useNavigate()
 
   const { cartItems, setCartItems, fetchCart } = useCart()
@@ -27,6 +30,18 @@ const ShopBy = () => {
     setSuggestions([])
     navigate(`/search?q=${encodeURIComponent(search)}`)
     setSearch('')
+  }
+
+  useEffect(() => {
+    if (location.pathname === '/') {
+      setCategoryOpen(true)
+    } else {
+      setCategoryOpen(false)
+    }
+  }, [location.pathname])
+
+  const handleCategoryToggle = () => {
+    setCategoryOpen((prev) => !prev)
   }
 
   useEffect(() => {
@@ -85,9 +100,9 @@ const ShopBy = () => {
     fetchCategories()
   }, [])
 
-  useEffect(() => {
-    setCategoryOpen(false)
-  }, [location.pathname])
+  // useEffect(() => {
+  //   setCategoryOpen(false)
+  // }, [location.pathname])
 
   const openCart = (e) => {
     e.preventDefault()
@@ -145,7 +160,7 @@ const ShopBy = () => {
                 <div className="header-category">
                   <a
                     className="category-toggle"
-                    onClick={() => setCategoryOpen(!categoryOpen)}
+                    onClick={handleCategoryToggle}
                     style={{
                       fontFamily: "'PT Sans', sans-serif",
                       cursor: 'pointer',
@@ -156,10 +171,10 @@ const ShopBy = () => {
 
                   <ul
                     className={`collapse-category ${categoryOpen ? 'open' : ''}`}
-                    // style={{
-                    //   display: categoryOpen ? 'block' : 'none', // React state force karegi hidden rehne ke liye
-                    //   listStyle: 'none',
-                    // }}
+                    style={{
+                      display: categoryOpen ? 'block' : 'none', // React state force karegi hidden rehne ke liye
+                      listStyle: 'none',
+                    }}
                   >
                     <li
                       className="back-btn"

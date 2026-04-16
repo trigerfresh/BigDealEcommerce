@@ -53,6 +53,9 @@ const MegaStore = () => {
     setLoading(false)
   }, [])
 
+  const banner1 = banners?.[0]
+  const banner2 = banners?.[1]
+
   const getOfferData = (index) => {
     if (!offerBanners || offerBanners.length === 0) {
       return {
@@ -75,7 +78,6 @@ const MegaStore = () => {
     width: '100%',
     height: '100%',
     // zIndex: 5,
-
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
@@ -100,6 +102,13 @@ const MegaStore = () => {
     arrows: false,
   }
 
+  const words = banner2?.title ? banner2.title.split(' ') : []
+
+  const firstLine = words.length > 0 ? words.slice(0, 2).join(' ') : ''
+  const secondLine = words.length > 3 ? words.slice(2).join(' ') : ''
+
+  const bannerHeight = isMobile ? '250px' : '460px'
+
   return (
     <>
       <section className="megastore-slide collection-banner section-py-space b-g-white">
@@ -113,122 +122,161 @@ const MegaStore = () => {
                   </div>
                 ) : (
                   <Slider {...settings}>
-                    {banners.map((banner, index) => (
-                      <div key={index}>
+                    {/* Banner 1 */}
+                    {banner1 && (
+                      <div>
                         <div
                           className="slide-main bg-size border"
-                          onMouseEnter={() => setHoveredBanner(index)}
+                          onMouseEnter={() => setHoveredBanner(0)}
                           onMouseLeave={() => setHoveredBanner(null)}
                           style={{
-                            // backgroundImage: `url(${banner.image})`,
                             position: 'relative',
                             width: '100%',
-                            height: '460px',
+                            height: bannerHeight,
                             overflow: 'hidden',
                             backgroundSize: 'cover',
                             backgroundImage: !isMobile
-                              ? `url(${banner.image})`
+                              ? `url(${banner1.image})`
                               : 'none',
                           }}
                         >
                           {isMobile && (
                             <img
-                              src={banner.image}
+                              src={banner1.image}
                               alt="banner"
                               style={{
-                                backgroundImage: `url(${banner.image})`,
-                                position: 'relative',
                                 width: '100%',
-                                height: '460px',
-                                overflow: 'hidden',
-                                backgroundSize: 'cover',
-                                // backgroundImage: !isMobile
-                                //   ? `url(${banner.image})`
-                                //   : 'none',
+                                height: bannerHeight,
+                                objectPosition: 'center',
+                                backgroundPosition: 'center',
+                                position: 'relative',
+                                left: '25%',
                               }}
                             />
                           )}
-                          {/* 1. Blackish Overlay Layer (No Text inside) */}
-                          <div
-                            style={overlayStyle(hoveredBanner === index)}
-                          ></div>
 
-                          {/* 2. Content Layer - Only visible on Hover */}
+                          <div style={overlayStyle(hoveredBanner === 0)}></div>
+
                           <div
                             className="slide-contain"
                             style={{
                               position: 'absolute',
-                              top: '50%',
-                              right: '10%',
-                              transform: 'translateY(-50%)',
-                              textAlign: 'right',
-                              zIndex: 3,
-                              // Hover Logic for Content
-                              opacity: hoveredBanner === index ? 1 : 0,
-                              visibility:
-                                hoveredBanner === index ? 'visible' : 'hidden',
-                              transition: 'all 0.5s ease-in-out',
+                              top: isMobile ? '50%' : '80%', // 👈 yahan change
+                              left: '50%',
+                              transform: 'translate(-50%, -50%)',
+                              display: 'flex',
+                              flexDirection: 'column',
+                              alignItems: 'center',
+                              opacity: hoveredBanner === 0 ? 1 : 0,
+                              width: isMobile ? '100%' : 'auto', // 👈 helpful for centering text
+                              padding: isMobile ? '0 20px' : '0',
                             }}
                           >
-                            <div style={{ position: 'relative', right: '15%' }}>
-                              <h4
-                                style={{
-                                  color: banner.title_color || '#fff',
-                                  // fontSize: 'calc(18px + (23 - 18) * ((100vw - 320px) / (1920 - 320)))',
-                                  letterSpacing: '1px',
-                                  fontWeight: 700,
-                                  fontFamily: '"Roboto", sans-serif',
-                                  textTransform: 'capitalize',
-                                  marginBottom: '11px',
-                                  textAlign: 'left',
-                                }}
-                              >
-                                {banner.title.split(' ').slice(0, 2).join(' ')}
-                              </h4>
-                              <h2
-                                style={{
-                                  color: banner.title_color || '#fff',
-                                  // fontSize: 'calc(18px + (23 - 18) * ((100vw - 320px) / (1920 - 320)))',
-                                  letterSpacing: '1px',
-                                  fontWeight: 700,
-                                  fontFamily: '"Roboto", sans-serif',
-                                  textTransform: 'capitalize',
-                                  marginBottom: '11px',
-                                  textAlign: 'left',
-                                }}
-                              >
-                                {banner.title
-                                  .split(' ')
-                                  .slice(2, 3)
-                                  .join(' & ')}
-                              </h2>
-                              <h3
-                                style={{
-                                  color: banner.title_color || '#fff',
-                                  letterSpacing: '1px',
-                                  fontWeight: 700,
-                                  fontFamily: '"Roboto", sans-serif',
-                                  textTransform: 'capitalize',
-                                  marginBottom: '11px',
-                                  textAlign: 'left',
-                                }}
-                              >
-                                {banner.title.split(' ').slice(3, 8).join(' ')}
-                              </h3>
-                              <a
-                                href={banner.url}
-                                className="btn btn-rounded btn-md"
-                                style={{
-                                  marginTop: '15px',
-                                }}
-                              >
-                                Shop Now
-                              </a>
-                            </div>
+                            <h2
+                              style={{
+                                color: banner1.title_color || '#fff',
+                                // fontSize: 'calc(18px + (23 - 18) * ((100vw - 320px) / (1920 - 320)))',
+                                letterSpacing: '1px',
+                                fontWeight: 700,
+                                fontFamily: '"Roboto", sans-serif',
+                                textTransform: 'capitalize',
+                                marginBottom: '11px',
+                                textAlign: 'center',
+                              }}
+                            >
+                              {banner1.title}
+                            </h2>
+                            <a
+                              href={banner1.url}
+                              className="btn btn-rounded btn-md"
+                              style={{
+                                marginTop: '10px',
+                                display: 'block',
+                              }}
+                            >
+                              Shop Now
+                            </a>
                           </div>
                         </div>
                       </div>
-                    ))}
+                    )}
+
+                    {/* Banner 2 */}
+                    {banner2 && (
+                      <div>
+                        <div
+                          className="slide-main bg-size border"
+                          onMouseEnter={() => setHoveredBanner(1)}
+                          onMouseLeave={() => setHoveredBanner(null)}
+                          style={{
+                            position: 'relative',
+                            width: '100%',
+                            height: bannerHeight,
+                            overflow: 'hidden',
+                            backgroundSize: 'cover',
+                            backgroundImage: !isMobile
+                              ? `url(${banner2.image})`
+                              : 'none',
+                          }}
+                        >
+                          {isMobile && (
+                            <img
+                              src={banner2.image}
+                              alt="banner"
+                              style={{
+                                width: '100%',
+                                height: bannerHeight,
+                                objectPosition: 'center',
+                                backgroundPosition: 'center',
+                              }}
+                            />
+                          )}
+
+                          <div style={overlayStyle(hoveredBanner === 1)}></div>
+
+                          <div
+                            className="slide-contain"
+                            style={{
+                              position: 'absolute',
+                              top: isMobile ? '50%' : '80%',
+                              left: '50%',
+                              transform: 'translate(-50%, -50%)',
+                              display: 'flex',
+                              flexDirection: 'column',
+                              alignItems: 'center',
+                              opacity: hoveredBanner === 1 ? 1 : 0,
+                              transition: 'all 0.5s ease', // 👈 IMPORTANT
+                            }}
+                          >
+                            <h2
+                              style={{
+                                color: banner2?.title_color || '#fff',
+                                letterSpacing: '1px',
+                                fontWeight: 700,
+                                fontFamily: '"Roboto", sans-serif',
+                                textTransform: 'capitalize',
+                                marginBottom: '11px',
+                                textAlign: 'center',
+                              }}
+                            >
+                              {firstLine}
+                              <br />
+                              {/* {secondLine} */}
+                            </h2>
+                            <a
+                              href={banner2.url}
+                              className="btn btn-rounded btn-md"
+                              style={{
+                                marginTop: '10px',
+                                display: 'block',
+                              }}
+                            >
+                              Shop Now
+                            </a>
+                          </div>
+                        </div>
+                      </div>
+                    )}
                   </Slider>
                 )}
 

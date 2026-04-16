@@ -257,32 +257,30 @@ const TopHeader = () => {
               <div className="top-header-right">
                 <ul>
                   <li>
-                    <li>
-                      <a
-                        href="#"
-                        onClick={handleOpenWishlist}
-                        style={{ position: 'relative' }}
+                    <a
+                      href="#"
+                      onClick={handleOpenWishlist}
+                      style={{ position: 'relative' }}
+                    >
+                      <i className="fa fa-heart"></i> wishlist
+                      <span
+                        style={{
+                          position: 'absolute',
+                          top: '-13px',
+                          right: '60px',
+                          background: 'red',
+                          color: '#fff',
+                          borderRadius: '50%',
+                          padding: '0px 5px',
+                          fontSize: '12px',
+                        }}
                       >
-                        <i className="fa fa-heart"></i> wishlist
-                        <span
-                          style={{
-                            position: 'absolute',
-                            top: '-13px',
-                            right: '60px',
-                            background: 'red',
-                            color: '#fff',
-                            borderRadius: '50%',
-                            padding: '0px 5px',
-                            fontSize: '12px',
-                          }}
-                        >
-                          {wishlist.length}
-                        </span>
-                      </a>
-                    </li>
+                        {wishlist.length}
+                      </span>
+                    </a>
                   </li>
 
-                  {/* ✅ LOGIN / USER */}
+                  {/* LOGIN / USER */}
                   <li>
                     {user ? (
                       <Link to="/profile">

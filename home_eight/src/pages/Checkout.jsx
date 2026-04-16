@@ -1,10 +1,13 @@
 import React, { useEffect, useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
+import { useCart } from '../context/CartContext'
 
 const Checkout = () => {
   const navigate = useNavigate()
 
-  const [cartItems, setCartItems] = useState([])
+  const { cartItems, fetchCart } = useCart()
+
+  const [loading, setLoading] = useState(true)
   const [sameAddress, setSameAddress] = useState(false)
 
   const [formData, setFormData] = useState({
@@ -33,26 +36,50 @@ const Checkout = () => {
   const [paymentMethod, setPaymentMethod] = useState('')
   const [referral, setReferral] = useState('')
 
-  // ✅ FIX: Always load latest cart
+  // ✅ LOAD CART PROPERLY
   useEffect(() => {
-    const loadCart = () => {
-      const cart = JSON.parse(localStorage.getItem('cart')) || []
-      setCartItems(cart)
-
-      if (!cart || cart.length === 0) {
-        navigate('/cartPage')
-      }
+    const loadCart = async () => {
+      await fetchCart()
+      setLoading(false)
     }
 
     loadCart()
+  }, [])
 
-    // optional sync if cart updates in other tab/page
-    window.addEventListener('storage', loadCart)
+  // ✅ REDIRECT ONLY AFTER LOADING
+  useEffect(() => {
+    if (!loading && cartItems.length === 0) {
+      navigate('/cartPage')
+    }
+  }, [cartItems, loading])
 
-    return () => window.removeEventListener('storage', loadCart)
-  }, [navigate])
+  // ✅ SAFE CART
+  const safeCartItems = Array.isArray(cartItems) ? cartItems : []
 
-  // Sync shipping with billing if sameAddress is checked
+  // ✅ TOTAL CALCULATION
+  const total = safeCartItems.reduce((sum, item) => {
+    const price = Number(item.mrp_price) || 0
+    const qty = Number(item.quantity) || 0
+    return sum + price * qty
+  }, 0)
+
+  const tax = total * 0.18
+  const finalTotal = tax + total
+
+  // ✅ FORM HANDLERS
+  const handleChange = (e) => {
+    setFormData({ ...formData, [e.target.name]: e.target.value })
+  }
+
+  const handleShippingChange = (e) => {
+    setShipping({ ...shipping, [e.target.name]: e.target.value })
+  }
+
+  const handleSameAddress = () => {
+    setSameAddress((prev) => !prev)
+  }
+
+  // ✅ SYNC ADDRESS
   useEffect(() => {
     if (sameAddress) {
       setShipping({
@@ -67,36 +94,13 @@ const Checkout = () => {
     }
   }, [sameAddress, formData])
 
-  // ✅ FIX: Safe cart handling (prevents reduce crash)
-  const safeCartItems = Array.isArray(cartItems) ? cartItems : []
-
-  const total = safeCartItems.reduce((sum, item) => {
-    const price = Number(item.mrp_price) || 0
-    const qty = Number(item.quantity) || 0
-    return sum + price * qty
-  }, 0)
-
-  const tax = total * 0.18
-  const finalTotal = tax + total
-
-  const handleChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value })
-  }
-
-  const handleShippingChange = (e) => {
-    setShipping({ ...shipping, [e.target.name]: e.target.value })
-  }
-
-  const handleSameAddress = () => {
-    setSameAddress((prev) => !prev)
-  }
-
-  // Fetch city/state from pincode API
+  // ✅ PINCODE API
   const fetchPincodeDetails = async (pincode) => {
     if (pincode.length !== 6) return
     try {
       const res = await fetch(`http://localhost:2600/api/pincode/${pincode}`)
       const data = await res.json()
+
       if (res.ok) {
         setFormData((prev) => ({
           ...prev,
@@ -117,7 +121,7 @@ const Checkout = () => {
     if (value.length === 6) fetchPincodeDetails(value)
   }
 
-  // Place order API
+  // ✅ PLACE ORDER
   const handlePlaceOrder = async () => {
     const token = localStorage.getItem('token')
 
@@ -155,12 +159,16 @@ const Checkout = () => {
       alert(`Order Success ✅\nInvoice: ${data.invoiceNo}`)
 
       localStorage.removeItem('cart')
-
       navigate('/userOrders')
     } catch (err) {
       console.error(err)
       alert('Server error')
     }
+  }
+
+  // ✅ LOADING STATE
+  if (loading) {
+    return <div className="text-center m-5">Loading checkout...</div>
   }
 
   return (
@@ -214,7 +222,7 @@ const Checkout = () => {
                 Billing Details
               </h4>
 
-              {/* ===== FORM (UNCHANGED) ===== */}
+              {/* FORM (UNCHANGED UI) */}
               <div className="row">
                 <div className="col-md-6 mb-3">
                   <label>Name *</label>
@@ -330,9 +338,7 @@ const Checkout = () => {
                 Same as billing address
               </div>
 
-              {/* ===== SHIPPING + REST UI unchanged ===== */}
-              {/* (UNCHANGED SECTION KEPT EXACTLY SAME) */}
-
+              {/* SHIPPING SAME AS BEFORE */}
               <h4 style={{ marginTop: '20px', color: '#f0ad4e' }}>
                 Shipping Details
               </h4>
@@ -448,7 +454,6 @@ const Checkout = () => {
                 >
                   Back
                 </button>
-
                 <button onClick={handlePlaceOrder} className="btn btn-success">
                   Place Order
                 </button>
@@ -466,7 +471,7 @@ const Checkout = () => {
 
                   {safeCartItems.map((item, index) => (
                     <div
-                      key={item.cart_id || item.product_id || index}
+                      key={index}
                       style={{
                         display: 'flex',
                         justifyContent: 'space-between',

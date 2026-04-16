@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react'
 import Slider from 'react-slick'
 import 'slick-carousel/slick/slick.css'
 import 'slick-carousel/slick/slick-theme.css'
-import defaultImg from './1.jpg'
+import defaultImg from './download.jfif'
 import defaultImg1 from './2.jpg'
 import axios from 'axios'
 import { useCart } from '../../context/CartContext'
@@ -197,7 +197,7 @@ const NewProduct = () => {
                           <div className="product-back">
                             <a href="#">
                               <img
-                                src={product.image2 || defaultImg1}
+                                src={product.image1 || defaultImg}
                                 className="img-fluid"
                                 alt={product.title}
                                 style={imageStyle}

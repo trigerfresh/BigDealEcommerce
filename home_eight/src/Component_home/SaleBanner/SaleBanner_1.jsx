@@ -15,7 +15,7 @@ const SaleBanner_1 = () => {
       .catch((err) => console.error('Error fetching banners : ', err))
   }, [])
 
-  const banner = banners[9]
+  const banner = banners[10]
   if (!banner) return null
 
   // ✅ Overlay style

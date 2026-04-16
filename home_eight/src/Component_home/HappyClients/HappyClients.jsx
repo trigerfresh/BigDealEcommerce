@@ -73,7 +73,10 @@ const HappyClients = () => {
                 <Slider {...settings}>
                   {testimonials.map((item) => (
                     <div key={item.id}>
-                      <div className="testimonial-box" style={{}}>
+                      <div
+                        className="testimonial-box"
+                        style={{ height: '300px' }}
+                      >
                         <div className="testimonial-detail">
                           <h3>{item.name}</h3>
                           <p
@@ -85,7 +88,7 @@ const HappyClients = () => {
                               overflow: 'hidden',
                               textOverflow: 'ellipsis',
                               display: '-webkit-box',
-                              WebkitLineClamp: 3, // limits to 3 lines
+                              // WebkitLineClamp: 3, // limits to 3 lines
                               WebkitBoxOrient: 'vertical',
                             }}
                           >

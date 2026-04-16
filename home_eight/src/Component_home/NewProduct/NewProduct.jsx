@@ -5,7 +5,8 @@ import 'slick-carousel/slick/slick-theme.css'
 import download from './download.jfif'
 import axios from 'axios'
 import { useCart } from '../../context/CartContext'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, Link } from 'react-router-dom'
+
 const NewProduct = () => {
   const [productData, setProductData] = useState([])
   const [loading, setLoading] = useState(true)
@@ -175,32 +176,34 @@ const NewProduct = () => {
                           className="product-imgbox"
                           style={{ overflow: 'hidden' }}
                         >
-                          <div className="product-front">
-                            <a href="#">
-                              <img
-                                src={product.image1 || download}
-                                className="img-fluid"
-                                alt={product.title}
-                                style={imageStyle}
-                                onError={(e) => {
-                                  e.currentTarget.src = download // fallback if image fails to load
-                                }}
-                              />
-                            </a>
-                          </div>
-                          <div className="product-back">
-                            <a href="#">
-                              <img
-                                src={product.image1 || download}
-                                className="img-fluid"
-                                alt={product.title}
-                                style={imageStyle}
-                                onError={(e) => {
-                                  e.currentTarget.src = download // fallback if image fails to load
-                                }}
-                              />
-                            </a>
-                          </div>
+                          <Link to={`/newProduct/${product.productid}`}>
+                            <div className="product-front">
+                              <a href="#">
+                                <img
+                                  src={product.image1 || download}
+                                  className="img-fluid"
+                                  alt={product.title}
+                                  style={imageStyle}
+                                  onError={(e) => {
+                                    e.currentTarget.src = download // fallback if image fails to load
+                                  }}
+                                />
+                              </a>
+                            </div>
+                            <div className="product-back">
+                              <a href="#">
+                                <img
+                                  src={product.image1 || download}
+                                  className="img-fluid"
+                                  alt={product.title}
+                                  style={imageStyle}
+                                  onError={(e) => {
+                                    e.currentTarget.src = download // fallback if image fails to load
+                                  }}
+                                />
+                              </a>
+                            </div>
+                          </Link>
 
                           <div className="product-icon icon-inline">
                             <button
@@ -367,7 +370,7 @@ const NewProduct = () => {
                           className="product-detail product-detail2"
                           style={{ minHeight: '100px' }}
                         >
-                          <a href="#">
+                          <Link to={`/newProduct/${product.productid}`}>
                             <h3
                               style={{
                                 fontWeight: 700,
@@ -386,7 +389,7 @@ const NewProduct = () => {
                             >
                               {product.item_name}
                             </h3>
-                          </a>
+                          </Link>
                           <h5>
                             {product.productDescription}
                             <span>₹{product.sale_price}</span> &nbsp; ₹
