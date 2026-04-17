@@ -1,60 +1,64 @@
-import React, { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import axios from "axios";
-import HeaderWarper from "../Header/HeaderWarper";
-import Footer from "../Header/Footer";
+import React, { useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import axios from 'axios'
+import HeaderWarper from '../Header/HeaderWarper'
+import Footer from '../Header/Footer'
 
-const BASE_URL = import.meta.env.VITE_API_BASE_URL;
-const sessionId = localStorage.getItem("sessionId");
 const Login = () => {
-  const navigate = useNavigate();
+  const navigate = useNavigate()
 
-  const [formData, setFormData] = useState({
-    email: "",
-    password: "",
-  });
+  const [form, setForm] = useState({
+    email: '',
+    password: '',
+  })
 
-  const handleChange = (e) =>
-    setFormData({ ...formData, [e.target.name]: e.target.value });
+  const [loading, setLoading] = useState(false)
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const handleChange = (e) => {
+    setForm({ ...form, [e.target.name]: e.target.value })
+  }
+
+  const handleLogin = async (e) => {
+    e.preventDefault()
+    setLoading(true)
 
     try {
-      const res = await axios.post(
-        `${BASE_URL}/password/login`,
-        formData,
-        { withCredentials: true }, // ⭐ important
-      );
+      const res = await fetch('http://localhost:2600/api/auth/login', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(form),
+      })
+      const data = await res.json()
 
-      const { token, user } = res.data;
-
-      localStorage.setItem("token", token);
-      localStorage.setItem("user", JSON.stringify(user));
-
-      const sessionId = localStorage.getItem("sessionId");
-      navigate("/layout3");
-      if (sessionId) {
-        await axios.post(
-          `${BASE_URL}/session/create-session`,
-          {},
+      if (res.ok) {
+        localStorage.setItem('token', data.token)
+        const profileRes = await axios.get(
+          'http://localhost:2600/api/auth/profile',
           {
             headers: {
-              "session-id": sessionId,
+              Authorization: `Bearer ${data.token}`,
             },
-            withCredentials: true, // ⭐ important
           },
-        );
+        )
+
+        localStorage.setItem('user', JSON.stringify(profileRes.data.user))
+        window.dispatchEvent(new Event('authChange'))
+        navigate('/home_four')
+        alert('Login successful')
+      } else {
+        alert(data.error || data.message || 'Login failed')
       }
     } catch (err) {
-      alert(err.response?.data?.message || "Login failed");
+      console.error(err)
+      alert('Server error')
+    } finally {
+      setLoading(false)
     }
-  };
-
+  }
   return (
     <>
-      <HeaderWarper />
-
       <div style={styles.container}>
         {/* LEFT SIDE */}
         <div style={styles.left}>
@@ -70,8 +74,8 @@ const Login = () => {
           </div>
 
           <h1 style={styles.title}>
-            Welcome Back to{" "}
-            <span style={{ color: "rgba(236, 167, 6, 0.8)" }}>BigDeal</span>
+            Welcome Back to{' '}
+            <span style={{ color: 'rgba(236, 167, 6, 0.8)' }}>BigDeal</span>
           </h1>
 
           <h4>Login to continue your shopping journey.</h4>
@@ -84,141 +88,139 @@ const Login = () => {
           <img
             src="https://cdn-icons-png.flaticon.com/512/5087/5087579.png"
             alt="login"
-            style={{ width: "200px", marginTop: "20px" }}
+            style={{ width: '200px', marginTop: '20px' }}
           />
         </div>
 
         {/* RIGHT SIDE */}
         <div style={styles.formCard}>
-          <h2 style={{ marginBottom: "20px" }}>Login</h2>
+          <h2 style={{ marginBottom: '20px' }}>Login</h2>
 
-          <form onSubmit={handleSubmit} style={styles.form}>
+          <form onSubmit={handleLogin} style={styles.form}>
             <input
               name="email"
               type="email"
               placeholder="Email Address"
-              value={formData.email}
-              onChange={handleChange}
               style={styles.input}
+              value={form.email}
+              onChange={handleChange}
             />
 
             <input
               name="password"
               type="password"
               placeholder="Password"
-              value={formData.password}
-              onChange={handleChange}
               style={styles.input}
+              value={form.password}
+              onChange={handleChange}
             />
 
-            <button type="submit" style={styles.button}>
+            <button type="submit" style={styles.button} disabled={loading}>
               Login
             </button>
           </form>
 
-          <p style={{ marginTop: "15px", textAlign: "center" }}>
-            Forgot password?{" "}
-            <Link to="/layout3/forgot-password" style={{ color: "#007bff" }}>
+          <p style={{ marginTop: '15px', textAlign: 'center' }}>
+            Forgot password?{' '}
+            <Link to="/layout3/forgot-password" style={{ color: '#007bff' }}>
               Click here
             </Link>
           </p>
 
-          <p style={{ marginTop: "10px", textAlign: "center" }}>
-            Don't have an account?{" "}
+          <p style={{ marginTop: '10px', textAlign: 'center' }}>
+            Don't have an account?{' '}
             <Link
               to="/layout3/register"
-              style={{ color: "#007bff", fontWeight: "bold" }}
+              style={{ color: '#007bff', fontWeight: 'bold' }}
             >
               Register
             </Link>
           </p>
         </div>
       </div>
-
-      <Footer />
     </>
-  );
-};
+  )
+}
 
-export default Login;
+export default Login
 
 const styles = {
   container: {
-    display: "flex",
-    minHeight: "85vh",
-    padding: "40px",
-    background: "linear-gradient(135deg,#f6f9fc,#eef2ff)",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: "50px",
+    display: 'flex',
+    minHeight: '85vh',
+    padding: '40px',
+    background: 'linear-gradient(135deg,#f6f9fc,#eef2ff)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: '50px',
   },
 
   breadcrumb: {
-    display: "flex",
-    alignItems: "center",
-    gap: "6px",
-    fontSize: "14px",
+    display: 'flex',
+    alignItems: 'center',
+    gap: '6px',
+    fontSize: '14px',
   },
 
   breadcrumbLink: {
-    textDecoration: "none",
-    color: "#007bff",
+    textDecoration: 'none',
+    color: '#007bff',
   },
 
   breadcrumbSeparator: {
-    color: "#888",
+    color: '#888',
   },
 
   breadcrumbCurrent: {
-    fontWeight: "500",
+    fontWeight: '500',
   },
 
   left: {
     flex: 1,
-    maxWidth: "500px",
+    maxWidth: '500px',
   },
 
   title: {
-    fontSize: "48px",
-    fontWeight: "bold",
+    fontSize: '48px',
+    fontWeight: 'bold',
   },
 
   subtitle: {
-    marginTop: "15px",
-    color: "#555",
-    lineHeight: "1.6",
+    marginTop: '15px',
+    color: '#555',
+    lineHeight: '1.6',
   },
 
   formCard: {
-    width: "420px",
-    background: "#fff",
-    padding: "40px",
-    borderRadius: "12px",
-    boxShadow: "0 10px 30px rgba(0,0,0,0.1)",
+    width: '420px',
+    background: '#fff',
+    padding: '40px',
+    borderRadius: '12px',
+    boxShadow: '0 10px 30px rgba(0,0,0,0.1)',
   },
 
   form: {
-    display: "flex",
-    flexDirection: "column",
-    gap: "15px",
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '15px',
   },
 
   input: {
-    padding: "12px",
-    borderRadius: "6px",
-    border: "1px solid #ddd",
-    fontSize: "14px",
-    outline: "none",
+    padding: '12px',
+    borderRadius: '6px',
+    border: '1px solid #ddd',
+    fontSize: '14px',
+    outline: 'none',
   },
 
   button: {
-    padding: "12px",
-    background: "#007bff",
-    color: "#fff",
-    border: "none",
-    borderRadius: "6px",
-    fontSize: "16px",
-    cursor: "pointer",
-    fontWeight: "bold",
+    padding: '12px',
+    background: '#007bff',
+    color: '#fff',
+    border: 'none',
+    borderRadius: '6px',
+    fontSize: '16px',
+    cursor: 'pointer',
+    fontWeight: 'bold',
   },
-};
+}

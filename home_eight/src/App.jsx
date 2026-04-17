@@ -37,6 +37,7 @@ import ChildCategories from './pages/categoriesPages/ChildCategories'
 import ProductInfoPage1 from './pages/categoriesPages/ProductInfoPage1'
 import DealsProductInfo from './pages/DealsProductInfo'
 import SearchPage from './pages/SearchPage'
+import SpecailProductInfoPage from './pages/SpecailProductInfoPage'
 
 // other home imports...
 
@@ -66,7 +67,9 @@ const ThemeHandler = ({ children }) => {
       path.startsWith('/subcategory/') ||
       path.startsWith('/childcategory/') ||
       path.startsWith('/newProduct/') ||
-      path.startsWith('/deals/')
+      path.startsWith('/deals/') ||
+      path.startsWith('/special/') ||
+      path.startsWith('/login')
     ) {
       themeHref = '/assets/css/color11.css'
     } else if (path === '/home_five') themeHref = '/assets/css/color5.css'
@@ -128,11 +131,13 @@ function App() {
               <Route path="/forgotPassword" element={<ForgotPassword />} />
               <Route path="/newProduct/:id" element={<ProductInfoPage />} />
               <Route path="/deals/:id" element={<DealsProductInfo />} />
+              <Route path="/special/:id" element={<SpecailProductInfoPage />} />
               <Route path="/register" element={<RegisterPage />} />
               <Route path="/profile" element={<Profile />} />
               <Route path="/checkout" element={<Checkout />} />
               <Route path="/userOrders" element={<Orders />} />
               <Route path="/search" element={<SearchPage />} />
+              <Route path="/login" element={<Login />} />
 
               <Route path="/category/:name" element={<SubCategories />} />
               <Route
@@ -150,7 +155,7 @@ function App() {
             </Route>
 
             {/* login outside header */}
-            <Route path="/login" element={<Login />} />
+            {/* <Route path="/login" element={<Login />} /> */}
 
             <Route path="/home_five" element={<Home_five />} />
             <Route path="/home_nine" element={<Home_nine />} />

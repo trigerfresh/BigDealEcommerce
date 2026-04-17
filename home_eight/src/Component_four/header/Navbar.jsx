@@ -180,6 +180,7 @@ const Navbar = () => {
                         Shop by category
                       </h5>{' '}
                     </nav>
+
                     <div
                       className={`nav-desk border ${categoryOpen ? 'open' : ''}`}
                       style={{
@@ -197,33 +198,42 @@ const Navbar = () => {
                               marginBottom: '5px',
                             }}
                           >
-                            <a href="#">
-                              <img
-                                src={cat.image || defaultImg}
-                                alt={cat.primary_categories_name}
-                                style={{
-                                  width: '40px',
-                                  height: '30px',
-                                  objectFit: 'cover',
-                                  border: '1px solid gray',
-                                }}
-                                onError={(e) => {
-                                  e.currentTarget.src = defaultImg
-                                }}
-                              />
+                            <Link
+                              to={`/category/${encodeURIComponent(cat.primary_categories_name)}`}
+                            >
+                              <a href="#">
+                                <img
+                                  src={cat.image || defaultImg}
+                                  alt={cat.primary_categories_name}
+                                  style={{
+                                    width: '40px',
+                                    height: '30px',
+                                    objectFit: 'cover',
+                                    border: '1px solid gray',
+                                  }}
+                                  onError={(e) => {
+                                    e.currentTarget.src = defaultImg
+                                  }}
+                                />
 
-                              <span
-                                style={{
-                                  fontSize: '10px',
-                                  whiteSpace: 'nowrap',
-                                  overflow: 'hidden',
-                                  textOverflow: 'ellipsis',
-                                  marginLeft: '2px',
-                                }}
-                              >
-                                {cat.primary_categories_name}
-                              </span>
-                            </a>
+                                <span
+                                  style={{
+                                    fontSize: '14px',
+                                    whiteSpace: 'nowrap',
+                                    overflow: 'hidden',
+                                    textOverflow: 'ellipsis',
+                                    marginLeft: '2px',
+                                    fontFamily: '"PT Sans", sans-serif',
+                                    color: '#444444',
+
+                                    textTransform: 'capitalize',
+                                    letterSpacing: '0.05em',
+                                  }}
+                                >
+                                  {cat.primary_categories_name}
+                                </span>
+                              </a>
+                            </Link>
                           </li>
                         ))}
                       </ul>
@@ -257,7 +267,24 @@ const Navbar = () => {
                       aria-controls="sm-17732983388127473-2"
                       aria-expanded="false"
                     >
-                      Home<span className="sub-arrow"></span>
+                      Home
+                      <span
+                        className="sub-arrow"
+                        style={{
+                          position: 'absolute',
+                          top: '50%',
+                          marginTop: '-17px',
+                          left: 'auto',
+                          right: '14px',
+                          width: '34px',
+                          height: '34px',
+                          overflow: 'hidden',
+                          font: 'bold 16px / 34px monospace',
+                          textAlign: 'center',
+                          textShadow: 'none',
+                          borderRadius: '4px',
+                        }}
+                      ></span>
                     </a>
                     <ul
                       id="sm-17732983388127473-2"
@@ -361,7 +388,24 @@ const Navbar = () => {
                       aria-controls="sm-17732983388127473-4"
                       aria-expanded="false"
                     >
-                      shop<span className="sub-arrow"></span>
+                      shop
+                      <span
+                        className="sub-arrow"
+                        style={{
+                          position: 'absolute',
+                          top: '50%',
+                          marginTop: '-17px',
+                          left: 'auto',
+                          right: '14px',
+                          width: '34px',
+                          height: '34px',
+                          overflow: 'hidden',
+                          font: 'bold 16px / 34px monospace',
+                          textAlign: 'center',
+                          textShadow: 'none',
+                          borderRadius: '4px',
+                        }}
+                      ></span>
                     </a>
                     <ul
                       id="sm-17732983388127473-4"
@@ -433,7 +477,23 @@ const Navbar = () => {
                       aria-expanded="false"
                     >
                       product
-                      <span className="sub-arrow"></span>
+                      <span
+                        className="sub-arrow"
+                        style={{
+                          position: 'absolute',
+                          top: '50%',
+                          marginTop: '-17px',
+                          left: 'auto',
+                          right: '14px',
+                          width: '34px',
+                          height: '34px',
+                          overflow: 'hidden',
+                          font: 'bold 16px / 34px monospace',
+                          textAlign: 'center',
+                          textShadow: 'none',
+                          borderRadius: '4px',
+                        }}
+                      ></span>
                     </a>
                     <ul
                       className="mega-menu full-mega-menu "
@@ -649,7 +709,24 @@ const Navbar = () => {
                       aria-controls="sm-17732983388127473-8"
                       aria-expanded="false"
                     >
-                      features<span className="sub-arrow"></span>
+                      features
+                      <span
+                        className="sub-arrow"
+                        style={{
+                          position: 'absolute',
+                          top: '50%',
+                          marginTop: '-17px',
+                          left: 'auto',
+                          right: '14px',
+                          width: '34px',
+                          height: '34px',
+                          overflow: 'hidden',
+                          font: 'bold 16px / 34px monospace',
+                          textAlign: 'center',
+                          textShadow: 'none',
+                          borderRadius: '4px',
+                        }}
+                      ></span>
                     </a>
                     <ul
                       className="mega-menu full-mega-menu ratio_landscape"
@@ -868,7 +945,24 @@ const Navbar = () => {
                       aria-controls="sm-17732983388127473-10"
                       aria-expanded="false"
                     >
-                      pages<span className="sub-arrow"></span>
+                      pages
+                      <span
+                        className="sub-arrow"
+                        style={{
+                          position: 'absolute',
+                          top: '50%',
+                          marginTop: '-17px',
+                          left: 'auto',
+                          right: '14px',
+                          width: '34px',
+                          height: '34px',
+                          overflow: 'hidden',
+                          font: 'bold 16px / 34px monospace',
+                          textAlign: 'center',
+                          textShadow: 'none',
+                          borderRadius: '4px',
+                        }}
+                      ></span>
                     </a>
                     <ul
                       id="sm-17732983388127473-10"
@@ -1071,7 +1165,24 @@ const Navbar = () => {
                       aria-controls="sm-17732983388127473-20"
                       aria-expanded="false"
                     >
-                      blog<span className="sub-arrow"></span>
+                      blog
+                      <span
+                        className="sub-arrow"
+                        style={{
+                          position: 'absolute',
+                          top: '50%',
+                          marginTop: '-17px',
+                          left: 'auto',
+                          right: '14px',
+                          width: '34px',
+                          height: '34px',
+                          overflow: 'hidden',
+                          font: 'bold 16px / 34px monospace',
+                          textAlign: 'center',
+                          textShadow: 'none',
+                          borderRadius: '4px',
+                        }}
+                      ></span>
                     </a>
                     <ul
                       id="sm-17732983388127473-20"

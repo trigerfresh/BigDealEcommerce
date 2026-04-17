@@ -3,6 +3,7 @@ import axios from 'axios'
 import Slider from 'react-slick'
 import 'slick-carousel/slick/slick.css'
 import 'slick-carousel/slick/slick-theme.css'
+import { Link } from 'react-router-dom'
 
 const Category1 = () => {
   const [categories, setCategories] = useState([])
@@ -53,7 +54,9 @@ const Category1 = () => {
                 <div key={cat._id || index}>
                   <div className="category-contain">
                     <div className="img-wrapper">
-                      <a href="#">
+                      <Link
+                        to={`/category/${encodeURIComponent(cat.primary_categories_name)}`}
+                      >
                         <img
                           src={cat.image} // make sure backend sends full URL
                           alt={cat.primary_categories_name}
@@ -64,7 +67,7 @@ const Category1 = () => {
                             objectFit: 'cover',
                           }}
                         />
-                      </a>
+                      </Link>
                     </div>
                     <a href="#" className="btn-rounded">
                       {cat.primary_categories_name}

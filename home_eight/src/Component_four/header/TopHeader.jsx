@@ -33,10 +33,28 @@ const TopHeader = () => {
           <div className="col-xl-5 col-md-7 col-sm-6">
             <div className="top-header-left">
               <div className="shpping-order">
-                <h6>free shipping on order over $99 </h6>{' '}
+                <h6
+                  style={{
+                    fontFamily: '"Raleway", sansSerif, "PT Sans", sans-serif',
+                    color: '#ffffff',
+                    textTransform: 'capitalize',
+                    fontSize: '13px',
+                  }}
+                >
+                  free shipping on order over $99{' '}
+                </h6>{' '}
               </div>
               <div className="app-link">
-                <h6>Download aap</h6>
+                <h6
+                  style={{
+                    fontSize: '13px',
+                    color: '#ffffff',
+                    textTransform: 'capitalize',
+                    fontFamily: '"Raleway", sans-serif, "PT Sans", sans-serif',
+                  }}
+                >
+                  Download aap
+                </h6>
                 <ul>
                   <li>
                     <a>
@@ -87,7 +105,16 @@ const TopHeader = () => {
               <div className="language-block">
                 <div className="language-dropdown">
                   {' '}
-                  <span className="language-dropdown-click">
+                  <span
+                    className="language-dropdown-click"
+                    style={{
+                      color: '#ffffff',
+                      fontFamily: '"Raleway", sansSerif, "PT Sans", sans-serif',
+                      fontSize: '13px',
+                      fontWeight: 530,
+                      textTransform: 'capitalize',
+                    }}
+                  >
                     english{' '}
                     <i className="fa fa-angle-down" aria-hidden="true"></i>
                   </span>
@@ -111,7 +138,16 @@ const TopHeader = () => {
                 </div>
                 <div className="curroncy-dropdown">
                   {' '}
-                  <span className="curroncy-dropdown-click">
+                  <span
+                    className="curroncy-dropdown-click"
+                    style={{
+                      color: '#ffffff',
+                      fontFamily: '"Raleway", sansSerif, "PT Sans", sans-serif',
+                      fontSize: '13px',
+                      fontWeight: 530,
+                      textTransform: 'capitalize',
+                    }}
+                  >
                     usd<i className="fa fa-angle-down" aria-hidden="true"></i>
                   </span>
                   <ul

@@ -3,6 +3,7 @@ import 'slick-carousel/slick/slick.css'
 import 'slick-carousel/slick/slick-theme.css'
 import Slider from 'react-slick'
 import defaultImg from './12.jpg'
+import { Link } from 'react-router-dom'
 
 const Custom_Containers = () => {
   const [products, setProducts] = useState([])
@@ -127,8 +128,8 @@ const Custom_Containers = () => {
     <section>
       <div className="custom-container ">
         <div className="row hot-4">
-          <div className="col-md-2 pr-lg-0  border">
-            <div className="media-banner banner-inverse b-g-white1 border-0 media-banner-2">
+          <div className="col-md-4 pr-lg-0">
+            <div className="media-banner banner-inverse b-g-white1 media-banner-2">
               <div className="media-banner-box">
                 <div className="media-heading">
                   <h5>on sale</h5>{' '}
@@ -138,11 +139,11 @@ const Custom_Containers = () => {
               {newProducts.map((product) => (
                 <div className="media-banner-box " key={product.id}>
                   <div className="media">
-                    <a href="#">
+                    <Link to={`/deals/${product.productid}`}>
                       <img
                         src={getImage(product.image1)}
                         className="img-fluid"
-                        alt={(product.title || '')
+                        alt={(product.item_name || '')
                           .split(' ')
                           .slice(0, 2)
                           .join(' ')}
@@ -150,9 +151,9 @@ const Custom_Containers = () => {
                           e.currentTarget.src = defaultImg
                         }}
                       />
-                    </a>
+                    </Link>
 
-                    <div className="media-body">
+                    <div className="media-body" style={{ height: '100px' }}>
                       <div className="media-contant">
                         <div className="product-detail">
                           <ul className="rating">
@@ -173,108 +174,106 @@ const Custom_Containers = () => {
                             </li>
                           </ul>
 
-                          <a href="#">
+                          <Link to={`/deals/${product.productid}`}>
                             <p>
-                              {(product.title || '')
+                              {(product.item_name || '')
                                 .split(' ')
                                 .slice(0, 2)
                                 .join(' ')}
                             </p>
-                          </a>
+                          </Link>
 
-                          <h6>${product.price || 0}</h6>
+                          <h6>${product.mrp_price || 0}</h6>
                           {/* </div> */}
+                        </div>
 
-                          <div className="cart-info">
-                            <button
-                              className="tooltip-top"
-                              data-tippy-content="Add to cart"
-                              // onclick="openCart()"
+                        <div className="cart-info">
+                          <button
+                            className="tooltip-top"
+                            data-tippy-content="Add to cart"
+                            // onclick="openCart()"
+                          >
+                            {' '}
+                            <svg
+                              xmlns="http://www.w3.org/2000/svg"
+                              width="24"
+                              height="24"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="2"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              className="feather feather-shopping-cart"
                             >
-                              {' '}
-                              <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                width="24"
-                                height="24"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="2"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                className="feather feather-shopping-cart"
-                              >
-                                <circle cx="9" cy="21" r="1"></circle>
-                                <circle cx="20" cy="21" r="1"></circle>
-                                <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
-                              </svg>{' '}
-                            </button>{' '}
-                            <a
-                              href="#"
-                              className="add-to-wish tooltip-top"
-                              data-tippy-content="Add to Wishlist"
+                              <circle cx="9" cy="21" r="1"></circle>
+                              <circle cx="20" cy="21" r="1"></circle>
+                              <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                            </svg>{' '}
+                          </button>{' '}
+                          <a
+                            href="#"
+                            className="add-to-wish tooltip-top"
+                            data-tippy-content="Add to Wishlist"
+                          >
+                            <svg
+                              xmlns="http://www.w3.org/2000/svg"
+                              width="24"
+                              height="24"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="2"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              className="feather feather-heart add-to-wish"
                             >
-                              <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                width="24"
-                                height="24"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="2"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                className="feather feather-heart add-to-wish"
-                              >
-                                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
-                              </svg>
-                            </a>{' '}
-                            <a
-                              href="#"
-                              data-bs-toggle="modal"
-                              data-bs-target="#quick-view"
-                              className="tooltip-top"
-                              data-tippy-content="Quick View"
+                              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                            </svg>
+                          </a>{' '}
+                          <Link
+                            to={`/deals/${product.productid}`}
+                            className="tooltip-top"
+                            data-tippy-content="Quick View"
+                          >
+                            <svg
+                              xmlns="http://www.w3.org/2000/svg"
+                              width="24"
+                              height="24"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="2"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              className="feather feather-eye"
                             >
-                              <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                width="24"
-                                height="24"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="2"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                className="feather feather-eye"
-                              >
-                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                                <circle cx="12" cy="12" r="3"></circle>
-                              </svg>
-                            </a>{' '}
-                            <a
-                              href="compare.html"
-                              className="tooltip-top"
-                              data-tippy-content="Compare"
+                              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                              <circle cx="12" cy="12" r="3"></circle>
+                            </svg>
+                          </Link>
+                          <a
+                            href="#"
+                            className="tooltip-top"
+                            data-tippy-content="Compare"
+                          >
+                            <svg
+                              xmlns="http://www.w3.org/2000/svg"
+                              width="24"
+                              height="24"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="2"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              className="feather feather-refresh-cw"
                             >
-                              <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                width="24"
-                                height="24"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="2"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                className="feather feather-refresh-cw"
-                              >
-                                <polyline points="23 4 23 10 17 10"></polyline>
-                                <polyline points="1 20 1 14 7 14"></polyline>
-                                <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
-                              </svg>
-                            </a>{' '}
-                          </div>
+                              <polyline points="23 4 23 10 17 10"></polyline>
+                              <polyline points="1 20 1 14 7 14"></polyline>
+                              <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+                            </svg>
+                          </a>{' '}
                         </div>
                       </div>
                     </div>
@@ -284,7 +283,7 @@ const Custom_Containers = () => {
             </div>
           </div>
 
-          <div className="col-md-8 border">
+          <div className="col-md-8">
             <div className="hot-deal layout-4 hotdeal-third">
               <div className="title1 pb-0 text-left ps-5">
                 <h4>today's hot deal</h4>
@@ -294,26 +293,36 @@ const Custom_Containers = () => {
                 <Slider {...mainSliderSettings}>
                   {/* SLIDE START */}
                   <div>
-                    <div className="hot-deal-contain deal-abjust b-g-white1">
+                    <div
+                      className="hot-deal-contain deal-abjust b-g-white1"
+                      style={{ height: '455px' }}
+                    >
                       <div className="row hot-deal-subcontain align-items-center">
                         {/* MAIN IMAGE (col-lg-4) */}
                         <div className="col-lg-4 col-md-4">
-                          <div className="hotdeal-right-slick border">
+                          <div className="hotdeal-right-slick">
                             <div className="img-wrraper">
-                              <div
-                                className="bg-size"
-                                style={{
-                                  backgroundImage: `url(${
-                                    selectedProduct?.image1 ||
-                                    selectedProduct?.image2 ||
-                                    selectedProduct?.image3 ||
-                                    '../assets/images/layout-2/hot-deal/8.jpg'
-                                  })`,
-                                  backgroundSize: 'cover',
-                                  backgroundPosition: 'center',
-                                  height: '250px',
-                                }}
-                              ></div>
+                              <Link to={`/deals/${selectedProduct?.productid}`}>
+                                <div
+                                  className="bg-size"
+                                  style={{
+                                    backgroundImage: `url(${
+                                      selectedProduct?.image1 ||
+                                      selectedProduct?.image2 ||
+                                      selectedProduct?.image3 ||
+                                      '../assets/img/download_img.jfif'
+                                    })`,
+
+                                    backgroundSize: 'cover',
+                                    backgroundPosition: 'center',
+                                    height: '250px',
+                                  }}
+                                  onError={(e) => {
+                                    e.currentTarget.src =
+                                      '../assets/img/download_img.jfif'
+                                  }}
+                                ></div>
+                              </Link>
                             </div>
                           </div>
                         </div>
@@ -321,7 +330,9 @@ const Custom_Containers = () => {
                         {/* CONTENT (col-lg-6) */}
                         <div className="col-lg-6 col-md-6">
                           <div className="hotdeal-right-slick">
-                            <h5>{selectedProduct?.title}</h5>
+                            <Link to={`/deals/${selectedProduct?.productid}`}>
+                              <h5>{selectedProduct?.item_name}</h5>
+                            </Link>
 
                             <ul className="rating">
                               {[...Array(5)].map((_, i) => (
@@ -331,21 +342,26 @@ const Custom_Containers = () => {
                               ))}
                             </ul>
 
-                            <p>
-                              It is a long established fact that a reader...
-                            </p>
-
+                            <div
+                              dangerouslySetInnerHTML={{
+                                __html: selectedProduct?.product_description,
+                              }}
+                            />
                             <h6>
-                              $45.00 <span>$50.30</span>
+                              ${selectedProduct?.mrp_price}{' '}
+                              <span>${selectedProduct?.mrp_price}</span>
                             </h6>
 
                             <div className="timer">
                               <p>EXPIRED</p>
                             </div>
 
-                            <a href="#" className="btn btn-normal btn-md">
+                            <Link
+                              to={`/deals/${selectedProduct?.productid}`}
+                              className="btn btn-normal btn-md"
+                            >
                               shop now
-                            </a>
+                            </Link>
                           </div>
                         </div>
 
@@ -371,7 +387,7 @@ const Custom_Containers = () => {
 
                                   return images.map((img, i) => (
                                     <div className="p-1" key={index + '-' + i}>
-                                      <div className="border">
+                                      <div className="">
                                         <img
                                           src={img || defaultImg}
                                           className="img-fluid"
@@ -406,8 +422,8 @@ const Custom_Containers = () => {
             </div>
           </div>
 
-          <div className="col-md-2 pr-lg-0  border">
-            <div className="media-banner banner-inverse b-g-white1 border-0 media-banner-2">
+          <div className="col-md-2 pr-lg-0 ">
+            <div className="media-banner banner-inverse b-g-white1  media-banner-2">
               <div className="media-banner-box">
                 <div className="media-heading">
                   <h5>on sale</h5>{' '}
@@ -417,7 +433,7 @@ const Custom_Containers = () => {
               {newProducts.map((product) => (
                 <div className="media-banner-box" key={product.id}>
                   <div className="media">
-                    <a href="#">
+                    <Link to={`/deals/${product.productid}`}>
                       <img
                         src={getImage(product.image1)}
                         className="img-fluid"
@@ -426,9 +442,9 @@ const Custom_Containers = () => {
                           e.currentTarget.src = defaultImg
                         }}
                       />
-                    </a>
+                    </Link>
 
-                    <div className="media-body">
+                    <div className="media-body" style={{ height: '100px' }}>
                       <div className="media-contant">
                         <div className="product-detail">
                           <ul className="rating">
@@ -451,11 +467,14 @@ const Custom_Containers = () => {
 
                           <a href="#">
                             <p>
-                              {product.title.split(' ').slice(0, 2).join(' ')}
+                              {(product.item_name || '')
+                                .split(' ')
+                                .slice(0, 2)
+                                .join(' ')}
                             </p>
                           </a>
 
-                          <h6>${product.price || 0}</h6>
+                          <h6>${product.mrp_price || 0}</h6>
                         </div>
                         <div className="cart-info">
                           <button
@@ -501,10 +520,8 @@ const Custom_Containers = () => {
                               <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
                             </svg>
                           </a>{' '}
-                          <a
-                            href="#"
-                            data-bs-toggle="modal"
-                            data-bs-target="#quick-view"
+                          <Link
+                            to={`/deals/${product.productid}`}
                             className="tooltip-top"
                             data-tippy-content="Quick View"
                           >
@@ -523,9 +540,9 @@ const Custom_Containers = () => {
                               <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
                               <circle cx="12" cy="12" r="3"></circle>
                             </svg>
-                          </a>{' '}
+                          </Link>{' '}
                           <a
-                            href="compare.html"
+                            href="#"
                             className="tooltip-top"
                             data-tippy-content="Compare"
                           >
