@@ -38,7 +38,7 @@ const MainHeader = () => {
       }
     }
 
-    const delay = setTimeout(fetchSuggestions, 400) // debounce
+    const delay = setTimeout(fetchSuggestions, 100) // debounce
 
     return () => clearTimeout(delay)
   }, [search])

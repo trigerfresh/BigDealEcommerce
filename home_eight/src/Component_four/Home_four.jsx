@@ -54,13 +54,10 @@ const Home_four = () => {
     <>
       <NewsletterPopup show={showPopup} onClose={() => setShowPopup(false)} />
 
-      <header id="stickyheader" className="">
+      <header id="stickyheader" className="sticky">
         <TopHeader />
         <MainHeader />
         <Navbar />
-        <div className="mobile-fix-option">
-          <Icons />
-        </div>
       </header>
       <Home_Slider />
       <CollectionBanner />
@@ -77,6 +74,9 @@ const Home_four = () => {
       <Testimonials />
       <Instagram />
       <Footer />
+      <div className="mobile-fix-option">
+        <Icons />
+      </div>
     </>
   )
 }

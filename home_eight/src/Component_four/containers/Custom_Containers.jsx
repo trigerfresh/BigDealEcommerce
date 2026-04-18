@@ -3,14 +3,15 @@ import 'slick-carousel/slick/slick.css'
 import 'slick-carousel/slick/slick-theme.css'
 import Slider from 'react-slick'
 import defaultImg from './12.jpg'
+import noImage from './download_img.jfif'
 import { Link } from 'react-router-dom'
+import { useCart } from '../../context/CartContext'
 
 const Custom_Containers = () => {
   const [products, setProducts] = useState([])
   const [selectedProduct, setSelectedProduct] = useState(null)
   const [newProducts, setNewProducts] = useState([])
-
-  // const [slide1, setSlide1] = useState(null)
+  const { fetchCart } = useCart()
 
   useEffect(() => {
     const fetchProducts = async () => {
@@ -18,13 +19,9 @@ const Custom_Containers = () => {
         const res = await fetch('http://localhost:2600/api/deals')
         const data = await res.json()
 
-        // --- SHUFFLE LOGIC START ---
-        // Hum data ko copy karke shuffle karenge taaki original data mutate na ho
         const shuffled = [...data.data].sort(() => 0.5 - Math.random())
 
-        // Shuffle ke baad sirf pehle 4 products lenge
         const limitedProducts = shuffled.slice(0, 4)
-        // --- SHUFFLE LOGIC END ---
 
         setProducts(limitedProducts)
         if (limitedProducts.length > 0) setSelectedProduct(limitedProducts[0])
@@ -63,31 +60,116 @@ const Custom_Containers = () => {
     }
     return img
   }
+
+  const handleAddToWishlist = async (product) => {
+    try {
+      const token = localStorage.getItem('token')
+
+      const res = await fetch(
+        'http://localhost:2600/api/wishlist/addwishlist',
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            ...(token && { Authorization: `Bearer ${token}` }), // optional login
+          },
+          body: JSON.stringify({
+            productid: product.productid,
+            product_desc_id: product.product_desc_id || product.id,
+            quantity: 1,
+            unit_price: product.price,
+          }),
+        },
+      )
+
+      window.dispatchEvent(new Event('wishlistUpdated'))
+      const data = await res.json()
+
+      if (data.success) {
+        alert('Added to wishlist ❤️')
+      } else {
+        alert(data.message)
+      }
+    } catch (err) {
+      console.error(err)
+    }
+  }
+
+  const handleAddToCart = async (product) => {
+    try {
+      const token = localStorage.getItem('token')
+      if (!token) {
+        alert('Please login first')
+      }
+
+      const stock = Number(product.quantity || 0)
+      if (stock <= 0) {
+        alert('Out of stock')
+        return
+      }
+
+      const res = await fetch('http://localhost:2600/api/cart/add', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          productid: product.productid,
+          quantity: 1,
+          unit_price: product.mrp_price,
+        }),
+      })
+
+      const data = await res.json()
+
+      if (res.ok) {
+        alert('Added to cart ✅')
+        fetchCart()
+        setProducts((prev) =>
+          prev.map((p) =>
+            p.productid === product.productid
+              ? {
+                  ...p,
+                  quantity: Math.max(Number(p.quantity || 0) - 1, 0),
+                }
+              : p,
+          ),
+        )
+      } else {
+        alert(data.message)
+      }
+    } catch (err) {
+      console.error(err)
+    }
+  }
+
   const thumbSettings = {
     dots: false,
     infinite: true,
-    vertical: true, // Images ko upar-neeche chalane ke liye
+    vertical: true,
     verticalSwiping: true,
-    slidesToShow: 3, // Ek baar mein sirf 3 dikhengi
+    slidesToShow: 3,
     slidesToScroll: 1,
     arrows: false,
     autoplay: true,
     speed: 500,
+
     responsive: [
       {
         breakpoint: 768,
         settings: {
-          vertical: false, // ✅ IMPORTANT
-          verticalSwiping: false,
-          slidesToShow: 1,
+          vertical: true, // ✅ KEEP TRUE
+          verticalSwiping: true, // ✅ KEEP TRUE
+          slidesToShow: 3, // ✅ show 3 images
         },
       },
       {
         breakpoint: 480,
         settings: {
-          vertical: false,
-          verticalSwiping: false,
-          slidesToShow: 1,
+          vertical: true, // ✅ IMPORTANT
+          verticalSwiping: true,
+          slidesToShow: 3,
         },
       },
     ],
@@ -96,29 +178,21 @@ const Custom_Containers = () => {
   const mainSliderSettings = {
     dots: false,
     infinite: products.length > 3,
-    vertical: true,
-    verticalSwiping: true,
     slidesToShow: 3,
     slidesToScroll: 1,
     arrows: false,
     autoplay: true,
-    autoplaySpeed: 3000,
+
+    vertical: true,
+    verticalSwiping: true,
 
     responsive: [
       {
         breakpoint: 768,
         settings: {
-          vertical: true, // ✅ IMPORTANT
-          verticalSwiping: true,
-          slidesToShow: 3,
-        },
-      },
-      {
-        breakpoint: 480,
-        settings: {
           vertical: true,
           verticalSwiping: true,
-          slidesToShow: 1,
+          slidesToShow: 3,
         },
       },
     ],
@@ -128,7 +202,7 @@ const Custom_Containers = () => {
     <section>
       <div className="custom-container ">
         <div className="row hot-4">
-          <div className="col-md-4 pr-lg-0">
+          <div className="col-12 col-md-4 col-lg-3 pr-lg-0">
             <div className="media-banner banner-inverse b-g-white1 media-banner-2">
               <div className="media-banner-box">
                 <div className="media-heading">
@@ -153,7 +227,7 @@ const Custom_Containers = () => {
                       />
                     </Link>
 
-                    <div className="media-body" style={{ height: '100px' }}>
+                    <div className="media-body" style={{ height: '96px' }}>
                       <div className="media-contant">
                         <div className="product-detail">
                           <ul className="rating">
@@ -183,7 +257,7 @@ const Custom_Containers = () => {
                             </p>
                           </Link>
 
-                          <h6>${product.mrp_price || 0}</h6>
+                          <h6>₹{product.mrp_price || 0}</h6>
                           {/* </div> */}
                         </div>
 
@@ -191,7 +265,21 @@ const Custom_Containers = () => {
                           <button
                             className="tooltip-top"
                             data-tippy-content="Add to cart"
-                            // onclick="openCart()"
+                            onClick={() => handleAddToCart(product)}
+                            disabled={Number(product.quantity || 0) <= 0}
+                            title={
+                              Number(product.quantity || 0) <= 0
+                                ? 'Out of Stock'
+                                : 'Add to cart'
+                            }
+                            style={{
+                              opacity:
+                                Number(product.quantity || 0) <= 0 ? 0.3 : 1,
+                              cursor:
+                                Number(product.quantity || 0) <= 0
+                                  ? 'not-allowed'
+                                  : 'pointer',
+                            }}
                           >
                             {' '}
                             <svg
@@ -212,7 +300,7 @@ const Custom_Containers = () => {
                             </svg>{' '}
                           </button>{' '}
                           <a
-                            href="#"
+                            onClick={() => handleAddToWishlist(product)}
                             className="add-to-wish tooltip-top"
                             data-tippy-content="Add to Wishlist"
                           >
@@ -283,7 +371,7 @@ const Custom_Containers = () => {
             </div>
           </div>
 
-          <div className="col-md-8">
+          <div className="col-12 col-md-8 col-lg-7">
             <div className="hot-deal layout-4 hotdeal-third">
               <div className="title1 pb-0 text-left ps-5">
                 <h4>today's hot deal</h4>
@@ -293,10 +381,7 @@ const Custom_Containers = () => {
                 <Slider {...mainSliderSettings}>
                   {/* SLIDE START */}
                   <div>
-                    <div
-                      className="hot-deal-contain deal-abjust b-g-white1"
-                      style={{ height: '455px' }}
-                    >
+                    <div className="hot-deal-contain deal-abjust b-g-white1">
                       <div className="row hot-deal-subcontain align-items-center">
                         {/* MAIN IMAGE (col-lg-4) */}
                         <div className="col-lg-4 col-md-4">
@@ -310,7 +395,7 @@ const Custom_Containers = () => {
                                       selectedProduct?.image1 ||
                                       selectedProduct?.image2 ||
                                       selectedProduct?.image3 ||
-                                      '../assets/img/download_img.jfif'
+                                      noImage
                                     })`,
 
                                     backgroundSize: 'cover',
@@ -318,8 +403,7 @@ const Custom_Containers = () => {
                                     height: '250px',
                                   }}
                                   onError={(e) => {
-                                    e.currentTarget.src =
-                                      '../assets/img/download_img.jfif'
+                                    e.currentTarget.src = noImage
                                   }}
                                 ></div>
                               </Link>
@@ -348,8 +432,8 @@ const Custom_Containers = () => {
                               }}
                             />
                             <h6>
-                              ${selectedProduct?.mrp_price}{' '}
-                              <span>${selectedProduct?.mrp_price}</span>
+                              ₹{selectedProduct?.mrp_price}{' '}
+                              <span>₹{selectedProduct?.mrp_price}</span>
                             </h6>
 
                             <div className="timer">
@@ -389,7 +473,7 @@ const Custom_Containers = () => {
                                     <div className="p-1" key={index + '-' + i}>
                                       <div className="">
                                         <img
-                                          src={img || defaultImg}
+                                          src={img || noImage}
                                           className="img-fluid"
                                           style={{
                                             height: '105px',
@@ -402,7 +486,7 @@ const Custom_Containers = () => {
                                             setSelectedProduct(item)
                                           }
                                           onError={(e) => {
-                                            e.currentTarget.src = defaultImg
+                                            e.currentTarget.src = noImage
                                           }}
                                         />
                                       </div>
@@ -422,7 +506,7 @@ const Custom_Containers = () => {
             </div>
           </div>
 
-          <div className="col-md-2 pr-lg-0 ">
+          <div className="col-12 col-md-4 col-lg-3 pr-lg-0 ">
             <div className="media-banner banner-inverse b-g-white1  media-banner-2">
               <div className="media-banner-box">
                 <div className="media-heading">
@@ -444,7 +528,7 @@ const Custom_Containers = () => {
                       />
                     </Link>
 
-                    <div className="media-body" style={{ height: '100px' }}>
+                    <div className="media-body" style={{ height: '96px' }}>
                       <div className="media-contant">
                         <div className="product-detail">
                           <ul className="rating">
@@ -474,13 +558,27 @@ const Custom_Containers = () => {
                             </p>
                           </a>
 
-                          <h6>${product.mrp_price || 0}</h6>
+                          <h6>₹{product.mrp_price || 0}</h6>
                         </div>
                         <div className="cart-info">
                           <button
                             className="tooltip-top"
                             data-tippy-content="Add to cart"
-                            // onclick="openCart()"
+                            onClick={() => handleAddToCart(product)}
+                            disabled={Number(product.quantity || 0) <= 0}
+                            title={
+                              Number(product.quantity || 0) <= 0
+                                ? 'Out of Stock'
+                                : 'Add to cart'
+                            }
+                            style={{
+                              opacity:
+                                Number(product.quantity || 0) <= 0 ? 0.3 : 1,
+                              cursor:
+                                Number(product.quantity || 0) <= 0
+                                  ? 'not-allowed'
+                                  : 'pointer',
+                            }}
                           >
                             {' '}
                             <svg
@@ -501,7 +599,7 @@ const Custom_Containers = () => {
                             </svg>{' '}
                           </button>{' '}
                           <a
-                            href="#"
+                            onClick={() => handleAddToWishlist(product)}
                             className="add-to-wish tooltip-top"
                             data-tippy-content="Add to Wishlist"
                           >
@@ -578,4 +676,3 @@ const Custom_Containers = () => {
 }
 
 export default Custom_Containers
-//Layout 4

@@ -69,7 +69,7 @@ const Tab_Products1 = () => {
     <>
       {/* 🔥 FIRST SECTION SLIDER */}
       <section className="section-pb-space">
-        <div className="tab-product-main border">
+        <div className="tab-product-main">
           <div className="tab-prodcut-contain">
             <ul className="tabs tab-title">
               <Slider {...tabSliderSettings}>
@@ -120,9 +120,9 @@ const Tab_Products1 = () => {
                           <div
                             style={{ width: '100%', display: 'inline-block' }}
                           >
-                            <div className="media-banner b-g-white1 border-0">
+                            <div className="media-banner b-g-white1 ">
                               <div className="media-banner-box">
-                                <div className="media border">
+                                <div className="media">
                                   <a href="product-page(left-sidebar).html">
                                     <img
                                       src={activeCategoryImage || defaultImg}
@@ -163,7 +163,7 @@ const Tab_Products1 = () => {
                                               }
                                             </p>
                                           </a>
-                                          <h6>$80.00</h6>
+                                          <h6>₹80.00</h6>
                                         </div>
                                         <div className="cart-info">
                                           <button

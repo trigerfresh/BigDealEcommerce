@@ -39,12 +39,12 @@ const CollectionBanner = () => {
         <div className="row layout-4-collection">
           {banner1 && (
             <div
-              className="col-md-4  border"
+              className="col-md-4 "
               style={{
                 overflow: 'hidden',
                 position: 'relative',
               }}
-              onMouseEnter={() => setHoveredBanner(1)} // Jab mouse aaye
+              onMouseEnter={() => setHoveredBanner(1)}
               onMouseLeave={() => setHoveredBanner(null)}
             >
               <div
@@ -55,9 +55,11 @@ const CollectionBanner = () => {
                   className="collection-img bg-size"
                   style={{
                     backgroundImage: `url(${banner1.image})`,
-                    backgroundSize: 'cover',
+                    backgroundSize: 'contain',
                     backgroundPosition: 'center center',
                     display: 'block',
+                    backgroundRepeat: 'no-repeat',
+                    backgroundColor: '#FFFFFF',
                   }}
                 >
                   {' '}
@@ -73,10 +75,20 @@ const CollectionBanner = () => {
                   style={overlayStyle(hoveredBanner === 1)}
                 >
                   <div>
-                    <h3 style={{ color: banner1.title_color }}>
+                    <h3
+                      style={{
+                        color: banner1.title_color,
+                        fontFamily: "'PT Sans', sans-serif",
+                      }}
+                    >
                       {banner1.title.split(' ').slice(0, 2).join(' ')}
                     </h3>
-                    <h4 style={{ color: banner1.title_color }}>
+                    <h4
+                      style={{
+                        color: banner1.title_color,
+                        fontFamily: "'PT Sans', sans-serif",
+                      }}
+                    >
                       {banner1.title.split(' ').slice(2).join(' ')}
                     </h4>
                     <div className="shop">
@@ -110,9 +122,11 @@ const CollectionBanner = () => {
                   className="collection-img  bg-size"
                   style={{
                     backgroundImage: `url(${banner2.image})`,
-                    backgroundSize: 'cover',
+                    backgroundSize: 'contain',
                     backgroundPosition: 'center center',
                     display: 'block',
+                    backgroundRepeat: 'no-repeat',
+                    backgroundColor: '#FFFFFF',
                   }}
                 >
                   {' '}
@@ -128,10 +142,20 @@ const CollectionBanner = () => {
                   style={overlayStyle(hoveredBanner === 2)}
                 >
                   <div>
-                    <h3 style={{ color: banner2.title_color }}>
+                    <h3
+                      style={{
+                        color: banner2.title_color,
+                        fontFamily: "'PT Sans', sans-serif",
+                      }}
+                    >
                       {banner2.title.split(' ').slice(0, 2).join(' ')}
                     </h3>
-                    <h4 style={{ color: banner1.title_color }}>
+                    <h4
+                      style={{
+                        color: banner1.title_color,
+                        fontFamily: "'PT Sans', sans-serif",
+                      }}
+                    >
                       {banner2.title.split(' ').slice(2).join(' ')}
                     </h4>
                     <div className="shop">

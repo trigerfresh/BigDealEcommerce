@@ -11,6 +11,7 @@ const Special_Products = () => {
   const [loading, setLoading] = useState(true)
 
   const navigate = useNavigate()
+  const { fetchCart } = useCart()
 
   useEffect(() => {
     const fetchProducts = async () => {
@@ -77,7 +78,7 @@ const Special_Products = () => {
         alert('Out of stock')
         return
       }
-      const res = await fetch('http://localhost:3600/api/cart/add', {
+      const res = await fetch('http://localhost:2600/api/cart/add', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -163,9 +164,6 @@ const Special_Products = () => {
                         .join(' '),
                     )
 
-                    // const img1 = getImage(product.image1, defaultImg)
-                    // const img2 = getImage(product.image2, defaultImg1)
-
                     return (
                       <div key={index}>
                         <div style={{ width: '100%', display: 'inline-block' }}>
@@ -236,7 +234,7 @@ const Special_Products = () => {
 
                                   <div className="price">
                                     <div className="price">
-                                      ${Number(product.mrp_price) || 0}
+                                      ₹{Number(product.mrp_price) || 0}
                                     </div>
                                   </div>
                                 </div>

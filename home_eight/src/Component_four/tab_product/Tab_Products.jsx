@@ -161,11 +161,11 @@ const Tab_Products = () => {
                                 </div>
                                 <div className="detail-right">
                                   <div className="check-price">
-                                    ${activeCategoryImage.oldPrice || 90}
+                                    ₹{activeCategoryImage.oldPrice || 90}
                                   </div>
                                   <div className="price">
                                     <div className="price">
-                                      ${activeCategoryImage.price || 100}
+                                      ₹{activeCategoryImage.price || 100}
                                     </div>
                                   </div>
                                 </div>

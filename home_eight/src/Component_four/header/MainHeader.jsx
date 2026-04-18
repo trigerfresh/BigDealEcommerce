@@ -9,9 +9,40 @@ const MainHeader = () => {
   const [categories, setCategories] = useState([])
   const [wishlist, setWishlist] = useState([])
   const [user, setUserState] = useState(null)
+  const [search, setSearch] = useState('')
+  const [suggestion, setSuggestions] = useState([])
   const { cartItems, setCartItems, fetchCart } = useCart()
 
   const navigate = useNavigate()
+
+  const handleSearch = () => {
+    if (!search.trim()) return
+    setSuggestions([])
+
+    navigate(`/search?q=${encodeURIComponent(search)}`)
+    setSearch('')
+  }
+
+  useEffect(() => {
+    const fetchSuggestions = async () => {
+      if (!search.trim()) {
+        setSuggestions([])
+        return
+      }
+
+      try {
+        const res = await axios.get(
+          `http://localhost:2600/api/search?q=${search}`,
+        )
+        setSuggestions(res.data.data || [])
+      } catch (err) {
+        console.error(err)
+        setSuggestions([])
+      }
+    }
+    const delay = setTimeout(fetchSuggestions, 100)
+    return () => clearTimeout(delay)
+  }, [search])
 
   useEffect(() => {
     const u = getUser()
@@ -721,7 +752,12 @@ const MainHeader = () => {
                                     />
 
                                     <div className="media-body">
-                                      <h4>{item.item_name}</h4>
+                                      <h4>
+                                        {(item.item_name || ' ')
+                                          .split(' ')
+                                          .slice(0, 3)
+                                          .join(' ')}
+                                      </h4>
 
                                       <h6>
                                         ₹{item.mrp_price} × {item.quantity}
