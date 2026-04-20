@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import Slider from 'react-slick'
+import { Link } from 'react-router-dom'
+import download from './download.jfif'
 
 // Import slick css in your index.js or here
 import 'slick-carousel/slick/slick.css'
@@ -54,7 +56,7 @@ const Services = () => {
       <div className="custom-container">
         <div className="row">
           <div className="col-12">
-            <div className="services-slide4 ">
+            <div className="services-slide4">
               <Slider {...settings}>
                 {categories.map((item, index) => (
                   <div key={index}>
@@ -69,53 +71,59 @@ const Services = () => {
                         borderRadius: '10px',
                       }}
                     >
-                      <div
-                        className="media "
-                        style={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                        }}
+                      <Link
+                        to={`/category/${encodeURIComponent(item.primary_categories_name)}`}
                       >
                         <div
-                          className="icon-wrapper"
-                          style={{ marginRight: '20px' }}
+                          className="media "
+                          style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                          }}
                         >
-                          <img
-                            src={item.image}
-                            alt={item.primary_categories_name}
-                            style={{
-                              width: '40px',
-                              height: '30px',
-                              objectFit: 'cover',
-                              flexShrink: 0,
-                              border: '1px solid gray',
-                            }}
-                          />
-                        </div>
-                        <div className="media-body">
-                          <h4
-                            style={{
-                              fontSize: '16px',
-                              fontWeight: '700',
-                              color: '#777',
-                              margin: '0 0 2px 0',
-                            }}
+                          <div
+                            className="icon-wrapper border"
+                            style={{ marginRight: '20px' }}
                           >
-                            {item.primary_categories_name}
-                          </h4>
-                          <p
-                            style={{
-                              fontSize: '14px',
-                              color: '#888',
-                              margin: 0,
-                              whiteSpace: 'nowrap',
-                            }}
-                          >
-                            {item.desc}
-                          </p>
+                            <img
+                              src={item.image || download}
+                              alt={item.primary_categories_name}
+                              style={{
+                                width: '40px',
+                                height: '30px',
+                                objectFit: 'cover',
+                                flexShrink: 0,
+                              }}
+                              onError={(e) => {
+                                e.currentTarget.src = download
+                              }}
+                            />
+                          </div>
+                          <div className="media-body">
+                            <h4
+                              style={{
+                                fontSize: '16px',
+                                fontWeight: '700',
+                                color: '#777',
+                                margin: '0 0 2px 0',
+                              }}
+                            >
+                              {item.primary_categories_name}
+                            </h4>
+                            <p
+                              style={{
+                                fontSize: '14px',
+                                color: '#888',
+                                margin: 0,
+                                whiteSpace: 'nowrap',
+                              }}
+                            >
+                              {item.desc}
+                            </p>
+                          </div>
                         </div>
-                      </div>
+                      </Link>
                     </div>
                   </div>
                 ))}

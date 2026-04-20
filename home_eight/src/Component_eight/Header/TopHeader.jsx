@@ -13,10 +13,28 @@ const TopHeader = () => {
             <div className="col-xl-5 col-md-7 col-sm-6">
               <div className="top-header-left">
                 <div className="shpping-order">
-                  <h6>free shipping on order over $99 </h6>
+                  <h6
+                    style={{
+                      fontFamily: `"Raleway", sans-serif, "PT Sans", sans-serif`,
+                      color: '#ffffff',
+                      textTransform: 'capitalize',
+                      fontSize: '13px',
+                    }}
+                  >
+                    free shipping on order over $99{' '}
+                  </h6>
                 </div>
                 <div className="app-link">
-                  <h6>Download app</h6>
+                  <h6
+                    style={{
+                      fontFamily: `"Raleway", sans-serif, "PT Sans", sans-serif`,
+                      color: '#ffffff',
+                      textTransform: 'capitalize',
+                      fontSize: '13px',
+                    }}
+                  >
+                    Download app
+                  </h6>
                   <ul>
                     <li>
                       <a>
@@ -68,6 +86,14 @@ const TopHeader = () => {
                     <span
                       className="language-dropdown-click"
                       onClick={() => setLangOpen(!langOpen)}
+                      style={{
+                        color: '#ffffff',
+                        fontFamily:
+                          '"Raleway", sans-serif, "PT Sans", sans-serif',
+                        fontSize: '13px',
+                        fontWeight: '100',
+                        textTransform: 'capitalize',
+                      }}
                     >
                       english{' '}
                       <i className="fa fa-angle-down" aria-hidden="true"></i>
@@ -101,6 +127,14 @@ const TopHeader = () => {
                     <span
                       className="curroncy-dropdown-click"
                       onClick={() => setCurrOpen(!currOpen)}
+                      style={{
+                        color: '#ffffff',
+                        fontFamily:
+                          '"Raleway", sans-serif, "PT Sans", sans-serif',
+                        fontSize: '13px',
+                        fontWeight: '100',
+                        textTransform: 'capitalize',
+                      }}
                     >
                       usd{' '}
                       <i className="fa fa-angle-down" aria-hidden="true"></i>

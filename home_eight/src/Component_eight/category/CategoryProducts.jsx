@@ -2,7 +2,8 @@ import React, { useEffect, useState } from 'react'
 import Slider from 'react-slick'
 import 'slick-carousel/slick/slick.css'
 import 'slick-carousel/slick/slick-theme.css'
-import defaultImg from './2.jpg'
+import defaultImg from './download.jfif'
+import { Link } from 'react-router-dom'
 
 const CategoryProducts = () => {
   const [categories, setCategories] = useState([])
@@ -44,7 +45,9 @@ const CategoryProducts = () => {
             <Slider {...settings} className="category-slide7 no-arrow mb--5">
               {categories.map((cat) => (
                 <div>
-                  <a href="category-page(left-sidebar).html">
+                  <Link
+                    to={`/category/${encodeURIComponent(cat.primary_categories_name)}`}
+                  >
                     <div className="category-box">
                       <div className="img-wrapper">
                         <img
@@ -65,7 +68,7 @@ const CategoryProducts = () => {
                         <h4>{cat.primary_categories_name}</h4>
                       </div>
                     </div>
-                  </a>
+                  </Link>
                 </div>
               ))}
             </Slider>

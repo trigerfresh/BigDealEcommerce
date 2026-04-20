@@ -9,7 +9,7 @@ import {
   faEye,
   faSyncAlt,
 } from '@fortawesome/free-solid-svg-icons'
-import defaultImg from './3.jpg'
+import defaultImg from './download.jfif'
 
 const CategoryProduct = () => {
   const [categories, setCategories] = useState([])
@@ -150,9 +150,10 @@ const CategoryProduct = () => {
                   <p
                     style={{
                       margin: '0',
-                      fontSize: '15px',
-                      fontWeight: 'bold',
-                      color: '#333',
+                      fontSize: '14px',
+                      marginBottom: '0',
+                      color: '#444444',
+                      textTransform: 'capitalize',
                     }}
                   >
                     {activeCategory.primary_categories_name}

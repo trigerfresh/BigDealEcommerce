@@ -36,7 +36,7 @@ const Blog = () => {
                 <div>
                   <div className="blog-contain">
                     <div className="blog-img">
-                      <a href="blog-details.html">
+                      <a href="#">
                         <img
                           src="../assets/images/furniture1/blog/1.jpg"
                           alt="blog"
@@ -45,15 +45,15 @@ const Blog = () => {
                       </a>
                     </div>
                     <div className="blog-details">
-                      <a href="blog-details.html">
-                        <h4>This Year Will Be The Year of Furniture.</h4>
+                      <a href="#">
+                        <h4>This Year The Year of Furniture.</h4>
                       </a>
                       <p>
                         Lorem ipsum dolor sit amet, consectetur adipiscing elit.
                         Curabitur eleifend a massa rhoncus gravida.
                       </p>
                       <span>
-                        <a href="javascript:void(0)">read more</a>
+                        <a href="#">read more</a>
                       </span>
                     </div>
                     <div className="blog-label">
@@ -66,7 +66,7 @@ const Blog = () => {
                 <div>
                   <div className="blog-contain">
                     <div className="blog-img">
-                      <a href="blog-details.html">
+                      <a href="#">
                         <img
                           src="../assets/images/furniture1/blog/4.jpg"
                           alt="blog"
@@ -75,7 +75,7 @@ const Blog = () => {
                       </a>
                     </div>
                     <div className="blog-details">
-                      <a href="blog-details.html">
+                      <a href="#">
                         <h4>The Modern Rules Of Furniture.</h4>
                       </a>
                       <p>
@@ -83,7 +83,7 @@ const Blog = () => {
                         Curabitur eleifend a massa rhoncus gravida.
                       </p>
                       <span>
-                        <a href="javascript:void(0)">read more</a>
+                        <a href="#">read more</a>
                       </span>
                     </div>
                     <div className="blog-label">
@@ -96,7 +96,7 @@ const Blog = () => {
                 <div>
                   <div className="blog-contain">
                     <div className="blog-img">
-                      <a href="blog-details.html">
+                      <a href="#">
                         <img
                           src="../assets/images/furniture1/blog/2.jpg"
                           alt="blog"
@@ -105,7 +105,7 @@ const Blog = () => {
                       </a>
                     </div>
                     <div className="blog-details">
-                      <a href="blog-details.html">
+                      <a href="#">
                         <h4>Why Is Furniture So Famous?</h4>
                       </a>
                       <p>
@@ -113,7 +113,7 @@ const Blog = () => {
                         Curabitur eleifend a massa rhoncus gravida.
                       </p>
                       <span>
-                        <a href="javascript:void(0)">read more</a>
+                        <a href="#">read more</a>
                       </span>
                     </div>
                     <div className="blog-label">
@@ -126,7 +126,7 @@ const Blog = () => {
                 <div>
                   <div className="blog-contain">
                     <div className="blog-img">
-                      <a href="blog-details.html">
+                      <a href="#">
                         <img
                           src="../assets/images/furniture1/blog/3.jpg"
                           alt="blog"
@@ -135,15 +135,15 @@ const Blog = () => {
                       </a>
                     </div>
                     <div className="blog-details">
-                      <a href="blog-details.html">
-                        <h4>How Furniture Can Increase Your Profit!</h4>
+                      <a href="#">
+                        <h4>How Can Increase Your Profit!</h4>
                       </a>
                       <p>
                         Lorem ipsum dolor sit amet, consectetur adipiscing elit.
                         Curabitur eleifend a massa rhoncus gravida.
                       </p>
                       <span>
-                        <a href="javascript:void(0)">read more</a>
+                        <a href="#">read more</a>
                       </span>
                     </div>
                     <div className="blog-label">

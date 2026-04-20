@@ -77,8 +77,26 @@ const Testimonials = () => {
                           />
                         </div>
                         <div className="media-body">
-                          <h5>{item.name}</h5>
-                          <p>{item.text || item.description}</p>{' '}
+                          <h5
+                            style={{
+                              fontSize: '14px',
+                              lineHeight: '1.4',
+                              marginBottom: '0',
+                              letterSpacing: '0.05em',
+                            }}
+                          >
+                            {item.name}
+                          </h5>
+                          <p
+                            style={{
+                              fontSize: '14px',
+                              lineHeight: '1.4',
+                              marginBottom: '0',
+                              letterSpacing: '0.05em',
+                            }}
+                          >
+                            {item.text || item.description}
+                          </p>{' '}
                           {/* API field name ke hisaab se check karein */}
                         </div>
                       </div>

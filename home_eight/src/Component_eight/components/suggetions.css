@@ -1,0 +1,36 @@
+/* Desktop suggestion */
+.suggestion-box {
+  position: absolute;
+  top: 75%; /* search input ke niche */
+  left: 26.5%;
+  width: 41%;
+  background: #fff;
+  border: 1px solid #ddd;
+  /* z-index: 999; */
+  margin-top: 5px;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+/* Mobile suggestion full width */
+.mobile-suggestion {
+  position: fixed;
+  top: 60px; /* navbar height */
+  left: 0;
+  width: 100%;
+  background: #fff;
+  z-index: 9999;
+  border-top: 1px solid #ddd;
+}
+
+/* Responsive fix */
+@media (max-width: 768px) {
+  .suggestion-box {
+    /* position: fixed; */
+    top: 45px;
+    left: 0;
+    width: 1000%;
+    border-top: 1px solid #ddd;
+    z-index: 9999;
+  }
+}

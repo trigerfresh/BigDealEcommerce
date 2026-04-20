@@ -741,28 +741,22 @@ const MainHeader = () => {
                                     <div className="menu-content">
                                       <ul>
                                         <li>
-                                          <a href="layout-5.html">
-                                            cart modal popup
-                                          </a>
+                                          <a href="#">cart modal popup</a>
                                         </li>
                                         <li>
-                                          <a href="layout-6.html">
-                                            qty. counter{' '}
-                                          </a>
+                                          <a href="#">qty. counter </a>
                                         </li>
                                         <li>
-                                          <a href="index.html">cart top</a>
+                                          <a href="#">cart top</a>
                                         </li>
                                         <li>
-                                          <a href="layout-2.html">
-                                            cart bottom
-                                          </a>
+                                          <a href="#">cart bottom</a>
                                         </li>
                                         <li>
-                                          <a href="layout-3.html">cart left</a>
+                                          <a href="#">cart left</a>
                                         </li>
                                         <li>
-                                          <a href="layout-4.html">cart right</a>
+                                          <a href="#">cart right</a>
                                         </li>
                                       </ul>
                                     </div>
