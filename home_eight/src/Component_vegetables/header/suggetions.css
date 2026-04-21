@@ -1,0 +1,35 @@
+.suggestion-box {
+  position: relative;
+  top: 80px; /* input ke niche */
+  left: 50%;
+  transform: translateX(-50%);
+  width: 40%;
+  background: #fff;
+  border: 1px solid #ddd;
+  z-index: 9999; /* 🔥 MUST */
+  border-radius: 6px;
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+/* Mobile suggestion full width */
+.suggestion-box .mobile-suggestion {
+  position: fixed;
+  top: 60px; /* navbar height */
+  left: 0;
+  width: 100%;
+  background: #fff;
+  z-index: 9999;
+  border-top: 1px solid #ddd;
+}
+
+@media (max-width: 768px) {
+  .suggestion-box {
+    position: fixed;
+    top: 60px;
+    left: 0;
+    width: 100%; /* ✅ NOT 1000% */
+    z-index: 9999;
+    border-top: 1px solid #ddd;
+  }
+}

@@ -49,9 +49,9 @@ const Home_vegetables = () => {
       <Newsletter show={showPopup} onClose={() => setShowPopup(false)} />
 
       <header id="stickyheader" className="">
-        <TopHeader />
-        <Main_Header />
-        <Category_Header />
+        <TopHeader style={{ fontFamily: "'PT Sans', sans-serif" }} />
+        <Main_Header style={{ fontFamily: "'PT Sans', sans-serif" }} />
+        <Category_Header style={{ fontFamily: "'PT Sans', sans-serif" }} />
         <div className="mobile-fix-option"></div>
       </header>
       <Home_Slider />

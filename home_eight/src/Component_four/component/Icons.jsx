@@ -241,8 +241,8 @@ const Icons = () => {
         <div
           className={
             isMobileSearchOpen
-              ? 'suggestion-box mobile-suggestion'
-              : 'suggestion-box'
+              ? 'suggestion-box1 mobile-suggestion'
+              : 'suggestion-box1'
           }
         >
           {suggestions.map((item) => (

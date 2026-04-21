@@ -590,18 +590,26 @@ const MainHeader = () => {
                       </li>
                       <li>
                         <div className="buttons">
-                          <a
-                            href="/cartPage"
-                            className="btn btn-solid btn-sm m-2"
+                          <Link
+                            to="/cartPage"
+                            className="btn btn-solid btn-sm p-3"
+                            style={{
+                              fontFamily: "'PT Sans', sans-serif",
+                              fontSize: '15px',
+                            }}
                           >
                             view cart
-                          </a>
-                          <a
-                            href="/checkout"
-                            className="btn btn-solid btn-sm m-2"
+                          </Link>
+                          <Link
+                            to="/checkout"
+                            className="btn btn-solid btn-sm p-3"
+                            style={{
+                              fontFamily: "'PT Sans', sans-serif",
+                              fontSize: '15px',
+                            }}
                           >
                             checkout
-                          </a>
+                          </Link>
                         </div>
                       </li>
                     </ul>

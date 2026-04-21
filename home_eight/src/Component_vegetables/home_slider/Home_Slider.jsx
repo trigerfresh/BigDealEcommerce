@@ -7,6 +7,17 @@ import 'slick-carousel/slick/slick-theme.css'
 const Home_Slider = () => {
   const [slides, setSlides] = useState([])
   const [offerBanner, setOfferBanner] = useState([])
+  // const [isMobile, setIsMobile] = useState(window.innerWidth < 768)
+
+  const [isSmallScreen, setIsSmallScreen] = useState(window.innerWidth < 1024)
+
+  useEffect(() => {
+    const handleResize = () => {
+      setIsSmallScreen(window.innerWidth < 1024)
+    }
+    window.addEventListener('resize', handleResize)
+    return () => window.removeEventListener('resize', handleResize)
+  }, [])
 
   useEffect(() => {
     fetch('http://localhost:2600/api/banners')
@@ -35,70 +46,79 @@ const Home_Slider = () => {
     dots: false,
     infinite: true,
     speed: 500,
-    arrows: true,
+    arrows: false,
     slidesToShow: 1,
     slidesToScroll: 1,
   }
 
   return (
-    <section className="theme-slider section-pt-space">
-      <div className="custom-container">
-        <div className="row">
-          <div className="col-xl-8 col-lg-9 offset-xl-2 px-abjust">
-            {/* ✅ Just replace this div with Slider */}
-            <Slider {...settings} className="slide-1 no-arrow">
-              {/* Slide 1 */}
-              {slides.map((item, index) => {
-                return (
-                  <div>
-                    <div className="slider-banner slide-banner-5">
-                      <div className="slider-img">
-                        <ul className={`layout6-slide-${index + 1}`}>
-                          <li>
-                            <img
-                              src={item.image}
-                              className="img-fluid"
-                              alt="slider"
-                            />
-                          </li>
-                        </ul>
-                      </div>
-                      <div className="slider-banner-contain">
-                        <div>
-                          <h5 style={{ color: item.title_color }}>
-                            {' '}
-                            {item.title.split(' ').slice(0, 2).join(' ')}
-                          </h5>
-                          <h3 style={{ color: item.title_color }}>
-                            {' '}
-                            {item.title.split(' ').slice(2, 4).join(' ')}
-                          </h3>
-                          <h1 style={{ color: item.title_color }}>
-                            {' '}
-                            {item.title.split(' ').slice(4, 9).join(' ')}
-                          </h1>
-                          <a href="#" className="btn btn-rounded">
-                            shop now
-                          </a>
-                        </div>
-                      </div>
+    <section className="theme-slider section-pt-space ms-3">
+      <div className="container-fluid p-0">
+        <div className="row g-0 m-0">
+          {/* LEFT SLIDER */}
+          <div className="col-xl-8 col-lg-9 offset-xl-2 p-0">
+            <Slider {...settings}>
+              {slides.map((item, index) => (
+                <div key={index}>
+                  {/* 🔥 ADD THIS INNER WRAPPER */}
+                  <div
+                    style={{
+                      position: 'relative',
+                      width: '100%',
+                      height: isSmallScreen ? '250px' : '450px',
+                    }}
+                  >
+                    {/* IMAGE */}
+                    <img
+                      src={item.image}
+                      alt="banner"
+                      style={{
+                        width: '100%',
+                        height: '100%',
+                        // objectFit: 'cover',
+                        display: 'block',
+                      }}
+                    />
+
+                    {/* TEXT */}
+                    <div
+                      style={{
+                        position: 'absolute',
+                        top: '50%',
+                        right: isSmallScreen ? '50px' : '150px', // ✅ responsive
+                        transform: 'translateY(-50%)',
+                        textAlign: 'left', // 👉 important for right alignment
+                        zIndex: 999,
+                        color: 'black',
+                        maxWidth: isSmallScreen ? '70%' : '40%',
+                        fontFamily: "'PT Sans', sans-serif",
+                      }}
+                    >
+                      <h5>{item.title?.split(' ').slice(0, 2).join(' ')}</h5>
+                      <h3>{item.title?.split(' ').slice(2, 9).join(' ')}</h3>
+                      {/* <h1>{item.title?.split(' ').slice(4, 9).join(' ')}</h1> */}
+
+                      <a href={item.url} className="btn btn-rounded">
+                        shop now
+                      </a>
                     </div>
                   </div>
-                )
-              })}
+                </div>
+              ))}
             </Slider>
           </div>
 
-          {/* Right banner (unchanged) */}
-
-          <div className="col-xl-2 col-sm-3 ps-0 offer-banner">
-            <div className="offer-banner-img">
-              <img
-                src={offerBanner.image}
-                alt={offerBanner.title}
-                className="img-fluid"
-              />
-            </div>
+          {/* RIGHT OFFER BANNER */}
+          <div className="col-xl-2 col-sm-3 p-0 offer-banner">
+            <img
+              src={offerBanner.image}
+              alt=""
+              style={{
+                width: '100%',
+                height: isSmallScreen ? '250px' : '450px',
+                objectFit: 'cover',
+              }}
+            />
           </div>
         </div>
       </div>

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react'
 import Slider from 'react-slick'
 import 'slick-carousel/slick/slick.css'
 import 'slick-carousel/slick/slick-theme.css'
+import { Link } from 'react-router-dom'
 
 const Category = () => {
   const [categories, setCategories] = useState([])
@@ -56,7 +57,10 @@ const Category = () => {
               {categories.map((cat, index) => (
                 <div key={index}>
                   <div className="category-contain">
-                    <a href="#">
+                    <Link
+                      to={`/category/${encodeURIComponent(cat.primary_categories_name)}`}
+                    >
+                      {' '}
                       <div className="img-wrapper">
                         <img
                           src={
@@ -80,7 +84,7 @@ const Category = () => {
                           {cat.primary_categories_name} {/* 👈 backend name */}
                         </div>
                       </div>
-                    </a>
+                    </Link>
                   </div>
                 </div>
               ))}

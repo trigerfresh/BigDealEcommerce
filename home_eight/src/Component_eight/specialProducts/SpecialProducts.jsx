@@ -369,7 +369,7 @@ const SpecialProducts = () => {
                                 fontSize: '16px',
                               }}
                             >
-                              {product.mrp_price}{' '}
+                              ₹{product.mrp_price}{' '}
                               <span
                                 style={{
                                   color: '#999',
@@ -380,7 +380,7 @@ const SpecialProducts = () => {
                                   fontSize: '16px',
                                 }}
                               >
-                                {product.sale_price}
+                                ₹{product.sale_price}
                               </span>
                             </h5>
                           </Link>

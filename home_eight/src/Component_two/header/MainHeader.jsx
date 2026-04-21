@@ -1,12 +1,159 @@
 import axios from 'axios'
-import React, { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { getUser } from '../../utils/auth'
+import { useCart } from '../../context/CartContext'
 // import defaultImg from './cat_1.jpg'
 
 const MainHeader = () => {
   const [categories, setCategories] = useState([])
+  const [user, setUserState] = useState(null)
+  const [wishlist, setWishlist] = useState([])
+
+  const { cartItems, setCartItems, fetchCart } = useCart()
 
   const menuRef = useRef()
+  const navigate = useNavigate()
+
+  const fetchWishlist = useCallback(async () => {
+    try {
+      const token = localStorage.getItem('token')
+      if (!token) {
+        setWishlist([])
+        return
+      }
+
+      const res = await fetch('http://localhost:2600/api/wishlist', {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      })
+      const data = await res.json()
+      if (data.success) {
+        setWishlist(data.data)
+      }
+    } catch (err) {
+      console.error(err)
+    }
+  }, [])
+
+  useEffect(() => {
+    fetchWishlist()
+  }, [fetchWishlist])
+
+  useEffect(() => {
+    const handleWishlistUpdate = (e) => {
+      console.log('Wishlist updated fired', e.detail)
+      fetchWishlist()
+    }
+    window.addEventListener('wishlistUpdated', handleWishlistUpdate)
+    return () => {
+      window.removeEventListener('wishlistUpdated', handleWishlistUpdate)
+    }
+  }, [fetchWishlist])
+
+  const removeWishlist = async (id) => {
+    try {
+      const token = localStorage.getItem('token')
+      const res = await fetch(`http://localhost:2600/api/wishlist/${id}`, {
+        method: 'DELETE',
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      })
+
+      const data = await res.json()
+
+      if (res.ok) {
+        setWishlist((prev) => prev.filter((item) => item.id !== id))
+        window.dispatchEvent(new Event('wishlistUpdated'))
+      } else {
+        console.error('Delete failed:', data)
+      }
+    } catch (err) {
+      console.error(err)
+    }
+  }
+
+  const total = wishlist.reduce(
+    (sum, item) =>
+      sum + Number(item.mrp_price || 0) * Number(item.wishlist_qty || 1),
+    0,
+  )
+
+  const taxAmount = total * 0.18
+  const finalAmount = total + taxAmount
+
+  useEffect(() => {
+    const u = getUser()
+    setUserState(u)
+  }, [])
+
+  // Cart
+
+  const updateQty = async (item, change) => {
+    const stock = Number(item.qty || 0)
+    const currentQty = Number(item.quantity || 0)
+
+    if (stock <= 0) {
+      alert('Out of stock')
+      return
+    }
+
+    const newQty = currentQty + change
+
+    if (newQty < 1) return
+    if (newQty > stock) {
+      alert(`Only ${stock} items available`)
+      return
+    }
+
+    const token = localStorage.getItem('token')
+    const res = await fetch('http://localhost:2600/api/cart/update', {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        cart_id: item.cart_id,
+        quantity: newQty,
+        unit_price: item.mrp_price,
+      }),
+    })
+
+    if (res.ok) {
+      setCartItems((prev) =>
+        prev.map((i) =>
+          i.cart_id === item.cart_id ? { ...i, quantity: newQty } : i,
+        ),
+      )
+    }
+  }
+
+  const removeItem = async (cart_id) => {
+    const token = localStorage.getItem('token')
+    const res = await fetch(`http://localhost:2600/api/cart/${cart_id}`, {
+      method: 'DELETE',
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    })
+
+    if (res.ok) {
+      // ✅ remove from UI instantly
+      setCartItems((prev) => prev.filter((item) => item.cart_id !== cart_id))
+    }
+  }
+
+  const cartTotal = (cartItems || []).reduce((sum, item) => {
+    const price = Number(item.mrp_price) || 0
+    const qty = Number(item.quantity) || 0
+    return sum + price * qty
+  }, 0)
+
+  const tax = cartTotal * 0.18
+  const finalTotal = tax + total
 
   // Categories fetch
 
@@ -1204,40 +1351,62 @@ const MainHeader = () => {
                       </div>
                       {/* Open setting sidebar ended */}
 
-                      <li
-                        className="mobile-user m-1"
-                        onClick={() => openAccount()}
-                      >
-                        <Link>
-                          <svg
-                            version="1.1"
-                            xmlns="http://www.w3.org/2000/svg"
-                            xmlnsXlink="http://www.w3.org/1999/xlink"
-                            x="0px"
-                            y="0px"
-                            viewBox="0 0 512 512"
-                            style={{ enableBackground: 'new 0 0 512 512' }}
-                            xmlSpace="preserve"
-                          >
-                            <g>
+                      {!user ? (
+                        <li
+                          className="mobile-user m-1"
+                          onClick={() => openAccount()}
+                        >
+                          <Link>
+                            <svg
+                              version="1.1"
+                              xmlns="http://www.w3.org/2000/svg"
+                              xmlnsXlink="http://www.w3.org/1999/xlink"
+                              x="0px"
+                              y="0px"
+                              viewBox="0 0 512 512"
+                              style={{ enableBackground: 'new 0 0 512 512' }}
+                              xmlSpace="preserve"
+                            >
                               <g>
-                                <path
-                                  d="M256,0c-74.439,0-135,60.561-135,135s60.561,135,135,135s135-60.561,135-135S330.439,0,256,0z M256,240
+                                <g>
+                                  <path
+                                    d="M256,0c-74.439,0-135,60.561-135,135s60.561,135,135,135s135-60.561,135-135S330.439,0,256,0z M256,240
                                                    c-57.897,0-105-47.103-105-105c0-57.897,47.103-105,105-105c57.897,0,105,47.103,105,105C361,192.897,313.897,240,256,240z"
-                                ></path>
+                                  ></path>
+                                </g>
                               </g>
-                            </g>
-                            <g>
                               <g>
-                                <path
-                                  d="M297.833,301h-83.667C144.964,301,76.669,332.951,31,401.458V512h450V401.458C435.397,333.05,367.121,301,297.833,301z
+                                <g>
+                                  <path
+                                    d="M297.833,301h-83.667C144.964,301,76.669,332.951,31,401.458V512h450V401.458C435.397,333.05,367.121,301,297.833,301z
                                                    M451.001,482H451H61v-71.363C96.031,360.683,152.952,331,214.167,331h83.667c61.215,0,118.135,29.683,153.167,79.637V482z"
-                                ></path>
+                                  ></path>
+                                </g>
                               </g>
-                            </g>
-                          </svg>
+                            </svg>
+                          </Link>
+                        </li>
+                      ) : (
+                        <Link to="/profile">
+                          <img
+                            src={
+                              user.picture
+                                ? `http://localhost:2600/uploads/${user.picture}`
+                                : '/assets/img/download.png'
+                            }
+                            alt="user"
+                            style={{
+                              width: '40px',
+                              height: '40px',
+                              borderRadius: '50%',
+                              objectFit: 'cover',
+                              cursor: 'pointer',
+                              position: 'relative',
+                              top: '-10px',
+                            }}
+                          />
                         </Link>
-                      </li>
+                      )}
 
                       {/* Open Account started */}
                       <div
@@ -1332,10 +1501,12 @@ const MainHeader = () => {
                           </svg>
                           <div className="cart-item">
                             <div>
-                              0 item<span>wishlist</span>
+                              {wishlist.length} item<span>wishlist</span>
                             </div>
                           </div>
-                          <div className="item-count-contain">3</div>
+                          <div className="item-count-contain">
+                            {wishlist.length}
+                          </div>
                         </Link>
                       </li>
 
@@ -1347,7 +1518,9 @@ const MainHeader = () => {
                         ></Link>
                         <div className="cart-inner">
                           <div className="cart_top">
-                            <h3>my wishlist</h3>
+                            <h3 style={{ fontFamily: "'PT Sans', sans-serif" }}>
+                              my wishlist
+                            </h3>
                             <div className="close-cart">
                               <Link onClick={() => closeWishlist()}>
                                 <i
@@ -1358,166 +1531,119 @@ const MainHeader = () => {
                             </div>
                           </div>
                           <div className="cart_media">
-                            <ul className="cart_product">
-                              <li>
-                                <div className="media">
-                                  <a href="product-page(left-sidebar).html">
-                                    <img
-                                      alt="megastore1"
-                                      className="me-3"
-                                      src="../assets/images/layout-2/product/1.jpg"
-                                    />
-                                  </a>
-                                  <div className="media-body">
-                                    <a href="product-page(left-sidebar).html">
-                                      <h4>redmi not 3</h4>
-                                    </a>
-                                    <h6>
-                                      $80.00 <span>$120.00</span>
-                                    </h6>
-                                    <div className="addit-box">
-                                      <div className="qty-box">
-                                        <div className="input-group">
-                                          <button className="qty-minus"></button>
-                                          <input
-                                            className="qty-adj form-control"
-                                            type="number"
-                                            defaultValue="1"
-                                          />
-                                          <button className="qty-plus"></button>
+                            {!user ? (
+                              // ❌ NOT LOGGED IN
+                              <div
+                                style={{ padding: '20px', textAlign: 'center' }}
+                              >
+                                <p>You need to login first 🔒</p>
+                                <button
+                                  className="btn btn-solid btn-sm"
+                                  onClick={openAccount}
+                                >
+                                  Login
+                                </button>
+                              </div>
+                            ) : (
+                              // ✅ LOGGED IN
+                              <>
+                                <ul className="cart_product">
+                                  {wishlist.length === 0 ? (
+                                    <li
+                                      style={{
+                                        padding: '20px',
+                                        textAlign: 'center',
+                                      }}
+                                    >
+                                      Wishlist empty 😢
+                                    </li>
+                                  ) : (
+                                    wishlist.map((item) => (
+                                      <li key={item.id}>
+                                        <div className="media">
+                                          <a href="#">
+                                            <img
+                                              alt="product"
+                                              className="me-3"
+                                              src={
+                                                item.image1 ||
+                                                '../assets/images/mega-store/product/1.jpg'
+                                              }
+                                              style={{
+                                                width: '70px',
+                                                height: '70px',
+                                                objectFit: 'cover',
+                                              }}
+                                            />
+                                          </a>
+
+                                          <div className="media-body">
+                                            <h4>{item.item_name}</h4>
+                                            <h6>₹{item.mrp_price}</h6>
+
+                                            <div className="addit-box">
+                                              {/* <div className="qty-box">
+                                                <input
+                                                  className="qty-adj form-control"
+                                                  value={item.wishlist_qty}
+                                                  readOnly
+                                                />
+                                              </div> */}
+
+                                              <div className="pro-add">
+                                                <button
+                                                  onClick={() =>
+                                                    removeWishlist(item.id)
+                                                  }
+                                                  style={{
+                                                    background: 'none',
+                                                    border: 'none',
+                                                  }}
+                                                >
+                                                  <i className="fa fa-trash"></i>
+                                                </button>
+                                              </div>
+                                            </div>
+                                          </div>
                                         </div>
-                                      </div>
-                                      <div className="pro-add">
-                                        <a
-                                          href="#"
-                                          data-bs-toggle="modal"
-                                          data-bs-target="#edit-product"
-                                        >
-                                          <i data-feather="edit"></i>
-                                        </a>
-                                        <a href="#">
-                                          <i data-feather="trash-2"></i>
-                                        </a>
-                                      </div>
+                                      </li>
+                                    ))
+                                  )}
+                                </ul>
+
+                                {/* ✅ TOTALS */}
+                                <ul className="cart_total">
+                                  <li>
+                                    subtotal : <span>₹{total}</span>
+                                  </li>
+                                  <li>
+                                    shipping <span>free</span>
+                                  </li>
+                                  <li>
+                                    taxes <span>₹{taxAmount}</span>
+                                  </li>
+                                  <li>
+                                    <div className="total">
+                                      total <span>₹{finalAmount}</span>
                                     </div>
-                                  </div>
-                                </div>
-                              </li>
-                              <li>
-                                <div className="media">
-                                  <a href="product-page(left-sidebar).html">
-                                    <img
-                                      alt="megastore1"
-                                      className="me-3"
-                                      src="../assets/images/layout-2/product/2.jpg"
-                                    />
-                                  </a>
-                                  <div className="media-body">
-                                    <a href="product-page(left-sidebar).html">
-                                      <h4>Double Door Refrigerator</h4>
-                                    </a>
-                                    <h6>
-                                      $80.00 <span>$120.00</span>
-                                    </h6>
-                                    <div className="addit-box">
-                                      <div className="qty-box">
-                                        <div className="input-group">
-                                          <button className="qty-minus"></button>
-                                          <input
-                                            className="qty-adj form-control"
-                                            type="number"
-                                            defaultValue="1"
-                                          />
-                                          <button className="qty-plus"></button>
-                                        </div>
-                                      </div>
-                                      <div className="pro-add">
-                                        <a
-                                          href="#"
-                                          data-bs-toggle="modal"
-                                          data-bs-target="#edit-product"
-                                        >
-                                          <i data-feather="edit"></i>
-                                        </a>
-                                        <a href="#">
-                                          <i data-feather="trash-2"></i>
-                                        </a>
-                                      </div>
+                                  </li>
+
+                                  <li>
+                                    <div className="buttons">
+                                      <Link
+                                        to="/wishlistPage"
+                                        className="btn btn-solid btn-block btn-md"
+                                        style={{
+                                          paddingLeft: '60px',
+                                        }}
+                                      >
+                                        view Wishlist
+                                      </Link>
                                     </div>
-                                  </div>
-                                </div>
-                              </li>
-                              <li>
-                                <div className="media">
-                                  <a href="product-page(left-sidebar).html">
-                                    <img
-                                      alt="megastore1"
-                                      className="me-3"
-                                      src="../assets/images/layout-2/product/3.jpg"
-                                    />
-                                  </a>
-                                  <div className="media-body">
-                                    <a href="product-page(left-sidebar).html">
-                                      <h4>woman hande bag</h4>
-                                    </a>
-                                    <h6>
-                                      $80.00 <span>$120.00</span>
-                                    </h6>
-                                    <div className="addit-box">
-                                      <div className="qty-box">
-                                        <div className="input-group">
-                                          <button className="qty-minus"></button>
-                                          <input
-                                            className="qty-adj form-control"
-                                            type="number"
-                                            defaultValue="1"
-                                          />
-                                          <button className="qty-plus"></button>
-                                        </div>
-                                      </div>
-                                      <div className="pro-add">
-                                        <a
-                                          href="#"
-                                          data-bs-toggle="modal"
-                                          data-bs-target="#edit-product"
-                                        >
-                                          <i data-feather="edit"></i>
-                                        </a>
-                                        <a href="#">
-                                          <i data-feather="trash-2"></i>
-                                        </a>
-                                      </div>
-                                    </div>
-                                  </div>
-                                </div>
-                              </li>
-                            </ul>
-                            <ul className="cart_total">
-                              <li>
-                                subtotal : <span>$1050.00</span>
-                              </li>
-                              <li>
-                                shpping <span>free</span>
-                              </li>
-                              <li>
-                                taxes <span>$0.00</span>
-                              </li>
-                              <li>
-                                <div className="total">
-                                  total<span>$1050.00</span>
-                                </div>
-                              </li>
-                              <li>
-                                <div className="buttons">
-                                  <a
-                                    href="wishlist.html"
-                                    className="btn btn-solid btn-block btn-md"
-                                  >
-                                    view wislist
-                                  </a>
-                                </div>
-                              </li>
-                            </ul>
+                                  </li>
+                                </ul>
+                              </>
+                            )}
                           </div>
                         </div>
                       </div>
@@ -1553,7 +1679,11 @@ const MainHeader = () => {
           </div>
 
           {/* Open Cart started */}
-          <div id="cart_side" className="add_to_cart bottom">
+          <div
+            id="cart_side"
+            className="add_to_cart right"
+            // style={{ position: 'absolute', left: '0px', bottom: '-410px' }}
+          >
             <Link className="overlay" onClick={() => closeCart()}></Link>
             <div className="cart-inner">
               <div className="cart_top">
@@ -1565,169 +1695,162 @@ const MainHeader = () => {
                 </div>
               </div>
               <div className="cart_media">
-                <ul className="cart_product">
-                  <li>
-                    <div className="media">
-                      <a href="product-page(left-sidebar).html">
-                        <img
-                          alt="megastore1"
-                          className="me-3"
-                          src="../assets/images/layout-2/product/1.jpg"
-                        />
-                      </a>
-                      <div className="media-body">
-                        <a href="product-page(left-sidebar).html">
-                          <h4>redmi not 3</h4>
-                        </a>
-                        <h6>
-                          $80.00 <span>$120.00</span>
-                        </h6>
-                        <div className="addit-box">
-                          <div className="qty-box">
-                            <div className="input-group">
-                              <button className="qty-minus"></button>
-                              <input
-                                className="qty-adj form-control"
-                                type="number"
-                                defaultValue="1"
-                              />
-                              <button className="qty-plus"></button>
-                            </div>
-                          </div>
-                          <div className="pro-add">
-                            <a
-                              href="#"
-                              data-bs-toggle="modal"
-                              data-bs-target="#edit-product"
-                            >
-                              <i data-feather="edit"></i>
-                            </a>
-                            <a href="#">
-                              <i data-feather="trash-2"></i>
-                            </a>
-                          </div>
+                {!user ? (
+                  <div style={{ padding: '20px', textAlign: 'center' }}>
+                    <p>You need to login first 🔒</p>
+                    <Link to="/login">Login</Link>
+                  </div>
+                ) : (
+                  <>
+                    <ul className="cart_product">
+                      {cartItems.length === 0 ? (
+                        <p style={{ padding: '10px' }}>Cart is empty</p>
+                      ) : (
+                        <li>
+                          {cartItems.map((item) => (
+                            <li>
+                              <div className="media">
+                                <a href="#">
+                                  <img
+                                    alt="megastore1"
+                                    className="me-3"
+                                    src={
+                                      item.image1 ||
+                                      '../assets/images/layout-5/product/1.jpg'
+                                    }
+                                  />
+                                </a>
+
+                                <div className="media-body">
+                                  <a href="#">
+                                    <h4>
+                                      {(item.item_name || ' ')
+                                        .split(' ')
+                                        .slice(0, 3)
+                                        .join(' ')}
+                                    </h4>
+                                  </a>
+                                  <h6>
+                                    ₹{item.mrp_price}{' '}
+                                    <span>₹{item.mrp_price}</span>
+                                  </h6>
+                                  {Number(item.qty) <= 0 && (
+                                    <p
+                                      style={{
+                                        color: 'red',
+                                        fontWeight: 'bold',
+                                      }}
+                                    >
+                                      Out of Stock
+                                    </p>
+                                  )}
+
+                                  <div className="addit-box">
+                                    <div className="qty-box">
+                                      <div className="input-group">
+                                        <button
+                                          className="qty-minus"
+                                          onClick={() => updateQty(item, -1)}
+                                          disabled={item.quantity <= 1}
+                                        ></button>
+                                        <input
+                                          className="qty-adj form-control"
+                                          type="number"
+                                          defaultValue="1"
+                                          value={item.quantity || item.qty || 0}
+                                          readOnly
+                                        />
+                                        <button
+                                          className="qty-plus"
+                                          onClick={() => updateQty(item, 1)}
+                                          disabled={
+                                            item.quantity >=
+                                              Number(item.qty || 0) ||
+                                            Number(item.qty) <= 0
+                                          }
+                                          title={
+                                            Number(item.qty) <= 0
+                                              ? 'Out of Stock'
+                                              : item.quantity >=
+                                                  Number(item.qty)
+                                                ? 'Stock limit reached'
+                                                : ''
+                                          }
+                                        ></button>
+                                      </div>
+                                    </div>
+                                    <div className="pro-add">
+                                      <a
+                                        href="#"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#edit-product"
+                                      >
+                                        <i data-feather="edit"></i>
+                                      </a>
+                                      <button
+                                        style={{
+                                          height: '30px',
+                                          border: 'none',
+                                          background: 'transparent',
+                                        }}
+                                        onClick={() => removeItem(item.cart_id)}
+                                      >
+                                        🗑
+                                      </button>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                            </li>
+                          ))}
+                        </li>
+                      )}
+                    </ul>
+
+                    <ul className="cart_total">
+                      <li>
+                        subtotal : <span>₹{cartTotal}</span>
+                      </li>
+                      <li>
+                        shpping <span>free</span>
+                      </li>
+                      <li>
+                        taxes <span>₹{tax}</span>
+                      </li>
+                      <li>
+                        <div className="total">
+                          total<span>₹{finalTotal}</span>
                         </div>
-                      </div>
-                    </div>
-                  </li>
-                  <li>
-                    <div className="media">
-                      <a href="product-page(left-sidebar).html">
-                        <img
-                          alt="megastore1"
-                          className="me-3"
-                          src="../assets/images/layout-2/product/2.jpg"
-                        />
-                      </a>
-                      <div className="media-body">
-                        <a href="product-page(left-sidebar).html">
-                          <h4>Double Door Refrigerator</h4>
-                        </a>
-                        <h6>
-                          $80.00 <span>$120.00</span>
-                        </h6>
-                        <div className="addit-box">
-                          <div className="qty-box">
-                            <div className="input-group">
-                              <button className="qty-minus"></button>
-                              <input
-                                className="qty-adj form-control"
-                                type="number"
-                                defaultValue="1"
-                              />
-                              <button className="qty-plus"></button>
-                            </div>
-                          </div>
-                          <div className="pro-add">
-                            <a
-                              href="#"
-                              data-bs-toggle="modal"
-                              data-bs-target="#edit-product"
-                            >
-                              <i data-feather="edit"></i>
-                            </a>
-                            <a href="#">
-                              <i data-feather="trash-2"></i>
-                            </a>
-                          </div>
+                      </li>
+                      <li>
+                        <div className="buttons">
+                          <Link
+                            to="/cartPage"
+                            className="btn btn-solid btn-sm "
+                            style={{
+                              fontFamily: "'PT Sans', sans-serif",
+                              fontSize: '18px',
+                              padding: '10px 10px',
+                            }}
+                          >
+                            view cart
+                          </Link>
+                          <Link
+                            to="/checkout"
+                            className="btn btn-solid btn-sm"
+                            style={{
+                              fontFamily: "'PT Sans', sans-serif",
+                              fontSize: '18px',
+                              padding: '10px 20px',
+                            }}
+                          >
+                            checkout
+                          </Link>
                         </div>
-                      </div>
-                    </div>
-                  </li>
-                  <li>
-                    <div className="media">
-                      <a href="product-page(left-sidebar).html">
-                        <img
-                          alt="megastore1"
-                          className="me-3"
-                          src="../assets/images/layout-2/product/3.jpg"
-                        />
-                      </a>
-                      <div className="media-body">
-                        <a href="product-page(left-sidebar).html">
-                          <h4>woman hande bag</h4>
-                        </a>
-                        <h6>
-                          $80.00 <span>$120.00</span>
-                        </h6>
-                        <div className="addit-box">
-                          <div className="qty-box">
-                            <div className="input-group">
-                              <button className="qty-minus"></button>
-                              <input
-                                className="qty-adj form-control"
-                                type="number"
-                                defaultValue="1"
-                              />
-                              <button className="qty-plus"></button>
-                            </div>
-                          </div>
-                          <div className="pro-add">
-                            <a
-                              href="#"
-                              data-bs-toggle="modal"
-                              data-bs-target="#edit-product"
-                            >
-                              <i data-feather="edit"></i>
-                            </a>
-                            <a href="#">
-                              <i data-feather="trash-2"></i>
-                            </a>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </li>
-                </ul>
-                <ul className="cart_total">
-                  <li>
-                    subtotal : <span>$1050.00</span>
-                  </li>
-                  <li>
-                    shpping <span>free</span>
-                  </li>
-                  <li>
-                    taxes <span>$0.00</span>
-                  </li>
-                  <li>
-                    <div className="total">
-                      total<span>$1050.00</span>
-                    </div>
-                  </li>
-                  <li>
-                    <div className="buttons">
-                      <a href="cart.html" className="btn btn-solid btn-sm  m-1">
-                        view cart
-                      </a>
-                      <a
-                        href="checkout.html"
-                        className="btn btn-solid btn-sm  m-1"
-                      >
-                        checkout
-                      </a>
-                    </div>
-                  </li>
-                </ul>
+                      </li>
+                    </ul>
+                  </>
+                )}
               </div>
             </div>
           </div>

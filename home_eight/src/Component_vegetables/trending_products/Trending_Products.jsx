@@ -4,6 +4,7 @@ import 'slick-carousel/slick/slick.css'
 import 'slick-carousel/slick/slick-theme.css'
 import axios from 'axios'
 import defaultImg from './cat_1.jpg'
+import { Link } from 'react-router-dom'
 
 const Category_Products = () => {
   const [categories, setCategories] = useState([])
@@ -140,9 +141,8 @@ const Category_Products = () => {
                                 <div className="product-box ">
                                   <div className="product-imgbox">
                                     <div className="product-front">
-                                      <a
-                                        href="product-page(left-sidebar).html"
-                                        tabIndex="0"
+                                      <Link
+                                        to={`/category/${encodeURIComponent(activeCategoryImage.primary_categories_name)}`}
                                       >
                                         <img
                                           src={
@@ -154,19 +154,21 @@ const Category_Products = () => {
                                             e.target.src = defaultImg
                                           }}
                                         />
-                                      </a>
+                                      </Link>
                                     </div>
                                     <div className="product-back">
-                                      <a
-                                        href="product-page(left-sidebar).html"
+                                      <Link
+                                        to={`/category/${encodeURIComponent(activeCategoryImage.primary_categories_name)}`}
                                         tabIndex="0"
                                       >
                                         <img
-                                          src="../assets/images/farming/product/6.jpg"
+                                          src={
+                                            activeCategoryImage || defaultImg
+                                          }
                                           className="img-fluid"
                                           alt="product"
                                         />
-                                      </a>
+                                      </Link>
                                     </div>
                                     <div className="product-icon">
                                       <a
@@ -271,7 +273,8 @@ const Category_Products = () => {
                                       </li>
                                     </ul>
                                     <a
-                                      href="product-page(left-sidebar).html"
+                                      href="#"
+                                      // to={`/category/${encodeURIComponent(activeCategoryImage.primary_categories_name)}`}
                                       tabIndex="0"
                                     >
                                       <h6>fresh papaya</h6>

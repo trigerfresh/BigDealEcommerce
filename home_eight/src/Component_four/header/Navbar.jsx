@@ -1740,6 +1740,15 @@ const Navbar = () => {
               ? 'suggestion-box mobile-suggestion'
               : 'suggestion-box'
           }
+          // style={{
+          //   position: 'absolute',
+          //   background: '#ffff',
+          //   width: '370px',
+          //   left: '69.5%',
+          //   border: '1px solid #ddd',
+          //   // zIndex: '999',
+          //   marginTop: '5px',
+          // }}
         >
           {suggestions.map((item) => (
             <div

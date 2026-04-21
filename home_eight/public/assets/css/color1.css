@@ -19112,10 +19112,10 @@ ul.sosiyal.sosiyal-inverse li:hover {
 .add_to_cart.right.open-side {
   right: 0;
 }
-/* .add_to_cart.top,
+.add_to_cart.top,
 .add_to_cart.bottom {
   width: 100%;
-} */
+}
 .add_to_cart.top .cart_media,
 .add_to_cart.bottom .cart_media {
   width: 100%;
@@ -19129,7 +19129,6 @@ ul.sosiyal.sosiyal-inverse li:hover {
   -ms-flex-align: center;
   align-items: center;
   padding-bottom: 20px;
-  
 }
 .add_to_cart.top .cart_media ul.cart_product,
 .add_to_cart.bottom .cart_media ul.cart_product {

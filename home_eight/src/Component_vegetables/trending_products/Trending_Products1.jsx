@@ -2,10 +2,98 @@ import React, { useEffect, useState } from 'react'
 import Slider from 'react-slick'
 import 'slick-carousel/slick/slick.css'
 import 'slick-carousel/slick/slick-theme.css'
-import defaultImg from './cat_1.jpg'
+import defaultImg from './download.jfif'
+import { useNavigate } from 'react-router-dom'
+import { useCart } from '../../context/CartContext'
+import { Link } from 'react-router-dom'
 
 const Trending_Products1 = () => {
   const [products, setProducts] = useState([])
+  const [loading, setIsLoading] = useState(true)
+
+  const navigate = useNavigate()
+  const { fetchCart } = useCart()
+
+  const handleAddToWishlist = async (product) => {
+    try {
+      const token = localStorage.getItem('token')
+      const res = await fetch(
+        'http://localhost:2600/api/wishlist/addwishlist',
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            ...(token && { Authorization: `Bearer ${token}` }),
+          },
+          body: JSON.stringify({
+            productid: product.productid,
+            product_desc_id: product.product_desc_id || product.id,
+            quantity: 1,
+            unit_price: product.price,
+          }),
+        },
+      )
+      window.dispatchEvent(new Event('wishlistUpdated'))
+      const data = await res.json()
+
+      if (data.success) {
+        alert('Added to wishlist ❤️')
+      } else {
+        alert(data.message)
+      }
+    } catch (err) {
+      console.error(err)
+    }
+  }
+
+  const handleAddToCart = async (product) => {
+    try {
+      const token = localStorage.getItem('token')
+      if (!token) {
+        alert('Please login first')
+        return
+      }
+
+      const stock = Number(product.quantity || 0)
+      if (stock <= 0) {
+        alert('Out of stock')
+        return
+      }
+
+      const res = await fetch('http://localhost:2600/api/cart/add', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          productid: product.productid,
+          quantity: 1,
+          unit_price: product.mrp_price,
+        }),
+      })
+      const data = await res.json()
+      if (res.ok) {
+        alert('Added to cart ✅')
+        fetchCart()
+
+        setProducts((prev) =>
+          prev.map((p) =>
+            p.productid === product.productid
+              ? {
+                  ...p,
+                  quantity: Math.max(Number(p.quantity || 0) - 1, 0),
+                }
+              : p,
+          ),
+        )
+      } else {
+        alert(data.message)
+      }
+    } catch (err) {
+      console.log(err)
+    }
+  }
 
   useEffect(() => {
     const fetchProducts = async () => {
@@ -72,7 +160,7 @@ const Trending_Products1 = () => {
 
                         <div className="product-back">
                           <img
-                            src={product.image2 || defaultImg}
+                            src={product.image1 || defaultImg}
                             className="img-fluid"
                             alt="product"
                             style={{ width: '300px', height: '250px' }}
@@ -83,10 +171,10 @@ const Trending_Products1 = () => {
                         </div>
 
                         <div className="product-icon">
-                          <a
-                            href="#"
+                          <Link
                             className="add-to-wish tooltip-left"
                             data-tippy-content="Add to Wishlist"
+                            onClick={() => handleAddToWishlist(product)}
                             tabIndex="0"
                           >
                             <svg
@@ -103,7 +191,7 @@ const Trending_Products1 = () => {
                             >
                               <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
                             </svg>
-                          </a>
+                          </Link>
                           <a
                             href="#"
                             data-bs-toggle="modal"
@@ -182,11 +270,12 @@ const Trending_Products1 = () => {
                             <i className="fa fa-star"></i>
                           </li>
                         </ul>
-                        <a href="product-page(left-sidebar).html" tabIndex="0">
-                          <h6>fresh papaya</h6>
+                        <a href="#" tabIndex="0">
+                          <h6>{product.item_name}</h6>
                         </a>
                         <span className="detail-price">
-                          $60.21<span>$55.00</span>
+                          ₹{product.sale_price}
+                          <span>₹{product.mrp_price}</span>
                         </span>
                       </div>
 
@@ -195,6 +284,13 @@ const Trending_Products1 = () => {
                           className="add-button add_cart tooltip-top"
                           data-tippy-content="Add to cart"
                           tabIndex="0"
+                          onClick={() => handleAddToCart(product)}
+                          disabled={Number(product.quantity || 0) <= 0}
+                          title={
+                            Number(product.quantity || 0) <= 0
+                              ? 'Out of Stock'
+                              : 'Add to cart'
+                          }
                           style={{
                             backgroundColor: '#84b213',
                             width: '100%',
@@ -203,6 +299,12 @@ const Trending_Products1 = () => {
                             color: '#ffff',
                             fontWeight: 'bold',
                             fontSize: '15px',
+                            opacity:
+                              Number(product.quantity || 0) <= 0 ? 0.3 : 1,
+                            cursor:
+                              Number(product.quantity || 0) <= 0
+                                ? 'not-allowed'
+                                : 'pointer',
                           }}
                         >
                           add to cart

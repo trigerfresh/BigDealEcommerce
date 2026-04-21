@@ -16,13 +16,11 @@ const Header = () => {
     const timer = setTimeout(() => {
       setLoading(false)
 
-      // ✅ CHECK localStorage
       const popupShown = localStorage.getItem('popupShown')
 
       if (!popupShown) {
         setShowPopup(true)
 
-        // ✅ Save permanently
         localStorage.setItem('popupShown', 'true')
       }
     }, 500)

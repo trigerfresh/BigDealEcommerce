@@ -1,7 +1,7 @@
 // mobile products are here
 import axios from 'axios'
 import React, { useCallback, useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { getUser, setUser } from '../../utils/auth'
 import { useCart } from '../../context/CartContext'
 
@@ -10,6 +10,10 @@ const Navbar = () => {
   const [user, setUserState] = useState(null)
   const [wishlist, setWishlist] = useState([])
   const [isCategoryOpen, setIsCategoryOpen] = useState(false)
+  const [suggestions, setSuggestions] = useState([])
+  const [search, setSearch] = useState('')
+  const navigate = useNavigate()
+
   const menuRef = useRef()
 
   const { cartItems, setCartItems, fetchCart } = useCart()
@@ -18,6 +22,36 @@ const Navbar = () => {
     const u = getUser()
     setUserState(u)
   }, [])
+
+  const handleSearch = () => {
+    if (!search.trim()) return
+    setSuggestions([])
+    navigate(`/search?q=${encodeURIComponent(search)}`)
+    setSearch('')
+  }
+
+  useEffect(() => {
+    const fetchSuggestions = async () => {
+      if (!search.trim()) {
+        setSuggestions([])
+        return
+      }
+
+      try {
+        const res = await axios.get(
+          `http://localhost:2600/api/search?q=${search}`,
+        )
+        setSuggestions(res.data.data || [])
+      } catch (err) {
+        console.error(err)
+        setSuggestions([])
+      }
+    }
+
+    const delay = setTimeout(fetchSuggestions, 100) // debounce
+
+    return () => clearTimeout(delay)
+  }, [search])
 
   const fetchWishlist = useCallback(async () => {
     try {
@@ -1281,7 +1315,11 @@ const Navbar = () => {
               </div>
               <div className="icon-block">
                 <ul>
-                  <li className="mobile-search m-1">
+                  <li
+                    className="mobile-search m-1"
+                    onClick={handleSearch}
+                    style={{ cursor: 'pointer' }}
+                  >
                     <Link href="#">
                       <svg
                         version="1.1"
@@ -1740,7 +1778,7 @@ const Navbar = () => {
                           </li>
                           <li>
                             <div className="media">
-                              <a href="product-page(left-sidebar).html">
+                              <a href="#">
                                 <img
                                   alt="megastore1"
                                   className="me-3"
@@ -1748,7 +1786,7 @@ const Navbar = () => {
                                 />
                               </a>
                               <div className="media-body">
-                                <a href="product-page(left-sidebar).html">
+                                <a href="#">
                                   <h4>electronic shaver</h4>
                                 </a>
                                 <h6>
@@ -2007,6 +2045,13 @@ const Navbar = () => {
             type="text"
             className="form-control"
             placeholder="search your product"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                handleSearch()
+              }
+            }}
           />
           <span className="input-group-text close-searchbar">
             <svg viewBox="0 0 329.26933 329" xmlns="http://www.w3.org/2000/svg">
@@ -2015,6 +2060,37 @@ const Navbar = () => {
           </span>
         </div>
       </div>
+
+      {suggestions.length > 0 && (
+        <div
+          className="suggestion-box"
+          style={{
+            position: 'absolute',
+            background: 'white',
+            width: '100%',
+            alignItems: 'center',
+            justifyContent: 'center',
+            left: '0%',
+            border: '1px solid #ddd',
+            // zIndex: 999,
+            marginTop: '5px',
+          }}
+        >
+          {suggestions.map((item) => (
+            <div
+              key={item.productid}
+              onClick={() => {
+                setSearch('')
+                setSuggestions([])
+                navigate(`/search?q=${encodeURIComponent(item.item_name)}`)
+              }}
+              style={{ cursor: 'pointer', padding: '5px' }}
+            >
+              {item.item_name}
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   )
 }

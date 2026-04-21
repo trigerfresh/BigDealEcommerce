@@ -86,7 +86,17 @@ const TopHeader = () => {
                 </div>
                 <div className="language-block">
                   <div className="language-dropdown">
-                    <span className="language-dropdown-click">
+                    <span
+                      className="language-dropdown-click"
+                      style={{
+                        color: '#ffffff',
+                        fontFamily:
+                          '"Raleway", sansSerif, "PT Sans", sans-serif',
+                        fontSize: '13px',
+                        fontWeight: 530,
+                        textTransform: 'capitalize',
+                      }}
+                    >
                       english{' '}
                       <i className="fa fa-angle-down" aria-hidden="true"></i>
                     </span>
@@ -109,7 +119,17 @@ const TopHeader = () => {
                     </ul>
                   </div>
                   <div className="curroncy-dropdown">
-                    <span className="curroncy-dropdown-click">
+                    <span
+                      className="curroncy-dropdown-click"
+                      style={{
+                        color: '#ffffff',
+                        fontFamily:
+                          '"Raleway", sansSerif, "PT Sans", sans-serif',
+                        fontSize: '13px',
+                        fontWeight: 530,
+                        textTransform: 'capitalize',
+                      }}
+                    >
                       usd<i className="fa fa-angle-down" aria-hidden="true"></i>
                     </span>
                     <ul

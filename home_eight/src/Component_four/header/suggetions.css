@@ -1,4 +1,5 @@
 /* Common Styles */
+
 .suggestion-box {
   position: absolute;
   background: #ffff;
@@ -19,14 +20,34 @@
   border-top: 1px solid #ddd;
 }
 
-/* @media (max-width<= 768px) {
+@media (max-width <= 768px) {
   .suggestion-box {
     position: fixed;
-    top: 36px;
+    top: 60px;
     left: 0;
-    width: 1000px;
+    width: 1000%;
     max-width: 1000%;
     border-top: 1px solid #ddd;
     /* z-index: 9999; */
   }
-} */
+
+  .mobile-suggestion {
+    position: fixed; /* IMPORTANT */
+    top: 60px; /* navbar height adjust karo */
+    left: 0;
+    width: 100%;
+    background: #fff;
+    z-index: 9999;
+    border-top: 1px solid #ddd;
+  }
+
+  .suggestion-box {
+    position: absolute;
+    background: #ffff;
+    width: 370px;
+    left: 5%;
+    border: 1px solid #ddd;
+    z-index: 999;
+    margin-top: '5px';
+  }
+}
