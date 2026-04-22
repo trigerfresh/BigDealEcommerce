@@ -2,12 +2,16 @@ import React, { useEffect, useState } from 'react'
 import Slider from 'react-slick'
 import 'slick-carousel/slick/slick.css'
 import 'slick-carousel/slick/slick-theme.css'
+import { useCart } from '../../context/CartContext'
+import { Link } from 'react-router-dom'
 
 const Products = () => {
   const [specialProducts, setSpecialProducts] = useState([])
   const [featuredProducts, setFeaturedProducts] = useState([])
   const [featured, setFeatured] = useState([])
   const [dealsProducts, setDeals] = useState([])
+  const [loading, setLoading] = useState(true)
+  const { fetchCart } = useCart()
 
   // ✅ FETCH BOTH APIs
   useEffect(() => {
@@ -36,6 +40,99 @@ const Products = () => {
 
     fetchData()
   }, [])
+
+  const handleAddToCart = async (product) => {
+    try {
+      const token = localStorage.getItem('token')
+
+      if (!token) {
+        alert('Please login first')
+        return
+      }
+
+      const stock = Number(product.quantity || 0)
+
+      if (stock <= 0) {
+        alert('Out of stock')
+        return
+      }
+
+      const res = await fetch('http://localhost:2600/api/cart/add', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          productid: product.productid,
+          quantity: 1,
+          unit_price: product.mrp_price,
+        }),
+      })
+
+      const data = await res.json()
+
+      if (res.ok) {
+        alert('Added to cart ✅')
+        fetchCart()
+
+        // ✅ FIX: update all product lists
+        const updateList = (list) =>
+          list.map((p) =>
+            p.productid === product.productid
+              ? {
+                  ...p,
+                  quantity: Math.max(Number(p.quantity || 0) - 1, 0),
+                }
+              : p,
+          )
+
+        setSpecialProducts((prev) => updateList(prev))
+        setFeaturedProducts((prev) => updateList(prev))
+        setDeals((prev) => updateList(prev))
+        setFeatured((prev) => updateList(prev))
+      } else {
+        alert(data.message)
+      }
+    } catch (err) {
+      console.error(err)
+    }
+  }
+
+  //wishlist code
+  const handleAddToWishlist = async (product) => {
+    try {
+      const token = localStorage.getItem('token')
+
+      const res = await fetch(
+        'http://localhost:2600/api/wishlist/addwishlist',
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            ...(token && { Authorization: `Bearer ${token}` }), // optional login
+          },
+          body: JSON.stringify({
+            productid: product.productid,
+            product_desc_id: product.product_desc_id || product.id,
+            quantity: 1,
+            unit_price: product.price,
+          }),
+        },
+      )
+
+      window.dispatchEvent(new Event('wishlistUpdated'))
+      const data = await res.json()
+
+      if (data.success) {
+        alert('Added to wishlist ❤️')
+      } else {
+        alert(data.message)
+      }
+    } catch (err) {
+      console.error(err)
+    }
+  }
 
   // ✅ MAIN SLIDER (COLUMNS SLIDER)
   const settings = {
@@ -71,7 +168,7 @@ const Products = () => {
   }
 
   // ✅ SINGLE COLUMN UI (ONLY 2 PRODUCTS)
-  const renderProducts = (title, products) => (
+  const renderProducts = (title, products, type) => (
     <div style={{ padding: '0 5px' }}>
       <div className="media-banner">
         {/* Heading */}
@@ -140,15 +237,33 @@ const Products = () => {
                           <i className="fa fa-star-o"></i>
                         </li>
                       </ul>
-                      <p>{product.title}</p>
-                      <h6>${product.price || '0.00'}</h6>
+                      <p>
+                        {(product.item_name || '')
+                          .split(' ')
+                          .slice(0, 2)
+                          .join(' ')}
+                      </p>
+                      <h6>${product.mrp_price || '0.00'}</h6>
                     </div>
 
                     <div className="cart-info">
                       <button
                         className="tooltip-top"
                         data-tippy-content="Add to cart"
-                        // onclick="openCart()"
+                        onClick={() => handleAddToCart(product)}
+                        disabled={Number(product.quantity || 0) <= 0}
+                        title={
+                          Number(product.quantity || 0) <= 0
+                            ? 'Out of Stock'
+                            : 'Add to cart'
+                        }
+                        style={{
+                          opacity: Number(product.quantity || 0) <= 0 ? 0.3 : 1,
+                          cursor:
+                            Number(product.quantity || 0) <= 0
+                              ? 'not-allowed'
+                              : 'pointer',
+                        }}
                         tabIndex="-1"
                       >
                         {' '}
@@ -170,10 +285,10 @@ const Products = () => {
                         </svg>{' '}
                       </button>
                       <a
-                        href="#"
                         className="add-to-wish tooltip-top"
                         data-tippy-content="Add to Wishlist"
                         tabIndex="-1"
+                        onClick={() => handleAddToWishlist(product)}
                       >
                         <svg
                           xmlns="http://www.w3.org/2000/svg"
@@ -190,10 +305,16 @@ const Products = () => {
                           <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
                         </svg>
                       </a>
-                      <a
-                        href="#"
-                        data-bs-toggle="modal"
-                        data-bs-target="#quick-view"
+                      <Link
+                        to={
+                          type === 'new'
+                            ? `/newProduct/${product.productid}`
+                            : type === 'deals'
+                              ? `/deals/${product.productid}`
+                              : type === 'special'
+                                ? `/special/${product.productid}`
+                                : `/product-details/${product.productid}`
+                        }
                         className="tooltip-top"
                         data-tippy-content="Quick View"
                         tabIndex="-1"
@@ -213,9 +334,9 @@ const Products = () => {
                           <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
                           <circle cx="12" cy="12" r="3"></circle>
                         </svg>
-                      </a>
+                      </Link>
                       <a
-                        href="compare.html"
+                        href="#"
                         className="tooltip-top"
                         data-tippy-content="Compare"
                         tabIndex="-1"

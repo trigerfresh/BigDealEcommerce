@@ -66,8 +66,10 @@ const Collection_Banner = () => {
                   className="collection-img bg-size"
                   style={{
                     backgroundImage: `url(${banner1?.image})`,
-                    backgroundSize: 'cover',
+                    backgroundSize: 'contain',
                     backgroundPosition: 'center center',
+                    backgroundRepeat: 'no-repeat',
+                    backgroundColor: '#ffff',
                     display: 'block',
                   }}
                 >

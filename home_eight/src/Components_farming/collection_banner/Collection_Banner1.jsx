@@ -57,7 +57,7 @@ const Collection_Banner1 = () => {
 
   return (
     <section
-      className="sale-banenr bg-size"
+      className="sale-banenr bg-size border"
       style={sectionStyle}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}

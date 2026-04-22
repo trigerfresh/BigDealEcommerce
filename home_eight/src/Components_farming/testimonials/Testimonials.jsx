@@ -65,7 +65,7 @@ const Testimonials = () => {
                       <div>
                         <div style={{ width: '100%', display: 'inline-block' }}>
                           <div className="testimonial-detail">
-                            <h3>{item.name}</h3>
+                            <h3>{item.title}</h3>
                             <h4>{item.designation || 'farmer'}</h4>
                             <p> {item.description || item.message} </p>
                             <ul>

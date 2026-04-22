@@ -1,7 +1,207 @@
-import React, { useEffect, useRef } from 'react'
-import { Link } from 'react-router-dom'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { useCart } from '../../context/CartContext'
+import axios from 'axios'
+import { getUser, setUser, logout } from '../../utils/auth'
+import defaultImg from './download.jfif'
 
 const MainHeader = () => {
+  const [user, setUserState] = useState(null)
+  const [search, setSearch] = useState('')
+  const [suggestions, setSuggestions] = useState([])
+
+  const [wishlist, setWishlist] = useState([])
+
+  const navigate = useNavigate()
+
+  const { cartItems, setCartItems, fetchCart } = useCart()
+
+  const handleSearch = () => {
+    if (!search.trim()) return
+
+    setSuggestions([])
+    navigate(`/search?q=${encodeURIComponent(search)}`)
+    setSearch('')
+  }
+
+  const closeSearch = () => {
+    setSearch('')
+    setSuggestions([])
+    setIsMobileSearchOpen(false)
+  }
+
+  useEffect(() => {
+    const fetchSuggestions = async () => {
+      if (!search.trim()) {
+        setSuggestions([])
+        return
+      }
+
+      try {
+        const res = await axios.get(
+          `http://localhost:2600/api/search?q=${search}`,
+        )
+        setSuggestions(res.data.data || [])
+      } catch (err) {
+        console.error(err)
+        setSuggestions([])
+      }
+    }
+
+    const delay = setTimeout(fetchSuggestions, 100) // debounce
+
+    return () => clearTimeout(delay)
+  }, [search])
+
+  const fetchWishlist = useCallback(async () => {
+    try {
+      const token = localStorage.getItem('token')
+
+      if (!token) {
+        setWishlist([])
+        return
+      }
+
+      const res = await fetch('http://localhost:2600/api/wishlist', {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      })
+
+      const data = await res.json()
+
+      if (data.success) {
+        setWishlist(data.data)
+      }
+    } catch (err) {
+      console.error(err)
+    }
+  }, [])
+
+  useEffect(() => {
+    fetchWishlist() // initial load
+  }, [fetchWishlist])
+
+  useEffect(() => {
+    const handleWishlistUpdate = (e) => {
+      console.log('wishlistUpdated fired', e.detail) // debug
+      fetchWishlist()
+    }
+
+    window.addEventListener('wishlistUpdated', handleWishlistUpdate)
+
+    return () => {
+      window.removeEventListener('wishlistUpdated', handleWishlistUpdate)
+    }
+  }, [fetchWishlist])
+
+  const removeWishlist = async (id) => {
+    try {
+      const token = localStorage.getItem('token')
+
+      const res = await fetch(`http://localhost:2600/api/wishlist/${id}`, {
+        method: 'DELETE',
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      })
+
+      const data = await res.json()
+
+      if (res.ok) {
+        setWishlist((prev) => prev.filter((item) => item.id !== id))
+        window.dispatchEvent(new Event('wishlistUpdated'))
+      } else {
+        console.error('Delete failed:', data)
+      }
+    } catch (err) {
+      console.error(err)
+    }
+  }
+
+  // ✅ Load user from localStorage
+  useEffect(() => {
+    const u = getUser()
+    setUserState(u)
+  }, [])
+
+  const handleLogout = () => {
+    logout()
+    setUser(null)
+    setCartItems([])
+  }
+
+  const updateQty = async (item, change) => {
+    const stock = Number(item.qty || 0) // ✅ correct field
+    const currentQty = Number(item.quantity || 0)
+
+    // ❌ OUT OF STOCK
+    if (stock <= 0) {
+      alert('Out of stock')
+      return
+    }
+
+    const newQty = currentQty + change
+
+    // ❌ minimum limit
+    if (newQty < 1) return
+
+    // ❌ maximum limit
+    if (newQty > stock) {
+      alert(`Only ${stock} items available`)
+      return
+    }
+
+    const token = localStorage.getItem('token')
+
+    const res = await fetch('http://localhost:2600/api/cart/update', {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        cart_id: item.cart_id,
+        quantity: newQty,
+        unit_price: item.mrp_price,
+      }),
+    })
+
+    if (res.ok) {
+      setCartItems((prev) =>
+        prev.map((i) =>
+          i.cart_id === item.cart_id ? { ...i, quantity: newQty } : i,
+        ),
+      )
+    }
+  }
+
+  const removeItem = async (cart_id) => {
+    const token = localStorage.getItem('token')
+
+    const res = await fetch(`http://localhost:2600/api/cart/${cart_id}`, {
+      method: 'DELETE',
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    })
+
+    if (res.ok) {
+      // ✅ remove from UI instantly
+      setCartItems((prev) => prev.filter((item) => item.cart_id !== cart_id))
+    }
+  }
+
+  // Ensure cartItems is always an array
+  const total = (cartItems || []).reduce((sum, item) => {
+    const price = Number(item.mrp_price) || 0
+    const qty = Number(item.quantity) || 0
+    return sum + price * qty
+  }, 0)
+
+  const tax = total * 0.18
+  const finalTotal = tax + total
+
   //Navbar code
   const menuRef = useRef()
 
@@ -1055,7 +1255,11 @@ const MainHeader = () => {
               </div>
               <div className="icon-block">
                 <ul className="theme-color icon-radius">
-                  <li className="mobile-search">
+                  <li
+                    className="mobile-search"
+                    onClick={handleSearch}
+                    style={{ cursor: 'pointer' }}
+                  >
                     <svg
                       enableBackground="new 0 0 512.002 512.002"
                       viewBox="0 0 512.002 512.002"
@@ -1192,7 +1396,9 @@ const MainHeader = () => {
                         </g>
                       </g>
                     </svg>
-                    <div className="item-count-contain inverce">1</div>
+                    <div className="item-count-contain inverce">
+                      {wishlist.length}
+                    </div>
                   </li>
 
                   {/* Open Wishlist */}
@@ -1399,7 +1605,9 @@ const MainHeader = () => {
                         </g>
                       </g>
                     </svg>
-                    <div className="item-count-contain inverce">1</div>
+                    <div className="item-count-contain inverce">
+                      {cartItems.length}
+                    </div>
                   </li>
                 </ul>
                 <div className="toggle-nav">
@@ -1409,181 +1617,164 @@ const MainHeader = () => {
             </div>
           </div>
           {/* Open Cart Start */}
-          <div id="cart_side" className="add_to_cart right ">
-            <Link className="overlay" onClick={() => closeCart()}></Link>
+          <div id="cart_side" className="add_to_cart right">
+            <Link className="overlay" onClick={closeCart}></Link>
             <div className="cart-inner">
               <div className="cart_top">
                 <h3>my cart</h3>
                 <div className="close-cart">
-                  <Link onClick={() => closeCart()}>
+                  <Link onClick={closeCart}>
                     <i className="fa fa-times" aria-hidden="true"></i>
                   </Link>
                 </div>
               </div>
+              {/* Product List */}
+
               <div className="cart_media">
-                <ul className="cart_product">
-                  <li>
-                    <div className="media">
-                      <a href="product-page(left-sidebar).html">
-                        <img
-                          alt="megastore1"
-                          className="me-3"
-                          src="../assets/images/farming/product/1.jpg"
-                        />
-                      </a>
-                      <div className="media-body">
-                        <a href="product-page(left-sidebar).html">
-                          <h4>redmi not 3</h4>
-                        </a>
-                        <h6>
-                          $80.00 <span>$120.00</span>
-                        </h6>
-                        <div className="addit-box">
-                          <div className="qty-box">
-                            <div className="input-group">
-                              <button className="qty-minus"></button>
-                              <input
-                                className="qty-adj form-control"
-                                type="number"
-                                defaultValue="1"
+                {!user ? (
+                  <div style={{ padding: '20px', textAlign: 'center' }}>
+                    <p>You need to login first 🔒</p>
+                    <Link to="/login" className="btn btn-solid btn-sm">
+                      Login
+                    </Link>
+                  </div>
+                ) : (
+                  <>
+                    <ul className="cart_product">
+                      {cartItems.length === 0 ? (
+                        <p style={{ padding: '10px' }}>Cart is empty</p>
+                      ) : (
+                        cartItems.map((item) => (
+                          <li key={item.cart_id}>
+                            <div className="media">
+                              <img
+                                alt="product"
+                                className="me-3"
+                                src={item.image1 || defaultImg}
                               />
-                              <button className="qty-plus"></button>
+
+                              <div className="media-body">
+                                <h4>
+                                  {item.item_name
+                                    .split(' ')
+                                    .slice(0, 2)
+                                    .join(' ')}
+                                </h4>
+
+                                <h6>
+                                  ₹{item.mrp_price} × {item.quantity}
+                                </h6>
+                                {Number(item.qty) <= 0 && (
+                                  <p
+                                    style={{
+                                      color: 'red',
+                                      fontWeight: 'bold',
+                                    }}
+                                  >
+                                    Out of Stock
+                                  </p>
+                                )}
+
+                                <div className="addit-box">
+                                  <div className="qty-box">
+                                    <div className="input-group">
+                                      <button
+                                        className="qty-minus"
+                                        onClick={() => updateQty(item, -1)}
+                                        disabled={item.quantity <= 1}
+                                      ></button>
+                                      <input
+                                        className="qty-adj form-control"
+                                        type="number"
+                                        // defaultValue="1"
+                                        value={item.quantity || item.qty || 0}
+                                      />
+                                      <button
+                                        className="qty-plus"
+                                        onClick={() => updateQty(item, 1)}
+                                        disabled={
+                                          item.quantity >=
+                                            Number(item.qty || 0) ||
+                                          Number(item.qty) <= 0
+                                        }
+                                        title={
+                                          Number(item.qty) <= 0
+                                            ? 'Out of Stock'
+                                            : item.quantity >= Number(item.qty)
+                                              ? 'Stock limit reached'
+                                              : ''
+                                        }
+                                      ></button>
+                                    </div>
+                                  </div>
+                                  <div className="pro-add">
+                                    <a
+                                      href="#"
+                                      data-bs-toggle="modal"
+                                      data-bs-target="#edit-product"
+                                    >
+                                      <i data-feather="edit"></i>
+                                    </a>
+                                    <a
+                                      style={{ cursor: 'pointer' }}
+                                      onClick={() => removeItem(item.cart_id)}
+                                    >
+                                      <i
+                                        class="fa fa-trash-o"
+                                        aria-hidden="true"
+                                      ></i>
+                                    </a>
+                                  </div>
+                                </div>
+                              </div>
                             </div>
-                          </div>
-                          <div className="pro-add">
-                            <a
-                              href="#"
-                              data-bs-toggle="modal"
-                              data-bs-target="#edit-product"
-                            >
-                              <i data-feather="edit"></i>
-                            </a>
-                            <a href="#">
-                              <i data-feather="trash-2"></i>
-                            </a>
-                          </div>
+                          </li>
+                        ))
+                      )}
+                    </ul>
+                    <ul className="cart_total">
+                      <li>
+                        subtotal : <span>₹{total.toFixed(2)}</span>
+                      </li>
+                      <li>
+                        shipping <span>free</span>
+                      </li>
+                      <li>
+                        taxes <span>₹{tax.toFixed(2)}</span>
+                      </li>
+                      <li>
+                        <div className="total">
+                          total<span>₹{finalTotal.toFixed(2)}</span>
                         </div>
-                      </div>
-                    </div>
-                  </li>
-                  <li>
-                    <div className="media">
-                      <a href="product-page(left-sidebar).html">
-                        <img
-                          alt="megastore1"
-                          className="me-3"
-                          src="../assets/images/farming/product/2.jpg"
-                        />
-                      </a>
-                      <div className="media-body">
-                        <a href="product-page(left-sidebar).html">
-                          <h4>Double Door Refrigerator</h4>
-                        </a>
-                        <h6>
-                          $80.00 <span>$120.00</span>
-                        </h6>
-                        <div className="addit-box">
-                          <div className="qty-box">
-                            <div className="input-group">
-                              <button className="qty-minus"></button>
-                              <input
-                                className="qty-adj form-control"
-                                type="number"
-                                defaultValue="1"
-                              />
-                              <button className="qty-plus"></button>
-                            </div>
-                          </div>
-                          <div className="pro-add">
-                            <a
-                              href="#"
-                              data-bs-toggle="modal"
-                              data-bs-target="#edit-product"
-                            >
-                              <i data-feather="edit"></i>
-                            </a>
-                            <a href="#">
-                              <i data-feather="trash-2"></i>
-                            </a>
-                          </div>
+                      </li>
+                      <li>
+                        <div className="buttons">
+                          <Link
+                            to="/cartPage"
+                            className="btn btn-solid btn-sm p-3"
+                            style={{
+                              fontFamily: "'PT Sans', sans-serif",
+                              fontSize: '16px',
+                            }}
+                          >
+                            view cart
+                          </Link>
+                          <Link
+                            to="/checkout"
+                            href="checkout.html"
+                            className="btn btn-solid btn-sm p-3"
+                            style={{
+                              fontFamily: "'PT Sans', sans-serif",
+                              fontSize: '16px',
+                            }}
+                          >
+                            checkout
+                          </Link>
                         </div>
-                      </div>
-                    </div>
-                  </li>
-                  <li>
-                    <div className="media">
-                      <a href="product-page(left-sidebar).html">
-                        <img
-                          alt="megastore1"
-                          className="me-3"
-                          src="../assets/images/farming/product/3.jpg"
-                        />
-                      </a>
-                      <div className="media-body">
-                        <a href="product-page(left-sidebar).html">
-                          <h4>woman hande bag</h4>
-                        </a>
-                        <h6>
-                          $80.00 <span>$120.00</span>
-                        </h6>
-                        <div className="addit-box">
-                          <div className="qty-box">
-                            <div className="input-group">
-                              <button className="qty-minus"></button>
-                              <input
-                                className="qty-adj form-control"
-                                type="number"
-                                defaultValue="1"
-                              />
-                              <button className="qty-plus"></button>
-                            </div>
-                          </div>
-                          <div className="pro-add">
-                            <a
-                              href="#"
-                              data-bs-toggle="modal"
-                              data-bs-target="#edit-product"
-                            >
-                              <i data-feather="edit"></i>
-                            </a>
-                            <a href="#">
-                              <i data-feather="trash-2"></i>
-                            </a>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </li>
-                </ul>
-                <ul className="cart_total">
-                  <li>
-                    subtotal : <span>$1050.00</span>
-                  </li>
-                  <li>
-                    shpping <span>free</span>
-                  </li>
-                  <li>
-                    taxes <span>$0.00</span>
-                  </li>
-                  <li>
-                    <div className="total">
-                      total<span>$1050.00</span>
-                    </div>
-                  </li>
-                  <li>
-                    <div className="buttons">
-                      <a href="cart.html" className="btn btn-solid btn-sm  m-1">
-                        view cart
-                      </a>
-                      <a
-                        href="checkout.html"
-                        className="btn btn-solid btn-sm  m-1"
-                      >
-                        checkout
-                      </a>
-                    </div>
-                  </li>
-                </ul>
+                      </li>
+                    </ul>
+                  </>
+                )}
               </div>
             </div>
           </div>
@@ -1614,14 +1805,55 @@ const MainHeader = () => {
             type="text"
             className="form-control"
             placeholder="search your product"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                handleSearch()
+              }
+            }}
           />
-          <span className="input-group-text close-searchbar">
+          <span
+            className="input-group-text close-searchbar"
+            onClick={closeSearch}
+            style={{ cursor: 'pointer' }}
+          >
             <svg viewBox="0 0 329.26933 329" xmlns="http://www.w3.org/2000/svg">
               <path d="m194.800781 164.769531 128.210938-128.214843c8.34375-8.339844 8.34375-21.824219 0-30.164063-8.339844-8.339844-21.824219-8.339844-30.164063 0l-128.214844 128.214844-128.210937-128.214844c-8.34375-8.339844-21.824219-8.339844-30.164063 0-8.34375 8.339844-8.34375 21.824219 0 30.164063l128.210938 128.214843-128.210938 128.214844c-8.34375 8.339844-8.34375 21.824219 0 30.164063 4.15625 4.160156 9.621094 6.25 15.082032 6.25 5.460937 0 10.921875-2.089844 15.082031-6.25l128.210937-128.214844 128.214844 128.214844c4.160156 4.160156 9.621094 6.25 15.082032 6.25 5.460937 0 10.921874-2.089844 15.082031-6.25 8.34375-8.339844 8.34375-21.824219 0-30.164063zm0 0"></path>
             </svg>
           </span>
         </div>
       </div>
+      {suggestions.length > 0 && (
+        <div
+          className="suggestion-box"
+          style={{
+            position: 'absolute',
+            background: 'white',
+            width: '100%',
+            alignItems: 'center',
+            justifyContent: 'center',
+            left: '0%',
+            border: '1px solid #ddd',
+            // zIndex: 999,
+            marginTop: '5px',
+          }}
+        >
+          {suggestions.map((item) => (
+            <div
+              key={item.productid}
+              onClick={() => {
+                setSearch('')
+                setSuggestions([])
+                navigate(`/search?q=${encodeURIComponent(item.item_name)}`)
+              }}
+              style={{ cursor: 'pointer', padding: '5px' }}
+            >
+              {item.item_name}
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   )
 }

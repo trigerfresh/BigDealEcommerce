@@ -20695,13 +20695,15 @@ ul.sosiyal.sosiyal-inverse li:hover {
   text-transform: uppercase;
 }
 .pricing-table2 .pricing-box .pricing-header h2 {
-  text-transform: uppercase;
-  font-size: calc(20px + (40 - 20) * ((100vw - 320px) / (1920 - 320)));
-  color: #ffffff;
-  font-weight: 700;
-  line-height: 1;
-  font-weight: 700;
-  font-family: 'Aclonica', sans-serif;
+  text-transform: uppercase !important;
+  font-size: calc(
+    20px + (40 - 20) * ((100vw - 320px) / (1920 - 320))
+  ) !important;
+  color: #ffffff !important;
+  /* font-weight: 300; */
+  line-height: 1 !important;
+  /* font-weight: 300; */
+  font-family: 'Aclonica', sans-serif !important;
 }
 .pricing-table2 .pricing-box .pricing-body {
   padding: calc(20px + (30 - 20) * ((100vw - 320px) / (1920 - 320)));

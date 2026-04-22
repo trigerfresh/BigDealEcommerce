@@ -3,6 +3,8 @@ import Slider from 'react-slick'
 import 'slick-carousel/slick/slick.css'
 import 'slick-carousel/slick/slick-theme.css'
 import axios from 'axios'
+import defaultImg from './download.jfif'
+import { Link } from 'react-router-dom'
 
 const Category = () => {
   const [categories, setCategories] = useState([])
@@ -56,12 +58,11 @@ const Category = () => {
                         <div
                           style={{ display: 'flex', justifyContent: 'center' }}
                         >
-                          <a href={cat.url || '#'}>
+                          <Link
+                            to={`/category/${encodeURIComponent(cat?.primary_categories_name)}`}
+                          >
                             <img
-                              src={
-                                cat.image ||
-                                '../assets/images/layout-1/rounded-cat/1.png'
-                              }
+                              src={cat.image || defaultImg}
                               alt={cat.primary_categories_name}
                               className="img-fluid"
                               style={{
@@ -70,16 +71,18 @@ const Category = () => {
                                 objectFit: 'cover',
                               }}
                               onError={(e) => {
-                                e.currentTarget.src =
-                                  '../assets/images/layout-1/rounded-cat/1.png'
+                                e.currentTarget.src = defaultImg
                               }}
                             />
-                          </a>
+                          </Link>
                         </div>
                       </div>
-                      <a href={cat.url || '#'} className="btn-rounded">
+                      <Link
+                        to={`/category/${encodeURIComponent(cat?.primary_categories_name)}`}
+                        className="btn-rounded"
+                      >
                         {cat.primary_categories_name}
-                      </a>
+                      </Link>
                     </div>
                   </div>
                 ))}

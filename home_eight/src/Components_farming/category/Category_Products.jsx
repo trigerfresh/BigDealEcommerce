@@ -4,11 +4,13 @@ import 'slick-carousel/slick/slick.css'
 import 'slick-carousel/slick/slick-theme.css'
 import axios from 'axios'
 import defaultImg from './cat_1.jpg'
+import { Link } from 'react-router-dom'
 
 const Category_Products = () => {
   const [categories, setCategories] = useState([])
   const [activeCategoryId, setActiveCategoryId] = useState(null)
   const [activeCategoryImage, setActiveCategoryImage] = useState(defaultImg)
+  const [activeCategory, setActiveCategory] = useState(null)
 
   const tabSliderSettings = {
     dots: false,
@@ -44,7 +46,10 @@ const Category_Products = () => {
         if (apiData.length > 0) {
           const firstCat = apiData[0]
           setActiveCategoryId(firstCat.id)
-          setActiveCategoryImage(firstCat.image || defaultImg)
+          // setActiveCategoryImage(firstCat.image || defaultImg)
+          if (apiData.length > 0) {
+            setActiveCategory(apiData[0])
+          }
         }
       } catch (err) {
         console.error('Error fetching categories : ', err)
@@ -55,7 +60,8 @@ const Category_Products = () => {
 
   const handleCategoryClick = (cat) => {
     setActiveCategoryId(cat.id)
-    setActiveCategoryImage(cat.image || defaultImg)
+    // setActiveCategoryImage(cat.image || defaultImg)
+    setActiveCategory(cat)
   }
 
   return (
@@ -134,7 +140,7 @@ const Category_Products = () => {
                             className=""
                             data-slick-index="0"
                             aria-hidden="false"
-                            style={{ width: '242px' }}
+                            style={{ width: '255px' }}
                           >
                             <div>
                               <div
@@ -143,42 +149,39 @@ const Category_Products = () => {
                                   display: 'inline-block',
                                 }}
                               >
-                                <div
-                                  className="product-box border"
-                                  style={{
-                                    boxShadow:
-                                      '0px 4px 12px rgba(0, 0, 0, 0.1)',
-                                  }}
-                                >
+                                <div className="product-box">
                                   <div className="product-imgbox">
-                                    <div className="product-front">
-                                      <a
-                                        href="product-page(left-sidebar).html"
-                                        tabIndex="0"
+                                    <div
+                                      className="product-front border"
+                                      style={{
+                                        boxShadow:
+                                          '4px 0px 1px rgba(0, 0, 0, 0.1)',
+                                      }}
+                                    >
+                                      <Link
+                                        to={`/category/${encodeURIComponent(activeCategory?.primary_categories_name)}`}
                                       >
                                         <img
                                           src={
-                                            activeCategoryImage || defaultImg
+                                            activeCategory?.image || defaultImg
                                           }
                                           className="img-fluid"
                                           alt="category"
-                                          onError={(e) => {
-                                            e.target.src = defaultImg
-                                          }}
                                         />
-                                      </a>
+                                      </Link>
                                     </div>
-                                    <div className="product-back">
-                                      <a
-                                        href="product-page(left-sidebar).html"
-                                        tabIndex="0"
+                                    <div className="product-back border">
+                                      <Link
+                                        to={`/category/${encodeURIComponent(activeCategory?.primary_categories_name)}`}
                                       >
                                         <img
-                                          src="../assets/images/farming/product/6.jpg"
+                                          src={
+                                            activeCategory?.image || defaultImg
+                                          }
                                           className="img-fluid"
-                                          alt="product"
+                                          alt="category"
                                         />
-                                      </a>
+                                      </Link>
                                     </div>
                                     <div className="product-icon">
                                       <a
@@ -275,15 +278,18 @@ const Category_Products = () => {
                                         <i className="fa fa-star"></i>
                                       </li>
                                     </ul>
-                                    <a
-                                      href="product-page(left-sidebar).html"
-                                      tabIndex="0"
+                                    <Link
+                                      to={`/category/${encodeURIComponent(activeCategory?.primary_categories_name)}`}
                                     >
-                                      <h6>fresh papaya</h6>
-                                    </a>
-                                    <span className="detail-price">
+                                      <h6>
+                                        {
+                                          activeCategory?.primary_categories_name
+                                        }
+                                      </h6>
+                                    </Link>
+                                    {/* <span className="detail-price">
                                       $60.21<span>$55.00</span>
-                                    </span>
+                                    </span> */}
                                   </div>
                                   <div className="addtocart_btn">
                                     <button

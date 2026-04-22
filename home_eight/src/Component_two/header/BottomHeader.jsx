@@ -1,10 +1,56 @@
 import axios from 'axios'
 import React, { useEffect, useState } from 'react'
-// import defaultImg from './cat_1.jpg'
+import { Link, useNavigate } from 'react-router-dom'
 
 const BottomHeader = () => {
   const [categories, setCategories] = useState([])
   const [categoryOpen, setCategoryOpen] = useState(false)
+  const [search, setSearch] = useState('')
+  const [suggestions, setSuggestions] = useState([])
+  const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false)
+
+  const [user, setUserState] = useState(null)
+
+  const navigate = useNavigate()
+
+  const handleSearch1 = () => {
+    setIsMobileSearchOpen(true)
+  }
+
+  const closeSearch = () => {
+    setSearch('')
+    setSuggestions([])
+    setIsMobileSearchOpen(false)
+  }
+
+  const handleSearch = () => {
+    if (!search.trim()) return
+    setSuggestions([])
+
+    navigate(`/search?q=${encodeURIComponent(search)}`)
+    setSearch('')
+  }
+
+  useEffect(() => {
+    const fetchSuggestions = async () => {
+      if (!search.trim()) {
+        setSuggestions([])
+        return
+      }
+
+      try {
+        const res = await axios.get(
+          `http://localhost:2600/api/search?q=${search}`,
+        )
+        setSuggestions(res.data.data || [])
+      } catch (err) {
+        console.error(err)
+        setSuggestions([])
+      }
+    }
+    const delay = setTimeout(fetchSuggestions, 100)
+    return () => clearTimeout(delay)
+  }, [search])
 
   useEffect(() => {
     const fetchCategories = async () => {
@@ -51,10 +97,10 @@ const BottomHeader = () => {
                         </h5>
                       </nav>
                       <div
-                        className={`nav-desk border ${categoryOpen ? 'open' : ''}`}
+                        className={`nav-desk ${categoryOpen ? 'open' : ''}`}
                         style={{
                           marginRight: '2px',
-                          marginTop: '5px',
+                          marginTop: '-2px',
                           display: categoryOpen ? 'block' : 'none', // React controlled
                         }}
                       >
@@ -64,27 +110,22 @@ const BottomHeader = () => {
                               key={cat.id}
                               style={{ listStyle: 'none', marginBottom: '5px' }}
                             >
-                              <a href={cat.url || '#'}>
+                              <Link
+                                to={`/category/${encodeURIComponent(cat?.primary_categories_name)}`}
+                              >
                                 <img
-                                  src={
-                                    cat.image ||
-                                    'http://localhost:4000/assets/img/cat_1.jpg'
-                                  }
+                                  src={cat.image}
                                   alt={cat.name}
                                   style={{
                                     width: '40px',
                                     height: '30px',
                                     objectFit: 'cover',
-                                    border: '1px solid gray',
-                                  }}
-                                  onError={(e) => {
-                                    e.currentTarget.src =
-                                      'http://localhost:4000/assets/img/cat_1.jpg'
+                                    border: '1px solid #929292',
                                   }}
                                 />
                                 <span
                                   style={{
-                                    fontSize: '10px',
+                                    fontSize: '14px',
                                     whiteSpace: 'nowrap',
                                     overflow: 'hidden',
                                     textOverflow: 'ellipsis',
@@ -92,7 +133,7 @@ const BottomHeader = () => {
                                 >
                                   {cat.primary_categories_name}
                                 </span>
-                              </a>
+                              </Link>
                             </li>
                           ))}
                         </ul>
@@ -110,6 +151,11 @@ const BottomHeader = () => {
                             type="text"
                             className="form-control"
                             placeholder="Search a Product"
+                            value={search}
+                            onChange={(e) => setSearch(e.target.value)}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter') handleSearch()
+                            }}
                           />
                           <select>
                             <option>All Category</option>
@@ -229,6 +275,41 @@ const BottomHeader = () => {
             </div>
           </div>
         </div>
+
+        {suggestions.length > 0 && (
+          <div
+            className={
+              isMobileSearchOpen
+                ? 'suggestion-box mobile-suggestion'
+                : 'suggestion-box'
+            }
+            style={{
+              top: '202px' /* input ke niche */,
+              left: '27.3%',
+              width: '19%',
+              background: '#fff',
+              border: '1px solid #ddd',
+              // zIndex: '9999',
+              borderRadius: '6px',
+              maxHeight: '300px',
+              // overflowY: 'auto',
+            }}
+          >
+            {suggestions.map((item) => (
+              <div
+                key={item.productid}
+                onClick={() => {
+                  setSearch('')
+                  setSuggestions([])
+                  navigate(`/search?q=${encodeURIComponent(item.item_name)}`)
+                }}
+                style={{ cursor: 'pointer', padding: '5px' }}
+              >
+                {item.item_name}
+              </div>
+            ))}
+          </div>
+        )}
       </div>
     </>
   )

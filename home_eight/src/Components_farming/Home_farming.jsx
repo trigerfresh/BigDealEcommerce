@@ -54,24 +54,24 @@ const Home_farming = () => {
       <header id="stickyheader" className="">
         <TopHeader />
         <MainHeader />
-        <div className="mobile-fix-option">
-          <Icons />
-        </div>
       </header>
       <Home_slider />
-      <Services />
+      <Services style={{ fontFamily: "'PT Sans', sans-serif" }} />
       <Collection_Banner />
-      <Category />
+      <Category style={{ fontFamily: "'PT Sans', sans-serif" }} />
       <Category_Products />
       <Collection_Banner1 />
       <Team />
       <Testimonials />
-      <Pricing />
+      <Pricing style={{ fontFamily: '"Aclonica", sans-serif' }} />
       <Collection_Banner3 />
       <Blog />
       <Collection_Banner2 />
       <Contact_Banner />
       <Footer />
+      <div className="mobile-fix-option">
+        <Icons />
+      </div>
     </>
   )
 }

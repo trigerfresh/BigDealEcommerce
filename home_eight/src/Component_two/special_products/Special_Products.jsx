@@ -2,11 +2,17 @@ import React, { useEffect, useState } from 'react'
 import Slider from 'react-slick'
 import 'slick-carousel/slick/slick.css'
 import 'slick-carousel/slick/slick-theme.css'
-import defaultImg from './10.jpg'
-import defaultImg1 from './11.jpg'
+import defaultImg from './download.jfif'
+import { useCart } from '../../context/CartContext'
+import { useNavigate } from 'react-router-dom'
+// import defaultImg1 from './11.jpg'
 
 const Special_Products = () => {
   const [products, setProducts] = useState([])
+  const [loading, setLoading] = useState(true)
+  const { fetchCart } = useCart()
+
+  const navigate = useNavigate()
 
   useEffect(() => {
     const fetchProducts = async () => {
@@ -25,6 +31,95 @@ const Special_Products = () => {
     }
     fetchProducts()
   }, [])
+
+  const handleAddToCart = async (product) => {
+    try {
+      const token = localStorage.getItem('token')
+
+      if (!token) {
+        alert('Please login first')
+        return
+      }
+
+      const stock = Number(product.quantity || 0)
+
+      if (stock <= 0) {
+        alert('Out of stock')
+        return
+      }
+
+      const res = await fetch('http://localhost:2600/api/cart/add', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          productid: product.productid,
+          quantity: 1,
+          unit_price: product.mrp_price,
+        }),
+      })
+
+      const data = await res.json()
+
+      if (res.ok) {
+        alert('Added to cart ✅')
+        fetchCart()
+
+        // ✅ update UI instantly
+        setProducts((prev) =>
+          prev.map((p) =>
+            p.productid === product.productid
+              ? {
+                  ...p,
+                  quantity: Math.max(Number(p.quantity || 0) - 1, 0),
+                }
+              : p,
+          ),
+        )
+      } else {
+        alert(data.message)
+      }
+    } catch (err) {
+      console.error(err)
+    }
+  }
+
+  //wishlist code
+  const handleAddToWishlist = async (product) => {
+    try {
+      const token = localStorage.getItem('token')
+
+      const res = await fetch(
+        'http://localhost:2600/api/wishlist/addwishlist',
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            ...(token && { Authorization: `Bearer ${token}` }), // optional login
+          },
+          body: JSON.stringify({
+            productid: product.productid,
+            product_desc_id: product.product_desc_id || product.id,
+            quantity: 1,
+            unit_price: product.price,
+          }),
+        },
+      )
+
+      window.dispatchEvent(new Event('wishlistUpdated'))
+      const data = await res.json()
+
+      if (data.success) {
+        alert('Added to wishlist ❤️')
+      } else {
+        alert(data.message)
+      }
+    } catch (err) {
+      console.error(err)
+    }
+  }
 
   const settings = {
     dots: false,
@@ -102,12 +197,15 @@ const Special_Products = () => {
                                 <div className="product-back">
                                   <a href="#">
                                     <img
-                                      src={product.image2 || defaultImg1}
+                                      src={product.image1 || defaultImg}
                                       className="img-fluid"
                                       alt="product"
-                                      style={{ height: '250px' }}
+                                      style={{
+                                        height: '250px',
+                                        width: '300px',
+                                      }}
                                       onError={(e) => {
-                                        e.currentTarget.src = defaultImg1
+                                        e.currentTarget.src = defaultImg
                                       }}
                                     />
                                   </a>
@@ -120,6 +218,25 @@ const Special_Products = () => {
                                     className="tooltip-left"
                                     data-tippy-content="Add to cart"
                                     tabIndex="-1"
+                                    onClick={() => handleAddToCart(product)}
+                                    disabled={
+                                      Number(product.quantity || 0) <= 0
+                                    }
+                                    title={
+                                      Number(product.quantity || 0) <= 0
+                                        ? 'Out of Stock'
+                                        : 'Add to cart'
+                                    }
+                                    style={{
+                                      opacity:
+                                        Number(product.quantity || 0) <= 0
+                                          ? 0.3
+                                          : 1,
+                                      cursor:
+                                        Number(product.quantity || 0) <= 0
+                                          ? 'not-allowed'
+                                          : 'pointer',
+                                    }}
                                   >
                                     <svg
                                       xmlns="http://www.w3.org/2000/svg"
@@ -139,10 +256,10 @@ const Special_Products = () => {
                                     </svg>
                                   </button>
                                   <a
-                                    href="#"
                                     className="add-to-wish tooltip-left"
                                     data-tippy-content="Add to Wishlist"
                                     tabIndex="-1"
+                                    onClick={() => handleAddToWishlist(product)}
                                   >
                                     <svg
                                       xmlns="http://www.w3.org/2000/svg"
@@ -160,12 +277,14 @@ const Special_Products = () => {
                                     </svg>
                                   </a>
                                   <a
-                                    href="#"
                                     data-bs-toggle="modal"
                                     data-bs-target="#quick-view"
                                     className="tooltip-left"
                                     data-tippy-content="Quick View"
                                     tabIndex="-1"
+                                    onClick={() =>
+                                      navigate(`/special/${product.productid}`)
+                                    }
                                   >
                                     <svg
                                       xmlns="http://www.w3.org/2000/svg"
@@ -184,7 +303,7 @@ const Special_Products = () => {
                                     </svg>
                                   </a>
                                   <a
-                                    href="compare.html"
+                                    href="#"
                                     className="tooltip-left"
                                     data-tippy-content="Compare"
                                     tabIndex="-1"
@@ -223,12 +342,9 @@ const Special_Products = () => {
                                       <i className="fa fa-star"></i>
                                       <i className="fa fa-star"></i>
                                     </div>
-                                    <a
-                                      href="product-page(left-sidebar).html"
-                                      tabIndex="-1"
-                                    >
+                                    <a href="#" tabIndex="-1">
                                       <h6 className="price-title">
-                                        {cleanText
+                                        {product.item_name
                                           .split(' ')
                                           .slice(0, 2)
                                           .join(' ')}
@@ -236,10 +352,12 @@ const Special_Products = () => {
                                     </a>
                                   </div>
                                   <div className="detail-right">
-                                    <div className="check-price">$ 300.21</div>
+                                    <div className="check-price">
+                                      ₹ {product.sale_price}
+                                    </div>
                                     <div className="price">
                                       <div className="price">
-                                        ${product.price}
+                                        ₹{product.mrp_price}
                                       </div>
                                     </div>
                                   </div>

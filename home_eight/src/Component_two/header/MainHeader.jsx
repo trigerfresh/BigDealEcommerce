@@ -9,11 +9,53 @@ const MainHeader = () => {
   const [categories, setCategories] = useState([])
   const [user, setUserState] = useState(null)
   const [wishlist, setWishlist] = useState([])
+  const [search, setSearch] = useState('')
+  const [suggestions, setSuggestions] = useState([])
+  const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false)
 
   const { cartItems, setCartItems, fetchCart } = useCart()
 
   const menuRef = useRef()
   const navigate = useNavigate()
+
+  const handleSearch1 = () => {
+    setIsMobileSearchOpen(true)
+  }
+
+  const closeSearch = () => {
+    setSearch('')
+    setSuggestions([])
+    setIsMobileSearchOpen(false)
+  }
+
+  const handleSearch = () => {
+    if (!search.trim()) return
+    setSuggestions([])
+
+    navigate(`/search?q=${encodeURIComponent(search)}`)
+    setSearch('')
+  }
+
+  useEffect(() => {
+    const fetchSuggestions = async () => {
+      if (!search.trim()) {
+        setSuggestions([])
+        return
+      }
+
+      try {
+        const res = await axios.get(
+          `http://localhost:2600/api/search?q=${search}`,
+        )
+        setSuggestions(res.data.data || [])
+      } catch (err) {
+        console.error(err)
+        setSuggestions([])
+      }
+    }
+    const delay = setTimeout(fetchSuggestions, 100)
+    return () => clearTimeout(delay)
+  }, [search])
 
   const fetchWishlist = useCallback(async () => {
     try {
@@ -354,37 +396,37 @@ const MainHeader = () => {
                         categories.map((cat) => (
                           <li
                             key={cat.id}
-                            style={{ listStyle: 'none', marginBottom: '5px' }}
+                            style={{
+                              listStyle: 'none',
+                              marginBottom: '5px',
+                            }}
                           >
-                            <a href={cat.url || '#'}>
+                            <Link
+                              to={`/category/${encodeURIComponent(cat?.primary_categories_name)}`}
+                            >
                               <img
-                                src={
-                                  cat.image ||
-                                  'http://localhost:4000/assets/img/cat_1.jpg'
-                                }
+                                src={cat.image}
                                 alt={cat.primary_categories_name}
                                 style={{
                                   width: '40px',
                                   height: '30px',
                                   objectFit: 'cover',
                                 }}
-                                onError={(e) => {
-                                  e.currentTarget.src =
-                                    'http://localhost:4000/assets/img/cat_1.jpg'
-                                }}
                               />
 
                               <span
                                 style={{
-                                  fontSize: '10px',
+                                  fontSize: '14px',
                                   whiteSpace: 'nowrap',
                                   overflow: 'hidden',
                                   textOverflow: 'ellipsis',
+                                  // fontWeight: '700',
+                                  fontFamily: "'PT Sans', sans-serif",
                                 }}
                               >
                                 {cat.primary_categories_name}
                               </span>
-                            </a>
+                            </Link>
                           </li>
                         ))}
                     </ul>
@@ -1278,7 +1320,11 @@ const MainHeader = () => {
                 <div className="menu-right">
                   <div className="icon-nav icon-block">
                     <ul>
-                      <li className="mobile-search m-1">
+                      <li
+                        className="mobile-search m-1"
+                        onClick={handleSearch1}
+                        style={{ cursor: 'pointer' }}
+                      >
                         <Link>
                           <svg
                             version="1.1"
@@ -1664,7 +1710,7 @@ const MainHeader = () => {
                             </g>
                           </svg>
                           <div className="item-count-contain item-whtie item-md">
-                            3
+                            {cartItems.length}
                           </div>
                         </Link>
                       </li>
@@ -1881,8 +1927,19 @@ const MainHeader = () => {
               type="text"
               className="form-control"
               placeholder="search your product"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  handleSearch()
+                }
+              }}
             />
-            <span className="input-group-text close-searchbar">
+            <span
+              className="input-group-text close-searchbar"
+              onClick={closeSearch}
+              style={{ cursor: 'pointer' }}
+            >
               <svg
                 viewBox="0 0 329.26933 329"
                 xmlns="http://www.w3.org/2000/svg"
@@ -1892,6 +1949,30 @@ const MainHeader = () => {
             </span>
           </div>
         </div>
+
+        {suggestions.length > 0 && (
+          <div
+            className={
+              isMobileSearchOpen
+                ? 'suggestion-box mobile-suggestion'
+                : 'suggestion-box'
+            }
+          >
+            {suggestions.map((item) => (
+              <div
+                key={item.productid}
+                onClick={() => {
+                  setSearch('')
+                  setSuggestions([])
+                  navigate(`/search?q=${encodeURIComponent(item.item_name)}`)
+                }}
+                style={{ cursor: 'pointer', padding: '5px' }}
+              >
+                {item.item_name}
+              </div>
+            ))}
+          </div>
+        )}
       </div>
     </>
   )

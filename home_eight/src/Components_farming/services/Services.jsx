@@ -3,6 +3,72 @@ import Slider from 'react-slick'
 import 'slick-carousel/slick/slick.css'
 import 'slick-carousel/slick/slick-theme.css'
 import defaultImg from './cat_1.jpg'
+import { Link } from 'react-router-dom'
+
+// 1. Separate Component for Individual Hover Control
+const CategoryItem = ({ cat }) => {
+  const [isHovered, setIsHovered] = useState(false)
+  const [isMobile, setIsMobile] = useState(window.innerWidth < 768)
+
+  useEffect(() => {
+    const handleResize = () => {
+      setIsMobile(window.innerWidth < 768)
+    }
+    window.addEventListener('resize', handleResize)
+    return () => window.removeEventListener('resize', handleResize)
+  }, [])
+
+  return (
+    /* Mouse events ko bahar wale container par move kar diya gaya hai */
+    <div
+      className="services-box"
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+      style={{ cursor: 'pointer' }} // Taaki pure box par pointer dikhe
+    >
+      <Link
+        to={`/category/${encodeURIComponent(cat.primary_categories_name)}`}
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: '10px',
+          textDecoration: 'none',
+          color: isHovered ? '#ffffff' : '#777777',
+          fontWeight: 800,
+          transition: 'all 0.3s ease',
+          padding: '10px',
+          borderRadius: '5px',
+        }}
+      >
+        <img
+          src={cat.image || defaultImg}
+          alt={cat.primary_categories_name}
+          style={{
+            width: '40px',
+            height: '25px',
+            objectFit: 'cover',
+            flexShrink: 0,
+            borderRadius: '4px',
+          }}
+          onError={(e) => {
+            e.currentTarget.src = defaultImg
+          }}
+          className="border"
+        />
+        <span
+          style={{
+            fontSize: isMobile ? '11px' : '14px',
+            whiteSpace: 'nowrap',
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+          }}
+        >
+          {cat.primary_categories_name}
+        </span>
+      </Link>
+    </div>
+  )
+}
 
 const Services = () => {
   const [categories, setCategories] = useState([])
@@ -24,14 +90,17 @@ const Services = () => {
   }, [])
 
   if (loading) {
-    return <p style={{ textAlign: 'center' }}>Loading products...</p>
+    return (
+      <p style={{ textAlign: 'center', padding: '30px' }}>
+        Loading products...
+      </p>
+    )
   }
 
-  // Slider configuration matching your existing layout
   const settings = {
     arrows: false,
     dots: false,
-    infinite: true,
+    infinite: categories.length > 4,
     speed: 500,
     slidesToShow: 4,
     slidesToScroll: 1,
@@ -47,63 +116,29 @@ const Services = () => {
         settings: { slidesToShow: 2 },
       },
       {
-        breakpoint: 420,
+        breakpoint: 480,
         settings: { slidesToShow: 1 },
       },
     ],
   }
 
   return (
-    <section className="services2 section-pt-space">
+    <section className="services2 section-pt-space p-3">
       <div className="container-fluid">
         <div className="row">
           <div className="col-12 pr-0">
-            {/* Initializing the actual Slider component */}
             <div className="services-slide6">
-              <Slider {...settings}>
-                {/* Slide 1: Festival Discount */}
-                {categories.map((cat) => (
-                  <div>
-                    <div className="services-box border">
-                      <a
-                        href="#"
-                        style={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: '5px',
-                          textDecoration: 'none',
-                        }}
-                      >
-                        <img
-                          src={cat.image || defaultImg}
-                          alt={cat.name}
-                          style={{
-                            width: '40px',
-                            height: '30px',
-                            objectFit: 'cover',
-                            flexShrink: 0,
-                            border: '1px solid gray',
-                          }}
-                          onError={(e) => {
-                            e.currentTarget.src = defaultImg
-                          }}
-                        />
-                        <span
-                          style={{
-                            fontSize: '12px',
-                            whiteSpace: 'nowrap',
-                            overflow: 'hidden',
-                            textOverflow: 'ellipsis',
-                          }}
-                        >
-                          {cat.primary_categories_name}
-                        </span>
-                      </a>
-                      {/* festivel discount */}
+              {categories.length > 0 ? (
+                <Slider {...settings}>
+                  {categories.map((cat) => (
+                    <div key={cat.id || cat.primary_categories_name}>
+                      <CategoryItem cat={cat} />
                     </div>
-                  </div>
-                ))}
-              </Slider>
+                  ))}
+                </Slider>
+              ) : (
+                <p style={{ textAlign: 'center' }}>No categories found.</p>
+              )}
             </div>
           </div>
         </div>

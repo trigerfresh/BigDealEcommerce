@@ -23,7 +23,7 @@ const Collection_Banner1 = () => {
     left: 0,
     width: '100',
     height: '100',
-    zIndex: 5,
+    // zIndex: 5,
 
     display: 'flex',
     alignItems: 'center',

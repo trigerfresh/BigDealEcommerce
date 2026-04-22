@@ -3,13 +3,12 @@ import React, { useEffect, useState } from 'react'
 import Slider from 'react-slick'
 import 'slick-carousel/slick/slick.css'
 import 'slick-carousel/slick/slick-theme.css'
+import { Link } from 'react-router-dom'
 
 const Category_Products = () => {
   const [categories, setCategories] = useState([])
   const [activeCategoryId, setActiveCategoryId] = useState(null)
-  const [activeCategoryImage, setActiveCategoryImage] = useState(
-    'http://localhost:4000/assets/img/cat_1.jpg',
-  )
+  const [activeCategory, setActiveCategory] = useState(null)
 
   const tabSliderSettings = {
     dots: false,
@@ -49,7 +48,10 @@ const Category_Products = () => {
         if (data.length > 0) {
           const firstCat = data[0]
           setActiveCategoryId(firstCat.id)
-          setActiveCategoryImage(firstCat.image)
+          // setActiveCategoryImage(firstCat.image)
+          if (data.length > 0) {
+            setActiveCategory(data[0])
+          }
         }
       } catch (err) {
         console.error(err)
@@ -60,7 +62,8 @@ const Category_Products = () => {
 
   const handleCategoryClick = (cat) => {
     setActiveCategoryId(cat.id)
-    setActiveCategoryImage(cat.image) // ✅ click pe image change
+    // setActiveCategoryImage(cat.image)
+    setActiveCategory(cat)
   }
 
   return (
@@ -112,26 +115,26 @@ const Category_Products = () => {
                               display: 'inline-block',
                             }}
                           >
-                            <div className="product-box border">
+                            <div className="product-box ">
                               <div className="product-imgbox">
-                                <div className="product-front">
-                                  <a
-                                    href="product-page(left-sidebar).html"
+                                <div className="product-front border">
+                                  <Link
+                                    to={`/category/${encodeURIComponent(activeCategory?.primary_categories_name)}`}
+                                    style={{
+                                      display: 'flex',
+                                      alignItems: 'center',
+                                      gap: '5px',
+                                      textDecoration: 'none',
+                                      height: '250px',
+                                    }}
                                     tabIndex="-1"
                                   >
                                     <img
-                                      src={
-                                        activeCategoryImage ||
-                                        'http://localhost:4000/assets/img/cat_1.jpg'
-                                      }
+                                      src={activeCategory?.image}
                                       className="img-fluid  "
                                       alt="product"
-                                      onError={(e) => {
-                                        e.currentTarget.src =
-                                          'http://localhost:4000/assets/img/cat_1.jpg'
-                                      }}
                                     />
-                                  </a>
+                                  </Link>
                                 </div>
                                 {/* <div className="product-back">
                                   <a
@@ -152,7 +155,7 @@ const Category_Products = () => {
                                     />
                                   </a>
                                 </div> */}
-                                <div className="product-icon">
+                                {/* <div className="product-icon">
                                   <button
                                     // onclick="openCart()"
                                     className="tooltip-left"
@@ -244,33 +247,41 @@ const Category_Products = () => {
                                       <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
                                     </svg>
                                   </a>
-                                </div>
+                                </div> */}
                               </div>
                               <div className="product-detail">
                                 <div className="detail-title">
-                                  <div className="detail-left">
-                                    <div className="rating-star">
+                                  <div
+                                    className="detail-left"
+                                    style={{
+                                      textAlign: 'center',
+                                      width: '100%',
+                                    }}
+                                  >
+                                    {/* <div className="rating-star">
                                       <i className="fa fa-star"></i>
                                       <i className="fa fa-star"></i>
                                       <i className="fa fa-star"></i>
                                       <i className="fa fa-star"></i>
                                       <i className="fa fa-star"></i>
-                                    </div>
-                                    <a
-                                      href="product-page(left-sidebar).html"
+                                    </div> */}
+                                    <Link
+                                      to={`/category/${encodeURIComponent(activeCategory?.primary_categories_name)}`}
                                       tabIndex="-1"
                                     >
                                       <h6 className="price-title">
-                                        high bass Speaker
+                                        {
+                                          activeCategory?.primary_categories_name
+                                        }
                                       </h6>
-                                    </a>
+                                    </Link>
                                   </div>
-                                  <div className="detail-right">
+                                  {/* <div className="detail-right">
                                     <div className="check-price">$ 150.21</div>
                                     <div className="price">
                                       <div className="price">$ 90.05</div>
                                     </div>
-                                  </div>
+                                  </div> */}
                                 </div>
                               </div>
                             </div>

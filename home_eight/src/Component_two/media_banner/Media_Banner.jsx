@@ -3,12 +3,18 @@ import 'slick-carousel/slick/slick.css'
 import 'slick-carousel/slick/slick-theme.css'
 import Slider from 'react-slick'
 import axios from 'axios'
-import defaultImg from './11.jpg'
+import defaultImg from './download.jfif'
+import { useCart } from '../../context/CartContext'
+import { useNavigate, Link } from 'react-router-dom'
 
 const Media_Banner = () => {
   const [products, setProducts] = useState([])
   const [banner, setBanner] = useState([])
   const [selectedProduct, setSelectedProduct] = useState(null)
+  const [loading, setLoading] = useState(true)
+
+  const { fetchCart } = useCart()
+  const navigate = useNavigate()
 
   const [hoveredBanner, setHoveredBanner] = useState(null)
 
@@ -168,6 +174,95 @@ const Media_Banner = () => {
     fetchSpecialProducts()
   }, [])
 
+  const handleAddToCart = async (product) => {
+    try {
+      const token = localStorage.getItem('token')
+
+      if (!token) {
+        alert('Please login first')
+        return
+      }
+
+      const stock = Number(product.quantity || 0)
+
+      if (stock <= 0) {
+        alert('Out of stock')
+        return
+      }
+
+      const res = await fetch('http://localhost:2600/api/cart/add', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          productid: product.productid,
+          quantity: 1,
+          unit_price: product.mrp_price,
+        }),
+      })
+
+      const data = await res.json()
+
+      if (res.ok) {
+        alert('Added to cart ✅')
+        fetchCart()
+
+        // ✅ update UI instantly
+        setProducts((prev) =>
+          prev.map((p) =>
+            p.productid === product.productid
+              ? {
+                  ...p,
+                  quantity: Math.max(Number(p.quantity || 0) - 1, 0),
+                }
+              : p,
+          ),
+        )
+      } else {
+        alert(data.message)
+      }
+    } catch (err) {
+      console.error(err)
+    }
+  }
+
+  //wishlist code
+  const handleAddToWishlist = async (product) => {
+    try {
+      const token = localStorage.getItem('token')
+
+      const res = await fetch(
+        'http://localhost:2600/api/wishlist/addwishlist',
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            ...(token && { Authorization: `Bearer ${token}` }), // optional login
+          },
+          body: JSON.stringify({
+            productid: product.productid,
+            product_desc_id: product.product_desc_id || product.id,
+            quantity: 1,
+            unit_price: product.price,
+          }),
+        },
+      )
+
+      window.dispatchEvent(new Event('wishlistUpdated'))
+      const data = await res.json()
+
+      if (data.success) {
+        alert('Added to wishlist ❤️')
+      } else {
+        alert(data.message)
+      }
+    } catch (err) {
+      console.error(err)
+    }
+  }
+
   useEffect(() => {
     fetch('http://localhost:2600/api/offer-banners')
       .then((res) => res.json())
@@ -260,21 +355,39 @@ const Media_Banner = () => {
                                       </ul>
                                       <a href="#" tabIndex="0">
                                         <p>
-                                          {(product.title || '')
+                                          {(product.item_name || '')
                                             .split(' ')
                                             .slice(0, 2)
                                             .join(' ')}
                                         </p>
                                       </a>
-                                      <h6>${product.price || '0.00'}</h6>
+                                      <h6>₹{product.mrp_price || '0.00'}</h6>
                                     </div>
 
                                     <div className="cart-info">
                                       <button
                                         className="tooltip-top"
                                         data-tippy-content="Add to cart"
-                                        // onclick="openCart()"
                                         tabIndex="-1"
+                                        onClick={() => handleAddToCart(product)}
+                                        disabled={
+                                          Number(product.quantity || 0) <= 0
+                                        }
+                                        title={
+                                          Number(product.quantity || 0) <= 0
+                                            ? 'Out of Stock'
+                                            : 'Add to cart'
+                                        }
+                                        style={{
+                                          opacity:
+                                            Number(product.quantity || 0) <= 0
+                                              ? 0.3
+                                              : 1,
+                                          cursor:
+                                            Number(product.quantity || 0) <= 0
+                                              ? 'not-allowed'
+                                              : 'pointer',
+                                        }}
                                       >
                                         {' '}
                                         <svg
@@ -299,10 +412,12 @@ const Media_Banner = () => {
                                         </svg>{' '}
                                       </button>
                                       <a
-                                        href="#"
                                         className="add-to-wish tooltip-top"
                                         data-tippy-content="Add to Wishlist"
                                         tabIndex="-1"
+                                        onClick={() =>
+                                          handleAddToWishlist(product)
+                                        }
                                       >
                                         <svg
                                           xmlns="http://www.w3.org/2000/svg"
@@ -348,7 +463,7 @@ const Media_Banner = () => {
                                         </svg>
                                       </a>
                                       <a
-                                        href="compare.html"
+                                        href="#"
                                         className="tooltip-top"
                                         data-tippy-content="Compare"
                                         tabIndex="-1"
@@ -443,10 +558,10 @@ const Media_Banner = () => {
                   <div className="row hot-deal-subcontain align-items-center">
                     {/* MAIN IMAGE (col-lg-4) */}
                     <div className="col-lg-4 col-md-4">
-                      <div className="hotdeal-right-slick border">
+                      <div className="hotdeal-right-slick ">
                         <div className="img-wrraper">
                           <div
-                            className="bg-size"
+                            className="bg-size border"
                             style={{
                               backgroundImage: `url(${
                                 selectedProduct?.image1 ||
@@ -456,7 +571,9 @@ const Media_Banner = () => {
                               })`,
                               backgroundSize: 'cover',
                               backgroundPosition: 'center',
-                              height: '250px',
+                              height: '280px',
+                              width: '200px',
+                              margin: '5%',
                             }}
                           ></div>
                         </div>
@@ -464,11 +581,25 @@ const Media_Banner = () => {
                     </div>
 
                     {/* CONTENT (col-lg-6) */}
-                    <div className="col-lg-6 col-md-6">
-                      <div className="hotdeal-right-slick">
-                        <h5>{selectedProduct?.title}</h5>
+                    <div className="col-lg-6 col-md-6 p-3">
+                      <div className="hotdeal-right-slick ">
+                        <h5
+                          style={{
+                            color: '#000',
+                            paddingBottom: '5px',
+                            fontSize: '16px',
+                            marginBottom: '10px',
+                          }}
+                        >
+                          {selectedProduct?.item_name}
+                        </h5>
 
-                        <ul className="rating">
+                        <ul
+                          className="rating"
+                          style={{
+                            marginBottom: '10px',
+                          }}
+                        >
                           {[...Array(5)].map((_, i) => (
                             <li key={i}>
                               <i className="fa fa-star"></i>
@@ -476,19 +607,43 @@ const Media_Banner = () => {
                           ))}
                         </ul>
 
-                        <p>It is a long established fact that a reader...</p>
+                        <div
+                          className="mb-1"
+                          dangerouslySetInnerHTML={{
+                            __html: selectedProduct?.product_description,
+                          }}
+                        />
 
-                        <h6>
-                          $45.00 <span>$50.30</span>
+                        <h6
+                          style={{
+                            paddingBottom: '5px',
+                            marginTop: '10px',
+                            fontWeight: '700',
+                            fontSize: '16px',
+                          }}
+                        >
+                          <span
+                            style={{ color: '#ff6000', paddingRight: '10px' }}
+                          >
+                            ₹{selectedProduct?.mrp_price}{' '}
+                          </span>
+                          <span>₹{selectedProduct?.sale_price}</span>
                         </h6>
 
-                        <div className="timer">
+                        {/* <div className="timer">
                           <p>EXPIRED</p>
-                        </div>
+                        </div> */}
 
-                        <a href="#" className="btn btn-normal btn-md">
+                        <Link
+                          to={`/special/${selectedProduct?.productid}`}
+                          className="btn btn-normal btn-md"
+                          style={{
+                            borderRadius: '10px',
+                            marginTop: '10px',
+                          }}
+                        >
                           shop now
-                        </a>
+                        </Link>
                       </div>
                     </div>
 
@@ -510,20 +665,22 @@ const Media_Banner = () => {
                                 item.image2,
                                 item.image3,
                                 item.image4,
-                              ].filter(Boolean) // null हटाएगा
+                              ].filter(Boolean)
 
                               return images.map((img, i) => (
                                 <div className="p-1" key={index + '-' + i}>
-                                  <div className="border">
+                                  <div>
                                     <img
                                       src={img || defaultImg}
                                       className="img-fluid"
                                       style={{
                                         height: '105px',
-                                        width: '100%',
+                                        width: '80%',
                                         objectFit: 'cover',
                                         cursor: 'pointer',
+                                        marginLeft: '10%',
                                       }}
+                                      className="border"
                                       alt=""
                                       onClick={() => setSelectedProduct(item)}
                                       onError={(e) => {
