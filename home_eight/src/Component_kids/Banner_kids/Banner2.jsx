@@ -85,7 +85,13 @@ const Banner2 = () => {
       {/* Text aur Button - Exact Middle logic */}
       <div className="sale-banenr-contain" style={contentStyle}>
         <div className="custom-container">
-          <h4 style={{ color: banner.title_color, marginBottom: '10px' }}>
+          <h4
+            style={{
+              color: banner.title_color,
+              marginBottom: '10px',
+              fontFamily: '"Balsamiq Sans", cursive',
+            }}
+          >
             {titleWords.slice(0, 4).join(' ')}
           </h4>
           <h2
@@ -94,11 +100,18 @@ const Banner2 = () => {
               fontSize: '45px',
               fontWeight: 'bold',
               lineHeight: '1.2',
+              fontFamily: '"Balsamiq Sans", cursive',
             }}
           >
             {titleWords.slice(4, 6).join(' ')}
           </h2>
-          <h3 style={{ color: banner.title_color, margin: '10px 0' }}>
+          <h3
+            style={{
+              color: banner.title_color,
+              margin: '10px 0',
+              fontFamily: '"Balsamiq Sans", cursive',
+            }}
+          >
             {titleWords.slice(6).join(' ')}
           </h3>
 

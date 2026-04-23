@@ -301,9 +301,9 @@ const TopHeader = () => {
                         />
                       </Link>
                     ) : (
-                      <a href="#" onClick={openAccount}>
+                      <Link to="/login">
                         <i className="fa fa-user"></i> Login
-                      </a>
+                      </Link>
                     )}
                   </li>
                 </ul>

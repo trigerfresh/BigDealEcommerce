@@ -1,8 +1,24 @@
-import React from 'react'
-import Slider from 'react-slick' // Import the Slider component
+import React, { useEffect, useState } from 'react'
+import Slider from 'react-slick'
+import { Link } from 'react-router-dom'
+// import defaultImg from './2.jpg'
 
-const Services = () => {
-  // Slider configuration settings
+const Category = () => {
+  const [categories, setCategories] = useState([])
+
+  useEffect(() => {
+    const fetchCategories = async () => {
+      try {
+        const res = await fetch('http://localhost:2600/api/categories')
+        const data = await res.json()
+        setCategories(data.data)
+      } catch (err) {
+        console.error('Error fetching categories', err)
+      }
+    }
+    fetchCategories()
+  }, [])
+
   const settings = {
     arrows: false,
     dots: false,
@@ -15,474 +31,82 @@ const Services = () => {
     responsive: [
       {
         breakpoint: 1200,
-        settings: { slidesToShow: 3 },
+        settings: { slidesToShow: 4 },
       },
       {
-        breakpoint: 992,
-        settings: { slidesToShow: 2 },
-      },
-      {
-        breakpoint: 576,
+        breakpoint: 768,
         settings: { slidesToShow: 2 },
       },
     ],
   }
 
   return (
-    <section className="services1 section-py-space block">
+    <section className="category2 section-py-space">
       <div className="custom-container">
         <div className="row">
           <div className="col-12 pr-0">
-            <div className="services-slide4 no-arrow">
+            <div className="category-slide6 no-arrow">
               <Slider {...settings}>
-                {/* Item 1 - Money Return */}
-                <div className="px-2">
-                  <div
-                    className="services-box "
-                    style={{ boxShadow: '0px 10px 20px rgba(0, 0, 0, 0.2)' }}
-                  >
-                    <div className="media">
-                      <svg
-                        version="1.1"
-                        xmlns="http://www.w3.org/2000/svg"
-                        viewBox="0 0 497.68 497.68"
-                        style={{ enableBackground: 'new 0 0 497.68 497.68' }}
-                      >
-                        <path
-                          style={{ fill: '#F2B233' }}
-                          d="M464.04,404.82c0,97.6-96,92-215.2,92s-215.2,4.8-215.2-92c0-97.6,96-260,215.2-260 C368.04,145.62,464.04,308.02,464.04,404.82z"
-                        />
-                        {/* ... Existing paths for SVG 1 ... */}{' '}
-                        <path
-                          style={{ fill: '#F2B233' }}
-                          d="M464.04,404.82c0,97.6-96,92-215.2,92s-215.2,4.8-215.2-92c0-97.6,96-260,215.2-260 C368.04,145.62,464.04,308.02,464.04,404.82z"
-                        ></path>{' '}
-                        <path
-                          style={{ fill: '#DD981D' }}
-                          d="M248.84,145.62c119.2,0,215.2,162.4,215.2,260s-96,92-215.2,92"
-                        ></path>{' '}
-                        <path
-                          style={{ fill: '#F2B233' }}
-                          d="M144.04,44.82c0-47.2,47.2-44.8,104.8-44.8s104.8-2.4,104.8,44.8s-47.2,126.4-104.8,126.4 S144.04,92.02,144.04,44.82z"
-                        ></path>{' '}
-                        <path
-                          style={{ fill: '#DD981D' }}
-                          d="M248.84,0.02c57.6,0,104.8-2.4,104.8,44.8s-47.2,126.4-104.8,126.4"
-                        ></path>{' '}
-                        <path
-                          style={{ fill: '#04AF76' }}
-                          d="M340.84,154.42c0,8-6.4,14.4-14.4,14.4h-155.2c-8,0-14.4-6.4-14.4-14.4v-4c0-8,6.4-14.4,14.4-14.4 h156c8,0,14.4,6.4,14.4,14.4v4H340.84z"
-                        ></path>{' '}
-                        <path
-                          style={{ fill: '#008C61' }}
-                          d="M168.84,136.82h158.4c8,0,14.4,6.4,14.4,14.4v4c0,8-8,14.4-16,14.4"
-                        ></path>{' '}
-                        <circle
-                          style={{ fill: '#04AF76' }}
-                          cx="248.84"
-                          cy="339.22"
-                          r="96"
-                        ></circle>{' '}
-                        <path
-                          style={{ fill: '#008C61' }}
-                          d="M180.84,271.22c37.6-37.6,98.4-37.6,136,0s37.6,98.4,0,136"
-                        ></path>{' '}
-                        <path
-                          style={{ fill: '#FFF6E1' }}
-                          d="M240.84,416.82v-20c-16-0.8-24.8-4-32-8l4.8-21.6c8,4,18.4,8,30.4,8c10.4,0,17.6-4,17.6-11.2 s-5.6-11.2-20-16c-20-6.4-32.8-16-32.8-33.6c0-16,7.2-28.8,31.2-32.8v-16.8h16v16c16,0.8,21.6,3.2,27.2,6.4l-4.8,20.8 c-4.8-2.4-12.8-6.4-26.4-6.4c-12,0-16,4.8-16,10.4c0,6.4,6.4,9.6,22.4,16c21.6,8,30.4,17.6,30.4,34.4s-8.8,30.4-32.8,34.4v20H240.84 z"
-                        ></path>{' '}
-                        <g>
-                          {' '}
-                          <path
-                            style={{ fill: '#FFEEBD' }}
-                            d="M248.84,264.82v36.8c0,0,2.4,0,4,0c13.6,0,21.6,4,26.4,6.4l4.8-20.8c-6.4-3.2-11.2-6.4-27.2-6.4v-16 H248.84z"
-                          ></path>{' '}
-                          <path
-                            style={{ fill: '#FFEEBD' }}
-                            d="M259.24,327.22c-4-1.6-8-3.2-10.4-4v27.2c8,4,12.8,8,12.8,13.6c0,6.4-4.8,9.6-12.8,11.2v41.6h8 v-20.8c24-4,32.8-17.6,32.8-34.4C289.64,344.82,280.84,335.22,259.24,327.22z"
-                          ></path>{' '}
-                        </g>{' '}
-                      </svg>
-                      <div className="media-body">
-                        <h4>money return</h4>
-                        <p>Back guarantee in 2 day</p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Item 2 - Online Support */}
-                <div className="px-2">
-                  <div
-                    className="services-box "
-                    style={{ boxShadow: '0px 10px 20px rgba(0, 0, 0, 0.2)' }}
-                  >
-                    <div className="media">
-                      <svg
-                        version="1.1"
-                        xmlns="http://www.w3.org/2000/svg"
-                        viewBox="0 0 512 512"
-                        style={{ enableBackground: 'new 0 0 512 512' }}
-                      >
-                        <g>
-                          <path
-                            d="m414.33 158.33v11.67h-30v-11.67c0-70.76-57.57-128.33-128.33-128.33s-128.33 57.57-128.33 128.33v11.67h-30v-11.67c0-87.3 71.02-158.33 158.33-158.33s158.33 71.03 158.33 158.33z"
-                            fill="#393e9f"
-                          ></path>
-                          <path
-                            d="m414.33 158.33v11.67h-30v-11.67c0-70.76-57.57-128.33-128.33-128.33v-30c87.31 0 158.33 71.03 158.33 158.33z"
-                            fill="#340d66"
-                          ></path>
-                          <path
-                            d="m175.287 248.594h-54.972c-13.767 0-24.928-11.161-24.928-24.928v-43.901c0-13.767 11.161-24.928 24.928-24.928h54.972z"
-                            fill="#fe4945"
-                          ></path>
-                          <path
-                            d="m334.711 248.594h56.974c13.767 0 24.928-11.161 24.928-24.928v-43.901c0-13.767-11.161-24.928-24.928-24.928h-56.974z"
-                            fill="#fa185e"
-                          ></path>
-                          <path
-                            d="m512 469.59v42.41h-103.29l-15-15-15 15h-245.42l-15-15-15 15h-103.29v-42.41c0-18.34 11.78-34.59 29.2-40.31l153.66-50.36h146.71v.14l153.23 50.22c17.42 5.72 29.2 21.97 29.2 40.31z"
-                            fill="#13cffe"
-                          ></path>
-                          <path
-                            d="m512 469.59v42.41h-103.29l-15-15-15 15h-122.71v-133.08h73.57v.14l153.23 50.22c17.42 5.72 29.2 21.97 29.2 40.31z"
-                            fill="#28abf9"
-                          ></path>
-                          <path
-                            d="m329.57 306.33v72.59s-37 36.57-73.57 36.57-73.14-36.57-73.14-36.57v-72.59z"
-                            fill="#ffb9ab"
-                          ></path>
-                          <path
-                            d="m329.57 306.33v72.59s-37 36.57-73.57 36.57v-109.16z"
-                            fill="#e39e8d"
-                          ></path>
-                          <path
-                            d="m350.72 152.72v31.48l-9.72 10.47h-170l-9.72-10.47v-31.48c0-26.16 10.6-49.84 27.74-66.98s40.82-27.74 66.98-27.74c52.31 0 94.72 42.41 94.72 94.72z"
-                            fill="#ffb81f"
-                          ></path>
-                          <path
-                            d="m350.72 152.72v31.48l-9.72 10.47h-85v-136.67c52.31 0 94.72 42.41 94.72 94.72z"
-                            fill="#fc9b28"
-                          ></path>
-                          <path
-                            d="m350.72 184.26v64.87c0 6.69-.61 13.22-1.78 19.54-.95 5.15-14.23 15-14.23 15s6.34 10.23 3.8 15c-16.25 30.62-47.11 51.29-82.51 51.29-26.16 0-49.84-11.28-66.98-29.53s-27.74-43.45-27.74-71.3v-64.87h50.52c17.01 0 32.52-6.46 44.2-17.06 13.26-12.04 21.59-29.41 21.59-48.72 0 36.33 29.45 65.78 65.78 65.78z"
-                            fill="#fccbc3"
-                          ></path>
-                          <path
-                            d="m350.72 184.26v64.87c0 6.69-.61 13.22-1.78 19.54-.95 5.15-14.23 15-14.23 15s6.34 10.23 3.8 15c-16.25 30.62-47.11 51.29-82.51 51.29v-182.76c13.26-12.04 21.59-29.41 21.59-48.72 0 36.33 29.45 65.78 65.78 65.78z"
-                            fill="#ffb9ab"
-                          ></path>
-                          <path
-                            d="m348.94 268.67c-1.97 10.71-5.54 20.8-10.43 30h-65.3v-30z"
-                            fill="#340d66"
-                          ></path>
-                          <path
-                            d="m103.286 466h30v46h-30z"
-                            fill="#28abf9"
-                          ></path>
-                          <path
-                            d="m378.714 466h30v46h-30z"
-                            fill="#318def"
-                          ></path>
-                        </g>
-                      </svg>
-                      <div className="media-body">
-                        <h4>24 X 7 online service</h4>
-                        <p>24 Hours &amp; 7 Days World Wide</p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="px-2">
-                  <div
-                    className="services-box "
-                    style={{ boxShadow: '0px 10px 20px rgba(0, 0, 0, 0.2)' }}
-                  >
-                    <div className="media">
-                      <svg
-                        enableBackground="new 0 0 512 512"
-                        viewBox="0 0 512 512"
-                        xmlns="http://www.w3.org/2000/svg"
-                      >
-                        <g>
-                          <path
-                            d="m226 0c-24.814 0-45 20.186-45 45v16l30 15h15 15l30-15v-16c0-24.814-20.186-45-45-45z"
-                            fill="#ff6a4d"
-                          ></path>
-                          <path
-                            d="m271 61v-16c0-24.814-20.186-45-45-45v76h15z"
-                            fill="#e64d2e"
-                          ></path>
-                          <path
-                            d="m0 452c6.951 34.232 38.716 60 75 60s69.049-25.768 76-60l-32.588-15h-97.588z"
-                            fill="#474f54"
-                          ></path>
-                          <path
-                            d="m75 482c-24.814 0-45-20.186-45-45s20.186-45 45-45 46 20.186 46 45-21.186 45-46 45z"
-                            fill="#f2f9ff"
-                          ></path>
-                          <path
-                            d="m151 182h-91l-30 30v90l30 15h91l45-15v-81l-15-9z"
-                            fill="#ff9100"
-                          ></path>
-                          <path
-                            d="m30 152v60h151l15-7.765-15-7.235v-45z"
-                            fill="#fabe2c"
-                          ></path>
-                          <path
-                            d="m241 452h-241v-15c0-57.99 48.01-105 106-105l25-15h140v110z"
-                            fill="#ff6a4d"
-                          ></path>
-                          <path d="m0 302h211v30h-211z" fill="#32393f"></path>
-                          <path
-                            d="m316 377.899v56.4l-15 17.701h-60v-120h-30c-16.5 0-30-13.5-30-30v-75h90v45c16.5 0 30 13.5 30 30v60z"
-                            fill="#575f64"
-                          ></path>
-                          <path
-                            d="m316 377.899v56.4l-15 17.701h-60v-120h-15v-105h45v45c16.5 0 30 13.5 30 30v60z"
-                            fill="#474f54"
-                          ></path>
-                          <g>
-                            <path
-                              d="m271 212v-15c0-24.814-20.186-45-45-45s-45 20.186-45 45v30c0 24.853 20.147 45 45 45h121c24.853 0 45-20.147 45-45v-15z"
-                              fill="#ff6a4d"
-                            ></path>
-                            <path
-                              d="m392 227v-15h-121v-15c0-24.814-20.186-45-45-45v120h121c24.853 0 45-20.147 45-45z"
-                              fill="#e64d2e"
-                            ></path>
-                          </g>
-                          <path
-                            d="m241 76h-15-15l-30 15v15c0 24.814 20.186 46 45 46s45-21.186 45-46v-15z"
-                            fill="#ffe1ba"
-                          ></path>
-                          <path
-                            d="m271 106v-15l-30-15h-15v76c24.814 0 45-21.186 45-46z"
-                            fill="#ffbfab"
-                          ></path>
-                          <path
-                            d="m226 61h-45v30h45 75v-30z"
-                            fill="#474f54"
-                          ></path>
-                          <path d="m226 61h75v30h-75z" fill="#32393f"></path>
-                          <path
-                            d="m433.338 305.354c-1.655-11.675-4.937-34.673-11.484-80.479l-59.854-27.875v120c0 23.663-20.385 45-46 45h-15v90h30 151l30-15v-30c0-47.988-33.105-89.824-78.662-101.646z"
-                            fill="#e64d2e"
-                          ></path>
-                          <g>
-                            <path
-                              d="m452 242h-45c-24.814 0-45-20.186-45-45s20.186-45 45-45h45z"
-                              fill="#ff6a4d"
-                            ></path>
-                          </g>
-                          <path
-                            d="m441.508 362.456-4.362 16.668-25.351-12.453c-28.93 10.411-49.795 37.859-49.795 70.329 0 41.353 33.647 75 75 75s75-33.647 75-75c0-39.809-31.273-72.16-70.492-74.544z"
-                            fill="#32393f"
-                          ></path>
-                          <g>
-                            <path
-                              d="m437 392c-24.814 0-45 20.186-45 45s20.186 45 45 45 45-20.186 45-45-20.186-45-45-45z"
-                              fill="#dfe7f4"
-                            ></path>
-                          </g>
-                          <path
-                            d="m451.854 434.876-10.345-72.42c-1.523-.092-2.965-.456-4.509-.456-8.882 0-17.291 1.824-25.204 4.671l10.351 72.453z"
-                            fill="#c7cfe1"
-                          ></path>
-                        </g>
-                      </svg>
-                      <div className="media-body">
-                        <h4>free shipping</h4>
-                        <p>Free Shipping World Wide</p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="px-2">
-                  <div
-                    className="services-box "
-                    style={{ boxShadow: '0px 10px 20px rgba(0, 0, 0, 0.2)' }}
-                  >
-                    <div className="media">
-                      <svg
-                        version="1.1"
-                        xmlns="http://www.w3.org/2000/svg"
-                        xmlnsXlink="http://www.w3.org/1999/xlink"
-                        x="0px"
-                        y="0px"
-                        viewBox="0 0 497.68 497.68"
+                {categories.map((cat) => (
+                  <div className="px-2" key={cat.id}>
+                    <a href="#">
+                      <div
+                        className="category-box"
                         style={{
-                          enableBackground: 'new 0 0 497.68 497.68',
+                          height: '150px',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          textAlign: 'center',
+                          boxShadow: 'rgba(149, 157, 165, 0.1) 0px 2px 2px',
+                          marginBottom: '2px',
                         }}
-                        xmlSpace="preserve"
                       >
-                        {' '}
-                        <path
-                          style={{ fill: '#F2B233' }}
-                          d="M464.04,404.82c0,97.6-96,92-215.2,92s-215.2,4.8-215.2-92c0-97.6,96-260,215.2-260 C368.04,145.62,464.04,308.02,464.04,404.82z"
-                        ></path>{' '}
-                        <path
-                          style={{ fill: '#DD981D' }}
-                          d="M248.84,145.62c119.2,0,215.2,162.4,215.2,260s-96,92-215.2,92"
-                        ></path>{' '}
-                        <path
-                          style={{ fill: '#F2B233' }}
-                          d="M144.04,44.82c0-47.2,47.2-44.8,104.8-44.8s104.8-2.4,104.8,44.8s-47.2,126.4-104.8,126.4 S144.04,92.02,144.04,44.82z"
-                        ></path>{' '}
-                        <path
-                          style={{ fill: '#DD981D' }}
-                          d="M248.84,0.02c57.6,0,104.8-2.4,104.8,44.8s-47.2,126.4-104.8,126.4"
-                        ></path>{' '}
-                        <path
-                          style={{ fill: '#04AF76' }}
-                          d="M340.84,154.42c0,8-6.4,14.4-14.4,14.4h-155.2c-8,0-14.4-6.4-14.4-14.4v-4c0-8,6.4-14.4,14.4-14.4 h156c8,0,14.4,6.4,14.4,14.4v4H340.84z"
-                        ></path>{' '}
-                        <path
-                          style={{ fill: '#008C61' }}
-                          d="M168.84,136.82h158.4c8,0,14.4,6.4,14.4,14.4v4c0,8-8,14.4-16,14.4"
-                        ></path>{' '}
-                        <circle
-                          style={{ fill: '#04AF76' }}
-                          cx="248.84"
-                          cy="339.22"
-                          r="96"
-                        ></circle>{' '}
-                        <path
-                          style={{ fill: '#008C61' }}
-                          d="M180.84,271.22c37.6-37.6,98.4-37.6,136,0s37.6,98.4,0,136"
-                        ></path>{' '}
-                        <path
-                          style={{ fill: '#FFF6E1' }}
-                          d="M240.84,416.82v-20c-16-0.8-24.8-4-32-8l4.8-21.6c8,4,18.4,8,30.4,8c10.4,0,17.6-4,17.6-11.2 s-5.6-11.2-20-16c-20-6.4-32.8-16-32.8-33.6c0-16,7.2-28.8,31.2-32.8v-16.8h16v16c16,0.8,21.6,3.2,27.2,6.4l-4.8,20.8 c-4.8-2.4-12.8-6.4-26.4-6.4c-12,0-16,4.8-16,10.4c0,6.4,6.4,9.6,22.4,16c21.6,8,30.4,17.6,30.4,34.4s-8.8,30.4-32.8,34.4v20H240.84 z"
-                        ></path>{' '}
-                        <g>
-                          {' '}
-                          <path
-                            style={{ fill: '#FFEEBD' }}
-                            d="M248.84,264.82v36.8c0,0,2.4,0,4,0c13.6,0,21.6,4,26.4,6.4l4.8-20.8c-6.4-3.2-11.2-6.4-27.2-6.4v-16 H248.84z"
-                          ></path>{' '}
-                          <path
-                            style={{ fill: '#FFEEBD' }}
-                            d="M259.24,327.22c-4-1.6-8-3.2-10.4-4v27.2c8,4,12.8,8,12.8,13.6c0,6.4-4.8,9.6-12.8,11.2v41.6h8 v-20.8c24-4,32.8-17.6,32.8-34.4C289.64,344.82,280.84,335.22,259.24,327.22z"
-                          ></path>{' '}
-                        </g>{' '}
-                      </svg>
-                      <div className="media-body">
-                        <h4>money return</h4>
-                        <p>Back guarantee in 2 day</p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
+                        <div>
+                          <Link
+                            to={`/category/${encodeURIComponent(cat.primary_categories_name)}`}
+                          >
+                            <div
+                              className="icon-wrapper"
+                              style={{
+                                height: '70px',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                              }}
+                            >
+                              <img
+                                src={cat.image}
+                                alt={cat.primary_categories_name}
+                                style={{
+                                  width: '60px',
+                                  height: '60px',
+                                  objectFit: 'contain',
+                                  borderRadius: '30px',
+                                  border: '1px solid #444444',
+                                  // padding: '5px',
+                                }}
+                              />
+                            </div>
 
-                <div className="px-2">
-                  <div
-                    className="services-box "
-                    style={{ boxShadow: '0px 10px 20px rgba(0, 0, 0, 0.2)' }}
-                  >
-                    <div className="media">
-                      <svg
-                        enableBackground="new 0 0 512 512"
-                        viewBox="0 0 512 512"
-                        xmlns="http://www.w3.org/2000/svg"
-                      >
-                        <g>
-                          <path
-                            d="m226 0c-24.814 0-45 20.186-45 45v16l30 15h15 15l30-15v-16c0-24.814-20.186-45-45-45z"
-                            fill="#ff6a4d"
-                          ></path>
-                          <path
-                            d="m271 61v-16c0-24.814-20.186-45-45-45v76h15z"
-                            fill="#e64d2e"
-                          ></path>
-                          <path
-                            d="m0 452c6.951 34.232 38.716 60 75 60s69.049-25.768 76-60l-32.588-15h-97.588z"
-                            fill="#474f54"
-                          ></path>
-                          <path
-                            d="m75 482c-24.814 0-45-20.186-45-45s20.186-45 45-45 46 20.186 46 45-21.186 45-46 45z"
-                            fill="#f2f9ff"
-                          ></path>
-                          <path
-                            d="m151 182h-91l-30 30v90l30 15h91l45-15v-81l-15-9z"
-                            fill="#ff9100"
-                          ></path>
-                          <path
-                            d="m30 152v60h151l15-7.765-15-7.235v-45z"
-                            fill="#fabe2c"
-                          ></path>
-                          <path
-                            d="m241 452h-241v-15c0-57.99 48.01-105 106-105l25-15h140v110z"
-                            fill="#ff6a4d"
-                          ></path>
-                          <path d="m0 302h211v30h-211z" fill="#32393f"></path>
-                          <path
-                            d="m316 377.899v56.4l-15 17.701h-60v-120h-30c-16.5 0-30-13.5-30-30v-75h90v45c16.5 0 30 13.5 30 30v60z"
-                            fill="#575f64"
-                          ></path>
-                          <path
-                            d="m316 377.899v56.4l-15 17.701h-60v-120h-15v-105h45v45c16.5 0 30 13.5 30 30v60z"
-                            fill="#474f54"
-                          ></path>
-                          <g>
-                            <path
-                              d="m271 212v-15c0-24.814-20.186-45-45-45s-45 20.186-45 45v30c0 24.853 20.147 45 45 45h121c24.853 0 45-20.147 45-45v-15z"
-                              fill="#ff6a4d"
-                            ></path>
-                            <path
-                              d="m392 227v-15h-121v-15c0-24.814-20.186-45-45-45v120h121c24.853 0 45-20.147 45-45z"
-                              fill="#e64d2e"
-                            ></path>
-                          </g>
-                          <path
-                            d="m241 76h-15-15l-30 15v15c0 24.814 20.186 46 45 46s45-21.186 45-46v-15z"
-                            fill="#ffe1ba"
-                          ></path>
-                          <path
-                            d="m271 106v-15l-30-15h-15v76c24.814 0 45-21.186 45-46z"
-                            fill="#ffbfab"
-                          ></path>
-                          <path
-                            d="m226 61h-45v30h45 75v-30z"
-                            fill="#474f54"
-                          ></path>
-                          <path d="m226 61h75v30h-75z" fill="#32393f"></path>
-                          <path
-                            d="m433.338 305.354c-1.655-11.675-4.937-34.673-11.484-80.479l-59.854-27.875v120c0 23.663-20.385 45-46 45h-15v90h30 151l30-15v-30c0-47.988-33.105-89.824-78.662-101.646z"
-                            fill="#e64d2e"
-                          ></path>
-                          <g>
-                            <path
-                              d="m452 242h-45c-24.814 0-45-20.186-45-45s20.186-45 45-45h45z"
-                              fill="#ff6a4d"
-                            ></path>
-                          </g>
-                          <path
-                            d="m441.508 362.456-4.362 16.668-25.351-12.453c-28.93 10.411-49.795 37.859-49.795 70.329 0 41.353 33.647 75 75 75s75-33.647 75-75c0-39.809-31.273-72.16-70.492-74.544z"
-                            fill="#32393f"
-                          ></path>
-                          <g>
-                            <path
-                              d="m437 392c-24.814 0-45 20.186-45 45s20.186 45 45 45 45-20.186 45-45-20.186-45-45-45z"
-                              fill="#dfe7f4"
-                            ></path>
-                          </g>
-                          <path
-                            d="m451.854 434.876-10.345-72.42c-1.523-.092-2.965-.456-4.509-.456-8.882 0-17.291 1.824-25.204 4.671l10.351 72.453z"
-                            fill="#c7cfe1"
-                          ></path>
-                        </g>
-                      </svg>
-                      <div className="media-body">
-                        <h4>free shpping</h4>
-                        <p>Free Shipping World Wide</p>
+                            <div className="category-details">
+                              <h6
+                                style={{
+                                  marginTop: '8px',
+                                  fontSize: '14px',
+                                  fontWeight: '900',
+                                  fontFamily: '"Balsamiq Sans", cursive',
+                                }}
+                              >
+                                {cat.primary_categories_name}
+                              </h6>
+                            </div>
+                          </Link>
+                        </div>
                       </div>
-                    </div>
+                    </a>
                   </div>
-                </div>
+                ))}
               </Slider>
             </div>
           </div>
@@ -492,4 +116,4 @@ const Services = () => {
   )
 }
 
-export default Services
+export default Category

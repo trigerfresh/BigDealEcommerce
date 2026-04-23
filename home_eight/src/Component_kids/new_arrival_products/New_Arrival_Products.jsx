@@ -2,13 +2,18 @@ import React, { useEffect, useState } from 'react'
 import Slider from 'react-slick'
 import 'slick-carousel/slick/slick.css'
 import 'slick-carousel/slick/slick-theme.css'
-import fallbackImg from './7.jpg'
+import fallbackImg from './download.jfif'
+import { useNavigate } from 'react-router-dom'
+import { useCart } from '../../context/CartContext'
 
 const Special_Products = () => {
   const [products, setProducts] = useState([])
   const [hoveredCard, setHoveredCard] = useState(null)
   const [hoverBtn, setHoverBtn] = useState(null)
   const [activeImage, setActiveImage] = useState({})
+  const { fetchCart } = useCart()
+
+  const navigate = useNavigate()
 
   useEffect(() => {
     fetch('http://localhost:2600/api/newProduct')
@@ -26,6 +31,85 @@ const Special_Products = () => {
       .catch((err) => console.error(err))
   }, [])
 
+  const handleAddToCart = async (product) => {
+    try {
+      const token = localStorage.getItem('token')
+      if (!token) {
+        alert('Please login first')
+        return
+      }
+      const stock = Number(product.quantity || 0)
+      if (stock <= 0) {
+        alert('Out of stock')
+        return
+      }
+      const res = await fetch('http://localhost:2600/api/cart/add', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          productid: product.productid,
+          quantity: 1,
+          unit_price: product.mrp_price,
+        }),
+      })
+
+      const data = await res.json()
+      if (res.ok) {
+        alert('Added to cart ✅')
+        fetchCart()
+
+        setProducts((prev) =>
+          prev.map((p) =>
+            p.productid === product.productid
+              ? {
+                  ...p,
+                  quantity: Math.max(Number(p.quantity || 0) - 1, 0),
+                }
+              : p,
+          ),
+        )
+      } else {
+        alert(data.message)
+      }
+    } catch (err) {
+      console.error(err)
+    }
+  }
+
+  const handleAddToWishlist = async (product) => {
+    try {
+      const token = localStorage.getItem('token')
+      const res = await fetch(
+        'http://localhost:2600/api/wishlist/addwishlist',
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            ...(token && { Authorization: `Bearer ${token}` }),
+          },
+          body: JSON.stringify({
+            productid: product.productid,
+            product_desc_id: product.product_desc_id || product.id,
+            quantity: 1,
+            unit_price: product.price,
+          }),
+        },
+      )
+      window.dispatchEvent(new Event('wishlistUpdated'))
+      const data = await res.json()
+      if (data.success) {
+        alert('Added to wishlist ❤️')
+      } else {
+        alert(data.message)
+      }
+    } catch (err) {
+      console.error(err)
+    }
+  }
+
   const settings = {
     arrows: false,
     dots: false,
@@ -38,7 +122,7 @@ const Special_Products = () => {
     responsive: [
       { breakpoint: 1200, settings: { slidesToShow: 4 } },
       { breakpoint: 992, settings: { slidesToShow: 2 } },
-      { breakpoint: 576, settings: { slidesToShow: 1 } },
+      { breakpoint: 576, settings: { slidesToShow: 2 } },
     ],
   }
 
@@ -49,7 +133,13 @@ const Special_Products = () => {
   return (
     <>
       <div className="title8 section-big-my-space">
-        <h4>New Arrival Product</h4>
+        <h4
+          style={{
+            fontFamily: '"Balsamiq Sans", cursive',
+          }}
+        >
+          New Arrival Product
+        </h4>
       </div>
 
       <section>
@@ -63,7 +153,7 @@ const Special_Products = () => {
           <Slider {...settings}>
             {products.map((item, index) => (
               <div
-                key={item.id}
+                key={index}
                 // style={{ boxShadow: '0px 10px 20px rgba(0, 0, 0, 0.2)' }}
               >
                 <div
@@ -71,7 +161,7 @@ const Special_Products = () => {
                     margin: '10px',
                     padding: '15px',
                     background: '#fff',
-                    boxShadow: '0px 10px 20px rgba(0, 0, 0, 0.2)',
+                    // boxShadow: '0px 10px 20px rgba(0, 0, 0, 0.2)',
                   }}
                   className="border"
                 >
@@ -82,20 +172,21 @@ const Special_Products = () => {
                     onMouseLeave={() => setHoveredCard(null)}
                   >
                     <img
-                      src={getImage(activeImage[item.id])}
-                      alt={item.title}
+                      src={getImage(activeImage[index])}
+                      alt={item.item_name}
                       onError={(e) => {
                         e.target.src = fallbackImg
                       }}
                       style={{
                         width: '100%',
                         height: '250px', // ✅ fixed height
-                        objectFit: 'contain', // or 'cover'
+                        objectFit: 'cover', // or 'cover'
                         display: 'block',
+                        boxShadow: '0px 10px 20px rgba(0, 0, 0, 0.2)',
                       }}
+                      className="border"
                     />
 
-                    {/* HOVER ICONS */}
                     <div
                       style={{
                         position: 'absolute',
@@ -107,25 +198,32 @@ const Special_Products = () => {
                         transition: '0.3s',
                       }}
                     >
-                      {['eye', 'shopping-cart', 'heart', 'retweet'].map(
-                        (icon, i) => (
-                          <button
-                            key={i}
-                            style={{
-                              width: '55px',
-                              height: '45px',
-                              background: '#fff',
-                              border: '1px solid #eee',
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              cursor: 'pointer',
-                            }}
-                          >
-                            <i className={`fa fa-${icon}`}></i>
-                          </button>
-                        ),
-                      )}
+                      {['eye', 'heart', 'retweet'].map((icon, i) => (
+                        <button
+                          key={i}
+                          onClick={() => {
+                            if (icon === 'heart') {
+                              handleAddToWishlist(item)
+                            } else if (icon === 'eye') {
+                              navigate(`/newProduct/${item.productid}`)
+                            } else if (icon === 'retweet') {
+                              console.log('Compare clicked') // ya future logic
+                            }
+                          }}
+                          style={{
+                            width: '55px',
+                            height: '45px',
+                            background: '#fff',
+                            border: '1px solid #eee',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            cursor: 'pointer',
+                          }}
+                        >
+                          <i className={`fa fa-${icon}`}></i>
+                        </button>
+                      ))}
                     </div>
                   </div>
 
@@ -136,40 +234,40 @@ const Special_Products = () => {
                       <span
                         style={dot('#ffc107')}
                         onClick={() =>
-                          setActiveImage({
-                            ...activeImage,
-                            [item.id]: getImage(item.image1),
-                          })
+                          setActiveImage((prev) => ({
+                            ...prev,
+                            [index]: getImage(item.image1),
+                          }))
                         }
                       />
 
                       <span
                         style={dot('#000')}
                         onClick={() =>
-                          setActiveImage({
-                            ...activeImage,
-                            [item.id]: getImage(item.image2),
-                          })
+                          setActiveImage((prev) => ({
+                            ...prev,
+                            [index]: getImage(item.image2),
+                          }))
                         }
                       />
 
                       <span
                         style={dot('#dc3545')}
                         onClick={() =>
-                          setActiveImage({
-                            ...activeImage,
-                            [item.id]: getImage(item.image3),
-                          })
+                          setActiveImage((prev) => ({
+                            ...prev,
+                            [index]: getImage(item.image3),
+                          }))
                         }
                       />
 
                       <span
                         style={dot('#007bff')}
                         onClick={() =>
-                          setActiveImage({
-                            ...activeImage,
-                            [item.id]: getImage(item.image4),
-                          })
+                          setActiveImage((prev) => ({
+                            ...prev,
+                            [index]: getImage(item.image4),
+                          }))
                         }
                       />
                     </div>
@@ -179,22 +277,30 @@ const Special_Products = () => {
                         margin: '5px 0',
                         color: '#000',
                         fontWeight: 'bold',
+                        fontFamily: '"Balsamiq Sans", cursive',
                       }}
                     >
-                      {(item.title || '').split(' ').slice(0, 2).join(' ')}
+                      {(item.item_name || '').split(' ').slice(0, 2).join(' ')}
                     </h6>
 
-                    <h4 style={{ color: '#35a7b1', margin: '5px 0' }}>
-                      ${item.price}
+                    <h4
+                      style={{
+                        color: '#35a7b1',
+                        margin: '5px 0',
+                        fontFamily: '"Balsamiq Sans", cursive',
+                      }}
+                    >
+                      ₹{item.mrp_price}
                       <span
                         style={{
                           textDecoration: 'line-through',
                           color: 'black',
                           marginLeft: '8px',
                           fontSize: '14px',
+                          fontFamily: '"Balsamiq Sans", cursive',
                         }}
                       >
-                        ${item.price}
+                        ₹{item.sale_price}
                       </span>
                     </h4>
 
@@ -202,7 +308,18 @@ const Special_Products = () => {
                     <button
                       onMouseEnter={() => setHoverBtn(index)}
                       onMouseLeave={() => setHoverBtn(null)}
-                      style={buttonStyle('#35a7b1', hoverBtn === index)}
+                      onClick={() => handleAddToCart(item)}
+                      disabled={Number(item.quantity || 0) <= 0}
+                      title={
+                        Number(item.quantity || 0) <= 0
+                          ? 'Out of Stock'
+                          : 'Add to cart'
+                      }
+                      style={buttonStyle(
+                        '#35a7b1',
+                        hoverBtn === index,
+                        Number(item.quantity || 0) <= 0,
+                      )}
                     >
                       Add To Cart
                     </button>
@@ -227,7 +344,11 @@ const dot = (color) => ({
   cursor: 'pointer',
 })
 
-const buttonStyle = (color = '#35a7b1', isHover = false) => ({
+const buttonStyle = (
+  color = '#35a7b1',
+  isHover = false,
+  isDisabled = false,
+) => ({
   border: `1px solid ${color}`,
   background: isHover ? 'transparent' : color,
   color: isHover ? color : '#ffffff',
@@ -238,7 +359,9 @@ const buttonStyle = (color = '#35a7b1', isHover = false) => ({
   marginTop: '10px',
   transition: 'all 0.5s ease',
   letterSpacing: '0.05em',
-  cursor: 'pointer',
+  cursor: isDisabled ? 'not-allowed' : 'pointer',
+  opacity: isDisabled ? 0.3 : 1,
+  fontFamily: '"Balsamiq Sans", cursive',
 })
 
 export default Special_Products

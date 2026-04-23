@@ -1,10 +1,204 @@
-import React, { useEffect } from 'react'
-import { Link } from 'react-router-dom'
+import React, { useCallback, useEffect, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { getUser } from '../../utils/auth'
+import { useCart } from '../../context/CartContext'
+import axios from 'axios'
 const Icons = () => {
+  const [search, setSearch] = useState('')
+  const [user, setUserState] = useState(null)
+  const [wishlist, setWishlist] = useState([])
+  const [suggestions, setSuggestions] = useState([])
+  const [isMobile, setIsMobile] = useState(window.innerWidth <= 768)
+
+  const { cartItems, setCartItems, fetchCart } = useCart()
+
+  const navigate = useNavigate()
+
+  useEffect(() => {
+    const handleResize = () => {
+      setIsMobile(window.innerWidth <= 768)
+    }
+
+    window.addEventListener('resize', handleResize)
+    return () => window.removeEventListener('resize', handleResize)
+  }, [])
+
+  const handleSearch = () => {
+    if (!search.trim()) return
+    setSuggestions([])
+    navigate(`/search?q=${encodeURIComponent(search)}`)
+    setSearch('')
+  }
+
+  useEffect(() => {
+    const u = getUser()
+    setUserState(u)
+  }, [])
+
+  const closeSearch = () => {
+    setSearch('')
+    setSuggestions([])
+    setIsMobileSearchOpen(false)
+  }
+
+  useEffect(() => {
+    const fetchSuggestions = async () => {
+      if (!search.trim()) {
+        setSuggestions([])
+        return
+      }
+
+      try {
+        const res = await axios.get(
+          `http://localhost:2600/api/search?q=${search}`,
+        )
+        setSuggestions(res.data.data || [])
+      } catch (err) {
+        console.error(err)
+        setSuggestions([])
+      }
+    }
+
+    const delay = setTimeout(fetchSuggestions, 100) // debounce
+
+    return () => clearTimeout(delay)
+  }, [search])
+
+  const fetchWishlist = useCallback(async () => {
+    try {
+      const token = localStorage.getItem('token')
+      if (!token) {
+        setWishlist([])
+        return
+      }
+      const res = await fetch('http://localhost:2600/api/wishlist', {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      })
+      const data = await res.json()
+      if (data.success) {
+        setWishlist(data.data)
+      }
+    } catch (err) {
+      console.error(err)
+    }
+  }, [])
+
+  useEffect(() => {
+    fetchWishlist()
+  }, [fetchWishlist])
+
+  useEffect(() => {
+    const handleWishlistUpdate = () => {
+      fetchWishlist()
+    }
+
+    window.addEventListener('wishlistUpdated', handleWishlistUpdate)
+
+    return () => {
+      window.removeEventListener('wishlistUpdated', handleWishlistUpdate)
+    }
+  }, [fetchWishlist])
+
+  const removeWishlist = async (id) => {
+    try {
+      const token = localStorage.getItem('token')
+      const res = await fetch(`http://localhost:2600/api/wishlist/${id}`, {
+        method: 'DELETE',
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      })
+      const data = await res.json()
+      if (res.ok) {
+        setWishlist((prev) => prev.filter((item) => item.id !== id))
+        window.dispatchEvent(new Event('wishlistUpdated'))
+      } else {
+        console.error('Delete failed: ', data)
+      }
+    } catch (err) {
+      console.error(err)
+    }
+  }
+
+  const total = wishlist.reduce(
+    (sum, item) =>
+      sum + Number(item.mrp_price || 0) * Number(item.wishlist_qty || 1),
+    0,
+  )
+
+  //Cart
+  const updateQty = async (item, change) => {
+    const stock = Number(item.qty || 0)
+    const currentQty = Number(item.quantity || 0)
+
+    if (stock <= 0) {
+      alert('Out of stock')
+      return
+    }
+
+    const newQty = currentQty + change
+
+    if (newQty < 1) return
+    if (newQty > stock) {
+      alert(`Only ${stock} items available`)
+      return
+    }
+
+    const token = localStorage.getItem('token')
+    const res = await fetch('http://localhost:2600/api/cart/update', {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        cart_id: item.cart_id,
+        quantity: newQty,
+        unit_price: item.mrp_price,
+      }),
+    })
+
+    if (res.ok) {
+      setCartItems((prev) =>
+        prev.map((i) =>
+          i.cart_id === item.cart_id ? { ...i, quantity: newQty } : i,
+        ),
+      )
+    }
+  }
+
+  const removeItem = async (cart_id) => {
+    const token = localStorage.getItem('token')
+    const res = await fetch(`http://localhost:2600/api/cart/${cart_id}`, {
+      method: 'DELETE',
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    })
+
+    if (res.ok) {
+      setCartItems((prev) => prev.filter((item) => item.cart_id !== cart_id))
+    }
+  }
+
+  const cartTotal = (cartItems || []).reduce((sum, item) => {
+    const price = Number(item.mrp_price) || 0
+    const qty = Number(item.quantity) || 0
+    return sum + price * qty
+  }, 0)
+
+  const taxAmount = cartTotal * 0.18
+  const finalAmount = taxAmount + cartTotal
   return (
     <div className="icon-block">
       <ul>
-        <li className="mobile-search">
+        <li
+          className="mobile-search"
+          onClick={handleSearch}
+          style={{ cursor: 'pointer' }}
+        >
           <Link>
             <svg
               version="1.1"
@@ -34,40 +228,57 @@ const Icons = () => {
         </li>
 
         {/* My Account started */}
-        <li
-          className="mobile-user onhover-dropdown"
-          onClick={() => openAccount()}
-        >
-          <Link>
-            <svg
-              version="1.1"
-              xmlns="http://www.w3.org/2000/svg"
-              xmlnsXlink="http://www.w3.org/1999/xlink"
-              x="0px"
-              y="0px"
-              viewBox="0 0 512 512"
-              style={{ enableBackground: 'new 0 0 512 512' }}
-              xmlSpace="preserve"
-            >
-              <g>
-                <g>
-                  <path
-                    d="M256,0c-74.439,0-135,60.561-135,135s60.561,135,135,135s135-60.561,135-135S330.439,0,256,0z M256,240
-                            c-57.897,0-105-47.103-105-105c0-57.897,47.103-105,105-105c57.897,0,105,47.103,105,105C361,192.897,313.897,240,256,240z"
-                  ></path>
-                </g>
-              </g>
-              <g>
-                <g>
-                  <path
-                    d="M297.833,301h-83.667C144.964,301,76.669,332.951,31,401.458V512h450V401.458C435.397,333.05,367.121,301,297.833,301z
-                             M451.001,482H451H61v-71.363C96.031,360.683,152.952,331,214.167,331h83.667c61.215,0,118.135,29.683,153.167,79.637V482z"
-                  ></path>
-                </g>
-              </g>
-            </svg>
-          </Link>
-        </li>
+        {isMobile &&
+          (!user ? (
+            <li className="mobile-user onhover-dropdown">
+              <Link to="/login">
+                <svg
+                  version="1.1"
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 512 512"
+                  style={{ enableBackground: 'new 0 0 512 512' }}
+                >
+                  <g>
+                    <g>
+                      <path
+                        d="M256,0c-74.439,0-135,60.561-135,135s60.561,135,135,135s135-60.561,135-135S330.439,0,256,0z M256,240
+                    c-57.897,0-105-47.103-105-105c0-57.897,47.103-105,105-105c57.897,0,105,47.103,105,105C361,192.897,313.897,240,256,240z"
+                      />
+                    </g>
+                  </g>
+                  <g>
+                    <g>
+                      <path
+                        d="M297.833,301h-83.667C144.964,301,76.669,332.951,31,401.458V512h450V401.458C435.397,333.05,367.121,301,297.833,301z
+                    M451.001,482H451H61v-71.363C96.031,360.683,152.952,331,214.167,331h83.667c61.215,0,118.135,29.683,153.167,79.637V482z"
+                      />
+                    </g>
+                  </g>
+                </svg>
+              </Link>
+            </li>
+          ) : (
+            <Link to="/profile">
+              <img
+                src={
+                  user.picture
+                    ? `http://localhost:2600/uploads/${user.picture}`
+                    : '/assets/img/download.png'
+                }
+                alt="user"
+                style={{
+                  width: '40px',
+                  height: '40px',
+                  borderRadius: '50%',
+                  objectFit: 'cover',
+                  cursor: 'pointer',
+                  position: 'relative',
+                  top: '0px',
+                  left: '300px',
+                }}
+              />
+            </Link>
+          ))}
         {/* My Account sidebar started */}
         <div id="myAccount" className="add_to_cart right account-bar">
           <Link className="overlay" onClick={() => closeAccount()}></Link>
@@ -173,22 +384,31 @@ const Icons = () => {
         {/* Open setting bar ended */}
 
         {/* Wishlist started */}
-        <li
-          className="mobile-wishlist item-count"
-          onClick={() => openWishlist()}
-        >
-          <Link>
-            <svg viewBox="0 -28 512.001 512" xmlns="http://www.w3.org/2000/svg">
-              <path d="m256 455.515625c-7.289062 0-14.316406-2.640625-19.792969-7.4375-20.683593-18.085937-40.625-35.082031-58.21875-50.074219l-.089843-.078125c-51.582032-43.957031-96.125-81.917969-127.117188-119.3125-34.644531-41.804687-50.78125-81.441406-50.78125-124.742187 0-42.070313 14.425781-80.882813 40.617188-109.292969 26.503906-28.746094 62.871093-44.578125 102.414062-44.578125 29.554688 0 56.621094 9.34375 80.445312 27.769531 12.023438 9.300781 22.921876 20.683594 32.523438 33.960938 9.605469-13.277344 20.5-24.660157 32.527344-33.960938 23.824218-18.425781 50.890625-27.769531 80.445312-27.769531 39.539063 0 75.910156 15.832031 102.414063 44.578125 26.191406 28.410156 40.613281 67.222656 40.613281 109.292969 0 43.300781-16.132812 82.9375-50.777344 124.738281-30.992187 37.398437-75.53125 75.355469-127.105468 119.308594-17.625 15.015625-37.597657 32.039062-58.328126 50.167969-5.472656 4.789062-12.503906 7.429687-19.789062 7.429687zm-112.96875-425.523437c-31.066406 0-59.605469 12.398437-80.367188 34.914062-21.070312 22.855469-32.675781 54.449219-32.675781 88.964844 0 36.417968 13.535157 68.988281 43.882813 105.605468 29.332031 35.394532 72.960937 72.574219 123.476562 115.625l.09375.078126c17.660156 15.050781 37.679688 32.113281 58.515625 50.332031 20.960938-18.253907 41.011719-35.34375 58.707031-50.417969 50.511719-43.050781 94.136719-80.222656 123.46875-115.617188 30.34375-36.617187 43.878907-69.1875 43.878907-105.605468 0-34.515625-11.605469-66.109375-32.675781-88.964844-20.757813-22.515625-49.300782-34.914062-80.363282-34.914062-22.757812 0-43.652344 7.234374-62.101562 21.5-16.441406 12.71875-27.894532 28.796874-34.609375 40.046874-3.453125 5.785157-9.53125 9.238282-16.261719 9.238282s-12.808594-3.453125-16.261719-9.238282c-6.710937-11.25-18.164062-27.328124-34.609375-40.046874-18.449218-14.265626-39.34375-21.5-62.097656-21.5zm0 0"></path>
-            </svg>
-            {/* <div className="cart-item">
-              <div>
-                0 item<span>wishlist</span>
+        {isMobile && (
+          <li
+            className="mobile-wishlist item-count"
+            onClick={() => openWishlist()}
+          >
+            <Link>
+              <div
+                className="item-count-contain"
+                style={{
+                  position: 'relative',
+                  left: '8px',
+                  top: '8px',
+                }}
+              >
+                {wishlist.length}
               </div>
-            </div> */}
-            {/* <div className="item-count-contain">2</div> */}
-          </Link>
-        </li>
+              <svg
+                viewBox="0 -28 512.001 512"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path d="m256 455.515625c-7.289062 0-14.316406-2.640625-19.792969-7.4375-20.683593-18.085937-40.625-35.082031-58.21875-50.074219l-.089843-.078125c-51.582032-43.957031-96.125-81.917969-127.117188-119.3125-34.644531-41.804687-50.78125-81.441406-50.78125-124.742187 0-42.070313 14.425781-80.882813 40.617188-109.292969 26.503906-28.746094 62.871093-44.578125 102.414062-44.578125 29.554688 0 56.621094 9.34375 80.445312 27.769531 12.023438 9.300781 22.921876 20.683594 32.523438 33.960938 9.605469-13.277344 20.5-24.660157 32.527344-33.960938 23.824218-18.425781 50.890625-27.769531 80.445312-27.769531 39.539063 0 75.910156 15.832031 102.414063 44.578125 26.191406 28.410156 40.613281 67.222656 40.613281 109.292969 0 43.300781-16.132812 82.9375-50.777344 124.738281-30.992187 37.398437-75.53125 75.355469-127.105468 119.308594-17.625 15.015625-37.597657 32.039062-58.328126 50.167969-5.472656 4.789062-12.503906 7.429687-19.789062 7.429687zm-112.96875-425.523437c-31.066406 0-59.605469 12.398437-80.367188 34.914062-21.070312 22.855469-32.675781 54.449219-32.675781 88.964844 0 36.417968 13.535157 68.988281 43.882813 105.605468 29.332031 35.394532 72.960937 72.574219 123.476562 115.625l.09375.078126c17.660156 15.050781 37.679688 32.113281 58.515625 50.332031 20.960938-18.253907 41.011719-35.34375 58.707031-50.417969 50.511719-43.050781 94.136719-80.222656 123.46875-115.617188 30.34375-36.617187 43.878907-69.1875 43.878907-105.605468 0-34.515625-11.605469-66.109375-32.675781-88.964844-20.757813-22.515625-49.300782-34.914062-80.363282-34.914062-22.757812 0-43.652344 7.234374-62.101562 21.5-16.441406 12.71875-27.894532 28.796874-34.609375 40.046874-3.453125 5.785157-9.53125 9.238282-16.261719 9.238282s-12.808594-3.453125-16.261719-9.238282c-6.710937-11.25-18.164062-27.328124-34.609375-40.046874-18.449218-14.265626-39.34375-21.5-62.097656-21.5zm0 0"></path>
+              </svg>
+            </Link>
+          </li>
+        )}
 
         {/* Wishlist sidebar started */}
         <div id="wishlist_side" className="add_to_cart right ">
@@ -368,20 +588,32 @@ const Icons = () => {
         </div>
         {/* Wishlist sidebar ended */}
         {/* Wishlist ended */}
-        <li className="mobile-cart item-count" onClick={() => openCart()}>
-          <Link>
-            <svg
-              enableBackground="new 0 0 512 512"
-              viewBox="0 0 512 512"
-              xmlns="http://www.w3.org/2000/svg"
+        {isMobile && (
+          <li className="mobile-cart item-count" onClick={() => openCart()}>
+            <div
+              className="item-count-contain"
+              style={{
+                position: 'relative',
+                left: '10px',
+                top: '8px',
+              }}
             >
-              <g>
-                <path d="m497 401.667c-415.684 0-397.149.077-397.175-.139-4.556-36.483-4.373-34.149-4.076-34.193 199.47-1.037-277.492.065 368.071.065 26.896 0 47.18-20.377 47.18-47.4v-203.25c0-19.7-16.025-35.755-35.725-35.79l-124.179-.214v-31.746c0-17.645-14.355-32-32-32h-29.972c-17.64 0-31.99 14.351-31.99 31.99v31.594l-133.21-.232-9.985-54.992c-2.667-14.694-15.443-25.36-30.378-25.36h-68.561c-8.284 0-15 6.716-15 15s6.716 15 15 15c72.595 0 69.219-.399 69.422.719 16.275 89.632 5.917 26.988 49.58 306.416l-38.389.2c-18.027.069-32.06 15.893-29.81 33.899l4.252 34.016c1.883 15.06 14.748 26.417 29.925 26.417h26.62c-18.8 36.504 7.827 80.333 49.067 80.333 41.221 0 67.876-43.813 49.067-80.333h142.866c-18.801 36.504 7.827 80.333 49.067 80.333 41.22 0 67.875-43.811 49.066-80.333h31.267c8.284 0 15-6.716 15-15s-6.716-15-15-15zm-209.865-352.677c0-1.097.893-1.99 1.99-1.99h29.972c1.103 0 2 .897 2 2v111c0 8.284 6.716 15 15 15h22.276l-46.75 46.779c-4.149 4.151-10.866 4.151-15.015 0l-46.751-46.779h22.277c8.284 0 15-6.716 15-15v-111.01zm-30 61.594v34.416h-25.039c-20.126 0-30.252 24.394-16.014 38.644l59.308 59.342c15.874 15.883 41.576 15.885 57.452 0l59.307-59.342c14.229-14.237 4.13-38.644-16.013-38.644h-25.039v-34.254l124.127.214c3.186.005 5.776 2.603 5.776 5.79v203.25c0 10.407-6.904 17.4-17.18 17.4h-299.412l-35.477-227.039zm-56.302 346.249c0 13.877-11.29 25.167-25.167 25.167s-25.166-11.29-25.166-25.167 11.29-25.167 25.167-25.167 25.166 11.291 25.166 25.167zm241 0c0 13.877-11.289 25.167-25.166 25.167s-25.167-11.29-25.167-25.167 11.29-25.167 25.167-25.167 25.166 11.291 25.166 25.167z"></path>
-              </g>
-            </svg>
-          </Link>
-          {/* <div className="item-count-contain">3</div> */}
-        </li>
+              {cartItems.length}
+            </div>
+            <Link>
+              <svg
+                enableBackground="new 0 0 512 512"
+                viewBox="0 0 512 512"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <g>
+                  <path d="m497 401.667c-415.684 0-397.149.077-397.175-.139-4.556-36.483-4.373-34.149-4.076-34.193 199.47-1.037-277.492.065 368.071.065 26.896 0 47.18-20.377 47.18-47.4v-203.25c0-19.7-16.025-35.755-35.725-35.79l-124.179-.214v-31.746c0-17.645-14.355-32-32-32h-29.972c-17.64 0-31.99 14.351-31.99 31.99v31.594l-133.21-.232-9.985-54.992c-2.667-14.694-15.443-25.36-30.378-25.36h-68.561c-8.284 0-15 6.716-15 15s6.716 15 15 15c72.595 0 69.219-.399 69.422.719 16.275 89.632 5.917 26.988 49.58 306.416l-38.389.2c-18.027.069-32.06 15.893-29.81 33.899l4.252 34.016c1.883 15.06 14.748 26.417 29.925 26.417h26.62c-18.8 36.504 7.827 80.333 49.067 80.333 41.221 0 67.876-43.813 49.067-80.333h142.866c-18.801 36.504 7.827 80.333 49.067 80.333 41.22 0 67.875-43.811 49.066-80.333h31.267c8.284 0 15-6.716 15-15s-6.716-15-15-15zm-209.865-352.677c0-1.097.893-1.99 1.99-1.99h29.972c1.103 0 2 .897 2 2v111c0 8.284 6.716 15 15 15h22.276l-46.75 46.779c-4.149 4.151-10.866 4.151-15.015 0l-46.751-46.779h22.277c8.284 0 15-6.716 15-15v-111.01zm-30 61.594v34.416h-25.039c-20.126 0-30.252 24.394-16.014 38.644l59.308 59.342c15.874 15.883 41.576 15.885 57.452 0l59.307-59.342c14.229-14.237 4.13-38.644-16.013-38.644h-25.039v-34.254l124.127.214c3.186.005 5.776 2.603 5.776 5.79v203.25c0 10.407-6.904 17.4-17.18 17.4h-299.412l-35.477-227.039zm-56.302 346.249c0 13.877-11.29 25.167-25.167 25.167s-25.166-11.29-25.166-25.167 11.29-25.167 25.167-25.167 25.166 11.291 25.166 25.167zm241 0c0 13.877-11.289 25.167-25.166 25.167s-25.167-11.29-25.167-25.167 11.29-25.167 25.167-25.167 25.166 11.291 25.166 25.167z"></path>
+                </g>
+              </svg>
+            </Link>
+            {/* <div className="item-count-contain">3</div> */}
+          </li>
+        )}
       </ul>
     </div>
   )

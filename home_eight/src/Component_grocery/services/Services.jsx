@@ -4,6 +4,7 @@ import 'slick-carousel/slick/slick.css'
 import 'slick-carousel/slick/slick-theme.css'
 import axios from 'axios'
 import defaultImg from './cat_1.jpg'
+import { Link } from 'react-router-dom'
 
 const Services = () => {
   const [categories, setCategories] = useState([])
@@ -37,14 +38,16 @@ const Services = () => {
   }
 
   return (
-    <section className="category2 section-mt-space">
+    <section className="category2 section-mt-space pb-1">
       <div className="custom-container">
         <div className="row">
           <div className="col-12 pr-0">
             <Slider {...settings} className="category-slide6 no-arrow ">
               {categories.map((cat) => (
                 <div key={cat.id}>
-                  <a href="category-page(left-sidebar).html">
+                  <Link
+                    to={`/category/${encodeURIComponent(cat.primary_categories_name)}`}
+                  >
                     <div
                       className="category-box border"
                       style={{
@@ -53,10 +56,11 @@ const Services = () => {
                         alignItems: 'center',
                         justifyContent: 'center',
                         padding: '10px',
-                        height: '100px', // adjust height as needed
+                        height: '120px', // adjust height as needed
                         textAlign: 'center',
                         background: '#fff',
                         borderRadius: '8px',
+                        boxShadow: 'rgba(149, 157, 165, 0.2) 0px 8px 24px',
                       }}
                     >
                       <div
@@ -97,7 +101,7 @@ const Services = () => {
                         </h6>
                       </div>
                     </div>
-                  </a>
+                  </Link>
                 </div>
               ))}
             </Slider>

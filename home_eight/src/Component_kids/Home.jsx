@@ -50,9 +50,6 @@ const Home_kids = () => {
         <TopHeader />
         <MainHeader />
         <Navbar />
-        <div className="mobile-fix-option">
-          <Icons />
-        </div>
       </header>
       <Kids_slide />
       <Services />
@@ -66,6 +63,9 @@ const Home_kids = () => {
       <Blog />
       <Instagram />
       <Footer />
+      <div className="mobile-fix-option">
+        <Icons />
+      </div>
     </>
   )
 }

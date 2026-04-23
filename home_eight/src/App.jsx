@@ -18,7 +18,7 @@ import Home_farming from './Components_farming/Home_farming'
 import Home_vegetables from './Component_vegetables/Home_vegetables'
 import Home_digi from './Digital_market/Home_digi'
 import Home_five from './Component_five/Home'
-import Home_nine from './Component_grocery/Home'
+import Home_nine from './Component_nine/Home'
 import Home_eight from './Component_eight/Home'
 
 import CartPage from './pages/CartPage'

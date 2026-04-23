@@ -1,11 +1,203 @@
 import axios from 'axios'
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
 import defaultImg from './cat_1.jpg'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
+import { useCart } from '../../context/CartContext'
+import { getUser } from '../../utils/auth'
 
 const Navbar = () => {
   const menuRef = useRef()
   const [categories, setCategories] = useState([])
+
+  const [user, setUserState] = useState(null)
+  const [wishlist, setWishlist] = useState([])
+  const [loading, setLoading] = useState(false)
+  const [search, setSearch] = useState('')
+  const [suggestions, setSuggestions] = useState([])
+  const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false)
+
+  const { cartItems, setCartItems, fetchCart } = useCart()
+
+  const navigate = useNavigate()
+
+  const handleSearch1 = () => {
+    setIsMobileSearchOpen(true)
+  }
+
+  const closeSearch = () => {
+    setSearch('')
+    setSuggestions([])
+    setIsMobileSearchOpen(false)
+  }
+
+  const handleSearch = () => {
+    if (!search.trim()) return
+    setSuggestions([])
+
+    navigate(`/search?q=${encodeURIComponent(search)}`)
+    setSearch('')
+  }
+
+  useEffect(() => {
+    const fetchSuggestions = async () => {
+      if (!search.trim()) {
+        setSuggestions([])
+        return
+      }
+
+      try {
+        const res = await axios.get(
+          `http://localhost:2600/api/search?q=${search}`,
+        )
+        setSuggestions(res.data.data || [])
+      } catch (err) {
+        console.error(err)
+        setSuggestions([])
+      }
+    }
+    const delay = setTimeout(fetchSuggestions, 100)
+    return () => clearTimeout(delay)
+  }, [search])
+
+  useEffect(() => {
+    const u = getUser()
+    setUserState(u)
+  }, [])
+
+  const fetchWishlist = useCallback(async () => {
+    try {
+      const token = localStorage.getItem('token')
+      if (!token) {
+        setWishlist([])
+        return
+      }
+
+      const res = await fetch('http://localhost:2600/api/wishlist', {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      })
+      const data = await res.json()
+      if (data.success) {
+        setWishlist(data.data)
+      }
+    } catch (err) {
+      console.error(err)
+    }
+  }, [])
+
+  useEffect(() => {
+    fetchWishlist()
+  }, [fetchWishlist])
+
+  useEffect(() => {
+    const handleWishlistUpdate = (e) => {
+      console.log('Wishlist updated fired', e.detail)
+      fetchWishlist()
+    }
+    window.addEventListener('wishlistUpdated', handleWishlistUpdate)
+    return () => {
+      window.removeEventListener('wishlistUpdated', handleWishlistUpdate)
+    }
+  }, [fetchWishlist])
+
+  const removeWishlist = async (id) => {
+    try {
+      const token = localStorage.getItem('token')
+      const res = await fetch(`http://localhost:2600/api/wishlist/${id}`, {
+        method: 'DELETE',
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      })
+
+      const data = await res.json()
+
+      if (res.ok) {
+        setWishlist((prev) => prev.filter((item) => item.id !== id))
+        window.dispatchEvent(new Event('wishlistUpdated'))
+      } else {
+        console.error('Delete failed:', data)
+      }
+    } catch (err) {
+      console.error(err)
+    }
+  }
+
+  const total = wishlist.reduce(
+    (sum, item) =>
+      sum + Number(item.mrp_price || 0) * Number(item.wishlist_qty || 1),
+    0,
+  )
+
+  const taxAmount = total * 0.18
+  const finalAmount = total + taxAmount
+
+  // Cart
+
+  const updateQty = async (item, change) => {
+    const stock = Number(item.qty || 0)
+    const currentQty = Number(item.quantity || 0)
+
+    if (stock <= 0) {
+      alert('Out of stock')
+      return
+    }
+
+    const newQty = currentQty + change
+
+    if (newQty < 1) return
+    if (newQty > stock) {
+      alert(`Only ${stock} items available`)
+      return
+    }
+
+    const token = localStorage.getItem('token')
+    const res = await fetch('http://localhost:2600/api/cart/update', {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        cart_id: item.cart_id,
+        quantity: newQty,
+        unit_price: item.mrp_price,
+      }),
+    })
+
+    if (res.ok) {
+      setCartItems((prev) =>
+        prev.map((i) =>
+          i.cart_id === item.cart_id ? { ...i, quantity: newQty } : i,
+        ),
+      )
+    }
+  }
+
+  const removeItem = async (cart_id) => {
+    const token = localStorage.getItem('token')
+    const res = await fetch(`http://localhost:2600/api/cart/${cart_id}`, {
+      method: 'DELETE',
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    })
+
+    if (res.ok) {
+      // ✅ remove from UI instantly
+      setCartItems((prev) => prev.filter((item) => item.cart_id !== cart_id))
+    }
+  }
+
+  const cartTotal = (cartItems || []).reduce((sum, item) => {
+    const price = Number(item.mrp_price) || 0
+    const qty = Number(item.quantity) || 0
+    return sum + price * qty
+  }, 0)
+
+  const tax = cartTotal * 0.18
+  const finalTotal = tax + total
 
   useEffect(() => {
     const $ = window.$
@@ -128,7 +320,7 @@ const Navbar = () => {
                   <a className="category-toggle">
                     <i className="ti-layout-grid2-alt"></i>Shop by category
                   </a>
-                  <ul className="collapse-category show">
+                  <ul className="collapse-category show m-1">
                     <li className="back-btn">
                       <i className="fa fa-angle-left"></i> back
                     </li>
@@ -137,8 +329,8 @@ const Navbar = () => {
                         key={cat.id}
                         style={{ listStyle: 'none', marginBottom: '5px' }}
                       >
-                        <a
-                          href="#"
+                        <Link
+                          to={`/category/${encodeURIComponent(cat.primary_categories_name)}`}
                           style={{
                             display: 'flex',
                             alignItems: 'center',
@@ -147,13 +339,21 @@ const Navbar = () => {
                           }}
                         >
                           <img
-                            src={cat.image}
+                            src={
+                              cat.image && !cat.image.includes('null')
+                                ? cat.image
+                                : defaultImg
+                            }
                             alt={cat.primary_categories_name}
                             style={{
-                              width: '40px',
-                              height: '30px',
+                              width: '60px',
+                              height: '40px',
                               objectFit: 'cover',
                               flexShrink: 0,
+                              border: '2px solid #4444',
+                              padding: '3px',
+                              borderRadius: '50%',
+                              marginRight: '10px',
                             }}
                             onError={(e) => {
                               e.currentTarget.src = defaultImg
@@ -161,15 +361,22 @@ const Navbar = () => {
                           />
                           <span
                             style={{
-                              fontSize: '10px',
+                              // fontSize: '10px',
                               whiteSpace: 'nowrap',
                               overflow: 'hidden',
                               textOverflow: 'ellipsis',
+                              color: '#444444',
+                              fontSize: '15px',
+                              paddingBottom: '10px',
+                              paddingTop: '10px',
+                              display: 'block',
+                              width: '100%',
+                              lineHeight: 1,
                             }}
                           >
                             {cat.primary_categories_name}
                           </span>
-                        </a>
+                        </Link>
                       </li>
                     ))}
                   </ul>
@@ -180,7 +387,7 @@ const Navbar = () => {
                     <i className="fa fa-bars sidebar-bar"></i>{' '}
                   </div>
                   <div className="brand-logo logo-sm-center">
-                    <a href="index.html ">
+                    <a href="#">
                       <img
                         src="../assets/images/tools/logo.png"
                         className="img-fluid  "
@@ -924,24 +1131,31 @@ const Navbar = () => {
                       </g>
                     </svg>
                   </li>
-                  <li
-                    className="mobile-user icon-desk-none"
-                    onClick={() => openAccount()}
-                  >
-                    <svg
-                      version="1.1"
-                      xmlns="http://www.w3.org/2000/svg"
-                      xmlnsXlink="http://www.w3.org/1999/xlink"
-                      x="0px"
-                      y="0px"
-                      viewBox="0 0 480 480"
-                      style={{ enableBackground: 'new 0 0 512 512' }}
-                      xmlSpace="preserve"
-                    >
-                      <g>
-                        <g>
-                          <path
-                            d="M386.816,323.456l-69.984-14.016c-7.424-1.472-12.832-8.064-12.832-15.68v-16.064c4.608-6.4,8.928-14.944,13.408-23.872
+
+                  {!user ? (
+                    <li className="mobile-user icon-desk-none  ms-1">
+                      <Link
+                        onClick={(e) => {
+                          e.preventDefault()
+                          if (typeof window.openAccount === 'function') {
+                            window.openAccount()
+                          }
+                        }}
+                      >
+                        <svg
+                          version="1.1"
+                          xmlns="http://www.w3.org/2000/svg"
+                          xmlnsXlink="http://www.w3.org/1999/xlink"
+                          x="0px"
+                          y="0px"
+                          viewBox="0 0 480 480"
+                          style={{ enableBackground: 'new 0 0 480 480' }}
+                          xmlSpace="preserve"
+                        >
+                          <g>
+                            <g>
+                              <path
+                                d="M386.816,323.456l-69.984-14.016c-7.424-1.472-12.832-8.064-12.832-15.68v-16.064c4.608-6.4,8.928-14.944,13.408-23.872
                                 c3.424-6.752,8.576-16.928,10.88-19.328c13.568-13.28,28.032-29.76,32.448-51.232c4-19.456,0-29.568-4.64-37.568
                                 c0-15.648,0-44.288-5.44-64.928c-0.544-24.928-5.12-39.008-16.608-51.552c-8.128-8.768-20.096-10.816-29.696-12.448
                                 c-3.808-0.64-9.024-1.536-10.848-2.528C276.896,5.056,260.032,0.512,239.392,0c-42.24,1.6-94.08,28.384-111.424,76.544
@@ -958,11 +1172,31 @@ const Navbar = () => {
                                 c-2.656,12.992-12.864,24.416-23.456,34.784c-5.952,5.824-11.104,16-17.056,27.808c-3.456,6.912-9.312,18.496-12.032,21.152
                                 c-3.072,3.008-4.8,7.136-4.8,11.424v21.76c0,22.816,16.224,42.624,38.592,47.072l69.984,14.016
                                 c29.792,5.92,51.424,32.32,51.424,62.72V448z"
-                          />
-                        </g>
-                      </g>
-                    </svg>
-                  </li>
+                              />
+                            </g>
+                          </g>
+                        </svg>
+                      </Link>
+                    </li>
+                  ) : (
+                    <Link to="/profile">
+                      <img
+                        src={
+                          user.picture
+                            ? `http://localhost:2600/uploads/${user.picture}`
+                            : '/assets/img/download.png'
+                        }
+                        alt="user"
+                        style={{
+                          width: '30px',
+                          height: '20px',
+                          borderRadius: '50%',
+                          objectFit: 'cover',
+                          cursor: 'pointer',
+                        }}
+                      />
+                    </Link>
+                  )}
 
                   {/* Open setting start */}
                   <li
@@ -1053,7 +1287,10 @@ const Navbar = () => {
                         </g>
                       </g>
                     </svg>
-                    <div className="item-count-contain inverce"> 1 </div>
+                    <div className="item-count-contain inverce">
+                      {' '}
+                      {wishlist.length}{' '}
+                    </div>
                   </li>
 
                   {/* Wishlist started */}
@@ -1293,7 +1530,10 @@ const Navbar = () => {
                         </g>
                       </g>
                     </svg>
-                    <div className="item-count-contain inverce"> 3 </div>
+                    <div className="item-count-contain inverce">
+                      {' '}
+                      {cartItems.length}{' '}
+                    </div>
                   </li>
                 </ul>
                 <div className="toggle-nav">
@@ -1337,17 +1577,56 @@ const Navbar = () => {
             </svg>
           </span>
           <input
-            type="search"
+            type="text"
             className="form-control typeahead"
             placeholder="Search a Product"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') handleSearch()
+            }}
           />
-          <span className="input-group-text close-searchbar">
+          <span
+            className="input-group-text close-searchbar"
+            onClick={closeSearch} // ✅ yeh correct hai
+            style={{ cursor: 'pointer' }}
+          >
             <svg viewBox="0 0 329.26933 329" xmlns="http://www.w3.org/2000/svg">
               <path d="m194.800781 164.769531 128.210938-128.214843c8.34375-8.339844 8.34375-21.824219 0-30.164063-8.339844-8.339844-21.824219-8.339844-30.164063 0l-128.214844 128.214844-128.210937-128.214844c-8.34375-8.339844-21.824219-8.339844-30.164063 0-8.34375 8.339844-8.34375 21.824219 0 30.164063l128.210938 128.214843-128.210938 128.214844c-8.34375 8.339844-8.34375 21.824219 0 30.164063 4.15625 4.160156 9.621094 6.25 15.082032 6.25 5.460937 0 10.921875-2.089844 15.082031-6.25l128.210937-128.214844 128.214844 128.214844c4.160156 4.160156 9.621094 6.25 15.082032 6.25 5.460937 0 10.921874-2.089844 15.082031-6.25 8.34375-8.339844 8.34375-21.824219 0-30.164063zm0 0" />
             </svg>
           </span>
         </div>
       </div>
+      {suggestions.length > 0 && (
+        <div
+          className="suggestion-box"
+          style={{
+            position: 'absolute',
+            background: 'white',
+            width: '100%',
+            alignItems: 'center',
+            justifyContent: 'center',
+            left: '0%',
+            border: '1px solid #ddd',
+            // zIndex: 999,
+            marginTop: '2%',
+          }}
+        >
+          {suggestions.map((item) => (
+            <div
+              key={item.productid}
+              onClick={() => {
+                setSearch('')
+                setSuggestions([])
+                navigate(`/search?q=${encodeURIComponent(item.item_name)}`)
+              }}
+              style={{ cursor: 'pointer', padding: '5px' }}
+            >
+              {item.item_name}
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   )
 }

@@ -2,10 +2,117 @@ import React, { useEffect, useState } from 'react'
 import Slider from 'react-slick'
 import 'slick-carousel/slick/slick.css'
 import 'slick-carousel/slick/slick-theme.css'
-import defaultImg from './3.jpg'
+import defaultImg from './download.jfif'
+import { useNavigate } from 'react-router-dom'
+import { useCart } from '../../context/CartContext'
+import { Link } from 'react-router-dom'
 
 const TendingProducts = () => {
   const [products, setProducts] = useState([])
+  const [loading, setIsLoading] = useState(true)
+
+  const navigate = useNavigate()
+  const { fetchCart } = useCart()
+
+  const handleAddToWishlist = async (product) => {
+    try {
+      const token = localStorage.getItem('token')
+      const res = await fetch(
+        'http://localhost:2600/api/wishlist/addwishlist',
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            ...(token && { Authorization: `Bearer ${token}` }),
+          },
+          body: JSON.stringify({
+            productid: product.productid,
+            product_desc_id: product.product_desc_id || product.id,
+            quantity: 1,
+            unit_price: product.price,
+          }),
+        },
+      )
+      window.dispatchEvent(new Event('wishlistUpdated'))
+      const data = await res.json()
+
+      if (data.success) {
+        alert('Added to wishlist ❤️')
+      } else {
+        alert(data.message)
+      }
+    } catch (err) {
+      console.error(err)
+    }
+  }
+
+  const handleAddToCart = async (product) => {
+    try {
+      const token = localStorage.getItem('token')
+      if (!token) {
+        alert('Please login first')
+        return
+      }
+
+      const stock = Number(product.quantity || 0)
+      if (stock <= 0) {
+        alert('Out of stock')
+        return
+      }
+
+      const res = await fetch('http://localhost:2600/api/cart/add', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          productid: product.productid,
+          quantity: 1,
+          unit_price: product.mrp_price,
+        }),
+      })
+      const data = await res.json()
+      if (res.ok) {
+        alert('Added to cart ✅')
+        fetchCart()
+
+        setProducts((prev) =>
+          prev.map((p) =>
+            p.productid === product.productid
+              ? {
+                  ...p,
+                  quantity: Math.max(Number(p.quantity || 0) - 1, 0),
+                }
+              : p,
+          ),
+        )
+      } else {
+        alert(data.message)
+      }
+    } catch (err) {
+      console.log(err)
+    }
+  }
+
+  useEffect(() => {
+    const fetchProducts = async () => {
+      try {
+        const res = await fetch('http://localhost:2600/api/special')
+        const data = await res.json()
+
+        if (data.success && Array.isArray(data.data)) {
+          setProducts(data.data)
+        } else {
+          setProducts([])
+        }
+      } catch (err) {
+        console.error('Error while fetching data : ', err)
+      }
+    }
+
+    fetchProducts()
+  }, [])
 
   useEffect(() => {
     const fetchProducts = async () => {
@@ -54,29 +161,60 @@ const TendingProducts = () => {
                   marginBottom: '10px',
                 }}
               >
-                <img
-                  src={product.image1 || defaultImg}
-                  alt={product.title}
-                  className="product-img-zoom"
-                  style={{
-                    width: '100%',
-                    height: '100%',
-                    objectFit: 'contain',
-                    transition: 'transform 0.4s ease',
-                  }}
-                />
+                <Link to={`/special/${product.productid}`}>
+                  <img
+                    src={product.image1 || defaultImg}
+                    alt={product.title}
+                    className="product-img-zoom"
+                    style={{
+                      width: '100%',
+                      height: '100%',
+                      objectFit: 'cover',
+                      transition: 'transform 0.4s ease',
+                      padding: '2px',
+                      // borderBottom: '1px solid gray',
+                      boxShadow: 'rgba(149, 157, 165, 0.2) 0px 8px 24px',
+                    }}
+                  />
+                </Link>
 
                 {/* Hover UI Section */}
                 <div className="hover-actions-container">
                   <div style={sideIconsContainer}>
                     <div style={iconStyle} title="Compare/Refresh">
-                      <i className="fa fa-shopping-cart"></i>
+                      <a
+                        onClick={() => handleAddToCart(product)}
+                        disabled={Number(product.quantity || 0) <= 0}
+                        title={
+                          Number(product.quantity || 0) <= 0
+                            ? 'Out of Stock'
+                            : 'Add to cart'
+                        }
+                        style={{
+                          width: '100%',
+                          border: 'none',
+                          padding: '8px',
+                          fontWeight: 'bold',
+                          fontSize: '15px',
+                          opacity: Number(product.quantity || 0) <= 0 ? 0.3 : 1,
+                          cursor:
+                            Number(product.quantity || 0) <= 0
+                              ? 'not-allowed'
+                              : 'pointer',
+                        }}
+                      >
+                        <i className="fa fa-shopping-cart"></i>
+                      </a>
                     </div>
                     <div style={iconStyle} title="Add to Wishlist">
-                      <i className="fa fa-heart"></i>
+                      <a onClick={() => handleAddToWishlist(product)}>
+                        <i className="fa fa-heart"></i>
+                      </a>
                     </div>
                     <div style={iconStyle} title="Quick View">
-                      <i className="fa fa-eye"></i>
+                      <Link to={`/special/${product.productid}`}>
+                        <i className="fa fa-eye"></i>
+                      </Link>
                     </div>
                     {/* REFRESH ICON ADDED HERE */}
                     <div style={iconStyle} title="Compare/Refresh">
@@ -95,35 +233,39 @@ const TendingProducts = () => {
                 </div>
               </div>
 
-              <div style={{ color: '#ffb400', fontSize: '18px' }}>
-                ★ ★ ★ ★ ★
-              </div>
-              <div
-                style={{
-                  fontWeight: 'bold',
-                  padding: '0 10px',
-                  color: '#000',
-                  fontSize: '14px',
-                  height: '40px',
-                  overflow: 'hidden',
-                }}
-              >
-                {product.title}
-              </div>
-              <div style={{ marginTop: '5px' }}>
-                <span style={{ fontWeight: 'bold', color: '#ff6a00' }}>
-                  {product.price}
-                </span>
-                <span
-                  style={{
-                    textDecoration: 'line-through',
-                    color: '#999',
-                    marginLeft: '5px',
-                    fontWeight: 'bold',
-                  }}
-                >
-                  ${product.price}
-                </span>
+              <div style={{ marginTop: '30px' }}>
+                {/* <div style={{ color: '#ffb400', fontSize: '18px' }}>
+                  ★ ★ ★ ★ ★
+                </div> */}
+                <Link to={`/special/${product.productid}`}>
+                  <div
+                    style={{
+                      fontWeight: 'bold',
+                      padding: '0 10px',
+                      color: '#000',
+                      fontSize: '14px',
+                      // height: '40px',
+                      overflow: 'hidden',
+                    }}
+                  >
+                    {product.item_name.split(' ').slice(0, 2).join(' ')}
+                  </div>
+                </Link>
+                <div style={{ marginTop: '5px' }}>
+                  <span style={{ fontWeight: 'bold', color: '#ff6a00' }}>
+                    ₹{product.mrp_price}
+                  </span>
+                  <span
+                    style={{
+                      textDecoration: 'line-through',
+                      color: '#999',
+                      marginLeft: '5px',
+                      fontWeight: 'bold',
+                    }}
+                  >
+                    ₹{product.sale_price}
+                  </span>
+                </div>
               </div>
             </div>
           </div>
@@ -162,7 +304,7 @@ const TendingProducts = () => {
 
 // Inline Styles for cleaner look
 const productCardStyle = {
-  height: '390px',
+  height: '350px',
   background: '#fff',
   textAlign: 'center',
   position: 'relative',
@@ -204,7 +346,7 @@ const buttonStyle = {
   background: '#ff6a00',
   color: '#fff',
   border: 'none',
-  padding: '12px',
+  padding: '6px',
   cursor: 'pointer',
   width: '100%',
   zIndex: 9,

@@ -1,7 +1,192 @@
 import axios from 'axios'
-import React, { useEffect, useState } from 'react'
+import React, { useCallback, useEffect, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { useCart } from '../../context/CartContext'
+import { getUser, setUser } from '../../utils/auth'
 
 const MainHeader = () => {
+  const [user, setUserState] = useState(null)
+  const [suggestions, setSuggestions] = useState([])
+  const [search, setSearch] = useState('')
+  const [wishlist, setWishlist] = useState([])
+  const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false)
+
+  const navigate = useNavigate()
+
+  const { cartItems, setCartItems, fetchCart } = useCart()
+
+  const handleSearch = () => {
+    if (!search.trim()) return
+    setSuggestions([])
+    navigate(`/search?q=${encodeURIComponent(search)}`)
+    setSearch('')
+  }
+
+  const closeSearch = () => {
+    setSearch('')
+    setSuggestions([])
+    setIsMobileSearchOpen(false)
+  }
+
+  useEffect(() => {
+    const fetchSuggestions = async () => {
+      if (!search.trim()) {
+        setSuggestions([])
+        return
+      }
+
+      try {
+        const res = await axios.get(
+          `http://localhost:2600/api/search?q=${search}`,
+        )
+        setSuggestions(res.data.data || [])
+      } catch (err) {
+        console.error(err)
+        setSuggestions([])
+      }
+    }
+
+    const delay = setTimeout(fetchSuggestions, 100) // debounce
+
+    return () => clearTimeout(delay)
+  }, [search])
+
+  // Categories fetch
+
+  useEffect(() => {
+    const u = getUser()
+    setUserState(u)
+  }, [])
+
+  const fetchWishlist = useCallback(async () => {
+    try {
+      const token = localStorage.getItem('token')
+      if (!token) {
+        setWishlist([])
+        return
+      }
+      const res = await fetch('http://localhost:2600/api/wishlist', {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      })
+      const data = await res.json()
+      if (data.success) {
+        setWishlist(data.data)
+      }
+    } catch (err) {
+      console.error(err)
+    }
+  }, [])
+
+  useEffect(() => {
+    fetchWishlist()
+  }, [fetchWishlist])
+
+  useEffect(() => {
+    const handleWishlistUpdate = () => {
+      fetchWishlist()
+    }
+
+    window.addEventListener('wishlistUpdated', handleWishlistUpdate)
+
+    return () => {
+      window.removeEventListener('wishlistUpdated', handleWishlistUpdate)
+    }
+  }, [fetchWishlist])
+
+  const removeWishlist = async (id) => {
+    try {
+      const token = localStorage.getItem('token')
+      const res = await fetch(`http://localhost:2600/api/wishlist/${id}`, {
+        method: 'DELETE',
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      })
+      const data = await res.json()
+      if (res.ok) {
+        setWishlist((prev) => prev.filter((item) => item.id !== id))
+        window.dispatchEvent(new Event('wishlistUpdated'))
+      } else {
+        console.error('Delete failed: ', data)
+      }
+    } catch (err) {
+      console.error(err)
+    }
+  }
+
+  const total = wishlist.reduce(
+    (sum, item) =>
+      sum + Number(item.mrp_price || 0) * Number(item.wishlist_qty || 1),
+    0,
+  )
+
+  // Cart
+
+  const updateQty = async (item, change) => {
+    const stock = Number(item.qty || 0)
+    const currentQty = Number(item.quantity || 0)
+
+    if (stock <= 0) {
+      alert('Out of stock')
+      return
+    }
+
+    const newQty = currentQty + change
+
+    if (newQty < 1) return
+    if (newQty > stock) {
+      alert(`Only ${stock} items available`)
+      return
+    }
+
+    const token = localStorage.getItem('token')
+    const res = await fetch('http://localhost:2600/api/cart/update', {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        cart_id: item.cart_id,
+        quantity: newQty,
+        unit_price: item.mrp_price,
+      }),
+    })
+
+    if (res.ok) {
+      setCartItems((prev) =>
+        prev.map((i) =>
+          i.cart_id === item.cart_id ? { ...i, quantity: newQty } : i,
+        ),
+      )
+    }
+  }
+
+  const removeItem = async (cart_id) => {
+    const token = localStorage.getItem('token')
+    const res = await fetch(`http://localhost:2600/api/cart/${cart_id}`, {
+      method: 'DELETE',
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    })
+
+    if (res.ok) {
+      setCartItems((prev) => prev.filter((item) => item.cart_id !== cart_id))
+    }
+  }
+
+  const cartTotal = (cartItems || []).reduce((sum, item) => {
+    const price = Number(item.mrp_price) || 0
+    const qty = Number(item.quantity) || 0
+    return sum + price * qty
+  }, 0)
+
+  const tax = cartTotal * 0.18
+  const finalTotal = tax + cartTotal
+
   useEffect(() => {
     // window.$ ensures jQuery is available
     const $ = window.$
@@ -91,8 +276,8 @@ const MainHeader = () => {
                       key={cat.id}
                       style={{ listStyle: 'none', marginBottom: '5px' }}
                     >
-                      <a
-                        href={cat.url}
+                      <Link
+                        to={`/category/${encodeURIComponent(cat.primary_categories_name)}`}
                         style={{
                           display: 'flex',
                           alignItems: 'center',
@@ -112,15 +297,18 @@ const MainHeader = () => {
                         />
                         <span
                           style={{
-                            fontSize: '10px',
                             whiteSpace: 'nowrap',
                             overflow: 'hidden',
                             textOverflow: 'ellipsis',
+
+                            fontFamily: '"Balsamiq Sans", cursive',
+                            fontSize: '14px',
+                            color: '#444444',
                           }}
                         >
                           {cat.primary_categories_name}
                         </span>
-                      </a>
+                      </Link>
                     </li>
                   ))}
                 </ul>
@@ -148,12 +336,17 @@ const MainHeader = () => {
                     }}
                   >
                     <span className="search">
-                      <i className="fa fa-search"></i>
+                      <i className="fa fa-search" onClick={handleSearch}></i>
                     </span>
                     <input
                       type="text"
                       className="form-control"
                       placeholder="Search a Product"
+                      value={search}
+                      onChange={(e) => setSearch(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') handleSearch()
+                      }}
                     />
                     <select style={{ letterSpacing: '1px' }}>
                       <option>All Category</option>
@@ -167,8 +360,18 @@ const MainHeader = () => {
             <div className="header-right">
               <div className="icon-block">
                 <ul>
-                  <li className="mobile-search  p-1">
-                    <a href="#">
+                  <li
+                    className="mobile-search  p-1"
+                    // onClick={handleSearch}
+                    // style={{ cursor: 'pointer' }}
+                  >
+                    <a
+                      href="#"
+                      onClick={(e) => {
+                        e.preventDefault() // ✅ IMPORTANT
+                        handleSearch()
+                      }}
+                    >
                       <svg
                         version="1.1"
                         xmlns="http://www.w3.org/2000/svg"
@@ -258,7 +461,9 @@ const MainHeader = () => {
                       >
                         <path d="m256 455.515625c-7.289062 0-14.316406-2.640625-19.792969-7.4375-20.683593-18.085937-40.625-35.082031-58.21875-50.074219l-.089843-.078125c-51.582032-43.957031-96.125-81.917969-127.117188-119.3125-34.644531-41.804687-50.78125-81.441406-50.78125-124.742187 0-42.070313 14.425781-80.882813 40.617188-109.292969 26.503906-28.746094 62.871093-44.578125 102.414062-44.578125 29.554688 0 56.621094 9.34375 80.445312 27.769531 12.023438 9.300781 22.921876 20.683594 32.523438 33.960938 9.605469-13.277344 20.5-24.660157 32.527344-33.960938 23.824218-18.425781 50.890625-27.769531 80.445312-27.769531 39.539063 0 75.910156 15.832031 102.414063 44.578125 26.191406 28.410156 40.613281 67.222656 40.613281 109.292969 0 43.300781-16.132812 82.9375-50.777344 124.738281-30.992187 37.398437-75.53125 75.355469-127.105468 119.308594-17.625 15.015625-37.597657 32.039062-58.328126 50.167969-5.472656 4.789062-12.503906 7.429687-19.789062 7.429687zm-112.96875-425.523437c-31.066406 0-59.605469 12.398437-80.367188 34.914062-21.070312 22.855469-32.675781 54.449219-32.675781 88.964844 0 36.417968 13.535157 68.988281 43.882813 105.605468 29.332031 35.394532 72.960937 72.574219 123.476562 115.625l.09375.078126c17.660156 15.050781 37.679688 32.113281 58.515625 50.332031 20.960938-18.253907 41.011719-35.34375 58.707031-50.417969 50.511719-43.050781 94.136719-80.222656 123.46875-115.617188 30.34375-36.617187 43.878907-69.1875 43.878907-105.605468 0-34.515625-11.605469-66.109375-32.675781-88.964844-20.757813-22.515625-49.300782-34.914062-80.363282-34.914062-22.757812 0-43.652344 7.234374-62.101562 21.5-16.441406 12.71875-27.894532 28.796874-34.609375 40.046874-3.453125 5.785157-9.53125 9.238282-16.261719 9.238282s-12.808594-3.453125-16.261719-9.238282c-6.710937-11.25-18.164062-27.328124-34.609375-40.046874-18.449218-14.265626-39.34375-21.5-62.097656-21.5zm0 0"></path>
                       </svg>
-                      <div className="item-count-contain">2</div>
+                      <div className="item-count-contain">
+                        {wishlist.length}
+                      </div>
                     </a>
                   </li>
                   {/* Cart Start */}
@@ -288,7 +493,7 @@ const MainHeader = () => {
                         </div>
                       </div>
                     </a>
-                    <div className="item-count-contain">3</div>
+                    <div className="item-count-contain">{cartItems.length}</div>
                   </li>
 
                   {/* Cart End */}
@@ -327,14 +532,55 @@ const MainHeader = () => {
             type="text"
             className="form-control"
             placeholder="search your product"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                handleSearch()
+              }
+            }}
           />
-          <span className="input-group-text close-searchbar">
+          <span
+            className="input-group-text close-searchbar"
+            onClick={closeSearch}
+            style={{ cursor: 'pointer' }}
+          >
             <svg viewBox="0 0 329.26933 329" xmlns="http://www.w3.org/2000/svg">
               <path d="m194.800781 164.769531 128.210938-128.214843c8.34375-8.339844 8.34375-21.824219 0-30.164063-8.339844-8.339844-21.824219-8.339844-30.164063 0l-128.214844 128.214844-128.210937-128.214844c-8.34375-8.339844-21.824219-8.339844-30.164063 0-8.34375 8.339844-8.34375 21.824219 0 30.164063l128.210938 128.214843-128.210938 128.214844c-8.34375 8.339844-8.34375 21.824219 0 30.164063 4.15625 4.160156 9.621094 6.25 15.082032 6.25 5.460937 0 10.921875-2.089844 15.082031-6.25l128.210937-128.214844 128.214844 128.214844c4.160156 4.160156 9.621094 6.25 15.082032 6.25 5.460937 0 10.921874-2.089844 15.082031-6.25 8.34375-8.339844 8.34375-21.824219 0-30.164063zm0 0"></path>
             </svg>
           </span>
         </div>
       </div>
+      {suggestions.length > 0 && (
+        <div
+          className="suggestion-box"
+          // style={{
+          //   position: 'absolute',
+          //   background: 'white',
+          //   width: '41%',
+          //   alignItems: 'center',
+          //   justifyContent: 'center',
+          //   left: '26.5%',
+          //   border: '1px solid #ddd',
+          //   zIndex: 999,
+          //   marginTop: '5px',
+          // }}
+        >
+          {suggestions.map((item) => (
+            <div
+              key={item.productid}
+              onClick={() => {
+                setSearch('')
+                setSuggestions([])
+                navigate(`/search?q=${encodeURIComponent(item.item_name)}`)
+              }}
+              style={{ cursor: 'pointer', padding: '5px' }}
+            >
+              {item.item_name}
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   )
 }

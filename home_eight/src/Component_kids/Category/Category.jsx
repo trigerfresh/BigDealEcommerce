@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import Slider from 'react-slick'
-import defaultImg from './2.jpg'
+import { Link } from 'react-router-dom'
+// import defaultImg from './2.jpg'
 
 const Category = () => {
   const [categories, setCategories] = useState([])
@@ -57,41 +58,49 @@ const Category = () => {
                           alignItems: 'center',
                           justifyContent: 'center',
                           textAlign: 'center',
-                          boxShadow: '0px 5px 5px rgba(0, 0, 0, 0.2)',
+                          boxShadow: 'rgba(149, 157, 165, 0.2) 0px 8px 24px',
                           marginBottom: '2px',
                         }}
                       >
                         <div>
-                          <div
-                            className="icon-wrapper"
-                            style={{
-                              height: '70px',
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                            }}
+                          <Link
+                            to={`/category/${encodeURIComponent(cat.primary_categories_name)}`}
                           >
-                            <img
-                              src={cat.image}
-                              alt={cat.primary_categories_name}
+                            <div
+                              className="icon-wrapper"
                               style={{
-                                width: '60px',
-                                height: '60px',
-                                objectFit: 'contain',
-                                borderRadius: '30px',
-                                border: '1px solid #777',
+                                height: '70px',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
                               }}
-                              onError={(e) => {
-                                e.currentTarget.src = defaultImg // fallback if image fails to load
-                              }}
-                            />
-                          </div>
+                            >
+                              <img
+                                src={cat.image}
+                                alt={cat.primary_categories_name}
+                                style={{
+                                  width: '60px',
+                                  height: '60px',
+                                  objectFit: 'contain',
+                                  borderRadius: '30px',
+                                  border: '1px solid #444444',
+                                  // padding: '5px',
+                                }}
+                              />
+                            </div>
 
-                          <div className="category-details">
-                            <h6 style={{ marginTop: '8px', fontSize: '10px' }}>
-                              {cat.primary_categories_name}
-                            </h6>
-                          </div>
+                            <div className="category-details">
+                              <h6
+                                style={{
+                                  marginTop: '8px',
+                                  fontSize: '14px',
+                                  fontFamily: '"Balsamiq Sans", cursive',
+                                }}
+                              >
+                                {cat.primary_categories_name}
+                              </h6>
+                            </div>
+                          </Link>
                         </div>
                       </div>
                     </a>

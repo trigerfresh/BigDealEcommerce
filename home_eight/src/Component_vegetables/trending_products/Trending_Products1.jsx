@@ -217,7 +217,7 @@ const Trending_Products1 = () => {
                             </svg>
                           </a>
                           <a
-                            href="compare.html"
+                            href="#"
                             className="tooltip-left"
                             data-tippy-content="Compare"
                             tabIndex="0"

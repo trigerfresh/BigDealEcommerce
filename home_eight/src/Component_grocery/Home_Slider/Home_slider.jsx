@@ -8,6 +8,17 @@ const Home_slider = () => {
   const [slide2, setSlide2] = useState(null)
   const [hoveredBanner, setHoveredBanner] = useState(null)
 
+  const [isMobile, setIsMobile] = useState(window.innerWidth < 768)
+
+  useEffect(() => {
+    const handleResize = () => {
+      setIsMobile(window.innerWidth < 768)
+    }
+
+    window.addEventListener('resize', handleResize)
+    return () => window.removeEventListener('resize', handleResize)
+  }, [])
+
   useEffect(() => {
     fetch('http://localhost:2600/api/banners')
       .then((res) => res.json())
@@ -37,26 +48,25 @@ const Home_slider = () => {
     left: 0,
     width: '100%',
     height: '100%',
-    display: 'flex',
+    display: isMobile ? 'flex' : 'none', // 👈 IMPORTANT
     alignItems: 'center',
     justifyContent: 'center',
     flexDirection: 'column',
-    opacity: isHovered ? 1 : 0,
-    visibility: isHovered ? 'visible' : 'hidden',
+    opacity: isMobile ? 1 : isHovered ? 1 : 0,
+    visibility: isMobile ? 'visible' : isHovered ? 'visible' : 'hidden',
     transition: 'all 0.4s ease-in-out',
     backgroundColor: 'rgba(0, 0, 0, 0.4)',
-    cursor: 'pointer',
     zIndex: 2,
   })
 
   const slideMainStyle = (imageUrl) => ({
     backgroundImage: `url("${imageUrl}")`,
     backgroundSize: 'cover',
-    backgroundPosition: 'center center',
+    backgroundPosition: '15% center',
     backgroundRepeat: 'no-repeat', // Image repeat nahi hogi
     display: 'block',
     position: 'relative',
-    height: '550px',
+    height: isMobile ? '250px' : '450px',
 
     overflow: 'hidden', // Extra image bahar nahi dikhegi
   })
@@ -64,35 +74,36 @@ const Home_slider = () => {
   const centerContentStyle = (isHovered) => ({
     position: 'absolute',
     top: '50%',
-    left: '50%',
-    transform: 'translate(-50%, -50%)',
-    textAlign: 'center',
+    left: isMobile ? '50%' : '550px', // 👈 mobile center, desktop left
+    transform: isMobile ? 'translate(-50%, -50%)' : 'translateY(-50%)',
+    textAlign: isMobile ? 'center' : 'left',
     zIndex: 3,
-    width: '100%',
-    opacity: isHovered ? 1 : 0,
-    visibility: isHovered ? 'visible' : 'hidden',
+    width: isMobile ? '100%' : 'auto',
+
+    // 👇 visibility logic
+    opacity: isMobile ? 1 : 1,
+    visibility: 'visible',
+
     transition: 'all 0.4s ease-in-out',
   })
 
   return (
-    <section className="section-pb-space grocery-slide bg-white home-slide m-4">
-      <div className="custom-container" style={{ marginTop: '-22px' }}>
+    <section className="section-pb-space grocery-slide bg-white home-slide m-3">
+      <div className="custom-container" style={{ marginTop: '-10px' }}>
         <div className="row grocery-slide-block">
           <div className="col-md-12">
             <Slider {...settings} className="slide-1 no-arrow">
               {/* Slide 1 */}
               {slide1 && (
                 <div
-                  onMouseEnter={() => setHoveredBanner('slide1')}
-                  onMouseLeave={() => setHoveredBanner(null)}
+                  onMouseEnter={() => !isMobile && setHoveredBanner('slide1')}
+                  onMouseLeave={() => !isMobile && setHoveredBanner(null)}
                 >
                   <div
                     className="slide-main bg-size border"
                     style={slideMainStyle(slide1.image)}
                   >
                     <div style={overlayStyle(hoveredBanner === 'slide1')}></div>
-
-                    {/* ANIMAT-BLOCK REMOVED FOR CLEAN LOOK */}
 
                     <div
                       className="slide-contain"
@@ -120,8 +131,8 @@ const Home_slider = () => {
               {/* Slide 2 */}
               {slide2 && (
                 <div
-                  onMouseEnter={() => setHoveredBanner('slide2')}
-                  onMouseLeave={() => setHoveredBanner(null)}
+                  onMouseEnter={() => !isMobile && setHoveredBanner('slide2')}
+                  onMouseLeave={() => !isMobile && setHoveredBanner(null)}
                 >
                   <div
                     className="slide-main bg-size"

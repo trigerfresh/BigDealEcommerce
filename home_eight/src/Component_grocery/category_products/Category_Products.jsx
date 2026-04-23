@@ -64,7 +64,8 @@ const Category_Products = () => {
     position: 'relative',
     overflow: 'hidden',
     padding: '10px',
-    border: '1px solid gray',
+    // border: '1px solid gray',
+    boxShadow: 'rgba(149, 157, 165, 0.2) 0px 8px 24px',
   }
 
   const imageWrapper = {
@@ -72,12 +73,15 @@ const Category_Products = () => {
     width: '100%',
     height: '250px',
     marginBottom: '10px',
+    // padding: '2px',
+    // border: '1px solid gray',
+    boxShadow: 'rgba(149, 157, 165, 0.2) 0px 8px 24px',
   }
 
   const imageStyle = {
     width: '100%',
     height: '100%',
-    objectFit: 'contain',
+    objectFit: 'cover',
     transition: 'opacity 0.4s ease',
   }
 
@@ -187,8 +191,8 @@ const Category_Products = () => {
                               style={{
                                 width: '35px',
                                 height: '35px',
-                                background: '#fff',
-                                border: '1px solid #eee',
+                                background: '#ffffff',
+                                // border: '1px solid #eee',
                                 display: 'flex',
                                 alignItems: 'center',
                                 justifyContent: 'center',

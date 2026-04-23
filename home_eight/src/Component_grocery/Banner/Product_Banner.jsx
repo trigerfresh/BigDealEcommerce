@@ -65,7 +65,8 @@ const Product_Banner = () => {
                         className="collection-img bg-size"
                         style={{
                           backgroundImage: `url(${banner.image})`,
-                          backgroundSize: 'cover',
+                          backgroundSize: 'contain',
+                          backgroundRepeat: 'no-repeat',
                           backgroundPosition: 'center center',
                           display: 'block',
                         }}
@@ -86,7 +87,7 @@ const Product_Banner = () => {
                           <h3 style={{ color: banner.title_color }}>
                             {banner.title}
                           </h3>
-                          <h4>special offer</h4>
+                          {/* <h4>special offer</h4> */}
                           <a
                             href={banner.url}
                             className="btn btn-rounded btn-xs"
@@ -144,8 +145,10 @@ const Product_Banner = () => {
                         style={overlayStyle(hoveredIndexes === index)}
                       >
                         <div>
-                          <h3>{banner.title}</h3>
-                          <h4>best offer</h4>
+                          <h3 style={{ color: banner.title_color }}>
+                            {banner.title}
+                          </h3>
+                          {/* <h4>best offer</h4> */}
                           <a
                             href="product-page(left-sidebar).html"
                             className="btn btn-rounded btn-xs"

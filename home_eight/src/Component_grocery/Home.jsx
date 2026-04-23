@@ -55,9 +55,6 @@ const Home_grocery = () => {
         <TopHeader />
         <MainHeader />
         <Navbar />
-        <div className="mobile-fix-option">
-          <Icons />
-        </div>
       </header>
       <Home_slider />
       <Services />
@@ -70,6 +67,9 @@ const Home_grocery = () => {
       <Blog />
       <Banner />
       <Footer />
+      <div className="mobile-fix-option">
+        <Icons />
+      </div>
     </>
   )
 }
