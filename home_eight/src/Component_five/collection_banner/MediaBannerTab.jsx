@@ -130,18 +130,22 @@ const MediaBannerTab = () => {
                 border: '1px solid gray ',
               }}
             >
-              <img
-                src={activeCategory.image || defaultImg}
-                alt={activeCategory.name}
-                style={{
-                  width: '100%',
-                  height: '100%',
-                  objectFit: 'contain',
-                }}
-                onError={(e) => {
-                  e.currentTarget.src = defaultImg // fallback if image fails to load
-                }}
-              />
+              <Link
+                to={`/category/${encodeURIComponent(activeCategory?.primary_categories_name)}`}
+              >
+                <img
+                  src={activeCategory.image || defaultImg}
+                  alt={activeCategory.name}
+                  style={{
+                    width: '100%',
+                    height: '100%',
+                    objectFit: 'contain',
+                  }}
+                  onError={(e) => {
+                    e.currentTarget.src = defaultImg // fallback if image fails to load
+                  }}
+                />
+              </Link>
             </div>
 
             {/* Info Section / Hover Icons */}

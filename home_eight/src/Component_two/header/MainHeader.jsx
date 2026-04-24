@@ -3,7 +3,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { getUser } from '../../utils/auth'
 import { useCart } from '../../context/CartContext'
-// import defaultImg from './cat_1.jpg'
+import defaultImg from './download.jfif'
 
 const MainHeader = () => {
   const [categories, setCategories] = useState([])
@@ -1760,10 +1760,10 @@ const MainHeader = () => {
                                   <img
                                     alt="megastore1"
                                     className="me-3"
-                                    src={
-                                      item.image1 ||
-                                      '../assets/images/layout-5/product/1.jpg'
-                                    }
+                                    src={item.image1 || defaultImg}
+                                    onError={(e) => {
+                                      e.currentTarget.src = defaultImg // fallback if image fails to load
+                                    }}
                                   />
                                 </a>
 

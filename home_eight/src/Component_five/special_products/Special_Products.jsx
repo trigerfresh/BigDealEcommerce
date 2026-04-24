@@ -3,11 +3,18 @@ import Slider from 'react-slick'
 
 import 'slick-carousel/slick/slick.css'
 import 'slick-carousel/slick/slick-theme.css'
-import defaultImg from './3.jpg'
+import defaultImg from './download.jfif'
+import { useNavigate } from 'react-router-dom'
+import { useCart } from '../../context/CartContext'
 
 const SpecialProducts = () => {
   const [hoveredId, setHoveredId] = useState(null)
   const [products, setProducts] = useState([])
+
+  const [loading, setLoading] = useState(true)
+  const { fetchCart } = useCart()
+
+  const navigate = useNavigate()
 
   useEffect(() => {
     const fetchProducts = async () => {
@@ -21,6 +28,95 @@ const SpecialProducts = () => {
     }
     fetchProducts()
   }, [])
+
+  const handleAddToCart = async (product) => {
+    try {
+      const token = localStorage.getItem('token')
+
+      if (!token) {
+        alert('Please login first')
+        return
+      }
+
+      const stock = Number(product.quantity || 0)
+
+      if (stock <= 0) {
+        alert('Out of stock')
+        return
+      }
+
+      const res = await fetch('http://localhost:2600/api/cart/add', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          productid: product.productid,
+          quantity: 1,
+          unit_price: product.mrp_price,
+        }),
+      })
+
+      const data = await res.json()
+
+      if (res.ok) {
+        alert('Added to cart ✅')
+        fetchCart()
+
+        // ✅ update UI instantly
+        setProducts((prev) =>
+          prev.map((p) =>
+            p.productid === product.productid
+              ? {
+                  ...p,
+                  quantity: Math.max(Number(p.quantity || 0) - 1, 0),
+                }
+              : p,
+          ),
+        )
+      } else {
+        alert(data.message)
+      }
+    } catch (err) {
+      console.error(err)
+    }
+  }
+
+  //wishlist code
+  const handleAddToWishlist = async (product) => {
+    try {
+      const token = localStorage.getItem('token')
+
+      const res = await fetch(
+        'http://localhost:2600/api/wishlist/addwishlist',
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            ...(token && { Authorization: `Bearer ${token}` }), // optional login
+          },
+          body: JSON.stringify({
+            productid: product.productid,
+            product_desc_id: product.product_desc_id || product.id,
+            quantity: 1,
+            unit_price: product.price,
+          }),
+        },
+      )
+
+      window.dispatchEvent(new Event('wishlistUpdated'))
+      const data = await res.json()
+
+      if (data.success) {
+        alert('Added to wishlist ❤️')
+      } else {
+        alert(data.message)
+      }
+    } catch (err) {
+      console.error(err)
+    }
+  }
 
   const settings = {
     arrows: false,
@@ -47,7 +143,7 @@ const SpecialProducts = () => {
         <div className="container-fluid px-4">
           <Slider {...settings}>
             {products.map((product, index) => (
-              <div key={index} className="px-2 border m-1">
+              <div key={index} className="px-2  m-1">
                 <div
                   className="card border-0 shadow-sm h-100 p-3"
                   onMouseEnter={() => setHoveredId(index)}
@@ -55,13 +151,13 @@ const SpecialProducts = () => {
                 >
                   {/* Image Section */}
                   <div
-                    className="position-relative d-flex align-items-center justify-content-center mb-3"
+                    className="position-relative d-flex align-items-center justify-content-center mb-3 border"
                     style={{ height: '250px' }}
                   >
                     <img
                       src={
                         hoveredId === index
-                          ? product.image2 || defaultImg
+                          ? product.image1 || defaultImg
                           : product.image1 || defaultImg
                       }
                       alt={product.title}
@@ -84,7 +180,25 @@ const SpecialProducts = () => {
                       >
                         <div
                           className="bg-white shadow d-flex align-items-center justify-content-center"
-                          style={{ width: '40px', height: '40px' }}
+                          // style={{ width: '40px', height: '40px' }}
+                          onClick={() => handleAddToCart(product)}
+                          disabled={Number(product.quantity || 0) <= 0}
+                          title={
+                            Number(product.quantity || 0) <= 0
+                              ? 'Out of Stock'
+                              : 'Add to cart'
+                          }
+                          style={{
+                            opacity:
+                              Number(product.quantity || 0) <= 0 ? 0.3 : 1,
+                            cursor:
+                              Number(product.quantity || 0) <= 0
+                                ? 'not-allowed'
+                                : 'pointer',
+
+                            width: '40px',
+                            height: '40px',
+                          }}
                         >
                           <i className="fa fa-shopping-cart"></i>
                         </div>
@@ -92,6 +206,9 @@ const SpecialProducts = () => {
                         <div
                           className="bg-white shadow d-flex align-items-center justify-content-center"
                           style={{ width: '40px', height: '40px' }}
+                          onClick={() =>
+                            navigate(`/special/${product.productid}`)
+                          }
                         >
                           <i className="fa fa-eye"></i>
                         </div>
@@ -99,6 +216,7 @@ const SpecialProducts = () => {
                         <div
                           className="bg-white shadow d-flex align-items-center justify-content-center"
                           style={{ width: '40px', height: '40px' }}
+                          onClick={() => handleAddToWishlist(product)}
                         >
                           <i className="fa fa-heart"></i>
                         </div>
@@ -107,7 +225,7 @@ const SpecialProducts = () => {
                           className="bg-white shadow d-flex align-items-center justify-content-center"
                           style={{ width: '40px', height: '40px' }}
                         >
-                          <i className="fa fa-heart"></i>
+                          <i className="fa fa-retweet"></i>
                         </div>
                       </div>
                     )}
@@ -124,18 +242,31 @@ const SpecialProducts = () => {
                       </div>
                       <h6
                         className="fw-semibold mb-1"
-                        style={{ color: product.title_color }}
+                        style={{
+                          fontWeight: '700',
+                          color: '#444444',
+                          fontSize: '15px ',
+                        }}
                       >
-                        {product.title.split(' ').slice(0, 2).join(' ')}
+                        {(product.item_name || ' ')
+                          .split(' ')
+                          .slice(0, 2)
+                          .join(' ')}
                       </h6>
                     </div>
 
                     <div className="text-end">
                       <div className="text-muted text-decoration-line-through small">
-                        {product.oldPrice}
+                        ₹{product.sale_price}
                       </div>
                       <div className="text-danger fw-bold fs-5">
-                        {product.price}
+                        <p
+                          style={{
+                            color: '#2690e4',
+                          }}
+                        >
+                          ₹{product.mrp_price}
+                        </p>
                       </div>
                     </div>
                   </div>

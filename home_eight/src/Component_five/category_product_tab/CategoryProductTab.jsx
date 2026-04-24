@@ -4,6 +4,7 @@ import Slider from 'react-slick'
 // Import slick css in your main App.js or here
 import 'slick-carousel/slick/slick.css'
 import 'slick-carousel/slick/slick-theme.css'
+import { Link } from 'react-router-dom'
 
 const CategoryProductTab = () => {
   const [categories, setCategories] = useState([])
@@ -50,7 +51,10 @@ const CategoryProductTab = () => {
                     <div style={{ width: '100%', display: 'inline-block' }}>
                       <div className="category-contain">
                         <div className="img-wrapper">
-                          <a href="category-page(left-sidebar).html">
+                          <Link
+                            to={`/category/${encodeURIComponent(item?.primary_categories_name)}`}
+                          >
+                            {' '}
                             <img
                               src={item.image}
                               alt="category"
@@ -61,14 +65,15 @@ const CategoryProductTab = () => {
                                 objectFit: 'cover',
                               }}
                             />
-                          </a>
+                          </Link>
                         </div>
-                        <a
-                          href="category-page(left-sidebar).html"
+
+                        <Link
                           className="btn-rounded"
+                          to={`/category/${encodeURIComponent(item?.primary_categories_name)}`}
                         >
                           {item.primary_categories_name}
-                        </a>
+                        </Link>
                       </div>
                     </div>
                   </div>

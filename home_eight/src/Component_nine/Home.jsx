@@ -16,6 +16,7 @@ import NewsLetterBanner from './newsletter/NewsLetterBanner'
 import Footer from './footer/Footer'
 import SpecialProducts from './special_products/SpecialProducts'
 import TabProductCategory from './tab_product_category/TabProductCategory'
+import Icons from './Components/Icons'
 
 const Home_nine = () => {
   const [loading, setLoading] = useState(true)
@@ -58,7 +59,7 @@ const Home_nine = () => {
     <>
       {showModal && <NewsLetter1 closeModal={() => setShowModal(false)} />}
       <header id="stickyheader" className="sticky">
-        <TopHeader />
+        <TopHeader style={{ fontFamily: "'PT Sans', sans-serif" }} />
         <Navbar />
       </header>
       <Home_Banner />
@@ -76,7 +77,9 @@ const Home_nine = () => {
       <Services />
       <NewsLetterBanner />
       <Footer />
-      <div className="mobile-fix-option"></div>
+      <div className="mobile-fix-option">
+        <Icons />
+      </div>
     </>
   )
 }

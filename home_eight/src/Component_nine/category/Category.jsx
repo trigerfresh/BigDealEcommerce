@@ -3,6 +3,7 @@ import Slider from 'react-slick'
 import 'slick-carousel/slick/slick.css'
 import 'slick-carousel/slick/slick-theme.css'
 import defaultImg from './cat_1.jpg'
+import { Link } from 'react-router-dom'
 
 const Category = () => {
   const [categories, setCategories] = useState([])
@@ -57,15 +58,15 @@ const Category = () => {
                         padding: '0 5px',
                       }}
                     >
-                      <a
-                        href={`category-page(left-sidebar).html`}
+                      <Link
+                        to={`/category/${encodeURIComponent(cat.primary_categories_name)}`}
                         style={{ textDecoration: 'none' }}
                       >
                         <div
                           className="category-box"
                           style={{
                             /* Fix: Uniform height and alignment */
-                            height: '220px',
+                            height: '160px',
                             display: 'flex',
                             flexDirection: 'column',
                             justifyContent: 'center',
@@ -73,22 +74,21 @@ const Category = () => {
                             textAlign: 'center',
                             // border: '1px solid #f9f9f9',
                             backgroundColor: '#fff',
+                            boxShadow: 'rgba(149, 157, 165, 0.2) 0px 1px 1px',
                           }}
                         >
                           <div>
                             <div className="icon-wrapper">
                               <img
-                                src={cat.image || defaultImg}
+                                src={cat.image}
                                 alt={cat.name}
                                 style={{
                                   width: '128px',
-                                  height: '128px',
-                                  objectFit: 'contain',
+                                  height: '100px',
+                                  objectFit: 'cover',
                                   marginBottom: '15px',
                                 }}
-                                onError={(e) => {
-                                  e.currentTarget.src = defaultImg // fallback if image fails to load
-                                }}
+                                className="border"
                               />
                             </div>
                             <div className="category-details">
@@ -97,6 +97,13 @@ const Category = () => {
                                   margin: 0,
                                   overflow: 'hidden',
                                   textOverflow: 'ellipsis',
+                                  fontWeight: '600',
+                                  fontSize: '14px',
+                                  marginTop: '20px',
+                                  lineHeight: '1',
+                                  textTransform: 'uppercase',
+                                  transition: 'all 0.5s ease',
+                                  WebkitTransition: 'all 0.5s ease',
                                 }}
                               >
                                 {cat.primary_categories_name}
@@ -104,7 +111,7 @@ const Category = () => {
                             </div>
                           </div>
                         </div>
-                      </a>
+                      </Link>
                     </div>
                   </div>
                 ))}

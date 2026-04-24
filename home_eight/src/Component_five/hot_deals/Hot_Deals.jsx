@@ -2,13 +2,112 @@ import React, { useEffect, useState } from 'react'
 import Slider from 'react-slick'
 import 'slick-carousel/slick/slick.css'
 import 'slick-carousel/slick/slick-theme.css'
-import defaultImg from './1.jpg'
+import defaultImg from './download.jfif'
+import { Link, useNavigate } from 'react-router-dom'
 
 const Hot_Deals = () => {
   const [products, setProducts] = useState([])
   const [newProducts, setNewProducts] = useState([])
   const [selectedProduct, setSelectedProduct] = useState(null)
   const [hoveredProductId, setHoveredProductId] = useState(null)
+
+  const navigate = useNavigate()
+
+  //cart and wishlist
+  const handleAddToCart = async (product) => {
+    try {
+      const token = localStorage.getItem('token')
+
+      if (!token) {
+        alert('Please login first')
+        return
+      }
+
+      const stock = Number(product.quantity || 0)
+
+      if (stock <= 0) {
+        alert('Out of stock')
+        return
+      }
+
+      const res = await fetch('http://localhost:2600/api/cart/add', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          productid: product.productid,
+          quantity: 1,
+          unit_price: product.mrp_price,
+        }),
+      })
+
+      const data = await res.json()
+
+      if (res.ok) {
+        alert('Added to cart ✅')
+        fetchCart()
+
+        // ✅ update UI instantly
+        setProductData((prev) =>
+          prev.map((p) =>
+            p.productid === product.productid
+              ? {
+                  ...p,
+                  quantity: Math.max(Number(p.quantity || 0) - 1, 0),
+                }
+              : p,
+          ),
+        )
+      } else {
+        alert(data.message)
+      }
+    } catch (err) {
+      console.error(err)
+    }
+  }
+
+  const refreshProducts = async () => {
+    await fetchProducts()
+  }
+
+  //wishlist code
+  const handleAddToWishlist = async (product) => {
+    try {
+      const token = localStorage.getItem('token')
+
+      const res = await fetch(
+        'http://localhost:2600/api/wishlist/addwishlist',
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            ...(token && { Authorization: `Bearer ${token}` }), // optional login
+          },
+          body: JSON.stringify({
+            productid: product.productid,
+            product_desc_id: product.product_desc_id || product.id,
+            quantity: 1,
+            unit_price: product.price,
+          }),
+        },
+      )
+
+      window.dispatchEvent(new Event('wishlistUpdated'))
+      const data = await res.json()
+
+      if (data.success) {
+        alert('Added to wishlist ❤️')
+      } else {
+        alert(data.message)
+      }
+    } catch (err) {
+      console.error(err)
+    }
+  }
+
+  //cart and wishlist end
 
   useEffect(() => {
     const fetchProducts = async () => {
@@ -79,7 +178,7 @@ const Hot_Deals = () => {
   }
 
   return (
-    <section className="hot-deal section-big-pb-space p-2">
+    <section className="hot-deal section-big-pb-space p-2 bg-white">
       <style>{`
         .icon-list {
           display: flex;
@@ -101,6 +200,9 @@ const Hot_Deals = () => {
       `}</style>
 
       <div className="container-fluid">
+        <div className="title3 b-g-white text-left w-auto">
+          <h4>today's hot deal</h4>
+        </div>
         <div className="row align-items-stretch">
           {/* LEFT SIDE (Main Product) */}
           <div className="col-lg-9 d-flex">
@@ -123,9 +225,12 @@ const Hot_Deals = () => {
 
               <div className="col-lg-4 d-flex align-items-center">
                 <div className="w-100 text-start">
-                  <h2 className="mb-3" style={{ color: '#444' }}>
-                    {selectedProduct.title}
-                  </h2>
+                  <h3
+                    className="mb-3"
+                    style={{ color: '#444', fontWeight: '700' }}
+                  >
+                    {selectedProduct.item_name}
+                  </h3>
                   <ul
                     className="rating d-flex ps-0 mb-2"
                     style={{ listStyle: 'none' }}
@@ -138,10 +243,47 @@ const Hot_Deals = () => {
                       </li>
                     ))}
                   </ul>
-                  <p className="mt-3">{selectedProduct.description}</p>
-                  <button className="btn btn-normal btn-md mt-3">
+                  <div
+                    className="mb-1"
+                    dangerouslySetInnerHTML={{
+                      __html: selectedProduct.product_description,
+                    }}
+                  />{' '}
+                  <div>
+                    <h6
+                      style={{
+                        color: '#444',
+                        fontWeight: '700',
+                        fontSize: '16px',
+                        lineHeight: '1',
+                        marginBottom: '18px',
+                        paddingTop: '10px',
+                      }}
+                    >
+                      ₹{selectedProduct.mrp_price}{' '}
+                      <span
+                        style={{
+                          color: '#C2C2C2',
+                          fontWeight: '700',
+                          fontSize: '16px',
+                          lineHeight: '1',
+                          marginBottom: '18px',
+                          textDecoration: 'line-through',
+                          paddingLeft: '15px',
+                        }}
+                      >
+                        ₹{selectedProduct.sale_price}
+                      </span>
+                    </h6>
+                  </div>
+                  <Link
+                    className="btn btn-normal btn-md mt-2"
+                    to={`/deals/${selectedProduct.productid}`}
+                    // className="btn btn-solid btn-sm"
+                  >
+                    {' '}
                     Shop Now
-                  </button>
+                  </Link>
                 </div>
               </div>
 
@@ -184,26 +326,37 @@ const Hot_Deals = () => {
           <div className="col-lg-3 d-flex">
             <div className="slide-1-section no-arrow w-100 h-100 bg-white p-3 border">
               <div className="media-heading mb-3">
-                <h5>New Products</h5>
+                <h5
+                  style={{
+                    fontSize: '17px',
+                    textTransform: 'uppercase',
+                    lineHeight: '1',
+                    letterSpacing: '0.5px',
+                    fontFamily: "'PT Sans', sans-serif",
+                    color: '#444444',
+                  }}
+                >
+                  New Products
+                </h5>
               </div>
 
               <Slider {...rightSliderSettings}>
-                {newProducts.map((item) => (
+                {newProducts.map((item, index) => (
                   <div
-                    key={item.id}
+                    key={item.id || item.productid}
                     className="media-banner-box mb-3"
-                    onMouseEnter={() => setHoveredProductId(item.id)}
+                    onMouseEnter={() => setHoveredProductId(item.productid)}
                     onMouseLeave={() => setHoveredProductId(null)}
                   >
                     <div
-                      className="media d-flex align-items-center mt-4"
+                      className="media d-flex align-items-center mt-4 border p-2"
                       style={{ minHeight: '80px' }}
                     >
                       <a href="#">
                         <img
                           src={item.image1 || defaultImg}
-                          className="img-fluid"
-                          alt={item.title}
+                          className="img-fluid border"
+                          alt={item.item_name}
                           style={{
                             width: '70px',
                             height: '70px',
@@ -213,15 +366,40 @@ const Hot_Deals = () => {
                       </a>
 
                       <div className="media-body ms-3 w-100">
-                        {hoveredProductId === item.id ? (
+                        {hoveredProductId === item.productid ? (
                           <div className="icon-list">
                             <i
                               className="fa fa-shopping-cart"
                               title="Add to Cart"
+                              onClick={() => handleAddToCart(item)}
+                              disabled={Number(item.quantity || 0) <= 0}
+                              title={
+                                Number(item.quantity || 0) <= 0
+                                  ? 'Out of Stock'
+                                  : 'Add to cart'
+                              }
+                              style={{
+                                opacity:
+                                  Number(item.quantity || 0) <= 0 ? 0.3 : 1,
+                                cursor:
+                                  Number(item.quantity || 0) <= 0
+                                    ? 'not-allowed'
+                                    : 'pointer',
+                              }}
                             ></i>
                             <i className="fa fa-refresh" title="Compare"></i>
-                            <i className="fa fa-eye" title="Quick View"></i>
-                            <i className="fa fa-heart-o" title="Wishlist"></i>
+                            <i
+                              className="fa fa-eye"
+                              title="Quick View"
+                              onClick={() =>
+                                navigate(`/newProduct/${item.productid}`)
+                              }
+                            ></i>
+                            <i
+                              className="fa fa-heart-o"
+                              title="Wishlist"
+                              onClick={() => handleAddToWishlist(item)}
+                            ></i>
                           </div>
                         ) : (
                           <div className="product-detail">
@@ -253,13 +431,27 @@ const Hot_Deals = () => {
                                 color: '#000',
                               }}
                             >
-                              {(item.title || '').substring(0, 18)}...{' '}
+                              {(item.item_name || '').substring(0, 18)}...{' '}
                             </p>
                             <h6
                               className="mt-1"
-                              style={{ fontSize: '14px', color: '#000' }}
+                              style={{
+                                fontSize: '14px',
+                                color: '#000',
+                                fontWeight: '700',
+                              }}
                             >
-                              ₹{item.price}
+                              ₹{item.mrp_price}
+                              <span
+                                style={{
+                                  padding: '10px',
+                                  fontWeight: '100',
+                                  textDecoration: 'line-through',
+                                  color: '#444',
+                                }}
+                              >
+                                ₹{item.sale_price}
+                              </span>
                             </h6>
                           </div>
                         )}

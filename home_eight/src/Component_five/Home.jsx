@@ -58,8 +58,7 @@ const Home_five = () => {
       <header id="stickyheader">
         <TopHeader />
         <Navbar />
-        <MainHeader />
-        <div className="mobile-fix-option"></div>
+        <MainHeader style={{ fontFamily: "'PT Sans', sans-serif" }} />
       </header>
 
       <Appliance_Slider />
@@ -78,6 +77,7 @@ const Home_five = () => {
       <Insta />
       <NewsletterBanner />
       <Footer />
+      <div className="mobile-fix-option"></div>
     </>
   )
 }

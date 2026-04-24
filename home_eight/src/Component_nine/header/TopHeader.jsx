@@ -1,302 +1,433 @@
-import React from 'react'
+import React, { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
+import { getUser, setUser, logout } from '../../utils/auth'
+import { useCart } from '../../context/CartContext'
+import axios from 'axios'
+import { useCallback } from 'react'
+import download from './download.jfif'
 
 const TopHeader = () => {
-  const handleOpenWishList = (e) => {
-    e.preventDefault()
-    if (typeof window.openWishlist === 'function') {
-      window.openWishlist()
+  const [wishlist, setWishlist] = useState([])
+  const { fetchCart, setCartItems } = useCart()
+
+  const fetchWishlist = useCallback(async () => {
+    try {
+      const token = localStorage.getItem('token')
+
+      if (!token) {
+        setWishlist([])
+        return
+      }
+
+      const res = await fetch('http://localhost:2600/api/wishlist', {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      })
+
+      const data = await res.json()
+
+      if (data.success) {
+        setWishlist(data.data)
+      }
+    } catch (err) {
+      console.error(err)
     }
+  }, [])
+
+  useEffect(() => {
+    fetchWishlist() // initial load
+  }, [fetchWishlist])
+
+  useEffect(() => {
+    const handleWishlistUpdate = (e) => {
+      console.log('wishlistUpdated fired', e.detail) // debug
+      fetchWishlist()
+    }
+
+    window.addEventListener('wishlistUpdated', handleWishlistUpdate)
+
+    return () => {
+      window.removeEventListener('wishlistUpdated', handleWishlistUpdate)
+    }
+  }, [fetchWishlist])
+
+  const removeWishlist = async (id) => {
+    try {
+      const token = localStorage.getItem('token')
+
+      const res = await fetch(`http://localhost:2600/api/wishlist/${id}`, {
+        method: 'DELETE',
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      })
+
+      const data = await res.json()
+
+      if (res.ok) {
+        setWishlist((prev) => prev.filter((item) => item.id !== id))
+        window.dispatchEvent(new Event('wishlistUpdated'))
+      } else {
+        console.error('Delete failed:', data)
+      }
+    } catch (err) {
+      console.error(err)
+    }
+  }
+
+  const total = wishlist.reduce(
+    (sum, item) =>
+      sum + Number(item.mrp_price || 0) * Number(item.wishlist_qty || 1), // ✅ FIX
+    0,
+  )
+
+  const taxAmount = total * 0.18
+  const finalAmount = total + taxAmount
+
+  const [form, setForm] = useState({
+    email: '',
+    password: '',
+  })
+
+  const [user, setUserState] = useState(null)
+  const [loading, setLoading] = useState(false)
+
+  useEffect(() => {
+    const updateUser = () => {
+      const u = JSON.parse(localStorage.getItem('user'))
+      setUserState(u)
+      if (!u) {
+        setWishlist([])
+      } else {
+        fetchWishlist() // ✅ only when user exists
+      }
+    }
+
+    updateUser()
+
+    window.addEventListener('authChange', updateUser)
+
+    return () => {
+      window.removeEventListener('authChange', updateUser)
+    }
+  }, [])
+
+  // ✅ Handle input change
+  const handleChange = (e) => {
+    setForm({ ...form, [e.target.name]: e.target.value })
+  }
+
+  // ✅ LOGIN API (FIXED URL + ERROR HANDLING)
+  const handleLogin = async (e) => {
+    e.preventDefault()
+    setLoading(true)
+
+    try {
+      const res = await fetch('http://localhost:2600/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(form),
+      })
+
+      const data = await res.json()
+
+      if (res.ok) {
+        // ✅ Save token
+        localStorage.setItem('token', data.token)
+
+        // ✅ 🔥 IMPORTANT: fresh profile fetch karo
+        const profileRes = await axios.get(
+          'http://localhost:2600/api/auth/profile',
+          {
+            headers: { Authorization: `Bearer ${data.token}` },
+          },
+        )
+
+        const userData = profileRes.data.user
+
+        // ✅ Save updated user with picture
+        localStorage.setItem('user', JSON.stringify(userData))
+
+        // ✅ UI update
+        setUserState(userData)
+
+        // ✅ trigger header refresh
+        window.dispatchEvent(new Event('authChange'))
+
+        await fetchCart()
+        await fetchWishlist()
+
+        setForm({
+          email: '',
+          password: '',
+        })
+
+        closeAccount()
+      } else {
+        alert(data.message || 'Login failed')
+      }
+    } catch (err) {
+      console.error(err)
+      alert('Server error')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const handleLogout = () => {
+    logout()
+    setUserState(null)
+    setCartItems([])
+    setWishlist([])
+    window.dispatchEvent(new Event('wishlistUpdated'))
+  }
+
+  // ================= UI FUNCTIONS =================
+  const handleOpenWishlist = (e) => {
+    e.preventDefault()
+    fetchWishlist()
+    if (window.openWishlist) window.openWishlist()
   }
 
   const handleCloseWishlist = (e) => {
-    e.preventDefault()
-    if (typeof window.closeWishlist === 'function') {
-      window.closeWishlist()
-    }
+    if (e) e.preventDefault()
+    if (window.closeWishlist) window.closeWishlist()
   }
 
-  const handleOpenAccount = (e) => {
+  const openAccount = (e) => {
     e.preventDefault()
-    if (typeof window.openAccount === 'function') {
-      window.openAccount()
-    }
+    if (window.openAccount) window.openAccount()
   }
 
-  const handleCloseAccount = (e) => {
-    e.preventDefault()
-    if (typeof window.closeAccount === 'function') {
-      window.closeAccount()
-    }
+  const closeAccount = (e) => {
+    if (e) e.preventDefault()
+    if (window.closeAccount) window.closeAccount()
   }
+
+  useEffect(() => {
+    const fetchUser = async () => {
+      const localUser = getUser()
+      if (!localUser) return
+
+      setUserState(localUser) // initially from localStorage
+
+      // ✅ Fetch fresh profile from API to get updated picture
+      try {
+        const token = localStorage.getItem('token')
+        const res = await axios.get('http://localhost:2600/api/auth/profile', {
+          headers: { Authorization: `Bearer ${token}` },
+        })
+        setUserState(res.data.user) // update state
+        localStorage.setItem('user', JSON.stringify(res.data.user)) // update localStorage
+      } catch (err) {
+        console.error('Failed to fetch user profile', err)
+      }
+    }
+
+    fetchUser()
+  }, [])
 
   return (
-    <div className="top-header2">
-      <div className="custom-container">
-        <div className="row">
-          <div className="col-md-8 col-sm-12">
-            <div className="top-header-left">
-              <ul>
-                <li>
-                  <a href="#">bigdeal ecommerce always free delevery</a>
-                </li>
-                <li>
-                  <a href="#">
-                    <i className="fa fa-phone"></i>Call Us: 123 - 456 - 7890
-                  </a>
-                </li>
-              </ul>
-            </div>
-          </div>
-          <div className="col-md-4 col-sm-12">
-            <div className="top-header-right">
-              <ul>
-                <li onClick={handleOpenWishList}>
-                  <Link>
-                    <i className="fa fa-heart"></i> wishlist
-                  </Link>
-                </li>
-                <li onClick={handleOpenAccount}>
-                  <Link>
-                    <i className="fa fa-user"></i> my profile
-                  </Link>
-                </li>
-              </ul>
-            </div>
-          </div>
-        </div>
-        {/* Wishlist code starts */}
-        <div id="wishlist_side" className="add_to_cart right ">
-          <Link className="overlay" onClick={handleCloseWishlist}></Link>
-          <div className="cart-inner">
-            <div className="cart_top">
-              <h3>my wishlist</h3>
-              <div className="close-cart">
-                <Link onClick={handleCloseWishlist}>
-                  <i className="fa fa-times" aria-hidden="true"></i>
-                </Link>
-              </div>
-            </div>
-            <div className="cart_media">
-              <ul className="cart_product">
-                <li>
-                  <div className="media">
-                    <a href="product-page(left-sidebar).html">
-                      <img
-                        alt="megastore1"
-                        className="me-3"
-                        src="../assets/images/cosmetic/product/1.jpg"
-                      />
-                    </a>
-                    <div className="media-body">
-                      <a href="product-page(left-sidebar).html">
-                        <h4>redmi not 3</h4>
-                      </a>
-                      <h6>
-                        $80.00 <span>$120.00</span>
-                      </h6>
-                      <div className="addit-box">
-                        <div className="qty-box">
-                          <div className="input-group">
-                            <button className="qty-minus"></button>
-                            <input
-                              className="qty-adj form-control"
-                              type="number"
-                              defaultValue="1"
-                            />
-                            <button className="qty-plus"></button>
-                          </div>
-                        </div>
-                        <div className="pro-add">
-                          <a
-                            href="#"
-                            data-bs-toggle="modal"
-                            data-bs-target="#edit-product"
-                          >
-                            <i data-feather="edit"></i>
-                          </a>
-                          <a href="#">
-                            <i data-feather="trash-2"></i>
-                          </a>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </li>
-                <li>
-                  <div className="media">
-                    <a href="product-page(left-sidebar).html">
-                      <img
-                        alt="megastore1"
-                        className="me-3"
-                        src="../assets/images/cosmetic/product/2.jpg"
-                      />
-                    </a>
-                    <div className="media-body">
-                      <a href="product-page(left-sidebar).html">
-                        <h4>Double Door Refrigerator</h4>
-                      </a>
-                      <h6>
-                        $80.00 <span>$120.00</span>
-                      </h6>
-                      <div className="addit-box">
-                        <div className="qty-box">
-                          <div className="input-group">
-                            <button className="qty-minus"></button>
-                            <input
-                              className="qty-adj form-control"
-                              type="number"
-                              defaultValue="1"
-                            />
-                            <button className="qty-plus"></button>
-                          </div>
-                        </div>
-                        <div className="pro-add">
-                          <a
-                            href="#"
-                            data-bs-toggle="modal"
-                            data-bs-target="#edit-product"
-                          >
-                            <i data-feather="edit"></i>
-                          </a>
-                          <a href="#">
-                            <i data-feather="trash-2"></i>
-                          </a>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </li>
-                <li>
-                  <div className="media">
-                    <a href="product-page(left-sidebar).html">
-                      <img
-                        alt="megastore1"
-                        className="me-3"
-                        src="../assets/images/cosmetic/product/3.jpg"
-                      />
-                    </a>
-                    <div className="media-body">
-                      <a href="product-page(left-sidebar).html">
-                        <h4>woman hande bag</h4>
-                      </a>
-                      <h6>
-                        $80.00 <span>$120.00</span>
-                      </h6>
-                      <div className="addit-box">
-                        <div className="qty-box">
-                          <div className="input-group">
-                            <button className="qty-minus"></button>
-                            <input
-                              className="qty-adj form-control"
-                              type="number"
-                              defaultValue="1"
-                            />
-                            <button className="qty-plus"></button>
-                          </div>
-                        </div>
-                        <div className="pro-add">
-                          <a
-                            href="#"
-                            data-bs-toggle="modal"
-                            data-bs-target="#edit-product"
-                          >
-                            <i data-feather="edit"></i>
-                          </a>
-                          <a href="#">
-                            <i data-feather="trash-2"></i>
-                          </a>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </li>
-              </ul>
-              <ul className="cart_total">
-                <li>
-                  subtotal : <span>$1050.00</span>
-                </li>
-                <li>
-                  shpping <span>free</span>
-                </li>
-                <li>
-                  taxes <span>$0.00</span>
-                </li>
-                <li>
-                  <div className="total">
-                    total<span>$1050.00</span>
-                  </div>
-                </li>
-                <li>
-                  <div className="buttons">
-                    <a
-                      href="wishlist.html"
-                      className="btn btn-solid btn-block btn-md"
-                    >
-                      view wislist
-                    </a>
-                  </div>
-                </li>
-              </ul>
-            </div>
-          </div>
-        </div>
-        {/* <!-- wishlist bar bar end--> */}
+    <>
+      <div className="mobile-fix-option"></div>
 
-        {/* My Account started */}
-        <div id="myAccount" className="add_to_cart right account-bar">
-          <Link className="overlay" onClick={handleCloseAccount}></Link>
-          <div className="cart-inner">
-            <div className="cart_top">
-              <h3>my account</h3>
-              <div className="close-cart">
-                <Link onClick={handleCloseAccount}>
-                  <i className="fa fa-times" aria-hidden="true"></i>
-                </Link>
+      {/* ================= TOP HEADER ================= */}
+      <div className="top-header2">
+        <div className="custom-container">
+          <div className="row">
+            <div className="col-md-8 col-sm-12">
+              <div className="top-header-left">
+                <ul>
+                  <li>
+                    <a href="#" onClick={(e) => e.preventDefault()}>
+                      bigdeal ecommerce always free delivery
+                    </a>
+                  </li>
+                  <li>
+                    <a href="tel:1234567890">
+                      <i className="fa fa-phone"></i> Call Us: 123 - 456 - 7890
+                    </a>
+                  </li>
+                </ul>
               </div>
             </div>
-            <form className="theme-form">
-              <div className="form-group">
-                <label htmlFor="email">Email</label>
-                <input
-                  type="text"
-                  className="form-control"
-                  id="email"
-                  placeholder="Email"
-                  required=""
-                />
+
+            {/* ================= RIGHT SECTION ================= */}
+            <div className="col-md-4 col-sm-12">
+              <div className="top-header-right">
+                <ul>
+                  <li>
+                    <a
+                      href="#"
+                      onClick={handleOpenWishlist}
+                      style={{ position: 'relative' }}
+                    >
+                      <i className="fa fa-heart"></i> wishlist
+                      <span
+                        style={{
+                          position: 'absolute',
+                          top: '-13px',
+                          right: '60px',
+                          background: 'red',
+                          color: '#fff',
+                          borderRadius: '50%',
+                          padding: '0px 5px',
+                          fontSize: '12px',
+                        }}
+                      >
+                        {wishlist.length}
+                      </span>
+                    </a>
+                  </li>
+
+                  {/* LOGIN / USER */}
+                  <li>
+                    {user ? (
+                      <Link to="/profile">
+                        <img
+                          src={
+                            user.picture
+                              ? `http://localhost:2600/uploads/${user.picture}`
+                              : '/assets/img/download.png'
+                          }
+                          alt="user"
+                          style={{
+                            width: '30px',
+                            height: '20px',
+                            borderRadius: '50%',
+                            objectFit: 'cover',
+                            cursor: 'pointer',
+                          }}
+                        />
+                      </Link>
+                    ) : (
+                      <Link to="/login">
+                        <i className="fa fa-user"></i> Login
+                      </Link>
+                    )}
+                  </li>
+                </ul>
               </div>
-              <div className="form-group">
-                <label htmlFor="review">Password</label>
-                <input
-                  type="password"
-                  className="form-control"
-                  id="review"
-                  placeholder="Enter your password"
-                  required=""
-                />
-              </div>
-              <div className="form-group">
-                <a href="#" className="btn btn-solid btn-md btn-block ">
-                  Login
-                </a>
-              </div>
-              <div className="accout-fwd">
-                <a href="forget-pwd.html" className="d-block">
-                  <h5>forget password?</h5>
-                </a>
-                <a href="register.html" className="d-block">
-                  <h6>
-                    you have no account ?<span>signup now</span>
-                  </h6>
-                </a>
-              </div>
-            </form>
+            </div>
           </div>
         </div>
-        {/* <!-- Add to account bar end--> */}
       </div>
-    </div>
+
+      {/* ================= WISHLIST ================= */}
+      <div id="wishlist_side" className="add_to_cart right ">
+        <a href="#" className="overlay" onClick={handleCloseWishlist}></a>
+        <div className="cart-inner">
+          <div className="cart_top">
+            <h3 style={{ fontFamily: "'PT Sans', sans-serif" }}>my wishlist</h3>
+            <div className="close-cart">
+              <a href="#" onClick={handleCloseWishlist}>
+                <i className="fa fa-times" aria-hidden="true"></i>
+              </a>
+            </div>
+          </div>
+          <div className="cart_media">
+            {!user ? (
+              // ❌ NOT LOGGED IN
+              <div style={{ padding: '20px', textAlign: 'center' }}>
+                <p>You need to login first 🔒</p>
+                <button className="btn btn-solid btn-sm" onClick={openAccount}>
+                  Login
+                </button>
+              </div>
+            ) : (
+              // ✅ LOGGED IN
+              <>
+                <ul className="cart_product">
+                  {wishlist.length === 0 ? (
+                    <li style={{ padding: '20px', textAlign: 'center' }}>
+                      Wishlist empty 😢
+                    </li>
+                  ) : (
+                    wishlist.map((item) => (
+                      <li key={item.id}>
+                        <div className="media">
+                          <a href="#">
+                            <img
+                              alt="product"
+                              className="me-3"
+                              src={item.image1 || download}
+                              style={{
+                                width: '70px',
+                                height: '70px',
+                                objectFit: 'cover',
+                              }}
+                              onError={(e) => {
+                                e.currentTarget.src = download
+                              }}
+                            />
+                          </a>
+
+                          <div className="media-body">
+                            <h4>
+                              {item.item_name.split(' ').slice(0, 2).join(' ')}
+                            </h4>
+                            <h6>₹{item.mrp_price}</h6>
+
+                            <div className="addit-box">
+                              {/* <div className="qty-box">
+                                <input
+                                  className="qty-adj form-control"
+                                  value={item.wishlist_qty}
+                                  readOnly
+                                />
+                              </div> */}
+
+                              <div className="pro-add">
+                                <button
+                                  onClick={() => removeWishlist(item.id)}
+                                  style={{ background: 'none', border: 'none' }}
+                                >
+                                  <i className="fa fa-trash"></i>
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </li>
+                    ))
+                  )}
+                </ul>
+
+                {/* ✅ TOTALS */}
+                <ul className="cart_total">
+                  <li>
+                    subtotal : <span>₹{total}</span>
+                  </li>
+                  <li>
+                    shipping <span>free</span>
+                  </li>
+                  <li>
+                    taxes <span>₹{taxAmount}</span>
+                  </li>
+                  <li>
+                    <div className="total">
+                      total <span>₹{finalAmount}</span>
+                    </div>
+                  </li>
+
+                  <li>
+                    <div className="buttons">
+                      <Link
+                        to="/wishlistPage"
+                        className="btn btn-solid btn-block btn-md"
+                      >
+                        view Wishlist
+                      </Link>
+                    </div>
+                  </li>
+                </ul>
+              </>
+            )}
+          </div>
+        </div>
+      </div>
+    </>
   )
 }
 

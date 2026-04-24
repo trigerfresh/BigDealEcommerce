@@ -1761,7 +1761,6 @@ const MainHeader = () => {
                           </Link>
                           <Link
                             to="/checkout"
-                            href="checkout.html"
                             className="btn btn-solid btn-sm p-3"
                             style={{
                               fontFamily: "'PT Sans', sans-serif",

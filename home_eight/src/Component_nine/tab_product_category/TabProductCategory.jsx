@@ -4,6 +4,7 @@ import Slider from 'react-slick'
 import 'slick-carousel/slick/slick.css'
 import 'slick-carousel/slick/slick-theme.css'
 import defaultImg from './23.jpg'
+import { Link } from 'react-router-dom'
 
 // Category Slider Settings
 const categoryTabSettings = {
@@ -34,7 +35,7 @@ const productSlide6 = {
   ],
 }
 
-const ProductCard = ({ data, categoryImg }) => {
+const ProductCard = ({ data, categoryImg, categoryName }) => {
   const [hover, setHover] = useState(false)
   const displayImg = categoryImg || defaultImg
 
@@ -51,7 +52,7 @@ const ProductCard = ({ data, categoryImg }) => {
         borderRadius: 4,
         overflow: 'hidden',
         backgroundColor: '#fff',
-        height: '400px',
+        height: '350px',
         width: '95%',
         margin: '0 auto',
       }}
@@ -62,22 +63,24 @@ const ProductCard = ({ data, categoryImg }) => {
         className="product-imgbox"
         style={{ position: 'relative', height: '280px', overflow: 'hidden' }}
       >
-        <div className="product-front" style={{ height: '100%' }}>
-          <img
-            src={displayImg}
-            alt={data.name}
-            style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-            onError={(e) => (e.currentTarget.src = defaultImg)}
-          />
-        </div>
-        <div className="product-back" style={{ height: '100%' }}>
-          <img
-            src={displayImg}
-            alt={data.name}
-            style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-            onError={(e) => (e.currentTarget.src = defaultImg)}
-          />
-        </div>
+        <Link to={`/category/${encodeURIComponent(categoryName)}`}>
+          <div className="product-front" style={{ height: '100%' }}>
+            <img
+              src={displayImg}
+              alt={data.name}
+              style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+              onError={(e) => (e.currentTarget.src = defaultImg)}
+            />
+          </div>
+          <div className="product-back" style={{ height: '100%' }}>
+            <img
+              src={displayImg}
+              alt={data.name}
+              style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+              onError={(e) => (e.currentTarget.src = defaultImg)}
+            />
+          </div>
+        </Link>
       </div>
 
       <div
@@ -278,7 +281,7 @@ const CategoryProducts = () => {
     if (!activeTab) return
     const fetchProducts = async () => {
       try {
-        const res = await fetch('http://localhost:4000/api/products/featured')
+        const res = await fetch('http://localhost:2600/api/products/featured')
         const data = await res.json()
 
         const seenImages = new Set()
@@ -369,6 +372,7 @@ const CategoryProducts = () => {
                   <ProductCard
                     data={{ name: activeTab }}
                     categoryImg={activeImage}
+                    categoryName={activeTab}
                   />
                 </div>
               )}

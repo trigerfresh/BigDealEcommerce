@@ -27,8 +27,26 @@ const Home_Banner = () => {
     const mid = Math.ceil(words.length / 2)
     return (
       <>
-        <h3>{words.slice(0, 4).join(' ')}</h3>
-        <h2>{words.slice(5, mid + 1).join(' ')}</h2>
+        <h3
+          style={{
+            fontWeight: '700',
+            fontFamily: '"Roboto", sans-serif',
+            marginBottom: '17px',
+            textTransform: 'capitalize',
+          }}
+        >
+          {words.slice(0, 4).join(' ')}
+        </h3>
+        <h2
+          style={{
+            fontWeight: '700',
+            fontFamily: '"Libre Baskerville", serif',
+            textTransform: 'uppercase',
+            marginBottom: '10px',
+          }}
+        >
+          {words.slice(5, mid + 1).join(' ')}
+        </h2>
         <h4>{words.slice(mid).join(' ')}</h4>
       </>
     )

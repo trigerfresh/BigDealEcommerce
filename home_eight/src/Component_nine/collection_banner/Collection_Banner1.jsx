@@ -16,15 +16,10 @@ const Collection_Banner1 = () => {
         }
 
         const data = await res.json()
-        console.log('BANNERS:', data)
 
         if (data.success && Array.isArray(data.data)) {
           setSlide1(data.data[5] || null)
           setSlide2(data.data[6] || null)
-
-          // ✅ correct logging
-          console.log('Slide1:', data.data[6])
-          console.log('Slide2:', data.data[7])
         }
       } catch (err) {
         console.error('Error fetching banners:', err)

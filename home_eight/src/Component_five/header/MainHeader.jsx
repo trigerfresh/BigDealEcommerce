@@ -1,9 +1,56 @@
 import React, { useEffect, useState } from 'react'
-import defaultImg from './cat_1.jpg'
+import defaultImg from './download.jfif'
+import axios from 'axios'
+import { useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 
 const MainHeader = () => {
   const [categories, setCategories] = useState([])
   const [categoryOpen, setCategoryOpen] = useState(false)
+  const [search, setSearch] = useState('')
+  const [suggestions, setSuggestions] = useState([])
+  const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false)
+
+  const navigate = useNavigate()
+
+  const handleSearch1 = () => {
+    setIsMobileSearchOpen(true)
+  }
+
+  const closeSearch = () => {
+    setSearch('')
+    setSuggestions([])
+    setIsMobileSearchOpen(false)
+  }
+
+  const handleSearch = () => {
+    if (!search.trim()) return
+    setSuggestions([])
+
+    navigate(`/search?q=${encodeURIComponent(search)}`)
+    setSearch('')
+  }
+
+  useEffect(() => {
+    const fetchSuggestions = async () => {
+      if (!search.trim()) {
+        setSuggestions([])
+        return
+      }
+
+      try {
+        const res = await axios.get(
+          `http://localhost:2600/api/search?q=${search}`,
+        )
+        setSuggestions(res.data.data || [])
+      } catch (err) {
+        console.error(err)
+        setSuggestions([])
+      }
+    }
+    const delay = setTimeout(fetchSuggestions, 100)
+    return () => clearTimeout(delay)
+  }, [search])
 
   useEffect(() => {
     fetch('http://localhost:2600/api/categories')
@@ -45,21 +92,22 @@ const MainHeader = () => {
                         </h5>
                       </nav>
                       <div
-                        className={`nav-desk border ${categoryOpen ? 'open' : ''}`}
+                        className={`nav-desk ${categoryOpen ? 'open' : ''}`}
                         style={{
-                          marginRight: '2px',
-                          marginTop: '5px',
+                          // marginRight: '2px',
+                          // marginTop: '5px',
+                          width: '500px',
                           display: categoryOpen ? 'block' : 'none', // React controlled
                         }}
                       >
-                        <ul className="nav-cat title-font">
+                        <ul className="nav-cat title-font border">
                           {categories.map((cat) => (
                             <li
                               key={cat._id || cat.id}
-                              style={{ listStyle: 'none', marginBottom: '5px' }}
+                              style={{ listStyle: 'none' }}
                             >
-                              <a
-                                href="#"
+                              <Link
+                                to={`/category/${encodeURIComponent(cat?.primary_categories_name)}`}
                                 style={{
                                   display: 'flex',
                                   alignItems: 'center',
@@ -82,7 +130,7 @@ const MainHeader = () => {
                                 />
                                 <span
                                   style={{
-                                    fontSize: '10px',
+                                    fontSize: '14px',
                                     whiteSpace: 'nowrap',
                                     overflow: 'hidden',
                                     textOverflow: 'ellipsis',
@@ -90,7 +138,7 @@ const MainHeader = () => {
                                 >
                                   {cat.primary_categories_name}
                                 </span>
-                              </a>
+                              </Link>
                             </li>
                           ))}
                         </ul>
@@ -108,8 +156,15 @@ const MainHeader = () => {
                             type="text"
                             className="form-control"
                             placeholder="Search a Product"
+                            value={search}
+                            onChange={(e) => setSearch(e.target.value)}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter') handleSearch()
+                            }}
                           />
-                          <select>
+                          <select
+                            style={{ fontFamily: "'Montserrat', sans-serif" }}
+                          >
                             <option>All Category</option>
                             <option>indurstrial</option>
                             <option>sports</option>
@@ -124,7 +179,12 @@ const MainHeader = () => {
                     <div>
                       <i className="fa fa-volume-control-phone"></i>
                       <span>
-                        call us<span>123-456-76890</span>
+                        call us
+                        <span
+                          style={{ fontFamily: "'Montserrat', sans-serif" }}
+                        >
+                          123-456-76890
+                        </span>
                       </span>
                     </div>
                   </div>
@@ -234,6 +294,40 @@ const MainHeader = () => {
             </div>
           </div>
         </div>
+        {suggestions.length > 0 && (
+          <div
+            className={
+              isMobileSearchOpen
+                ? 'suggestion-box mobile-suggestion'
+                : 'suggestion-box'
+            }
+            style={{
+              top: '202px' /* input ke niche */,
+              left: '27.3%',
+              width: '19%',
+              background: '#fff',
+              border: '1px solid #ddd',
+              // zIndex: '9999',
+              borderRadius: '6px',
+              maxHeight: '300px',
+              // overflowY: 'auto',
+            }}
+          >
+            {suggestions.map((item) => (
+              <div
+                key={item.productid}
+                onClick={() => {
+                  setSearch('')
+                  setSuggestions([])
+                  navigate(`/search?q=${encodeURIComponent(item.item_name)}`)
+                }}
+                style={{ cursor: 'pointer', padding: '5px' }}
+              >
+                {item.item_name}
+              </div>
+            ))}
+          </div>
+        )}
       </div>
     </>
   )

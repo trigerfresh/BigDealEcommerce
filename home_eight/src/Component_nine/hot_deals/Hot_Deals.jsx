@@ -2,7 +2,8 @@ import React, { useState, useEffect } from 'react'
 import Slider from 'react-slick'
 import 'slick-carousel/slick/slick.css'
 import 'slick-carousel/slick/slick-theme.css'
-import defaultImg from './1.jpg'
+import defaultImg from './download.jfif'
+import { Link } from 'react-router-dom'
 
 const Hot_Deals = () => {
   const [products, setProducts] = useState([])
@@ -115,7 +116,7 @@ const Hot_Deals = () => {
       <div className="title3 title-big b-g-white text-left">
         <h4>today's hot deal</h4>
       </div>
-      <div className="container-fluid">
+      <div className="container-fluid border">
         <div className="row align-items-stretch">
           <div className="col-lg-9 d-flex">
             <div
@@ -125,7 +126,7 @@ const Hot_Deals = () => {
               <div className="col-lg-6 text-center pe-4">
                 <img
                   src={selectedProduct.image1 || defaultImg}
-                  alt={selectedProduct.title}
+                  alt={selectedProduct.item_name}
                   className="img-fluid"
                   style={{ height: '450px', objectFit: 'contain' }}
                   onError={(e) => {
@@ -136,8 +137,11 @@ const Hot_Deals = () => {
 
               <div className="col-lg-4 d-flex align-items-center">
                 <div className="w-100 text-start">
-                  <h2 className="mb-3" style={{ color: '#444' }}>
-                    {selectedProduct.title}
+                  <h2
+                    className="mb-3"
+                    style={{ color: '#444', fontWeight: '700' }}
+                  >
+                    {selectedProduct.item_name}
                   </h2>
                   <ul
                     className="rating d-flex ps-0 mb-2"
@@ -152,10 +156,48 @@ const Hot_Deals = () => {
                       <i className="fa fa-star-o text-warning"></i>
                     </li>
                   </ul>
-                  <p className="mt-3">{selectedProduct.description}</p>
-                  <button className="btn btn-normal btn-md mt-3">
+                  <div
+                    className="mb-1"
+                    dangerouslySetInnerHTML={{
+                      __html: selectedProduct.product_description,
+                    }}
+                  />
+                  <div>
+                    <h6
+                      style={{
+                        color: '#f78195',
+                        fontWeight: '700',
+                        fontSize: '16px',
+                        lineHeight: '1',
+                        marginBottom: '18px',
+                        paddingTop: '10px',
+                      }}
+                    >
+                      ₹{selectedProduct.mrp_price}{' '}
+                      <span
+                        style={{
+                          color: '#C2C2C2',
+                          fontWeight: '700',
+                          fontSize: '16px',
+                          lineHeight: '1',
+                          marginBottom: '18px',
+                          textDecoration: 'line-through',
+                          paddingLeft: '15px',
+                        }}
+                      >
+                        ₹{selectedProduct.sale_price}
+                      </span>
+                    </h6>
+                  </div>
+                  {/* <button className="btn btn-normal btn-md mt-3"> */}
+                  <Link
+                    className="btn btn-normal btn-md mt-3"
+                    to={`/deals/${selectedProduct.productid}`}
+                    className="btn btn-solid btn-sm"
+                  >
                     Shop Now
-                  </button>
+                  </Link>
+                  {/* </button> */}
                 </div>
               </div>
 
