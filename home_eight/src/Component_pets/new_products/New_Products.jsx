@@ -2,10 +2,129 @@ import React, { useEffect, useState } from 'react'
 import Slider from 'react-slick'
 import 'slick-carousel/slick/slick.css'
 import 'slick-carousel/slick/slick-theme.css'
-import defaultImg from './10.jpg'
+import defaultImg from './download.jfif'
+import { useCart } from '../../context/CartContext'
+import { useNavigate } from 'react-router-dom'
+import axios from 'axios'
 
 const New_Products = () => {
   const [products, setProducts] = useState([])
+
+  const [loading, setLoading] = useState(true)
+  const { fetchCart } = useCart()
+
+  const navigate = useNavigate()
+
+  // 🔥 FETCH PRODUCTS (IMPORTANT: reusable for refresh)
+  const fetchProducts = async () => {
+    try {
+      const res = await axios.get('http://localhost:2600/api/newProduct')
+      if (res.data.success) {
+        setProducts(res.data.data)
+      }
+    } catch (err) {
+      console.error('Error fetching products:', err)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  useEffect(() => {
+    fetchProducts()
+  }, [])
+
+  const handleAddToCart = async (product) => {
+    try {
+      const token = localStorage.getItem('token')
+
+      if (!token) {
+        alert('Please login first')
+        return
+      }
+
+      const stock = Number(product.quantity || 0)
+
+      if (stock <= 0) {
+        alert('Out of stock')
+        return
+      }
+
+      const res = await fetch('http://localhost:2600/api/cart/add', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          productid: product.productid,
+          quantity: 1,
+          unit_price: product.mrp_price,
+        }),
+      })
+
+      const data = await res.json()
+
+      if (res.ok) {
+        alert('Added to cart ✅')
+        fetchCart()
+
+        // ✅ update UI instantly
+        setProducts((prev) =>
+          prev.map((p) =>
+            p.productid === product.productid
+              ? {
+                  ...p,
+                  quantity: Math.max(Number(p.quantity || 0) - 1, 0),
+                }
+              : p,
+          ),
+        )
+      } else {
+        alert(data.message)
+      }
+    } catch (err) {
+      console.error(err)
+    }
+  }
+
+  const refreshProducts = async () => {
+    await fetchProducts()
+  }
+
+  //wishlist code
+  const handleAddToWishlist = async (product) => {
+    try {
+      const token = localStorage.getItem('token')
+
+      const res = await fetch(
+        'http://localhost:2600/api/wishlist/addwishlist',
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            ...(token && { Authorization: `Bearer ${token}` }), // optional login
+          },
+          body: JSON.stringify({
+            productid: product.productid,
+            product_desc_id: product.product_desc_id || product.id,
+            quantity: 1,
+            unit_price: product.price,
+          }),
+        },
+      )
+
+      window.dispatchEvent(new Event('wishlistUpdated'))
+      const data = await res.json()
+
+      if (data.success) {
+        alert('Added to wishlist ❤️')
+      } else {
+        alert(data.message)
+      }
+    } catch (err) {
+      console.error(err)
+    }
+  }
 
   useEffect(() => {
     const fetchProducts = async () => {
@@ -46,6 +165,10 @@ const New_Products = () => {
     ],
   }
 
+  if (loading) {
+    return <p style={{ textAlign: 'center' }}>Loading products...</p>
+  }
+
   return (
     <>
       <div className="title4">
@@ -68,12 +191,7 @@ const New_Products = () => {
                   <div className="slick-slide">
                     <div>
                       <div style={{ width: '100%', display: 'inline-block' }}>
-                        <div
-                          className="product-box product-box2 m-1"
-                          style={{
-                            boxShadow: '0px 10px 20px rgba(0, 0, 0, 0.2)',
-                          }}
-                        >
+                        <div className="product-box product-box2 m-1">
                           <div className="product-imgbox">
                             <div className="product-front">
                               <a href="#" tabIndex="-1">
@@ -94,7 +212,7 @@ const New_Products = () => {
                                 tabIndex="-1"
                               >
                                 <img
-                                  src={product.image2 || defaultImg}
+                                  src={product.image1 || defaultImg}
                                   className="img-fluid  "
                                   alt={product.title}
                                   style={{ height: '300px' }}
@@ -109,6 +227,23 @@ const New_Products = () => {
                                 className="tooltip-top add-cartnoty"
                                 data-tippy-content="Add to cart"
                                 tabIndex="-1"
+                                onClick={() => handleAddToCart(product)}
+                                disabled={Number(product.quantity || 0) <= 0}
+                                title={
+                                  Number(product.quantity || 0) <= 0
+                                    ? 'Out of Stock'
+                                    : 'Add to cart'
+                                }
+                                style={{
+                                  opacity:
+                                    Number(product.quantity || 0) <= 0
+                                      ? 0.3
+                                      : 1,
+                                  cursor:
+                                    Number(product.quantity || 0) <= 0
+                                      ? 'not-allowed'
+                                      : 'pointer',
+                                }}
                               >
                                 <svg
                                   xmlns="http://www.w3.org/2000/svg"
@@ -128,10 +263,10 @@ const New_Products = () => {
                                 </svg>
                               </button>
                               <a
-                                href="#"
                                 className="add-to-wish tooltip-top"
                                 data-tippy-content="Add to Wishlist"
                                 tabIndex="-1"
+                                onClick={() => handleAddToWishlist(product)}
                               >
                                 <svg
                                   xmlns="http://www.w3.org/2000/svg"
@@ -149,12 +284,14 @@ const New_Products = () => {
                                 </svg>
                               </a>
                               <a
-                                href="#"
                                 data-bs-toggle="modal"
                                 data-bs-target="#quick-view"
                                 className="tooltip-top"
                                 data-tippy-content="Quick View"
                                 tabIndex="-1"
+                                onClick={() =>
+                                  navigate(`/newProduct/${product.productid}`)
+                                }
                               >
                                 <svg
                                   xmlns="http://www.w3.org/2000/svg"
@@ -220,11 +357,16 @@ const New_Products = () => {
                               </li>
                             </ul>
                             <a href="#-page(left-sidebar).html" tabIndex="-1">
-                              <h3>{product.title}</h3>
+                              <h3>
+                                {product.item_name
+                                  .split(' ')
+                                  .slice(0, 2)
+                                  .join(' ')}
+                              </h3>
                             </a>
                             <h5>
-                              $90
-                              <span>$110</span>
+                              ₹90
+                              <span style={{ paddingLeft: '10px' }}>₹110</span>
                             </h5>
                           </div>
                         </div>

@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react'
 import Slider from 'react-slick'
 import 'slick-carousel/slick/slick.css'
 import 'slick-carousel/slick/slick-theme.css'
-import defaultImg from './cat_1.jpg'
+import { Link } from 'react-router-dom'
 
 const Categoryu_Products = () => {
   const [hoveredId, setHoveredId] = useState(null)
@@ -58,7 +58,7 @@ const Categoryu_Products = () => {
 
   // --- Styles ---
   const cardStyle = {
-    height: '370px',
+    height: '340px',
     background: '#ffffff',
     width: '250px',
     textAlign: 'center',
@@ -81,6 +81,7 @@ const Categoryu_Products = () => {
     height: '100%',
     objectFit: 'contain',
     transition: 'opacity 0.4s ease',
+    border: '1px solid #444444',
   }
 
   const buttonStyle = {
@@ -95,6 +96,7 @@ const Categoryu_Products = () => {
     cursor: 'pointer',
     width: '100%',
     zIndex: 2,
+    fontWeight: '700',
   }
 
   return (
@@ -171,32 +173,33 @@ const Categoryu_Products = () => {
                     onMouseLeave={() => setHoveredId(null)}
                   >
                     <div style={imageWrapper}>
-                      <img
-                        src={item.image || defaultImg}
-                        alt={item.name}
-                        style={{
-                          ...imageStyle,
-                          opacity: hoveredId === item.id ? 0.7 : 1,
-                        }}
-                        onError={(e) => {
-                          e.currentTarget.src = defaultImg // fallback if image fails to load
-                        }}
-                      />
+                      <Link
+                        Link
+                        to={`/category/${encodeURIComponent(item.primary_categories_name)}`}
+                      >
+                        <img
+                          src={item.image}
+                          alt={item.name}
+                          style={{
+                            ...imageStyle,
+                            opacity: hoveredId === item.id ? 0.7 : 1,
+                          }}
+                        />
+                      </Link>
                       {hoveredId === item.id && (
                         <>
                           <div
                             style={{
-                              position: 'absolute',
-                              right: '10px',
-                              top: '15px',
+                              position: 'relative',
+                              right: '-182px',
+                              top: '-256px',
                               display: 'flex',
                               flexDirection: 'column',
-                              gap: '5px',
                             }}
                           >
                             <div
                               style={{
-                                width: '35px',
+                                width: '55px',
                                 height: '35px',
                                 background: '#fff',
                                 border: '1px solid #eee',
@@ -209,7 +212,8 @@ const Categoryu_Products = () => {
                             </div>
                             <div
                               style={{
-                                width: '35px',
+                                width: '55px',
+
                                 height: '35px',
                                 background: '#fff',
                                 border: '1px solid #eee',
@@ -222,7 +226,7 @@ const Categoryu_Products = () => {
                             </div>
                             <div
                               style={{
-                                width: '35px',
+                                width: '55px',
                                 height: '35px',
                                 background: '#fff',
                                 border: '1px solid #eee',
@@ -235,7 +239,7 @@ const Categoryu_Products = () => {
                             </div>
                             <div
                               style={{
-                                width: '35px',
+                                width: '55px',
                                 height: '35px',
                                 background: '#fff',
                                 border: '1px solid #eee',

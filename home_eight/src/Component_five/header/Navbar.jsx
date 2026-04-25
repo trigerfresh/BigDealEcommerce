@@ -1389,11 +1389,8 @@ const Navbar = () => {
 
                     {/* Open Account */}
                     {!user ? (
-                      <li
-                        className="mobile-user m-1"
-                        onClick={() => openAccount()}
-                      >
-                        <Link>
+                      <li className="mobile-user m-1">
+                        <Link to="/login">
                           <svg
                             version="1.1"
                             xmlns="http://www.w3.org/2000/svg"

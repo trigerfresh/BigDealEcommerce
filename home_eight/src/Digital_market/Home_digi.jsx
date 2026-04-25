@@ -53,9 +53,6 @@ const Home_digi = () => {
         <TopHeader />
         <MainHeader />
         <Navbar />
-        <div className="mobile-fix-option">
-          <Icons />
-        </div>
       </header>
       <Home_Slider />
       <Featured_Products />
@@ -67,6 +64,9 @@ const Home_digi = () => {
       <Blog />
       <Subscribe />
       <Footer />
+      <div className="mobile-fix-option">
+        <Icons />
+      </div>
     </>
   )
 }

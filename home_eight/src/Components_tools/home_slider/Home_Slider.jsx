@@ -4,149 +4,157 @@ import 'slick-carousel/slick/slick.css'
 import 'slick-carousel/slick/slick-theme.css'
 
 const Home_Slider = () => {
-  const [banners, setBanners] = useState([])
-  const [hoveredIndex, setHoveredIndex] = useState(null)
-
-  const settings = {
-    dots: false,
-    infinite: true,
-    speed: 800,
-    slidesToShow: 1,
-    slidesToScroll: 1,
-    arrows: false,
-    autoplay: true,
-    autoplaySpeed: 4000,
-  }
-
-  const sliderImages = [
-    '/assets/images/tools/slider/1.png',
-    '/assets/images/tools/slider/2.png',
-    '/assets/images/tools/slider/3.png',
-  ]
+  const [slides, setSlides] = useState([])
+  const [hovered, setHovered] = useState(null)
+  const [isMobile, setIsMobile] = useState(window.innerWidth < 768)
 
   useEffect(() => {
     fetch('http://localhost:2600/api/banners')
       .then((res) => res.json())
       .then((data) => {
         if (data.success) {
-          setBanners(data.data.slice(0, 3))
+          setSlides(data.data)
         }
       })
-      .catch((err) => console.error('Error fetching banners:', err))
+      .catch((err) => console.log('Error fetching banners: ', err))
   }, [])
 
-  // --- Styles for Toggle Effect ---
+  useEffect(() => {
+    const handleResize = () => {
+      setIsMobile(window.innerWidth < 768)
+    }
+    window.addEventListener('resize', handleResize)
+    return () => window.removeEventListener('resize', handleResize)
+  }, [])
+
+  const settings = {
+    dots: false,
+    infinite: true,
+    speed: 500,
+    slidesToShow: 1,
+    slidesToScroll: 1,
+    autoplay: true,
+    autoplaySpeed: 3000,
+    arrows: false,
+  }
+
   const overlayStyle = (isHovered) => ({
     position: 'absolute',
     top: 0,
     left: 0,
     width: '100%',
     height: '100%',
-    backgroundColor: 'rgba(0, 0, 0, 0.3)', // Hover hone par dark layer
-    opacity: isHovered ? 1 : 0,
-    visibility: isHovered ? 'visible' : 'hidden',
-    transition: 'all 0.4s ease-in-out',
-    zIndex: 1,
-  })
 
-  const overlayContentStyle = (isHovered) => ({
-    position: 'absolute',
-    top: '50%',
-    left: '50%',
-    transform: isHovered
-      ? 'translate(-50%, -50%) scale(1)'
-      : 'translate(-50%, -40%) scale(0.9)',
-    zIndex: 2,
-    textAlign: 'center',
-    width: '90%',
-    opacity: isHovered ? 1 : 0,
-    transition: 'all 0.5s cubic-bezier(0.4, 0, 0.2, 1)',
-    pointerEvents: isHovered ? 'auto' : 'none',
+    background: isMobile ? 'rgba(0,0,0,0.5)' : 'transparent',
+
+    display: 'flex',
+    alignItems: isMobile ? 'center' : 'flex-end',
+    justifyContent: isMobile ? 'center' : 'flex-end',
+    flexDirection: 'column',
+
+    opacity: isMobile ? (isHovered ? 1 : 0) : 1,
+    visibility: isMobile ? (isHovered ? 'visible' : 'hidden') : 'visible',
+    transition: '0.3s ease',
+    paddingBottom: isMobile ? '0' : '180px',
+    paddingRight: isMobile ? '0' : '50px',
   })
 
   return (
-    <section className="tools-slide home-slide">
-      <Slider {...settings}>
-        {banners.map((banner, index) => {
-          const isHovered = hoveredIndex === index
+    <section
+      className="theme-slider section-py-space home-slide p-0"
+      // style={{ paddingTop: isMobile ? '40px' : '' }}
+    >
+      <div className="custom-container p-0">
+        <div className="row m-0">
+          <div className="col-12 p-0">
+            <div className="slide-1 no-arrow">
+              <Slider {...settings}>
+                {slides.map((item, index) => {
+                  const color = item.title_color || '#000'
 
-          return (
-            <div key={index}>
-              <section
-                style={{
-                  backgroundImage: `url(${banner.image})`,
-                  backgroundSize: 'cover',
-                  backgroundPosition: 'center',
-                  minHeight: '350px', // Proper height
-                  width: '100%',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  position: 'relative',
-                  overflow: 'hidden',
-                  cursor: 'pointer',
-                }}
-                onMouseEnter={() => setHoveredIndex(index)}
-                onMouseLeave={() => setHoveredIndex(null)}
-              >
-                {/* 1. Dark Overlay */}
-                <div style={overlayStyle(isHovered)}></div>
+                  return (
+                    <div key={index}>
+                      <div
+                        className="slider-banner slide-banner-3 border"
+                        style={{ position: 'relative' }}
+                        onMouseEnter={() => setHovered(index)}
+                        onMouseLeave={() => setHovered(null)}
+                      >
+                        <div
+                          className="slider-img"
+                          style={{
+                            backgroundImage: `url(${item.image})`,
+                            backgroundSize: 'cover', // full cover
+                            backgroundPosition: '0% center', // center
+                            backgroundRepeat: 'no-repeat',
+                            width: '100%',
+                            height: isMobile ? '250px' : '380px',
+                          }}
+                        >
+                          <ul className={`layout4-slide-${index + 1}`}>
+                            {/* <li>
+                              <img
+                                src={item.image}
+                                className="img-fluid"
+                                alt={item.title}
+                              /> 
+                            </li>*/}
+                          </ul>
+                        </div>
 
-                {/* 2. Original Image Container (Hover par thoda blur) */}
-                <div
-                  style={{
-                    width: '100%',
-                    textAlign: 'center',
-                    filter: isHovered ? 'blur(2px)' : 'none',
-                    transition: '0.4s ease',
-                  }}
-                >
-                  <img
-                    src={sliderImages[index]}
-                    alt="product"
-                    style={{
-                      maxHeight: '350px',
-                      margin: '0 auto',
-                      objectFit: 'cover',
-                    }}
-                  />
-                </div>
-
-                {/* 3. Title aur Button (Sirf Hover par dikhega) */}
-                <div style={overlayContentStyle(isHovered)}>
-                  <h2
-                    style={{
-                      color: banner.title_color, // White color for visibility on dark overlay
-                      fontSize: '20px',
-                      fontWeight: '800',
-                      textTransform: 'uppercase',
-                      marginBottom: '10px',
-                    }}
-                  >
-                    {banner.title}
-                  </h2>
-
-                  <button
-                    style={{
-                      background: '#ff4c3b',
-                      border: 'none',
-                      padding: '15px 45px',
-                      color: '#fff',
-                      borderRadius: '30px',
-                      fontWeight: '700',
-                      fontSize: '18px',
-                      cursor: 'pointer',
-                      // boxShadow: '0 4px 15px rgba(255, 76, 59, 0.4)',
-                    }}
-                  >
-                    SHOP NOW
-                  </button>
-                </div>
-              </section>
+                        <div
+                          className="slider-banner-contain"
+                          style={overlayStyle(hovered === index)}
+                        >
+                          <div
+                            style={{
+                              textAlign: isMobile ? 'center' : 'center',
+                              position: isMobile ? '' : 'relative',
+                              left: isMobile ? '' : '-5%',
+                              top: isMobile ? '' : '60px',
+                            }}
+                          >
+                            <h3
+                              style={{
+                                color: item.title_color,
+                                fontSize: isMobile ? '30px' : '60px',
+                                fontWeight: isMobile ? '500' : '700',
+                              }}
+                            >
+                              {item.title.split(' ').slice(0, 2).join(' ')}
+                            </h3>
+                            <h1
+                              style={{
+                                color: item.title_color,
+                                fontSize: isMobile ? '20px' : '30px',
+                                fontWeight: isMobile ? '100' : '100',
+                              }}
+                            >
+                              {item.title.split(' ').slice(2, 4).join(' & ')}
+                            </h1>
+                            {/* <h2 style={{ color: item.title_color }}>
+                              {item.title.split(' ').slice(4).join(' ')}
+                            </h2> */}
+                            <a
+                              href={item.url}
+                              className="btn btn-rounded"
+                              style={{
+                                fontSize: '14px',
+                              }}
+                            >
+                              shop now
+                            </a>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  )
+                })}
+              </Slider>
             </div>
-          )
-        })}
-      </Slider>
+          </div>
+        </div>
+      </div>
     </section>
   )
 }

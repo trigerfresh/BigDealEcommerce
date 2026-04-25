@@ -4,6 +4,7 @@ import { getUser, setUser, logout } from '../../utils/auth'
 import { useCart } from '../../context/CartContext'
 import axios from 'axios'
 import { useCallback } from 'react'
+import download from './download.jfif'
 
 const TopHeader = () => {
   const [wishlist, setWishlist] = useState([])
@@ -350,10 +351,7 @@ const TopHeader = () => {
                             <img
                               alt="product"
                               className="me-3"
-                              src={
-                                item.image1 ||
-                                '../assets/images/mega-store/product/1.jpg'
-                              }
+                              src={item.image1 || download}
                               style={{
                                 width: '70px',
                                 height: '70px',
@@ -367,13 +365,13 @@ const TopHeader = () => {
                             <h6>₹{item.mrp_price}</h6>
 
                             <div className="addit-box">
-                              <div className="qty-box">
+                              {/* <div className="qty-box">
                                 <input
                                   className="qty-adj form-control"
                                   value={item.wishlist_qty}
                                   readOnly
                                 />
-                              </div>
+                              </div> */}
 
                               <div className="pro-add">
                                 <button
@@ -400,7 +398,7 @@ const TopHeader = () => {
                     shipping <span>free</span>
                   </li>
                   <li>
-                    taxes <span>₹{taxAmount}</span>
+                    taxes <span>₹{taxAmount.toFixed(2)}</span>
                   </li>
                   <li>
                     <div className="total">

@@ -52,9 +52,6 @@ const Home_pets = () => {
         <TopHeader />
         <MainHeader />
         <Navbar />
-        <div className="mobile-fix-option">
-          <Icons />
-        </div>
       </header>
       <Home_Slider />
       <Services />
@@ -66,6 +63,9 @@ const Home_pets = () => {
       <Tab_Products />
       <New_Letter />
       <Footer />
+      <div className="mobile-fix-option">
+        <Icons />
+      </div>
     </>
   )
 }

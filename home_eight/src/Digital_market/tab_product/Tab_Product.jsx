@@ -4,6 +4,7 @@ import Slider from 'react-slick'
 import 'slick-carousel/slick/slick.css'
 import 'slick-carousel/slick/slick-theme.css'
 import defaultImg from './2.jpg'
+import { Link } from 'react-router-dom'
 
 const Tab_Product = () => {
   const [categories, setCategories] = useState([])
@@ -165,22 +166,30 @@ const Tab_Product = () => {
                   style={{ boxShadow: '0px 10px 20px rgba(0, 0, 0, 0.2)' }}
                 >
                   <div className="img-wrraper">
-                    <img
-                      src={selectedCategory.image || defaultImg}
-                      alt={selectedCategory.primary_categories_name}
-                      className="img-fluid"
-                      style={{
-                        maxHeight: '300px',
-                        objectFit: 'contain',
-                      }}
-                      onError={(e) => {
-                        e.target.src = defaultImg
-                      }}
-                    />
+                    <Link
+                      to={`/category/${encodeURIComponent(selectedCategory?.primary_categories_name)}`}
+                    >
+                      <img
+                        src={selectedCategory.image || defaultImg}
+                        alt={selectedCategory.primary_categories_name}
+                        className="img-fluid"
+                        style={{
+                          maxHeight: '300px',
+                          objectFit: 'contain',
+                        }}
+                        onError={(e) => {
+                          e.target.src = defaultImg
+                        }}
+                      />
+                    </Link>
                   </div>
 
                   <div className="product-detail">
-                    <h4>{selectedCategory.primary_categories_name}</h4>
+                    <Link
+                      to={`/category/${encodeURIComponent(selectedCategory?.primary_categories_name)}`}
+                    >
+                      <h4>{selectedCategory.primary_categories_name}</h4>
+                    </Link>
                     {/* <h5>by PixelStrap in Shopping</h5> */}
 
                     <div className="sale-box">

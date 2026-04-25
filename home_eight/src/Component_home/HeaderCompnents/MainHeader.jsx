@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useCart } from '../../context/CartContext'
 import { getUser, setUser, logout } from '../../utils/auth'
 import axios from 'axios'
+import download from './download.jfif'
 
 const MainHeader = () => {
   const [user, setUserState] = useState(null)
@@ -800,11 +801,8 @@ c16.96,0,33.472,6.784,45.312,18.656C313.353,62.72,319.977,78.816,319.977,96V128z
                               <div className="media">
                                 <img
                                   alt="product"
-                                  className="me-3"
-                                  src={
-                                    item.image1 ||
-                                    '../assets/images/layout-5/product/1.jpg'
-                                  }
+                                  className="me-3 border p-2"
+                                  src={item.image1 || download}
                                 />
 
                                 <div className="media-body">

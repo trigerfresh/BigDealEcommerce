@@ -3,12 +3,14 @@ import Slider from 'react-slick'
 import 'slick-carousel/slick/slick.css'
 import 'slick-carousel/slick/slick-theme.css'
 import axios from 'axios'
-import defaultImg from './2.jpg'
+import defaultImg from './download.jfif'
+import { Link } from 'react-router-dom'
 
 const Tab_Products = () => {
   const [categories, setCategories] = useState([])
   const [activeCategoryId, setActiveCategoryId] = useState(null)
   const [activeCategoryImage, setActiveCategoryImage] = useState(defaultImg)
+  const [activeCategory, setActiveCategory] = useState(null)
 
   const tabSliderSettings = {
     dots: false,
@@ -42,8 +44,7 @@ const Tab_Products = () => {
         setCategories(apiData)
         if (apiData.length > 0) {
           const firstCat = apiData[0]
-          setActiveCategoryId(firstCat.id)
-          setActiveCategoryImage(firstCat.image || defaultImg)
+          setActiveCategory(firstCat)
         }
       } catch (err) {
         console.error('Error fetching categories: ', err)
@@ -53,8 +54,7 @@ const Tab_Products = () => {
   }, [])
 
   const handleCategoryClick = (cat) => {
-    setActiveCategoryId(cat.id)
-    setActiveCategoryImage(cat.image || defaultImg)
+    setActiveCategory(cat)
   }
 
   return (
@@ -103,13 +103,17 @@ const Tab_Products = () => {
                 <div>
                   <div style={{ width: '', display: 'inline-block' }}>
                     <div className="gallery-box">
-                      <a className="spotlight" href="#">
+                      <Link
+                        to={`/category/${encodeURIComponent(activeCategory?.primary_categories_name || '')}`}
+                        className="spotlight"
+                      >
                         <img
-                          src={activeCategoryImage || defaultImg}
+                          src={activeCategory?.image || defaultImg}
                           alt="category"
-                          className="img-fluid"
+                          className="img-fluid border"
                           style={{
                             height: '300px',
+                            width: '250px',
                             objectFit: 'contain',
                             boxShadow: '0px 10px 20px rgba(0, 0, 0, 0.2)',
                           }}
@@ -117,10 +121,10 @@ const Tab_Products = () => {
                             e.target.src = defaultImg
                           }}
                         />
-                        <div className="gallery-contain">
-                          <i className="fa fa-search-plus"></i>
-                        </div>
-                      </a>
+                        {/* <div className="gallery-contain">
+                            <i className="fa fa-search-plus"></i>
+                          </div> */}
+                      </Link>
                     </div>
                   </div>
                 </div>

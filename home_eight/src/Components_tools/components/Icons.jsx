@@ -1,7 +1,139 @@
-import React from 'react'
-import { Link } from 'react-router-dom'
+import React, { useCallback, useEffect, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { getUser } from '../../utils/auth'
+import { useCart } from '../../context/CartContext'
 
 const Icons = () => {
+  const [user, setUserState] = useState(null)
+  const [isMobile, setIsMobile] = useState(window.innerWidth <= 768)
+  const [wishlist, setWishlist] = useState([])
+
+  const { cartItems, setCartItems, fetchCart } = useCart()
+
+  const navigate = useNavigate()
+
+  useEffect(() => {
+    const u = getUser()
+    setUserState(u)
+  }, [])
+
+  useEffect(() => {
+    const handleResize = () => {
+      setIsMobile(window.innerWidth <= 768)
+    }
+
+    window.addEventListener('resize', handleResize)
+    return () => window.removeEventListener('resize', handleResize)
+  }, [])
+
+  //wishlist
+  const fetchWishlist = useCallback(async () => {
+    try {
+      const token = localStorage.getItem('token')
+      if (!token) {
+        setWishlist([])
+        return
+      }
+      const res = await fetch('http://localhost:2600/api/wishlist', {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      })
+      const data = await res.json()
+      if (data.success) {
+        setWishlist(data.data)
+      }
+    } catch (err) {
+      console.error(err)
+    }
+  }, [])
+
+  useEffect(() => {
+    fetchWishlist()
+  }, [fetchWishlist])
+
+  useEffect(() => {
+    const handleWishlistUpdate = () => {
+      fetchWishlist()
+    }
+
+    window.addEventListener('wishlistUpdated', handleWishlistUpdate)
+
+    return () => {
+      window.removeEventListener('wishlistUpdated', handleWishlistUpdate)
+    }
+  }, [fetchWishlist])
+
+  const total = wishlist.reduce(
+    (sum, item) =>
+      sum + Number(item.mrp_price || 0) * Number(item.wishlist_qty || 1),
+    0,
+  )
+
+  //Cart
+  const updateQty = async (item, change) => {
+    const stock = Number(item.qty || 0)
+    const currentQty = Number(item.quantity || 0)
+
+    if (stock <= 0) {
+      alert('Out of stock')
+      return
+    }
+
+    const newQty = currentQty + change
+
+    if (newQty < 1) return
+    if (newQty > stock) {
+      alert(`Only ${stock} items available`)
+      return
+    }
+
+    const token = localStorage.getItem('token')
+    const res = await fetch('http://localhost:2600/api/cart/update', {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        cart_id: item.cart_id,
+        quantity: newQty,
+        unit_price: item.mrp_price,
+      }),
+    })
+
+    if (res.ok) {
+      setCartItems((prev) =>
+        prev.map((i) =>
+          i.cart_id === item.cart_id ? { ...i, quantity: newQty } : i,
+        ),
+      )
+    }
+  }
+
+  const removeItem = async (cart_id) => {
+    const token = localStorage.getItem('token')
+    const res = await fetch(`http://localhost:2600/api/cart/${cart_id}`, {
+      method: 'DELETE',
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    })
+
+    if (res.ok) {
+      setCartItems((prev) => prev.filter((item) => item.cart_id !== cart_id))
+    }
+  }
+
+  const cartTotal = (cartItems || []).reduce((sum, item) => {
+    const price = Number(item.mrp_price) || 0
+    const qty = Number(item.quantity) || 0
+    return sum + price * qty
+  }, 0)
+
+  const taxAmount = cartTotal * 0.18
+  const finalAmount = taxAmount + cartTotal
+
   return (
     <div className="icon-block">
       <ul className="theme-color">
@@ -31,24 +163,27 @@ const Icons = () => {
             </g>
           </svg>
         </li>
-        <li
-          className="mobile-user icon-desk-none  m-1"
-          onClick={() => openAccount()}
-        >
-          <svg
-            version="1.1"
-            xmlns="http://www.w3.org/2000/svg"
-            xmlnsXlink="http://www.w3.org/1999/xlink"
-            x="0px"
-            y="0px"
-            viewBox="0 0 480 480"
-            style={{ enableBackground: 'new 0 0 480 480' }}
-            xmlSpace="preserve"
-          >
-            <g>
-              <g>
-                <path
-                  d="M386.816,323.456l-69.984-14.016c-7.424-1.472-12.832-8.064-12.832-15.68v-16.064c4.608-6.4,8.928-14.944,13.408-23.872
+
+        {isMobile &&
+          (!user ? (
+            <li
+              className="mobile-user icon-desk-none  m-1"
+              onClick={() => openAccount()}
+            >
+              <svg
+                version="1.1"
+                xmlns="http://www.w3.org/2000/svg"
+                xmlnsXlink="http://www.w3.org/1999/xlink"
+                x="0px"
+                y="0px"
+                viewBox="0 0 480 480"
+                style={{ enableBackground: 'new 0 0 480 480' }}
+                xmlSpace="preserve"
+              >
+                <g>
+                  <g>
+                    <path
+                      d="M386.816,323.456l-69.984-14.016c-7.424-1.472-12.832-8.064-12.832-15.68v-16.064c4.608-6.4,8.928-14.944,13.408-23.872
                                 c3.424-6.752,8.576-16.928,10.88-19.328c13.568-13.28,28.032-29.76,32.448-51.232c4-19.456,0-29.568-4.64-37.568
                                 c0-15.648,0-44.288-5.44-64.928c-0.544-24.928-5.12-39.008-16.608-51.552c-8.128-8.768-20.096-10.816-29.696-12.448
                                 c-3.808-0.64-9.024-1.536-10.848-2.528C276.896,5.056,260.032,0.512,239.392,0c-42.24,1.6-94.08,28.384-111.424,76.544
@@ -65,11 +200,34 @@ const Icons = () => {
                                 c-2.656,12.992-12.864,24.416-23.456,34.784c-5.952,5.824-11.104,16-17.056,27.808c-3.456,6.912-9.312,18.496-12.032,21.152
                                 c-3.072,3.008-4.8,7.136-4.8,11.424v21.76c0,22.816,16.224,42.624,38.592,47.072l69.984,14.016
                                 c29.792,5.92,51.424,32.32,51.424,62.72V448z"
-                ></path>
-              </g>
-            </g>
-          </svg>
-        </li>
+                    ></path>
+                  </g>
+                </g>
+              </svg>
+            </li>
+          ) : (
+            <Link to="/profile">
+              <img
+                src={
+                  user.picture
+                    ? `http://localhost:2600/uploads/${user.picture}`
+                    : '/assets/img/download.png'
+                }
+                alt="user"
+                style={{
+                  width: '40px',
+                  height: '40px',
+                  borderRadius: '50%',
+                  objectFit: 'cover',
+                  cursor: 'pointer',
+                  position: 'relative',
+                  top: '0px',
+                  left: '300px',
+                }}
+              />
+            </Link>
+          ))}
+
         <li className="mobile-setting  m-1" onClick={() => openSetting()}>
           <svg
             enableBackground="new 0 0 512 512"
@@ -127,6 +285,16 @@ const Icons = () => {
             openWishlist()
           }}
         >
+          <div
+            className="item-count-contain"
+            style={{
+              position: 'relative',
+              left: '8px',
+              top: '8px',
+            }}
+          >
+            {wishlist.length}
+          </div>
           <svg
             version="1.1"
             xmlns="http://www.w3.org/2000/svg"
@@ -349,6 +517,16 @@ const Icons = () => {
         {/* Wishlist sidebar close */}
 
         <li className="mobile-cart item-count  m-1" onClick={() => openCart()}>
+          <div
+            className="item-count-contain"
+            style={{
+              position: 'relative',
+              left: '8px',
+              top: '8px',
+            }}
+          >
+            {cartItems.length}
+          </div>
           <svg
             version="1.1"
             xmlns="http://www.w3.org/2000/svg"

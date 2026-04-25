@@ -3,6 +3,7 @@ import Slider from 'react-slick'
 import defaultImg from './cat_1.jpg'
 import 'slick-carousel/slick/slick.css'
 import 'slick-carousel/slick/slick-theme.css'
+import { Link } from 'react-router-dom'
 
 const Category = () => {
   const [categories, setCategories] = useState([])
@@ -64,21 +65,23 @@ const Category = () => {
             className="img-wrapper"
             style={{ position: 'relative', textAlign: 'center' }}
           >
-            <a href={`/category/${item._id}`}>
+            <Link
+              to={`/category/${encodeURIComponent(item.primary_categories_name)}`}
+            >
               <img
                 src={item.image || defaultImg}
                 alt={item.primary_categories_name}
-                className="img-fluid"
+                className="img-fluid border p-2"
                 style={{
                   width: '100%',
                   height: '180px', // Fixed height for consistency
-                  objectFit: 'cover',
+                  objectFit: 'contain',
                 }}
                 onError={(e) => {
                   e.currentTarget.src = defaultImg
                 }}
               />
-            </a>
+            </Link>
             <div className="category-detail" style={{ padding: '10px' }}>
               <h4
                 style={{

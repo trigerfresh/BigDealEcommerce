@@ -2,18 +2,22 @@ import React, { useState, useEffect } from 'react'
 import Slider from 'react-slick'
 import 'slick-carousel/slick/slick.css'
 import 'slick-carousel/slick/slick-theme.css'
-import defaultImg from './3.jpg'
+import defaultImg from './download.jfif'
+import { useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 
 const SpecialProducts = () => {
   const [hoveredId, setHoveredId] = useState(null)
   const [products, setProducts] = useState([])
+
+  const navigate = useNavigate()
 
   useEffect(() => {
     const fetchProducts = async () => {
       try {
         const res = await fetch('http://localhost:2600/api/special')
         const data = await res.json()
-        setProducts(data.data)
+        setProducts(Array.isArray(data.data) ? data.data : [])
       } catch (err) {
         console.log('Error while fetching data : ', err)
       }
@@ -24,7 +28,7 @@ const SpecialProducts = () => {
   // --- Slider Settings ---
   const settings = {
     dots: false,
-    infinite: products.length > 5,
+    infinite: (products?.length || 0) > 5,
     speed: 500,
     slidesToShow: 5,
     slidesToScroll: 1,
@@ -40,13 +44,12 @@ const SpecialProducts = () => {
 
   // --- Original Styles Maintained ---
   const cardStyle = {
-    width: '100%', // Changed from 19% to 100% for slider compatibility
+    width: '95%', // Changed from 19% to 100% for slider compatibility
     height: '370px',
     background: '#ffffff',
     textAlign: 'center',
     position: 'relative',
     overflow: 'hidden',
-    // border: '1px solid #777',
     boxShadow: '0px 10px 20px rgba(0, 0, 0, 0.2)',
     margin: '1px',
   }
@@ -56,6 +59,7 @@ const SpecialProducts = () => {
     width: '100%',
     height: '250px',
     marginBottom: '10px',
+    padding: '5px',
   }
 
   const imageStyle = {
@@ -79,26 +83,120 @@ const SpecialProducts = () => {
     padding: '6px',
     cursor: 'pointer',
     width: '100%',
+    fontWeight: '600',
   }
 
   const iconColumn = {
-    position: 'absolute',
-    right: '10px',
-    top: '15px',
-    gap: '5px',
+    position: 'relative',
+    right: '-162px',
+    top: '-5px',
+    // gap: '5px',
     display: 'flex',
     flexDirection: 'column',
   }
 
   const iconBox = {
-    width: '35px',
-    height: '35px',
+    width: '55px',
+    height: '45px',
     background: '#ffffff',
     border: '1px solid #eee',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
     cursor: 'pointer',
+  }
+
+  const handleAddToCart = async (product) => {
+    try {
+      const token = localStorage.getItem('token')
+
+      if (!token) {
+        alert('Please login first')
+        return
+      }
+
+      const stock = Number(product.quantity || 0)
+
+      if (stock <= 0) {
+        alert('Out of stock')
+        return
+      }
+
+      const res = await fetch('http://localhost:2600/api/cart/add', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          productid: product.productid,
+          quantity: 1,
+          unit_price: product.mrp_price,
+        }),
+      })
+
+      const data = await res.json()
+
+      if (res.ok) {
+        alert('Added to cart ✅')
+        fetchCart()
+
+        // ✅ update UI instantly
+        setProductData((prev) =>
+          prev.map((p) =>
+            p.productid === product.productid
+              ? {
+                  ...p,
+                  quantity: Math.max(Number(p.quantity || 0) - 1, 0),
+                }
+              : p,
+          ),
+        )
+      } else {
+        alert(data.message)
+      }
+    } catch (err) {
+      console.error(err)
+    }
+  }
+
+  const refreshProducts = async () => {
+    await fetchProducts()
+  }
+
+  //wishlist code
+  const handleAddToWishlist = async (product) => {
+    try {
+      const token = localStorage.getItem('token')
+
+      const res = await fetch(
+        'http://localhost:2600/api/wishlist/addwishlist',
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            ...(token && { Authorization: `Bearer ${token}` }), // optional login
+          },
+          body: JSON.stringify({
+            productid: product.productid,
+            product_desc_id: product.product_desc_id || product.id,
+            quantity: 1,
+            unit_price: product.price,
+          }),
+        },
+      )
+
+      window.dispatchEvent(new Event('wishlistUpdated'))
+      const data = await res.json()
+
+      if (data.success) {
+        alert('Added to wishlist ❤️')
+      } else {
+        alert(data.message)
+      }
+    } catch (err) {
+      console.error(err)
+    }
   }
 
   return (
@@ -110,13 +208,13 @@ const SpecialProducts = () => {
       <div
         style={{
           backgroundColor: '#ffffff',
-          marginBottom: '30px',
+          margin: '30px',
           padding: '0 10px',
         }}
       >
         <Slider {...settings}>
-          {products.map((product, index) => (
-            <div key={product.id} style={{ padding: '0 5px' }}>
+          {products?.map((product, index) => (
+            <div key={product.id} style={{ margin: '0 -10px' }}>
               {' '}
               {/* Wrapper for spacing between slides */}
               <div
@@ -124,49 +222,89 @@ const SpecialProducts = () => {
                 onMouseEnter={() => setHoveredId(index)}
                 onMouseLeave={() => setHoveredId(null)}
               >
-                <div style={imageWrapper}>
-                  <img
-                    src={product.image1 || defaultImg}
-                    alt=""
-                    style={{
-                      ...imageStyle,
-                      opacity: hoveredId === index ? 0 : 1,
-                    }}
-                    onError={(e) => {
-                      e.currentTarget.src = defaultImg // fallback if image fails to load
-                    }}
-                  />
+                <div style={imageWrapper} className="border">
+                  <Link to={`/special/${product.productid}`}>
+                    <img
+                      src={product.image1 || defaultImg}
+                      alt=""
+                      style={{
+                        ...imageStyle,
+                        opacity: hoveredId === index ? 0 : 1,
+                      }}
+                      onError={(e) => {
+                        e.currentTarget.src = defaultImg // fallback if image fails to load
+                      }}
+                    />
 
-                  <img
-                    src={product.image2 || defaultImg}
-                    alt=""
-                    style={{
-                      ...imageStyle,
-                      opacity: hoveredId === index ? 1 : 0,
-                    }}
-                    onError={(e) => {
-                      e.currentTarget.src = defaultImg // fallback if image fails to load
-                    }}
-                  />
+                    <img
+                      src={product.image1 || defaultImg}
+                      alt=""
+                      style={{
+                        ...imageStyle,
+                        opacity: hoveredId === index ? 1 : 0,
+                      }}
+                      onError={(e) => {
+                        e.currentTarget.src = defaultImg // fallback if image fails to load
+                      }}
+                    />
+                  </Link>
 
                   {hoveredId === index && (
                     <>
                       <div style={iconColumn}>
-                        <div style={iconBox}>
-                          <i className="fa fa-heart"></i>
+                        <div style={iconBox} className="border">
+                          <i
+                            className="fa fa-heart"
+                            onClick={() => handleAddToWishlist(product)}
+                          ></i>
                         </div>
-                        <div style={iconBox}>
+                        {/* <div style={iconBox}>
                           <i className="fa fa-shopping-cart"></i>
-                        </div>
+                        </div> */}
                         <div style={iconBox}>
-                          <i className="fa fa-eye"></i>
+                          <i
+                            className="fa fa-eye"
+                            onClick={() =>
+                              navigate(`/special/${product.productid}`)
+                            }
+                          ></i>
                         </div>
                         <div style={iconBox}>
                           <i className="fa fa-retweet"></i>
                         </div>
                       </div>
                       {hoveredId === index && (
-                        <button style={buttonStyle}>Add To Cart</button>
+                        <button
+                          // style={buttonStyle}
+                          onClick={() => handleAddToCart(product)}
+                          disabled={Number(product.quantity || 0) <= 0}
+                          title={
+                            Number(product.quantity || 0) <= 0
+                              ? 'Out of Stock'
+                              : 'Add to cart'
+                          }
+                          style={{
+                            opacity:
+                              Number(product.quantity || 0) <= 0 ? 0.3 : 1,
+                            cursor:
+                              Number(product.quantity || 0) <= 0
+                                ? 'not-allowed'
+                                : 'pointer',
+
+                            position: 'absolute',
+                            bottom: '15px',
+                            left: '50%',
+                            transform: 'translateX(-50%)',
+                            background: '#ff6a00',
+                            color: '#fff',
+                            border: 'none',
+                            padding: '6px',
+                            width: '100%',
+                            fontWeight: '600',
+                          }}
+                        >
+                          Add To Cart
+                        </button>
                       )}
                     </>
                   )}
@@ -175,13 +313,13 @@ const SpecialProducts = () => {
                 <div style={{ color: '#ffb400', fontSize: '18px' }}>
                   ★ ★ ★ ★ ★
                 </div>
-                <div style={{ fontWeight: '600' }}>
-                  {product.title.split(' ').slice(0, 2).join(' ')}
+                <div style={{ fontWeight: '600', color: '#444444' }}>
+                  {(product.item_name || ' ').split(' ').slice(0, 2).join(' ')}
                 </div>
 
                 <div style={{ marginTop: '5px' }}>
                   <span style={{ color: '#ff6a00', fontWeight: 'bold' }}>
-                    {product.price}
+                    ₹{product.mrp_price}
                   </span>
                   <span
                     style={{
@@ -189,7 +327,7 @@ const SpecialProducts = () => {
                       textDecoration: 'line-through',
                     }}
                   >
-                    {product.price}
+                    ₹{product.sale_price}
                   </span>
                 </div>
               </div>

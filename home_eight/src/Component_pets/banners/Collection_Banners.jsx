@@ -29,8 +29,22 @@ const Collection_Banners = () => {
 
     return (
       <>
-        <h3>{h3}</h3>
-        <h4>{h4}</h4>
+        <h3
+          style={{
+            fontWeight: '700',
+            fontFamily: '"Chau Philomene One", sans-serif',
+          }}
+        >
+          {h3}
+        </h3>
+        <h4
+          style={{
+            fontWeight: '700',
+            fontFamily: '"Chau Philomene One", sans-serif',
+          }}
+        >
+          {h4}
+        </h4>
       </>
     )
   }
@@ -78,7 +92,8 @@ const Collection_Banners = () => {
                       className="collection-img bg-size"
                       style={{
                         backgroundImage: `url(${slide1?.image})`,
-                        backgroundSize: 'cover',
+                        backgroundSize: 'contain',
+                        backgroundRepeat: 'no-repeat',
                         backgroundPosition: 'center center',
                         display: 'block',
                       }}
@@ -94,14 +109,18 @@ const Collection_Banners = () => {
                       className="collection-banner-contain "
                       style={overlayStyle(hoveredBanner === 1)}
                     >
-                      <div style={{ color: slide3?.title_color }}>
+                      <div
+                        style={{
+                          color: slide3?.title_color,
+                        }}
+                      >
                         {renderTitle(slide1?.title)}
 
                         <a
                           href={slide1?.url}
                           className="btn btn-rounded btn-sm"
                         >
-                          sop now
+                          shop now
                         </a>
                       </div>
                     </div>
@@ -152,7 +171,7 @@ const Collection_Banners = () => {
                           href={slide2?.url}
                           className="btn btn-rounded btn-sm"
                         >
-                          sop now
+                          shop now
                         </a>
                       </div>
                     </div>
@@ -200,7 +219,7 @@ const Collection_Banners = () => {
                           href={slide3?.url}
                           className="btn btn-rounded btn-sm"
                         >
-                          sop now
+                          shop now
                         </a>
                       </div>
                     </div>
@@ -248,7 +267,7 @@ const Collection_Banners = () => {
                           href={slide4?.url}
                           className="btn btn-rounded btn-sm"
                         >
-                          sop now
+                          shop now
                         </a>
                       </div>
                     </div>

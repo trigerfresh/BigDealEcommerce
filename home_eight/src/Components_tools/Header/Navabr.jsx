@@ -1,10 +1,195 @@
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
 import defaultImg from './cat_1.jpg'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
+import axios from 'axios'
+import { useCart } from '../../context/CartContext'
+import { getUser } from '../../utils/auth'
 const Navbar = () => {
   const menuRef = useRef(null)
   const [categories, setCategories] = useState([])
   const [loading, setLoading] = useState(true)
+  const [isCategoryOpen, setIsCategoryOpen] = useState(false)
+  const [search, setSearch] = useState('')
+  const [suggestions, setSuggestions] = useState([])
+  const [user, setUserState] = useState(null)
+  const [wishlist, setWishlist] = useState([])
+
+  const { cartItems, setCartItems, fetchCart } = useCart()
+
+  const navigate = useNavigate()
+
+  const handleSearch = () => {
+    if (!search.trim()) return
+
+    setSuggestions([])
+    navigate(`/search?q=${encodeURIComponent(search)}`)
+    setSearch('')
+  }
+
+  const closeSearch = () => {
+    setSearch('')
+    setSuggestions([])
+  }
+
+  useEffect(() => {
+    const fetchSuggestions = async () => {
+      if (!search.trim()) {
+        setSuggestions([])
+        return
+      }
+
+      try {
+        const res = await axios.get(
+          `http://localhost:2600/api/search?q=${search}`,
+        )
+        setSuggestions(res.data.data || [])
+      } catch (err) {
+        console.error(err)
+        setSuggestions([])
+      }
+    }
+
+    const delay = setTimeout(fetchSuggestions, 100) // debounce
+
+    return () => clearTimeout(delay)
+  }, [search])
+
+  const toggleCategory = () => {
+    setIsCategoryOpen((prev) => !prev)
+  }
+
+  useEffect(() => {
+    const u = getUser()
+    setUserState(u)
+  }, [])
+
+  const fetchWishlist = useCallback(async () => {
+    try {
+      const token = localStorage.getItem('token')
+      if (!token) {
+        setWishlist([])
+        return
+      }
+      const res = await fetch('http://localhost:2600/api/wishlist', {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      })
+      const data = await res.json()
+      if (data.success) {
+        setWishlist(data.data)
+      }
+    } catch (err) {
+      console.error(err)
+    }
+  }, [])
+
+  useEffect(() => {
+    fetchWishlist()
+  }, [fetchWishlist])
+
+  useEffect(() => {
+    const handleWishlistUpdate = () => {
+      fetchWishlist()
+    }
+
+    window.addEventListener('wishlistUpdated', handleWishlistUpdate)
+
+    return () => {
+      window.removeEventListener('wishlistUpdated', handleWishlistUpdate)
+    }
+  }, [fetchWishlist])
+
+  const removeWishlist = async (id) => {
+    try {
+      const token = localStorage.getItem('token')
+      const res = await fetch(`http://localhost:2600/api/wishlist/${id}`, {
+        method: 'DELETE',
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      })
+      const data = await res.json()
+      if (res.ok) {
+        setWishlist((prev) => prev.filter((item) => item.id !== id))
+        window.dispatchEvent(new Event('wishlistUpdated'))
+      } else {
+        console.error('Delete failed: ', data)
+      }
+    } catch (err) {
+      console.error(err)
+    }
+  }
+
+  const total = wishlist.reduce(
+    (sum, item) =>
+      sum + Number(item.mrp_price || 0) * Number(item.wishlist_qty || 1),
+    0,
+  )
+
+  //Cart
+  const updateQty = async (item, change) => {
+    const stock = Number(item.qty || 0)
+    const currentQty = Number(item.quantity || 0)
+
+    if (stock <= 0) {
+      alert('Out of stock')
+      return
+    }
+
+    const newQty = currentQty + change
+
+    if (newQty < 1) return
+    if (newQty > stock) {
+      alert(`Only ${stock} items available`)
+      return
+    }
+
+    const token = localStorage.getItem('token')
+    const res = await fetch('http://localhost:2600/api/cart/update', {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        cart_id: item.cart_id,
+        quantity: newQty,
+        unit_price: item.mrp_price,
+      }),
+    })
+
+    if (res.ok) {
+      setCartItems((prev) =>
+        prev.map((i) =>
+          i.cart_id === item.cart_id ? { ...i, quantity: newQty } : i,
+        ),
+      )
+    }
+  }
+
+  const removeItem = async (cart_id) => {
+    const token = localStorage.getItem('token')
+    const res = await fetch(`http://localhost:2600/api/cart/${cart_id}`, {
+      method: 'DELETE',
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    })
+
+    if (res.ok) {
+      setCartItems((prev) => prev.filter((item) => item.cart_id !== cart_id))
+    }
+  }
+
+  const cartTotal = (cartItems || []).reduce((sum, item) => {
+    const price = Number(item.mrp_price) || 0
+    const qty = Number(item.quantity) || 0
+    return sum + price * qty
+  }, 0)
+
+  const taxAmount = cartTotal * 0.18
+  const finalAmount = taxAmount + cartTotal
 
   useEffect(() => {
     const $ = window.$
@@ -41,13 +226,13 @@ const Navbar = () => {
 
     // Open search
     $('.mobile-search').on('click', function () {
-      $('.searchbar-input').fadeIn()
+      // $('.searchbar-input').fadeIn()
       $('.searchbar-input').addClass('open')
     })
 
     // Close search
     $('.close-searchbar').on('click', function () {
-      $('.searchbar-input').fadeOut()
+      // $('.searchbar-input').fadeOut()
       $('.searchbar-input').removeClass('open')
     })
 
@@ -73,85 +258,6 @@ const Navbar = () => {
     fetchCategories()
   }, [])
 
-  // Hamburger menu
-  useEffect(() => {
-    const $ = window.$
-    if (!$) return
-
-    // --- 1. Category Sidebar (Mobile & Desktop) ---
-
-    // Open Mobile Category Sidebar
-    $(document).on('click', '.mobilecat-toggle', function (e) {
-      e.preventDefault()
-      e.stopPropagation() // Takki outside click trigger na ho
-      $('.collapse-category').toggleClass('open').fadeIn(300)
-    })
-
-    // Back Button / Close Mobile Sidebar
-    $(document).on('click', '.back-btn', function (e) {
-      e.preventDefault()
-      $('.collapse-category').removeClass('open').fadeOut(300)
-    })
-
-    // Desktop Toggle Logic
-    $(document).on('click', '.category-toggle', function (e) {
-      if (window.innerWidth > 991) {
-        e.preventDefault()
-        e.stopPropagation()
-        $('.collapse-category').slideToggle('slow')
-        $('.category-heandle').toggleClass('open')
-      }
-    })
-
-    // --- 2. Main Menu / Hamburger Logic ---
-    $(document).on('click', '.toggle-nav', function () {
-      $('.sm-horizontal').css('right', '0px')
-    })
-
-    $(document).on('click', '.mobile-back', function () {
-      $('.sm-horizontal').css('right', '-410px')
-    })
-
-    // --- 3. Search Bar Logic ---
-    $(document).on('click', '.mobile-search', function () {
-      $('.searchbar-input').fadeIn().addClass('open')
-    })
-
-    $(document).on('click', '.close-searchbar', function () {
-      $('.searchbar-input').fadeOut().removeClass('open')
-    })
-
-    // --- 4. Robust Outside Click Logic ---
-    const handleOutsideClick = (e) => {
-      // Agar click toggle buttons par nahi hai aur sidebar ke bahar hai
-      if (
-        !$(e.target).closest('.header-category3').length &&
-        !$(e.target).closest('.mobilecat-toggle').length
-      ) {
-        if (window.innerWidth > 991) {
-          $('.collapse-category').slideUp('slow')
-          $('.category-heandle').removeClass('open')
-        } else {
-          $('.collapse-category').removeClass('open').fadeOut(300)
-        }
-      }
-    }
-
-    $(window).on('click', handleOutsideClick)
-
-    // Cleanup
-    return () => {
-      $(document).off('click', '.mobilecat-toggle')
-      $(document).off('click', '.back-btn')
-      $(document).off('click', '.category-toggle')
-      $(document).off('click', '.toggle-nav')
-      $(document).off('click', '.mobile-back')
-      $(document).off('click', '.mobile-search')
-      $(document).off('click', '.close-searchbar')
-      $(window).off('click', handleOutsideClick)
-    }
-  }, [])
-
   return (
     <div className="category-header7">
       <div className="custom-container">
@@ -161,7 +267,11 @@ const Navbar = () => {
               <div className="category-left">
                 {/* Shop by category started */}
                 <div className="header-category3">
-                  <a className="category-toggle" style={{ cursor: 'pointer' }}>
+                  <a
+                    className="category-toggle"
+                    style={{ cursor: 'pointer' }}
+                    onClick={toggleCategory}
+                  >
                     <i className="ti-layout-grid2-alt"></i>Shop by category
                   </a>
                   <div className="category-heandle">
@@ -172,8 +282,14 @@ const Navbar = () => {
                       <div className="point"></div>
                     </div> */}
                   </div>
-                  <ul className="collapse-category">
-                    <li className="back-btn" style={{ cursor: 'pointer' }}>
+                  <ul
+                    className={`collapse-category ${isCategoryOpen ? 'open' : ''}`}
+                  >
+                    <li
+                      className="back-btn"
+                      style={{ cursor: 'pointer' }}
+                      onClick={() => setIsCategoryOpen(false)}
+                    >
                       <i className="fa fa-angle-left "></i> back
                     </li>
                     {loading ? (
@@ -181,33 +297,37 @@ const Navbar = () => {
                     ) : (
                       categories.map((cat) => (
                         <li key={cat.id}>
-                          <a href={`/category/${cat.id}`}>
-                            {/* Agar image icon ki tarah dikhani ho toh: */}
+                          <Link
+                            to={`/category/${encodeURIComponent(cat.primary_categories_name)}`}
+                          >
                             <img
                               src={cat.image}
                               alt=""
                               style={{
                                 width: '40px',
                                 height: '30px',
-                                objectFit: 'cover',
+                                objectFit: 'contain',
                                 flexShrink: 0,
-                              }}
-                              onError={(e) => {
-                                e.currentTarget.src = defaultImg // fallback if image fails to load
+                                border: '1px solid #444444',
+                                padding: '2px',
+                                borderRadius: '20px',
                               }}
                             />
                             <span
                               style={{
-                                fontSize: '10px',
+                                fontSize: '16px',
                                 whiteSpace: 'nowrap',
                                 overflow: 'hidden',
                                 textOverflow: 'ellipsis',
                                 padding: '2px',
+                                color: '#444444',
+                                width: '100%',
+                                lineHeight: '1',
                               }}
                             >
                               {cat.primary_categories_name}
                             </span>
-                          </a>
+                          </Link>
                         </li>
                       ))
                     )}
@@ -217,12 +337,16 @@ const Navbar = () => {
                 </div>
                 {/* Shop by category ended */}
                 <div className="logo-block">
-                  <div className="mobilecat-toggle ">
+                  <div
+                    className="mobilecat-toggle "
+                    onClick={toggleCategory}
+                    style={{ cursor: 'pointer' }}
+                  >
                     {' '}
                     <i className="fa fa-bars sidebar-bar"></i>{' '}
                   </div>
                   <div className="brand-logo logo-sm-center">
-                    <a href="index.html ">
+                    <a href="#">
                       <img
                         src="../assets/images/tools/logo.png"
                         className="img-fluid  "
@@ -1122,7 +1246,11 @@ const Navbar = () => {
               </div>
               <div className="icon-block">
                 <ul className="theme-color">
-                  <li className="mobile-search icon-md-block m-1">
+                  <li
+                    className="mobile-search icon-md-block m-1"
+                    onClick={handleSearch}
+                    style={{ cursor: 'pointer' }}
+                  >
                     <svg
                       version="1.1"
                       xmlns="http://www.w3.org/2000/svg"
@@ -1276,7 +1404,10 @@ const Navbar = () => {
                         </g>
                       </g>
                     </svg>
-                    <div className="item-count-contain inverce"> 1 </div>
+                    <div className="item-count-contain inverce">
+                      {' '}
+                      {wishlist.length}{' '}
+                    </div>
                   </li>
 
                   {/* Wishlist sidebar open */}
@@ -1523,7 +1654,10 @@ const Navbar = () => {
                         </g>
                       </g>
                     </svg>
-                    <div className="item-count-contain inverce"> 3 </div>
+                    <div className="item-count-contain inverce">
+                      {' '}
+                      {cartItems.length}{' '}
+                    </div>
                   </li>
                 </ul>
 
@@ -1602,6 +1736,13 @@ const Navbar = () => {
                 verticalAlign: 'top',
                 backgroundColor: 'transparent',
               }}
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  handleSearch()
+                }
+              }}
             />
             <pre
               aria-hidden="true"
@@ -1634,13 +1775,47 @@ const Navbar = () => {
               <div className="tt-dataset tt-dataset-states"></div>
             </div>
           </span>
-          <span className="input-group-text close-searchbar">
+          <span
+            className="input-group-text close-searchbar"
+            onClick={closeSearch}
+            style={{ cursor: 'pointer' }}
+          >
             <svg viewBox="0 0 329.26933 329" xmlns="http://www.w3.org/2000/svg">
               <path d="m194.800781 164.769531 128.210938-128.214843c8.34375-8.339844 8.34375-21.824219 0-30.164063-8.339844-8.339844-21.824219-8.339844-30.164063 0l-128.214844 128.214844-128.210937-128.214844c-8.34375-8.339844-21.824219-8.339844-30.164063 0-8.34375 8.339844-8.34375 21.824219 0 30.164063l128.210938 128.214843-128.210938 128.214844c-8.34375 8.339844-8.34375 21.824219 0 30.164063 4.15625 4.160156 9.621094 6.25 15.082032 6.25 5.460937 0 10.921875-2.089844 15.082031-6.25l128.210937-128.214844 128.214844 128.214844c4.160156 4.160156 9.621094 6.25 15.082032 6.25 5.460937 0 10.921874-2.089844 15.082031-6.25 8.34375-8.339844 8.34375-21.824219 0-30.164063zm0 0"></path>
             </svg>
           </span>
         </div>
       </div>
+      {suggestions.length > 0 && (
+        <div
+          className="suggestion-box"
+          style={{
+            position: 'absolute',
+            background: 'white',
+            width: '100%',
+            alignItems: 'center',
+            justifyContent: 'center',
+            left: '0%',
+            border: '1px solid #ddd',
+            // zIndex: 999,
+            marginTop: '5px',
+          }}
+        >
+          {suggestions.map((item) => (
+            <div
+              key={item.productid}
+              onClick={() => {
+                setSearch('')
+                setSuggestions([])
+                navigate(`/search?q=${encodeURIComponent(item.item_name)}`)
+              }}
+              style={{ cursor: 'pointer', padding: '5px' }}
+            >
+              {item.item_name}
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   )
 }
