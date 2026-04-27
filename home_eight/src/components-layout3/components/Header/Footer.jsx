@@ -1,69 +1,69 @@
-import React, { useEffect, useState } from "react";
-import axios from "axios";
+import React, { useEffect, useState } from 'react'
+import axios from 'axios'
 
-const BASE_URL = import.meta.env.VITE_API_BASE_URL;
+const BASE_URL = import.meta.env.VITE_API_BASE_URL
 
 const Footer = () => {
-  const [contactData, setContactData] = useState([]);
-  const [siteSettings, setSiteSettings] = useState(null);
-  const loadedScripts = [];
+  const [contactData, setContactData] = useState([])
+  const [siteSettings, setSiteSettings] = useState(null)
+  const loadedScripts = []
 
   useEffect(() => {
     axios
       .get(`${BASE_URL}/admin/get-contact-us-data`)
       .then((res) => {
-        setContactData(res.data?.data || []);
+        setContactData(res.data?.data || [])
       })
       .catch((err) => {
-        console.error("Error fetching contact data:", err);
-      });
-  }, []);
+        console.error('Error fetching contact data:', err)
+      })
+  }, [])
 
   useEffect(() => {
     axios
       .get(`${BASE_URL}/admin/get-siteSettings`)
       .then((res) => {
-        setSiteSettings(res.data?.getSiteSettings || null);
+        setSiteSettings(res.data?.getSiteSettings || null)
       })
       .catch((err) => {
-        console.error("Error fetching site settings:", err);
-      });
-  }, []);
+        console.error('Error fetching site settings:', err)
+      })
+  }, [])
 
-  useEffect(() => {
-    const scripts = [
-      "/assets/js/jquery-3.3.1.min.js",
-      "/assets/js/slick.js",
-      "/assets/js/tippy-popper.min.js",
-      "/assets/js/tippy-bundle.iife.min.js",
-      "/assets/js/popper.min.js",
-      "/assets/js/menu.js",
-      // "/assets/js/timer2.js",
-      "/assets/js/feather.min.js",
-      "/assets/js/feather-icon.js",
-      "/assets/js/bootstrap-notify.min.js",
-      "/assets/js/bootstrap.js",
-      "/assets/js/slider-animat-two.js",
-      "/assets/js/script.js",
-      "/assets/js/modal.js",
-    ];
+  // useEffect(() => {
+  //   const scripts = [
+  //     '/assets/js/jquery-3.3.1.min.js',
+  //     '/assets/js/slick.js',
+  //     '/assets/js/tippy-popper.min.js',
+  //     '/assets/js/tippy-bundle.iife.min.js',
+  //     '/assets/js/popper.min.js',
+  //     '/assets/js/menu.js',
+  //     // "/assets/js/timer2.js",
+  //     '/assets/js/feather.min.js',
+  //     '/assets/js/feather-icon.js',
+  //     '/assets/js/bootstrap-notify.min.js',
+  //     '/assets/js/bootstrap.js',
+  //     '/assets/js/slider-animat-two.js',
+  //     '/assets/js/script.js',
+  //     '/assets/js/modal.js',
+  //   ]
 
-    scripts.forEach((src) => {
-      const script = document.createElement("script");
-      script.src = src;
-      script.async = false;
-      document.body.appendChild(script);
-      loadedScripts.push(script);
-    });
+  //   scripts.forEach((src) => {
+  //     const script = document.createElement('script')
+  //     script.src = src
+  //     script.async = false
+  //     document.body.appendChild(script)
+  //     loadedScripts.push(script)
+  //   })
 
-    // Optional cleanup
-    return () => {
-      // scripts.forEach((src) => {
-      loadedScripts.forEach((script) => {
-        document.body.removeChild(script);
-      });
-    };
-  }, []);
+  //   // Optional cleanup
+  //   return () => {
+  //     // scripts.forEach((src) => {
+  //     loadedScripts.forEach((script) => {
+  //       document.body.removeChild(script)
+  //     })
+  //   }
+  // }, [])
 
   return (
     <footer>
@@ -137,7 +137,7 @@ const Footer = () => {
                           <li>
                             <i
                               className="fa fa-user"
-                              style={{ marginRight: "8px" }}
+                              style={{ marginRight: '8px' }}
                             ></i>
                             {contactData[0].customerName}
                           </li>
@@ -145,8 +145,8 @@ const Footer = () => {
                           <li>
                             <i
                               className="fa fa-envelope-o"
-                              style={{ marginRight: "8px" }}
-                            ></i>{" "}
+                              style={{ marginRight: '8px' }}
+                            ></i>{' '}
                             <strong>Email Us: </strong>
                             <a href={`mailto:${contactData[0].customerEmail}`}>
                               {contactData[0].customerEmail}
@@ -156,7 +156,7 @@ const Footer = () => {
                           <li>
                             <i
                               className="fa fa-phone"
-                              style={{ marginRight: "8px" }}
+                              style={{ marginRight: '8px' }}
                             ></i>
                             <strong>Call Us: </strong>
                             <a href={`tel:${contactData[0].customerPhoneNo}`}>
@@ -312,7 +312,7 @@ const Footer = () => {
       </div>
       {/* your footer JSX here */}
     </footer>
-  );
-};
+  )
+}
 
-export default Footer;
+export default Footer

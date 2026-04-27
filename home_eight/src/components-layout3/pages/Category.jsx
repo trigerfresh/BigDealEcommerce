@@ -119,7 +119,7 @@ const CategoryPage = () => {
           {categories.map((cat) => (
             <div key={cat.id} style={cardStyle}>
               <Link
-                to={`/layout3/category/${primaryCategoryId}/${cat.id}`}
+                to={`/category/${encodeURIComponent(cat.primary_categories_name)}`}
                 style={{ textDecoration: 'none', color: '#000' }}
               >
                 <div style={{ display: 'flex', alignItems: 'center' }}>

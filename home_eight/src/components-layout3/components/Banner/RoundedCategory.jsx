@@ -54,7 +54,7 @@ const RoundedCategory = () => {
 
             return (
               <Link
-                to="#"
+                to={`/category/${encodeURIComponent(cat.primary_categories_name)}`}
                 key={cat._id}
                 style={{
                   display: 'flex',

@@ -1,75 +1,217 @@
-import React, { useEffect, useState } from "react";
-import MyAccountBar from "../PopUp/MyAccountBar";
-import MySettingBar from "../PopUp/MySettingBar";
-import WishlistBar from "../PopUp/WishlistBar";
-import CartBar from "../PopUp/AddToCartBar ";
+import React, { useEffect, useState } from 'react'
+import MyAccountBar from '../PopUp/MyAccountBar'
+import MySettingBar from '../PopUp/MySettingBar'
+import WishlistBar from '../PopUp/WishlistBar'
+import CartBar from '../PopUp/AddToCartBar'
+import { useNavigate } from 'react-router-dom'
+import { useCart } from '../../../context/CartContext'
+import { getUser } from '../../../utils/auth'
+import axios from 'axios'
 
 const HeaderIcon = () => {
-  const [showAccount, setShowAccount] = useState(false);
-  const [showSetting, setShowSetting] = useState(false);
-  const [showWishlist, setShowWishlist] = useState(false);
-  const [showCart, setShowCart] = useState(false);
-  const [wishlistCount, setWishlistCount] = useState(0);
-  const [cartCount, setCartCount] = useState(0);
-  const [isScrolled, setIsScrolled] = useState(false);
+  const [showAccount, setShowAccount] = useState(false)
+  const [showSetting, setShowSetting] = useState(false)
+  const [showWishlist, setShowWishlist] = useState(false)
+  const [showCart, setShowCart] = useState(false)
+  const [wishlistCount, setWishlistCount] = useState(0)
+  const [cartCount, setCartCount] = useState(0)
+  const [isScrolled, setIsScrolled] = useState(false)
+  const [user, setUserState] = useState(null)
+  const [search, setSearch] = useState('')
+  const [suggestions, setSuggestions] = useState([])
+  const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false)
+
+  const { cartItems, setCartItems, fetchCart } = useCart()
+
+  const navigate = useNavigate()
+
+  useEffect(() => {
+    const u = getUser()
+    setUserState(u)
+  }, [])
+
+  const handleSearch1 = () => {
+    setIsMobileSearchOpen(true)
+  }
+
+  const closeSearch = () => {
+    setSearch('')
+    setSuggestions([])
+    setIsMobileSearchOpen(false)
+  }
+
+  const handleSearch = () => {
+    if (!search.trim()) return
+    setSuggestions([])
+
+    navigate(`/search?q=${encodeURIComponent(search)}`)
+    setSearch('')
+  }
+
+  useEffect(() => {
+    const fetchSuggestions = async () => {
+      if (!search.trim()) {
+        setSuggestions([])
+        return
+      }
+
+      try {
+        const res = await axios.get(
+          `http://localhost:2600/api/search?q=${search}`,
+        )
+        setSuggestions(res.data.data || [])
+      } catch (err) {
+        console.error(err)
+        setSuggestions([])
+      }
+    }
+    const delay = setTimeout(fetchSuggestions, 100)
+    return () => clearTimeout(delay)
+  }, [search])
 
   useEffect(() => {
     const handleScroll = () => {
-      if (window.scrollY > 50) {
-        setIsScrolled(true);
-      } else {
-        setIsScrolled(false);
+      setIsScrolled(window.scrollY > 50)
+    }
+
+    window.addEventListener('scroll', handleScroll)
+    return () => window.removeEventListener('scroll', handleScroll)
+  }, [])
+
+  // ✅ FETCH INITIAL COUNT FROM API
+  const fetchWishlistCount = async () => {
+    try {
+      const token = localStorage.getItem('token')
+      if (!token) return
+
+      const res = await fetch('http://localhost:2600/api/wishlist', {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      })
+
+      const data = await res.json()
+      if (data.success) {
+        setWishlistCount(data.data.length)
+        console.log(showWishlist)
       }
-    };
+    } catch (err) {
+      console.error(err)
+    }
+  }
 
-    window.addEventListener("scroll", handleScroll);
-
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
   useEffect(() => {
-    const updateCounts = () => {
-      const wishlist = JSON.parse(localStorage.getItem("wishlist")) || [];
-      const cart = JSON.parse(localStorage.getItem("cart")) || [];
+    fetchWishlistCount()
+  }, [])
 
-      setWishlistCount(wishlist.length);
-      setCartCount(cart.length);
-    };
+  // ✅ LISTEN EVENT FROM ANYWHERE
+  useEffect(() => {
+    const updateWishlist = (e) => {
+      if (e?.detail !== undefined) {
+        setWishlistCount(e.detail) // direct count
+      } else {
+        fetchWishlistCount() // fallback
+      }
+    }
 
-    updateCounts();
-
-    window.addEventListener("wishlistUpdated", updateCounts);
-    window.addEventListener("cartUpdated", updateCounts);
+    window.addEventListener('wishlistUpdated', updateWishlist)
 
     return () => {
-      window.removeEventListener("wishlistUpdated", updateCounts);
-      window.removeEventListener("cartUpdated", updateCounts);
-    };
-  }, []);
+      window.removeEventListener('wishlistUpdated', updateWishlist)
+    }
+  }, [])
+
+  // Cart
+
+  const updateQty = async (item, change) => {
+    const stock = Number(item.qty || 0)
+    const currentQty = Number(item.quantity || 0)
+
+    if (stock <= 0) {
+      alert('Out of stock')
+      return
+    }
+
+    const newQty = currentQty + change
+
+    if (newQty < 1) return
+    if (newQty > stock) {
+      alert(`Only ${stock} items available`)
+      return
+    }
+
+    const token = localStorage.getItem('token')
+    const res = await fetch('http://localhost:2600/api/cart/update', {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        cart_id: item.cart_id,
+        quantity: newQty,
+        unit_price: item.mrp_price,
+      }),
+    })
+
+    if (res.ok) {
+      setCartItems((prev) =>
+        prev.map((i) =>
+          i.cart_id === item.cart_id ? { ...i, quantity: newQty } : i,
+        ),
+      )
+    }
+  }
+
+  const removeItem = async (cart_id) => {
+    const token = localStorage.getItem('token')
+    const res = await fetch(`http://localhost:2600/api/cart/${cart_id}`, {
+      method: 'DELETE',
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    })
+
+    if (res.ok) {
+      // ✅ remove from UI instantly
+      setCartItems((prev) => prev.filter((item) => item.cart_id !== cart_id))
+    }
+  }
+
+  const cartTotal = (cartItems || []).reduce((sum, item) => {
+    const price = Number(item.mrp_price) || 0
+    const qty = Number(item.quantity) || 0
+    return sum + price * qty
+  }, 0)
+
+  const tax = cartTotal * 0.18
+  const finalTotal = tax + cartTotal
+
   return (
     <>
       <div className="icon-block">
         <ul>
           <li className="mobile-search">
-            {/* <a href="#"> */}
-            <svg viewBox="0 0 612.01 612.01">
-              <path
-                d="M606.209,578.714L448.198,423.228C489.576,378.272,515,318.817,515,253.393C514.98,113.439,399.704,0,257.493,0
+            <a onClick={handleSearch}>
+              <svg viewBox="0 0 612.01 612.01">
+                <path
+                  d="M606.209,578.714L448.198,423.228C489.576,378.272,515,318.817,515,253.393C514.98,113.439,399.704,0,257.493,0
                                                 C115.282,0,0.006,113.439,0.006,253.393s115.276,253.393,257.487,253.393c61.445,0,117.801-21.253,162.068-56.586
                                                 l158.624,156.099c7.729,7.614,20.277,7.614,28.006,0C613.938,598.686,613.938,586.328,606.209,578.714z M257.493,467.8
                                                 c-120.326,0-217.869-95.993-217.869-214.407S137.167,38.986,257.493,38.986c120.327,0,217.869,95.993,217.869,214.407
                                                 S377.82,467.8,257.493,467.8z"
-              />
-            </svg>
-            {/* </a> */}
+                />
+              </svg>
+            </a>
           </li>
           {/* USER */}
           <li
             className="mobile-user"
-            onClick={() => setShowAccount(true)}
-            style={{ cursor: "pointer", marginRight: "6px" }}
+            onClick={() => navigate('/login')}
+            style={{ cursor: 'pointer', marginRight: '6px' }}
           >
             <svg viewBox="0 0 512 512" width="20px">
-              {" "}
+              {' '}
               <path
                 d="M256,0c-74.439,0-135,60.561-135,135s60.561,135,135,135s135-60.561,135-135S330.439,0,256,0z M256,240
                   c-57.897,0-105-47.103-105-105c0-57.897,47.103-105,105-105c57.897,0,105,47.103,105,105C361,192.897,313.897,240,256,240z"
@@ -77,7 +219,7 @@ const HeaderIcon = () => {
               <path
                 d="M297.833,301h-83.667C144.964,301,76.669,332.951,31,401.458V512h450V401.458C435.397,333.05,367.121,301,297.833,301z
                   M451.001,482H451H61v-71.363C96.031,360.683,152.952,331,214.167,331h83.667c61.215,0,118.135,29.683,153.167,79.637V482z"
-              />{" "}
+              />{' '}
             </svg>
           </li>
 
@@ -85,7 +227,7 @@ const HeaderIcon = () => {
           <li
             className="mobile-setting"
             onClick={() => setShowSetting(true)}
-            style={{ cursor: "pointer", marginRight: "6px" }}
+            style={{ cursor: 'pointer', marginRight: '6px' }}
           >
             <svg viewBox="0 0 512 512" width="20px">
               <path d="m272.066 512h-32.133c-25.989 0-47.134-21.144-47.134-47.133v-10.871c-11.049-3.53-21.784-7.986-32.097-13.323l-7.704 7.704c-18.659 18.682-48.548 18.134-66.665-.007l-22.711-22.71c-18.149-18.129-18.671-48.008.006-66.665l7.698-7.698c-5.337-10.313-9.792-21.046-13.323-32.097h-10.87c-25.988 0-47.133-21.144-47.133-47.133v-32.134c0-25.989 21.145-47.133 47.134-47.133h10.87c3.531-11.05 7.986-21.784 13.323-32.097l-7.704-7.703c-18.666-18.646-18.151-48.528.006-66.665l22.713-22.712c18.159-18.184 48.041-18.638 66.664.006l7.697 7.697c10.313-5.336 21.048-9.792 32.097-13.323v-10.87c0-25.989 21.144-47.133 47.134-47.133h32.133c25.989 0 47.133 21.144 47.133 47.133v10.871c11.049 3.53 21.784 7.986 32.097 13.323l7.704-7.704c18.659-18.682 48.548-18.134 66.665.007l22.711 22.71c18.149 18.129 18.671 48.008-.006 66.665l-7.698 7.698c5.337 10.313 9.792 21.046 13.323 32.097h10.87c25.989 0 47.134 21.144 47.134 47.133v32.134c0 25.989-21.145 47.133-47.134 47.133h-10.87c-3.531 11.05-7.986 21.784-13.323 32.097l7.704 7.704c18.666 18.646 18.151 48.528-.006 66.665l-22.713 22.712c-18.159 18.184-48.041 18.638-66.664-.006l-7.697-7.697c-10.313 5.336-21.048 9.792-32.097 13.323v10.871c0 25.987-21.144 47.131-47.134 47.131zm-106.349-102.83c14.327 8.473 29.747 14.874 45.831 19.025 6.624 1.709 11.252 7.683 11.252 14.524v22.148c0 9.447 7.687 17.133 17.134 17.133h32.133c9.447 0 17.134-7.686 17.134-17.133v-22.148c0-6.841 4.628-12.815 11.252-14.524 16.084-4.151 31.504-10.552 45.831-19.025 5.895-3.486 13.4-2.538 18.243 2.305l15.688 15.689c6.764 6.772 17.626 6.615 24.224.007l22.727-22.726c6.582-6.574 6.802-17.438.006-24.225l-15.695-15.695c-4.842-4.842-5.79-12.348-2.305-18.242 8.473-14.326 14.873-29.746 19.024-45.831 1.71-6.624 7.684-11.251 14.524-11.251h22.147c9.447 0 17.134-7.686 17.134-17.133v-32.134c0-9.447-7.687-17.133-17.134-17.133h-22.147c-6.841 0-12.814-4.628-14.524-11.251-4.151-16.085-10.552-31.505-19.024-45.831-3.485-5.894-2.537-13.4 2.305-18.242l15.689-15.689c6.782-6.774 6.605-17.634.006-24.225l-22.725-22.725c-6.587-6.596-17.451-6.789-24.225-.006l-15.694 15.695c-4.842 4.843-12.35 5.791-18.243 2.305-14.327-8.473-29.747-14.874-45.831-19.025-6.624-1.709-11.252-7.683-11.252-14.524v-22.15c0-9.447-7.687-17.133-17.134-17.133h-32.133c-9.447 0-17.134 7.686-17.134 17.133v22.148c0 6.841-4.628 12.815-11.252 14.524-16.084 4.151-31.504 10.552-45.831 19.025-5.896 3.485-13.401 2.537-18.243-2.305l-15.688-15.689c-6.764-6.772-17.627-6.615-24.224-.007l-22.727 22.726c-6.582 6.574-6.802 17.437-.006 24.225l15.695 15.695c4.842 4.842 5.79 12.348 2.305 18.242-8.473 14.326-14.873 29.746-19.024 45.831-1.71 6.624-7.684 11.251-14.524 11.251h-22.148c-9.447.001-17.134 7.687-17.134 17.134v32.134c0 9.447 7.687 17.133 17.134 17.133h22.147c6.841 0 12.814 4.628 14.524 11.251 4.151 16.085 10.552 31.505 19.024 45.831 3.485 5.894 2.537 13.4-2.305 18.242l-15.689 15.689c-6.782 6.774-6.605 17.634-.006 24.225l22.725 22.725c6.587 6.596 17.451 6.789 24.225.006l15.694-15.695c3.568-3.567 10.991-6.594 18.244-2.304z" />
@@ -98,9 +240,9 @@ const HeaderIcon = () => {
             className="mobile-wishlist"
             onClick={() => setShowWishlist(true)}
             style={{
-              cursor: "pointer",
-              marginRight: "6px",
-              position: "relative",
+              cursor: 'pointer',
+              marginRight: '6px',
+              position: 'relative',
             }}
           >
             <svg viewBox="0 -28 512.001 512" width="20px">
@@ -109,21 +251,21 @@ const HeaderIcon = () => {
             {wishlistCount > 0 && (
               <span
                 style={{
-                  position: "absolute",
+                  position: 'absolute',
                   // background: "#f1bb3a",
-                  color: "#fff",
-                  width: "18px",
-                  height: "18px",
-                  borderRadius: "50%",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  fontSize: "13px",
-                  fontWeight: "600",
+                  color: '#fff',
+                  width: '18px',
+                  height: '18px',
+                  borderRadius: '50%',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  fontSize: '13px',
+                  fontWeight: '600',
 
                   ...(isScrolled
-                    ? { top: "-1px", right: "1px" }
-                    : { top: "4px", left: "4px" }),
+                    ? { top: '-1px', right: '1px' }
+                    : { top: '4px', left: '4px' }),
                 }}
               >
                 {wishlistCount}
@@ -141,38 +283,38 @@ const HeaderIcon = () => {
           <li
             className="mobile-cart"
             onClick={() => setShowCart(true)}
-            style={{ cursor: "pointer", marginRight: "8px" }}
+            style={{ cursor: 'pointer', marginRight: '8px' }}
           >
             <svg viewBox="0 0 512 512" width="20px">
               <path d="m508.828 141.863c-2.846-3.646-7.215-5.779-11.843-5.779h-374.636l-32.061-124.812c-1.704-6.634-7.689-11.272-14.544-11.272h-60.728c-8.293 0-15.016 6.716-15.016 15s6.723 15 15.016 15h49.079l105.318 410.007c1.704 6.634 7.689 11.272 14.545 11.272h2.05c-1.934 4.99-3.005 10.404-3.005 16.067 0 24.622 20.053 44.654 44.701 44.654s44.7-20.032 44.7-44.654c0-5.663-1.072-11.078-3.005-16.067h76.778c-1.933 4.99-3.005 10.404-3.005 16.067 0 24.622 20.052 44.654 44.7 44.654s44.7-20.032 44.7-44.654c0-5.663-1.072-11.078-3.005-16.067h7.624c8.293 0 15.016-6.716 15.016-15s-6.723-15-15.016-15h-241.585l-7.74-30.133h252.381c6.88 0 12.881-4.671 14.561-11.337l56.737-225.062c1.13-4.483.127-9.237-2.717-12.884zm-281.125 340.137c-8.089 0-14.669-6.574-14.669-14.654s6.581-14.654 14.669-14.654c8.089 0 14.669 6.574 14.669 14.654-.001 8.08-6.581 14.654-14.669 14.654zm160.167 0c-8.089 0-14.669-6.574-14.669-14.654s6.58-14.654 14.669-14.654 14.669 6.574 14.669 14.654-6.58 14.654-14.669 14.654zm40.675-120.854h-248.385l-50.105-195.061h347.663z" />
             </svg>
-            {cartCount > 0 && (
+            {user && (
               <span
                 style={{
-                  position: "absolute",
+                  position: 'absolute',
                   // background: "#f1bb3a",
-                  color: "#fff",
-                  width: "18px",
-                  height: "18px",
-                  borderRadius: "50%",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  fontSize: "13px",
-                  fontWeight: "600",
+                  color: '#fff',
+                  width: '18px',
+                  height: '18px',
+                  borderRadius: '50%',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  fontSize: '13px',
+                  fontWeight: '600',
 
                   ...(isScrolled
-                    ? { top: "-1px", right: "-1px" }
-                    : { top: "4px", left: "5px" }),
+                    ? { top: '-1px', right: '-1px' }
+                    : { top: '4px', left: '5px' }),
                 }}
               >
-                {cartCount}
+                {cartItems.length}
               </span>
             )}
 
-            {/* <div className="item-count-contain" style={{ cursor: "pointer" }}>
-              3
-            </div> */}
+            <div className="item-count-contain" style={{ cursor: 'pointer' }}>
+              {cartItems.length}
+            </div>
           </li>
         </ul>
         <div className="toggle-nav-desc">
@@ -204,24 +346,58 @@ const HeaderIcon = () => {
             type="text"
             className="form-control"
             placeholder="search your product"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                handleSearch()
+              }
+            }}
           />
 
-          <span className="input-group-text close-searchbar">
+          <span
+            className="input-group-text close-searchbar"
+            onClick={closeSearch}
+            style={{ cursor: 'pointer' }}
+          >
             <svg viewBox="0 0 329.26933 329">
               <path d="m194.800781 164.769531 128.210938-128.214843c8.34375-8.339844 8.34375-21.824219 0-30.164063-8.339844-8.339844-21.824219-8.339844-30.164063 0l-128.214844 128.214844-128.210937-128.214844c-8.34375-8.339844-21.824219-8.339844-30.164063 0-8.34375 8.339844-8.34375 21.824219 0 30.164063l128.210938 128.214843-128.210938 128.214844c-8.34375 8.339844-8.34375 21.824219 0 30.164063 4.15625 4.160156 9.621094 6.25 15.082032 6.25 5.460937 0 10.921875-2.089844 15.082031-6.25l128.210937-128.214844 128.214844 128.214844c4.160156 4.160156 9.621094 6.25 15.082032 6.25 5.460937 0 10.921874-2.089844 15.082031-6.25 8.34375-8.339844 8.34375-21.824219 0-30.164063zm0 0" />
             </svg>
           </span>
         </div>
+        {suggestions.length > 0 && (
+          <div
+            className={
+              isMobileSearchOpen
+                ? 'suggestion-box mobile-suggestion'
+                : 'suggestion-box'
+            }
+          >
+            {suggestions.map((item) => (
+              <div
+                key={item.productid}
+                onClick={() => {
+                  setSearch('')
+                  setSuggestions([])
+                  navigate(`/search?q=${encodeURIComponent(item.item_name)}`)
+                }}
+                style={{ cursor: 'pointer', padding: '5px' }}
+              >
+                {item.item_name}
+              </div>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* SIDE BARS */}
-      {showAccount && (
+      {/* {showAccount && (
         <MyAccountBar closeSidebar={() => setShowAccount(false)} />
-      )}
+      )} */}
 
-      {showSetting && (
+      {/* {showSetting && (
         <MySettingBar closeSidebar={() => setShowSetting(false)} />
-      )}
+      )} */}
 
       {showWishlist && (
         <WishlistBar closeSidebar={() => setShowWishlist(false)} />
@@ -229,7 +405,7 @@ const HeaderIcon = () => {
 
       {showCart && <CartBar closeSidebar={() => setShowCart(false)} />}
     </>
-  );
-};
+  )
+}
 
-export default HeaderIcon;
+export default HeaderIcon

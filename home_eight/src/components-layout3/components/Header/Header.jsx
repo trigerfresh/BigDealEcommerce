@@ -1,9 +1,9 @@
-import React from "react";
-import CategoryNav from "./CategoryNav";
-import NavImg from "./NavImg";
-import NavMenu from "./NavMenu";
-import SearchBar from "./SearchBar";
-import HeaderIcon from "./HeaderIcon";
+import React from 'react'
+import CategoryNav from './CategoryNav'
+import NavImg from './NavImg'
+import NavMenu from './NavMenu'
+import SearchBar from './SearchBar'
+import HeaderIcon from './HeaderIcon'
 const Header = () => {
   return (
     <header id="stickyheader">
@@ -72,13 +72,16 @@ const Header = () => {
 
                 <div className="language-block">
                   <div className="language-dropdown">
-                    <span className="language-dropdown-click">
-                      english{" "}
+                    <span
+                      className="language-dropdown-click"
+                      style={{ fontWeight: '100' }}
+                    >
+                      english{' '}
                       <i className="fa fa-angle-down" aria-hidden="true"></i>
                     </span>
                     <ul
                       className="language-dropdown-open"
-                      style={{ display: "none" }}
+                      style={{ display: 'none' }}
                     >
                       <li>
                         <a href="#">hindi</a>
@@ -96,13 +99,16 @@ const Header = () => {
                   </div>
 
                   <div className="curroncy-dropdown">
-                    <span className="curroncy-dropdown-click">
-                      usd{" "}
+                    <span
+                      className="curroncy-dropdown-click"
+                      style={{ fontWeight: '100' }}
+                    >
+                      usd{' '}
                       <i className="fa fa-angle-down" aria-hidden="true"></i>
                     </span>
                     <ul
                       className="curroncy-dropdown-open"
-                      style={{ display: "none" }}
+                      style={{ display: 'none' }}
                     >
                       <li>
                         <a href="#">
@@ -149,7 +155,7 @@ const Header = () => {
         </div>
       </div>
     </header>
-  );
-};
+  )
+}
 
-export default Header;
+export default Header

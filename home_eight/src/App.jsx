@@ -69,7 +69,8 @@ const ThemeHandler = ({ children }) => {
       path.startsWith('/newProduct/') ||
       path.startsWith('/deals/') ||
       path.startsWith('/special/') ||
-      path.startsWith('/login')
+      path.startsWith('/login') ||
+      path.startsWith('/search')
     ) {
       themeHref = '/assets/css/color11.css'
     } else if (path === '/home_five') themeHref = '/assets/css/color5.css'

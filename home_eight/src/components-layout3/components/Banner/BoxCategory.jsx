@@ -1,19 +1,19 @@
-import React from "react";
-import Slider from "react-slick";
+import React from 'react'
+import Slider from 'react-slick'
 
 const BoxCategory = () => {
   const items = [
-    "10% off",
-    "under @99",
-    "free shipping",
-    "extra 10% off",
-    "$79 cashback",
-    "80% off",
-    "on sale",
-    "only $49",
-    "under @150",
-    "save money",
-  ];
+    '10% off',
+    'under @99',
+    'free shipping',
+    'extra 10% off',
+    '$79 cashback',
+    '80% off',
+    'on sale',
+    'only $49',
+    'under @150',
+    'save money',
+  ]
 
   const settings = {
     dots: false,
@@ -34,14 +34,14 @@ const BoxCategory = () => {
         settings: { slidesToShow: 2 },
       },
     ],
-  };
+  }
 
   return (
     <section className="box-category section-pb-space">
       <div className="container-fluid">
         <Slider {...settings}>
           {items.map((text, index) => (
-            <div key={index} style={{ padding: "0 10px" }}>
+            <div key={index} style={{ padding: '0 10px' }}>
               <div className="box-category-contain">
                 <h4>{text}</h4>
               </div>
@@ -50,7 +50,7 @@ const BoxCategory = () => {
         </Slider>
       </div>
     </section>
-  );
-};
+  )
+}
 
-export default BoxCategory;
+export default BoxCategory

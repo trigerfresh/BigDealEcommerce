@@ -1,63 +1,61 @@
-import React, { useEffect, useState } from "react";
-import axios from "axios";
+import React, { useEffect, useState } from 'react'
+import axios from 'axios'
+import defaultImg from './download.jfif'
 
-const BASE_URL = import.meta.env.VITE_API_BASE_URL;
-const DEFAULT_IMAGE = "/assets/images/layout-3/insta/8.jpg";
+const BASE_URL = import.meta.env.VITE_API_BASE_URL
+const DEFAULT_IMAGE = '/assets/images/layout-3/insta/8.jpg'
 
 const SectionTitle = () => {
-  const [specialProducts, setSpecialProducts] = useState([]);
+  const [specialProducts, setSpecialProducts] = useState([])
 
   const shuffleArray = (array) => {
-    return [...array].sort(() => Math.random() - 0.5);
-  };
+    return [...array].sort(() => Math.random() - 0.5)
+  }
   useEffect(() => {
     axios
-      .get(`${BASE_URL}/admin/allproductswithdetails?type=special`)
+      .get(`http://localhost:2600/api/special`)
       .then((res) => {
-        const products = res.data?.data || [];
+        const products = res.data?.data || []
 
         const filteredProducts = products.filter(
-          (product) => product.special === "1",
-        );
+          (product) => product.special === '1',
+        )
 
-        const shuffled = shuffleArray(filteredProducts);
-
-        // If you want only 6 special products:
-        setSpecialProducts(shuffled.slice(0, 6));
+        const shuffled = shuffleArray(filteredProducts)
 
         // If you want ALL but random:
         // setSpecialProducts(shuffled);
       })
       .catch((err) => {
-        console.error("Error fetching special products:", err);
-        setSpecialProducts([]);
-      });
-  }, []);
+        console.error('Error fetching special products:', err)
+        setSpecialProducts([])
+      })
+  }, [])
   return (
     <div className="title1 section-mb-space">
       <h3>Special Product</h3>
       <div
         style={{
-          display: "flex",
-          gap: "20px",
-          flexWrap: "wrap",
-          justifyContent: "center", // ✅ center horizontally
+          display: 'flex',
+          gap: '20px',
+          flexWrap: 'wrap',
+          justifyContent: 'center', // ✅ center horizontally
         }}
       >
         {specialProducts.map((product) => {
           const imagePath = product.image1
-            ? product.image1.replace(/\\/g, "/")
-            : DEFAULT_IMAGE;
+            ? product.image1.replace(/\\/g, '/')
+            : defaultImg
 
           return (
             <div
-              key={product._id}
+              key={product.productid}
               style={{
-                width: "220px",
-                border: "1px solid #eee",
-                padding: "15px",
-                borderRadius: "8px",
-                textAlign: "center",
+                width: '220px',
+                border: '1px solid #eee',
+                padding: '15px',
+                borderRadius: '8px',
+                textAlign: 'center',
               }}
             >
               <img
@@ -65,20 +63,20 @@ const SectionTitle = () => {
                 alt={product.itemName}
                 width="40"
                 height="40"
-                style={{ objectFit: "cover" }}
+                style={{ objectFit: 'cover' }}
                 onError={(e) => {
-                  e.target.onerror = null;
-                  e.target.src = DEFAULT_IMAGE;
+                  e.target.onerror = null
+                  e.target.src = defaultImg
                 }}
               />
 
-              <h6 style={{ marginTop: "10px" }}>{product.itemName}</h6>
+              <h6 style={{ marginTop: '10px' }}>{product.itemName}</h6>
             </div>
-          );
+          )
         })}
       </div>
     </div>
-  );
-};
+  )
+}
 
-export default SectionTitle;
+export default SectionTitle

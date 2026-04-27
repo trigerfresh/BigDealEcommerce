@@ -3,11 +3,19 @@ import Slider from 'react-slick'
 import 'slick-carousel/slick/slick.css'
 import 'slick-carousel/slick/slick-theme.css'
 import axios from 'axios'
+import defaultImg from './download.jfif'
+import { Link, useNavigate } from 'react-router-dom'
+import { useCart } from '../../../context/CartContext'
 
 const HotDealSection = () => {
   const [products, setProducts] = useState([])
   // const [banner, setBanner] = useState([])
   const [selectedProduct, setSelectedProduct] = useState(null)
+
+  const [loading, setLoading] = useState(true)
+  const { fetchCart } = useCart()
+
+  const navigate = useNavigate()
 
   useEffect(() => {
     const fetchSpecialProducts = async () => {
@@ -20,6 +28,99 @@ const HotDealSection = () => {
     }
     fetchSpecialProducts()
   }, [])
+
+  const handleAddToCart = async (product) => {
+    try {
+      const token = localStorage.getItem('token')
+
+      if (!token) {
+        alert('Please login first')
+        return
+      }
+
+      const stock = Number(product.quantity || 0)
+
+      if (stock <= 0) {
+        alert('Out of stock')
+        return
+      }
+
+      const res = await fetch('http://localhost:2600/api/cart/add', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          productid: product.productid,
+          quantity: 1,
+          unit_price: product.mrp_price,
+        }),
+      })
+
+      const data = await res.json()
+
+      if (res.ok) {
+        alert('Added to cart ✅')
+        fetchCart()
+
+        // ✅ update UI instantly
+        setProducts((prev) =>
+          prev.map((p) =>
+            p.productid === product.productid
+              ? {
+                  ...p,
+                  quantity: Math.max(Number(p.quantity || 0) - 1, 0),
+                }
+              : p,
+          ),
+        )
+      } else {
+        alert(data.message)
+      }
+    } catch (err) {
+      console.error(err)
+    }
+  }
+
+  const refreshProducts = async () => {
+    await fetchProducts()
+  }
+
+  //wishlist code
+  const handleAddToWishlist = async (product) => {
+    try {
+      const token = localStorage.getItem('token')
+
+      const res = await fetch(
+        'http://localhost:2600/api/wishlist/addwishlist',
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            ...(token && { Authorization: `Bearer ${token}` }), // optional login
+          },
+          body: JSON.stringify({
+            productid: product.productid,
+            product_desc_id: product.product_desc_id || product.id,
+            quantity: 1,
+            unit_price: product.price,
+          }),
+        },
+      )
+
+      window.dispatchEvent(new Event('wishlistUpdated'))
+      const data = await res.json()
+
+      if (data.success) {
+        alert('Added to wishlist ❤️')
+      } else {
+        alert(data.message)
+      }
+    } catch (err) {
+      console.error(err)
+    }
+  }
 
   const firstTwoProducts = products.slice(0, 2)
   const groupedProducts = []
@@ -73,10 +174,7 @@ const HotDealSection = () => {
     <section className="section-pb-space ">
       <div className="custom-container">
         <div className="row layout-3-hotdeal">
-          <div
-            className="col-xl-2 col-lg-4 col-md-4 col-sm-6"
-            style={{ border: '1px solid gray' }}
-          >
+          <div className="col-xl-2 col-lg-4 col-md-4 col-sm-6">
             <div className="media-banner banner-inverse b-g-white1 border-0">
               <div className="media-banner-box">
                 <div className="media-heading">
@@ -84,18 +182,21 @@ const HotDealSection = () => {
                 </div>
               </div>
               {firstTwoProducts.map((product, index) => (
-                <div className="media-banner-box" key={product.id || index}>
-                  <div className="media" style={{ height: '110px' }}>
-                    <a href="product-page(left-sidebar).html" tabIndex="0">
+                <div
+                  className="media-banner-box border"
+                  key={product.id || index}
+                >
+                  <div className="media border" style={{ height: '110px' }}>
+                    <Link to={`/newProduct/${product.productid}`} tabIndex="0">
                       <img
-                        src={
-                          product.image1 ||
-                          '../assets/images/layout-1/media-banner/1.jpg'
-                        }
-                        className="img-fluid"
+                        src={product.image1 || defaultImg}
+                        className="img-fluid border ms-1"
                         alt="banner"
+                        onError={(e) => {
+                          e.currentTarget.src = defaultImg // fallback if image fails to load
+                        }}
                       />
-                    </a>
+                    </Link>
 
                     <div className="media-body">
                       <div className="media-contant">
@@ -121,12 +222,9 @@ const HotDealSection = () => {
                             </ul>
 
                             {/* ✅ Title from API */}
-                            <a
-                              href="product-page(left-sidebar).html"
-                              tabIndex="0"
-                            >
+                            <a href="#" tabIndex="0">
                               <p>
-                                {product.title
+                                {(product.item_name || ' ')
                                   .split(' ')
                                   .splice(0, 2)
                                   .join(' ')}
@@ -134,7 +232,7 @@ const HotDealSection = () => {
                             </a>
 
                             {/* ✅ Price (since API doesn't give price) */}
-                            <h6>${product.price || 30.0}</h6>
+                            <h6>${product.mrp_price}</h6>
                           </div>
 
                           {/* ⚠️ cart section untouched */}
@@ -142,6 +240,21 @@ const HotDealSection = () => {
                             <button
                               className="tooltip-top"
                               data-tippy-content="Add to cart"
+                              onClick={() => handleAddToCart(product)}
+                              disabled={Number(product.quantity || 0) <= 0}
+                              title={
+                                Number(product.quantity || 0) <= 0
+                                  ? 'Out of Stock'
+                                  : 'Add to cart'
+                              }
+                              style={{
+                                opacity:
+                                  Number(product.quantity || 0) <= 0 ? 0.3 : 1,
+                                cursor:
+                                  Number(product.quantity || 0) <= 0
+                                    ? 'not-allowed'
+                                    : 'pointer',
+                              }}
                             >
                               <svg
                                 xmlns="http://www.w3.org/2000/svg"
@@ -161,7 +274,10 @@ const HotDealSection = () => {
                               </svg>
                             </button>
 
-                            <a href="#" className="add-to-wish tooltip-top">
+                            <a
+                              className="add-to-wish tooltip-top"
+                              onClick={() => handleAddToWishlist(product)}
+                            >
                               <svg
                                 xmlns="http://www.w3.org/2000/svg"
                                 width="24"
@@ -178,7 +294,12 @@ const HotDealSection = () => {
                               </svg>
                             </a>
 
-                            <a href="#" className="tooltip-top add-to-wish">
+                            <a
+                              className="tooltip-top add-to-wish"
+                              onClick={() =>
+                                navigate(`/deals/${product.productid}`)
+                              }
+                            >
                               <svg
                                 xmlns="http://www.w3.org/2000/svg"
                                 width="24"
@@ -196,7 +317,7 @@ const HotDealSection = () => {
                               </svg>
                             </a>
 
-                            <a href="compare.html" className="tooltip-top">
+                            <a href="#" className="tooltip-top">
                               <svg
                                 xmlns="http://www.w3.org/2000/svg"
                                 width="24"
@@ -229,10 +350,7 @@ const HotDealSection = () => {
             </div>
           </div>
 
-          <div
-            className="col-xl-2 col-lg-4 col-md-4 col-sm-6"
-            style={{ border: '1px solid gray' }}
-          >
+          <div className="col-xl-2 col-lg-4 col-md-4 col-sm-6">
             <div className="media-banner banner-inverse b-g-white1 border-0">
               <div className="media-banner-box">
                 <div className="media-heading">
@@ -240,18 +358,21 @@ const HotDealSection = () => {
                 </div>
               </div>
               {firstTwoProducts.map((product, index) => (
-                <div className="media-banner-box" key={product.id || index}>
+                <div
+                  className="media-banner-box border"
+                  key={product.id || index}
+                >
                   <div className="media" style={{ height: '110px' }}>
-                    <a href="product-page(left-sidebar).html" tabIndex="0">
+                    <Link to={`/newProduct/${product.productid}`} tabIndex="0">
                       <img
-                        src={
-                          product.image1 ||
-                          '../assets/images/layout-1/media-banner/1.jpg'
-                        }
-                        className="img-fluid"
+                        src={product.image1 || defaultImg}
+                        className="img-fluid border ms-1"
                         alt="banner"
+                        onError={(e) => {
+                          e.currentTarget.src = defaultImg
+                        }}
                       />
-                    </a>
+                    </Link>
 
                     <div className="media-body">
                       <div className="media-contant">
@@ -277,12 +398,9 @@ const HotDealSection = () => {
                             </ul>
 
                             {/* ✅ Title from API */}
-                            <a
-                              href="product-page(left-sidebar).html"
-                              tabIndex="0"
-                            >
+                            <a href="#" tabIndex="0">
                               <p>
-                                {product.title
+                                {(product.item_name || ' ')
                                   .split(' ')
                                   .splice(0, 2)
                                   .join(' ')}
@@ -290,7 +408,7 @@ const HotDealSection = () => {
                             </a>
 
                             {/* ✅ Price (since API doesn't give price) */}
-                            <h6>${product.price || 30.0}</h6>
+                            <h6>${product.mrp_price}</h6>
                           </div>
 
                           {/* ⚠️ cart section untouched */}
@@ -298,6 +416,21 @@ const HotDealSection = () => {
                             <button
                               className="tooltip-top"
                               data-tippy-content="Add to cart"
+                              onClick={() => handleAddToCart(product)}
+                              disabled={Number(product.quantity || 0) <= 0}
+                              title={
+                                Number(product.quantity || 0) <= 0
+                                  ? 'Out of Stock'
+                                  : 'Add to cart'
+                              }
+                              style={{
+                                opacity:
+                                  Number(product.quantity || 0) <= 0 ? 0.3 : 1,
+                                cursor:
+                                  Number(product.quantity || 0) <= 0
+                                    ? 'not-allowed'
+                                    : 'pointer',
+                              }}
                             >
                               <svg
                                 xmlns="http://www.w3.org/2000/svg"
@@ -317,7 +450,10 @@ const HotDealSection = () => {
                               </svg>
                             </button>
 
-                            <a href="#" className="add-to-wish tooltip-top">
+                            <a
+                              className="add-to-wish tooltip-top"
+                              onClick={() => handleAddToWishlist(product)}
+                            >
                               <svg
                                 xmlns="http://www.w3.org/2000/svg"
                                 width="24"
@@ -334,7 +470,12 @@ const HotDealSection = () => {
                               </svg>
                             </a>
 
-                            <a href="#" className="tooltip-top add-to-wish">
+                            <a
+                              className="tooltip-top add-to-wish"
+                              onClick={() =>
+                                navigate(`/deals/${product.productid}`)
+                              }
+                            >
                               <svg
                                 xmlns="http://www.w3.org/2000/svg"
                                 width="24"
@@ -352,7 +493,7 @@ const HotDealSection = () => {
                               </svg>
                             </a>
 
-                            <a href="compare.html" className="tooltip-top">
+                            <a href="#" className="tooltip-top">
                               <svg
                                 xmlns="http://www.w3.org/2000/svg"
                                 width="24"
@@ -403,7 +544,7 @@ const HotDealSection = () => {
                                   <div className="">
                                     <div>
                                       <a
-                                        href="product-page(left-sidebar).html"
+                                        href="#"
                                         tabIndex="0"
                                         style={{
                                           width: '100%',
@@ -418,11 +559,14 @@ const HotDealSection = () => {
                                                 selectedProduct?.image1 ||
                                                 selectedProduct?.image2 ||
                                                 selectedProduct?.image3 ||
-                                                '../assets/images/layout-2/hot-deal/8.jpg'
+                                                defaultImg
                                               })`,
                                               backgroundSize: 'cover',
                                               backgroundPosition: 'center',
                                               height: '250px',
+                                            }}
+                                            onError={(e) => {
+                                              e.currentTarget.src = defaultImg
                                             }}
                                           >
                                             <img
@@ -430,14 +574,13 @@ const HotDealSection = () => {
                                                 selectedProduct?.image1 ||
                                                 selectedProduct?.image2 ||
                                                 selectedProduct?.image3 ||
-                                                '../assets/images/layout-2/hot-deal/8.jpg'
+                                                defaultImg
                                               }
                                               alt="hot-deal"
                                               className="img-fluid bg-img "
                                               style={{ display: 'none' }}
                                               onError={(e) => {
-                                                e.currentTarget.src =
-                                                  '../assets/images/layout-2/hot-deal/8.jpg'
+                                                e.currentTarget.src = defaultImg
                                               }}
                                             />
                                           </div>
@@ -467,11 +610,10 @@ const HotDealSection = () => {
                                         }}
                                       >
                                         <div>
-                                          <a
-                                            href="product-page(left-sidebar).html"
-                                            tabIndex="0"
-                                          >
-                                            <h5>{selectedProduct?.title}</h5>
+                                          <a href="#" tabIndex="0">
+                                            <h5>
+                                              {selectedProduct?.item_name}
+                                            </h5>
                                           </a>
 
                                           <ul className="rating">
@@ -483,22 +625,31 @@ const HotDealSection = () => {
                                           </ul>
 
                                           <h6>
-                                            ${selectedProduct?.price || 45.3}{' '}
+                                            ${selectedProduct?.mrp_price}{' '}
                                             <span>
-                                              ${selectedProduct?.price || 60.0}
+                                              ${selectedProduct?.sale_price}
                                             </span>
                                           </h6>
                                           <p>
-                                            {selectedProduct?.productDescription ||
-                                              '                              It is a long established fact that a reader...'}
+                                            <div
+                                              dangerouslySetInnerHTML={{
+                                                __html:
+                                                  selectedProduct?.product_description ||
+                                                  'No description ',
+                                              }}
+                                            />
                                           </p>
                                           <div className="timer">
                                             <p id="demo" className="demo1">
-                                              EXPIRED
+                                              {/* EXPIRED */}
                                             </p>
                                           </div>
                                           <a
-                                            href="product-page(left-sidebar).html"
+                                            onClick={() =>
+                                              navigate(
+                                                `/deals/${selectedProduct.productid}`,
+                                              )
+                                            }
                                             className="btn btn-normal btn-md "
                                             tabIndex="0"
                                           >
@@ -532,7 +683,7 @@ const HotDealSection = () => {
                                             item.image2,
                                             item.image3,
                                             item.image4,
-                                            '../assets/images/layout-2/hot-deal/8.jpg',
+                                            defaultImg,
                                           ].filter(Boolean)
 
                                           return images.map((img, i) => (
@@ -575,10 +726,7 @@ const HotDealSection = () => {
             </div>
           </div>
 
-          <div
-            className="col-xl-2 col-lg-4 col-md-4 col-sm-6"
-            style={{ border: '1px solid gray' }}
-          >
+          <div className="col-xl-2 col-lg-4 col-md-4 col-sm-6">
             <div className="media-banner banner-inverse b-g-white1 border-0">
               <div className="media-banner-box">
                 <div className="media-heading">
@@ -586,18 +734,18 @@ const HotDealSection = () => {
                 </div>
               </div>
               {firstTwoProducts.map((product, index) => (
-                <div className="media-banner-box" key={product.id || index}>
+                <div
+                  className="media-banner-box border"
+                  key={product.id || index}
+                >
                   <div className="media" style={{ height: '110px' }}>
-                    <a href="product-page(left-sidebar).html" tabIndex="0">
+                    <Link to={`/newProduct/${product.productid}`} tabIndex="0">
                       <img
-                        src={
-                          product.image1 ||
-                          '../assets/images/layout-1/media-banner/1.jpg'
-                        }
-                        className="img-fluid"
+                        src={product.image1 || defaultImg}
+                        className="img-fluid border ms-1"
                         alt="banner"
                       />
-                    </a>
+                    </Link>
 
                     <div className="media-body">
                       <div className="media-contant">
@@ -623,12 +771,9 @@ const HotDealSection = () => {
                             </ul>
 
                             {/* ✅ Title from API */}
-                            <a
-                              href="product-page(left-sidebar).html"
-                              tabIndex="0"
-                            >
+                            <a href="#" tabIndex="0">
                               <p>
-                                {product.title
+                                {(product.item_name || ' ')
                                   .split(' ')
                                   .splice(0, 2)
                                   .join(' ')}
@@ -636,7 +781,7 @@ const HotDealSection = () => {
                             </a>
 
                             {/* ✅ Price (since API doesn't give price) */}
-                            <h6>${product.price || 30.0}</h6>
+                            <h6>${product.mrp_price}</h6>
                           </div>
 
                           {/* ⚠️ cart section untouched */}
@@ -644,6 +789,21 @@ const HotDealSection = () => {
                             <button
                               className="tooltip-top"
                               data-tippy-content="Add to cart"
+                              onClick={() => handleAddToCart(product)}
+                              disabled={Number(product.quantity || 0) <= 0}
+                              title={
+                                Number(product.quantity || 0) <= 0
+                                  ? 'Out of Stock'
+                                  : 'Add to cart'
+                              }
+                              style={{
+                                opacity:
+                                  Number(product.quantity || 0) <= 0 ? 0.3 : 1,
+                                cursor:
+                                  Number(product.quantity || 0) <= 0
+                                    ? 'not-allowed'
+                                    : 'pointer',
+                              }}
                             >
                               <svg
                                 xmlns="http://www.w3.org/2000/svg"
@@ -663,7 +823,10 @@ const HotDealSection = () => {
                               </svg>
                             </button>
 
-                            <a href="#" className="add-to-wish tooltip-top">
+                            <a
+                              className="add-to-wish tooltip-top"
+                              onClick={() => handleAddToWishlist(product)}
+                            >
                               <svg
                                 xmlns="http://www.w3.org/2000/svg"
                                 width="24"
@@ -680,7 +843,12 @@ const HotDealSection = () => {
                               </svg>
                             </a>
 
-                            <a href="#" className="tooltip-top add-to-wish">
+                            <a
+                              className="tooltip-top add-to-wish"
+                              onClick={() =>
+                                navigate(`/deals/${product.productid}`)
+                              }
+                            >
                               <svg
                                 xmlns="http://www.w3.org/2000/svg"
                                 width="24"
@@ -698,7 +866,7 @@ const HotDealSection = () => {
                               </svg>
                             </a>
 
-                            <a href="compare.html" className="tooltip-top">
+                            <a href="#" className="tooltip-top">
                               <svg
                                 xmlns="http://www.w3.org/2000/svg"
                                 width="24"

@@ -1,6 +1,53 @@
-import React from "react";
+import axios from 'axios'
+import React, { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 
 const SearchInput = () => {
+  const [search, setSearch] = useState('')
+  const [suggestions, setSuggestions] = useState([])
+  const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false)
+
+  const navigate = useNavigate()
+
+  const handleSearch1 = () => {
+    setIsMobileSearchOpen(true)
+  }
+
+  const closeSearch = () => {
+    setSearch('')
+    setSuggestions([])
+    setIsMobileSearchOpen(false)
+  }
+
+  const handleSearch = () => {
+    if (!search.trim()) return
+    setSuggestions([])
+
+    navigate(`/search?q=${encodeURIComponent(search)}`)
+    setSearch('')
+  }
+
+  useEffect(() => {
+    const fetchSuggestions = async () => {
+      if (!search.trim()) {
+        setSuggestions([])
+        return
+      }
+
+      try {
+        const res = await axios.get(
+          `http://localhost:2600/api/search?q=${search}`,
+        )
+        setSuggestions(res.data.data || [])
+      } catch (err) {
+        console.error(err)
+        setSuggestions([])
+      }
+    }
+    const delay = setTimeout(fetchSuggestions, 100)
+    return () => clearTimeout(delay)
+  }, [search])
+
   return (
     <div className="input-block">
       <div className="input-box">
@@ -10,6 +57,11 @@ const SearchInput = () => {
               type="text"
               className="form-control"
               placeholder="Search a Product"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') handleSearch()
+              }}
             />
             <div className="input-group-prepend search-line">
               <select>
@@ -24,8 +76,43 @@ const SearchInput = () => {
           </div>
         </form>
       </div>
-    </div>
-  );
-};
 
-export default SearchInput;
+      {suggestions.length > 0 && (
+        <div
+          className={
+            isMobileSearchOpen
+              ? 'suggestion-box mobile-suggestion'
+              : 'suggestion-box'
+          }
+          style={{
+            top: '75px' /* input ke niche */,
+            left: '51.2%',
+            width: '23%',
+            background: '#fff',
+            border: '1px solid #ddd',
+            // zIndex: '9999',
+            borderRadius: '6px',
+            maxHeight: '300px',
+            // overflowY: 'auto',
+          }}
+        >
+          {suggestions.map((item) => (
+            <div
+              key={item.productid}
+              onClick={() => {
+                setSearch('')
+                setSuggestions([])
+                navigate(`/search?q=${encodeURIComponent(item.item_name)}`)
+              }}
+              style={{ cursor: 'pointer', padding: '5px' }}
+            >
+              {item.item_name}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+
+export default SearchInput

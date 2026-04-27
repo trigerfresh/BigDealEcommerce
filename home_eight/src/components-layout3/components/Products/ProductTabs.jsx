@@ -4,9 +4,16 @@ import 'slick-carousel/slick/slick.css'
 import 'slick-carousel/slick/slick-theme.css'
 import defaultImg from './10.jpg'
 import defaultImg1 from './11.jpg'
+import { useCart } from '../../../context/CartContext'
+import { useNavigate } from 'react-router-dom'
+import axios from 'axios'
 
 const Special_Products = () => {
   const [products, setProducts] = useState([])
+  const [loading, setLoading] = useState(true)
+  const { fetchCart } = useCart()
+
+  const navigate = useNavigate()
 
   useEffect(() => {
     const fetchProducts = async () => {
@@ -19,14 +26,122 @@ const Special_Products = () => {
         } else {
           setProducts([])
         }
-
-        console.log('Special Products:', data)
       } catch (err) {
         console.error('Error while fetching data : ', err)
       }
     }
     fetchProducts()
   }, [])
+
+  const fetchProducts = async () => {
+    try {
+      const res = await axios.get('http://localhost:2600/api/newProduct')
+      if (res.data.success) {
+        setProducts(res.data.data)
+      }
+    } catch (err) {
+      console.error('Error fetching products:', err)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  useEffect(() => {
+    fetchProducts()
+  }, [])
+
+  const handleAddToCart = async (product) => {
+    try {
+      const token = localStorage.getItem('token')
+
+      if (!token) {
+        alert('Please login first')
+        return
+      }
+
+      const stock = Number(product.quantity || 0)
+
+      if (stock <= 0) {
+        alert('Out of stock')
+        return
+      }
+
+      const res = await fetch('http://localhost:2600/api/cart/add', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          productid: product.productid,
+          quantity: 1,
+          unit_price: product.mrp_price,
+        }),
+      })
+
+      const data = await res.json()
+
+      if (res.ok) {
+        alert('Added to cart ✅')
+        fetchCart()
+
+        // ✅ update UI instantly
+        setProducts((prev) =>
+          prev.map((p) =>
+            p.productid === product.productid
+              ? {
+                  ...p,
+                  quantity: Math.max(Number(p.quantity || 0) - 1, 0),
+                }
+              : p,
+          ),
+        )
+      } else {
+        alert(data.message)
+      }
+    } catch (err) {
+      console.error(err)
+    }
+  }
+
+  const refreshProducts = async () => {
+    await fetchProducts()
+  }
+
+  //wishlist code
+  const handleAddToWishlist = async (product) => {
+    try {
+      const token = localStorage.getItem('token')
+
+      const res = await fetch(
+        'http://localhost:2600/api/wishlist/addwishlist',
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            ...(token && { Authorization: `Bearer ${token}` }), // optional login
+          },
+          body: JSON.stringify({
+            productid: product.productid,
+            product_desc_id: product.product_desc_id || product.id,
+            quantity: 1,
+            unit_price: product.price,
+          }),
+        },
+      )
+
+      window.dispatchEvent(new Event('wishlistUpdated'))
+      const data = await res.json()
+
+      if (data.success) {
+        alert('Added to wishlist ❤️')
+      } else {
+        alert(data.message)
+      }
+    } catch (err) {
+      console.error(err)
+    }
+  }
 
   const settings = {
     dots: false,
@@ -72,7 +187,7 @@ const Special_Products = () => {
                     .filter((p) => p) // ✅ remove null
                     .map((product, index) => {
                       const cleanText =
-                        product.description
+                        product.item_name
                           ?.replace(/<[^>]+>/g, '') // remove HTML
                           ?.slice(0, 40) || 'Product'
 
@@ -124,10 +239,29 @@ const Special_Products = () => {
                                 <div className="product-icon icon-center">
                                   <div>
                                     <button
-                                      onclick=""
+                                      // onclick=""
                                       className="tooltip-top"
                                       data-tippy-content="Add to cart"
-                                      tabindex="0"
+                                      tabIndex="0"
+                                      onClick={() => handleAddToCart(product)}
+                                      disabled={
+                                        Number(product.quantity || 0) <= 0
+                                      }
+                                      title={
+                                        Number(product.quantity || 0) <= 0
+                                          ? 'Out of Stock'
+                                          : 'Add to cart'
+                                      }
+                                      style={{
+                                        opacity:
+                                          Number(product.quantity || 0) <= 0
+                                            ? 0.3
+                                            : 1,
+                                        cursor:
+                                          Number(product.quantity || 0) <= 0
+                                            ? 'not-allowed'
+                                            : 'pointer',
+                                      }}
                                     >
                                       <svg
                                         xmlns="http://www.w3.org/2000/svg"
@@ -136,9 +270,9 @@ const Special_Products = () => {
                                         viewBox="0 0 24 24"
                                         fill="none"
                                         stroke="currentColor"
-                                        stroke-width="2"
-                                        stroke-linecap="round"
-                                        stroke-linejoin="round"
+                                        strokeWidth="2"
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
                                         className="feather feather-shopping-cart"
                                       >
                                         <circle cx="9" cy="21" r="1"></circle>
@@ -147,10 +281,12 @@ const Special_Products = () => {
                                       </svg>
                                     </button>
                                     <a
-                                      href="#"
                                       className="add-to-wish tooltip-top"
                                       data-tippy-content="Add to Wishlist"
-                                      tabindex="0"
+                                      tabIndex="0"
+                                      onClick={() =>
+                                        handleAddToWishlist(product)
+                                      }
                                     >
                                       <svg
                                         xmlns="http://www.w3.org/2000/svg"
@@ -159,9 +295,9 @@ const Special_Products = () => {
                                         viewBox="0 0 24 24"
                                         fill="none"
                                         stroke="currentColor"
-                                        stroke-width="2"
-                                        stroke-linecap="round"
-                                        stroke-linejoin="round"
+                                        strokeWidth="2"
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
                                         className="feather feather-heart"
                                       >
                                         <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
@@ -170,10 +306,14 @@ const Special_Products = () => {
                                   </div>
                                   <div>
                                     <a
-                                      href="#"
                                       className="tooltip-top add-to-wish"
                                       data-tippy-content="Quick View"
-                                      tabindex="0"
+                                      tabIndex="0"
+                                      onClick={() =>
+                                        navigate(
+                                          `/special/${product.productid}`,
+                                        )
+                                      }
                                     >
                                       <svg
                                         xmlns="http://www.w3.org/2000/svg"
@@ -182,9 +322,9 @@ const Special_Products = () => {
                                         viewBox="0 0 24 24"
                                         fill="none"
                                         stroke="currentColor"
-                                        stroke-width="2"
-                                        stroke-linecap="round"
-                                        stroke-linejoin="round"
+                                        strokeWidth="2"
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
                                         className="feather feather-eye"
                                       >
                                         <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
@@ -195,7 +335,7 @@ const Special_Products = () => {
                                       href="#"
                                       className="tooltip-top"
                                       data-tippy-content="Compare"
-                                      tabindex="0"
+                                      tabIndex="0"
                                     >
                                       <svg
                                         xmlns="http://www.w3.org/2000/svg"
@@ -204,9 +344,9 @@ const Special_Products = () => {
                                         viewBox="0 0 24 24"
                                         fill="none"
                                         stroke="currentColor"
-                                        stroke-width="2"
-                                        stroke-linecap="round"
-                                        stroke-linejoin="round"
+                                        strokeWidth="2"
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
                                         className="feather feather-refresh-cw"
                                       >
                                         <polyline points="23 4 23 10 17 10"></polyline>
@@ -246,10 +386,12 @@ const Special_Products = () => {
                                     </a>
                                   </div>
                                   <div className="detail-right">
-                                    <div className="check-price">$ 300.21</div>
+                                    <div className="check-price">
+                                      ₹ {product.mrp_price}
+                                    </div>
                                     <div className="price">
                                       <div className="price">
-                                        ${product.price}
+                                        ₹{product.sale_price}
                                       </div>
                                     </div>
                                   </div>

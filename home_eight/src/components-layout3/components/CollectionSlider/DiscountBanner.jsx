@@ -1,9 +1,12 @@
 import React, { useEffect, useState } from 'react'
 import axios from 'axios'
 
+const BASE_URL = import.meta.env.VITE_API_BASE_URL
+const DEFAULT_IMAGE = '/assets/images/layout-3/collection-banner/8.jpg'
+
 const DiscountBanner = () => {
   const [banners, setBanners] = useState([])
-  const DEFAULT_IMAGE = '/assets/images/layout-2/menu-banner/1.jpg'
+  const [hoverIndex, setHoverIndex] = useState(null)
 
   const shuffleArray = (array) => {
     return [...array].sort(() => Math.random() - 0.5)
@@ -11,107 +14,136 @@ const DiscountBanner = () => {
 
   useEffect(() => {
     axios
-      .get('http://localhost:2600/api/offer-banners')
-      .then((response) => {
-        const data = response.data?.data || []
-
+      .get(`http://localhost:2600/api/offer-banners`)
+      .then((res) => {
+        const data = res.data?.data || []
         if (Array.isArray(data)) {
           const shuffled = shuffleArray(data)
-          setBanners(shuffled)
+          setBanners(shuffled.slice(8, 11))
         } else {
           setBanners([])
         }
       })
-      .catch((error) => {
-        console.error('Error fetching banners:', error)
-        setBanners([])
-      })
+      .catch(() => setBanners([]))
   }, [])
 
-  if (banners.length === 0) {
-    return <p>Loading banners...</p>
+  const getImageUrl = (path) => {
+    if (!path) return DEFAULT_IMAGE
+    const cleanPath = path.replace(/\\/g, '/')
+    return `${cleanPath.startsWith('/') ? cleanPath : `/${cleanPath}`}`
   }
 
+  const overlayStyle = (index) => ({
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    width: '100%',
+    height: '100%',
+    backgroundColor: 'rgba(255,255,255,0.85)',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexDirection: 'column',
+    textAlign: 'center',
+
+    zIndex: 2,
+
+    opacity: hoverIndex === index ? 1 : 0,
+    transform: hoverIndex === index ? 'scale(1)' : 'scale(1.05)',
+    transition: 'all 0.3s ease',
+    pointerEvents: 'none',
+  })
+
   return (
-    <section className="discount-banner">
-      <div className="container">
-        <div className="row">
-          {banners.slice(0, 3).map((banner) => {
-            // ✅ CLEAN IMAGE URL
-            let imagePath = banner.image
-              ? banner.image
-                  .replace(/\\/g, '/')
-                  .replace(/\/\/+/g, '/')
-                  .replace('https:/', 'https://')
-              : DEFAULT_IMAGE
-
-            return (
-              <div
-                className="col-lg-4 col-md-6 col-sm-12 mb-3"
-                key={banner.id} // ✅ FIXED (_id → id)
-              >
-                <div className="discount-banner-contain text-center">
-                  <img
-                    src={imagePath}
-                    alt={banner.title || 'Banner'}
-                    onError={(e) => {
-                      e.currentTarget.src = DEFAULT_IMAGE
-                    }}
-                    style={{
-                      width: '100%',
-                      height: '150px',
-                      objectFit: 'cover',
-                      borderRadius: '8px',
-                      border: '1px solid #ccc',
-                    }}
-                  />
-
-                  {/* Shop Now button below image */}
+    <section
+      className="collection-banner section-pb-space"
+      style={{ paddingTop: '30px' }}
+    >
+      <div className="container-fluid">
+        <div className="row collection2">
+          {banners.length > 0
+            ? banners.map((banner, index) => (
+                <div
+                  className="col-12 col-md-4 d-flex"
+                  key={banner._id || index}
+                >
                   <div
+                    className="collection-banner-main banner-1 w-100 h-100"
                     style={{
-                      marginTop: '8px',
-                      textAlign: 'center',
-                      width: '100%',
+                      position: 'relative',
+                      overflow: 'hidden',
                     }}
+                    onMouseEnter={() => setHoverIndex(index)}
+                    onMouseLeave={() => setHoverIndex(null)}
                   >
-                    <h5
-                      style={{
-                        marginBottom: '8px',
-                        fontSize: '16px',
-                        color: '#333',
-                        textAlign: 'center',
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                        whiteSpace: 'nowrap',
-                        width: '100%',
-                      }}
-                      title={banner.title}
-                    >
-                      {banner.title || 'Title'}
-                    </h5>
-                    <a
-                      href={banner.url || '#'}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      style={{
-                        display: 'inline-block',
-                        padding: '8px 16px',
-                        backgroundColor: '#f1bb3a',
-                        color: '#000',
-                        borderRadius: '5px',
-                        textDecoration: 'none',
-                        fontWeight: 'bold',
-                        cursor: 'pointer',
-                        userSelect: 'none',
-                      }}
-                    >
-                      Shop Now
-                    </a>
+                    {/* IMAGE */}
+                    <div className="collection-img">
+                      <img
+                        src={banner.image || DEFAULT_IMAGE}
+                        className="img-fluid bg-img"
+                        alt={banner.title || 'banner'}
+                        onError={(e) => {
+                          e.target.onerror = null
+                          e.target.src = DEFAULT_IMAGE
+                        }}
+                      />
+                    </div>
+
+                    {/* OVERLAY */}
+                    <div style={overlayStyle(index)}>
+                      {banner.title ? (
+                        <h3
+                          className="main-title"
+                          style={{
+                            fontSize: '16px',
+                            lineHeight: '20px',
+                            fontWeight: '600',
+                          }}
+                        >
+                          {banner.title.split(' ').map((word, idx) => (
+                            <span
+                              key={idx}
+                              style={{
+                                display: 'block',
+                                color: idx === 0 ? '#000' : '#000',
+                              }}
+                            >
+                              {word}
+                            </span>
+                          ))}
+                        </h3>
+                      ) : (
+                        <h3
+                          className="main-title"
+                          style={{
+                            fontSize: '16px',
+                            lineHeight: '20px',
+                            fontWeight: '600',
+                          }}
+                        >
+                          <span style={{ display: 'block', color: '#f1bb3a' }}>
+                            Title
+                          </span>
+                          <span style={{ display: 'block', color: '#0083c1' }}>
+                            Banner
+                          </span>
+                        </h3>
+                      )}
+
+                      <div className="shop">
+                        <a
+                          href={banner.url || '#'}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          Shop Now <i className="fa fa-arrow-circle-right"></i>
+                        </a>
+                      </div>
+                    </div>
                   </div>
                 </div>
-              </div>
-            )
-          })}
+              ))
+            : null}
         </div>
       </div>
     </section>

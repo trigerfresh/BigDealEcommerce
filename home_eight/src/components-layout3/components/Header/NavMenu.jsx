@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import axios from 'axios'
 const BASE_URL = import.meta.env.VITE_API_BASE_URL
@@ -31,17 +31,19 @@ const NavMenu = () => {
       })
   }, [])
 
-  useEffect(() => {
-    axios
-      .get(`${BASE_URL}/admin/allproductswithdetails`)
-      .then((res) => {
-        // console.log(res.data.data);
+  // useEffect(() => {
+  //   axios
+  //     .get(`${BASE_URL}/admin/allproductswithdetails`)
+  //     .then((res) => {
+  //       // console.log(res.data.data);
 
-        const shuffledProducts = shuffleArray(res.data.data || [])
-        setProducts(shuffledProducts)
-      })
-      .catch((err) => console.log(err))
-  }, [id])
+  //       const shuffledProducts = shuffleArray(res.data.data || [])
+  //       setProducts(shuffledProducts)
+  //     })
+  //     .catch((err) => console.log(err))
+  // }, [id])
+
+  const [open, setOpen] = useState(false)
 
   return (
     <div className="menu-nav">
@@ -51,12 +53,21 @@ const NavMenu = () => {
 
       <nav id="main-nav">
         <div className="toggle-nav">
-          <i className="fa fa-bars sidebar-bar"></i>
+          <i
+            className="fa fa-bars sidebar-bar"
+            style={{ background: 'red', padding: '20px', zIndex: 9999 }}
+            onClick={() => {
+              console.log('clicked')
+              setOpen(!open)
+            }}
+          ></i>
         </div>
 
         <ul
-          id="main-menu"
           className="sm pixelstrap desc-horizontal sm-vertical sm-blue"
+          style={{
+            display: open ? 'block' : 'none',
+          }}
         >
           <li>
             <div className="desc-back text-right">
@@ -126,7 +137,9 @@ const NavMenu = () => {
             <ul>
               {categories.map((cat) => (
                 <li key={cat.id || cat._id}>
-                  <Link to={`/layout3/category/${cat.id || cat._id}`}>
+                  <Link
+                    to={`/category/${encodeURIComponent(cat.primary_categories_name)}`}
+                  >
                     {cat.primary_categories_name || cat.name || 'No Name'}
                   </Link>
                 </li>
@@ -143,13 +156,180 @@ const NavMenu = () => {
               <li>
                 <div className="container">
                   <div className="row">
-                    {products.slice(0, 20).map((product) => (
-                      <div key={product._id}>
-                        <Link to={`/layout3/product/${product._id}`}>
-                          {product.itemName}
-                        </Link>
+                    <div className="col mega-box">
+                      <div className="link-section">
+                        <div className="menu-title">
+                          <h5>sidebar</h5>
+                        </div>
+                        <div className="menu-content">
+                          <ul>
+                            <li>
+                              <a href="product-page(left-sidebar).html">
+                                left sidebar
+                              </a>
+                            </li>
+                            <li>
+                              <a href="product-page(right-sidebar).html">
+                                right sidebar
+                              </a>
+                            </li>
+                            <li>
+                              <a href="product-page(no-sidebar).html">
+                                non sidebar
+                              </a>
+                            </li>
+                          </ul>
+                        </div>
                       </div>
-                    ))}
+                    </div>
+                    <div className="col mega-box">
+                      <div className="link-section">
+                        <div className="menu-title">
+                          <h5>bonus layout</h5>
+                        </div>
+                        <div className="menu-content">
+                          <ul>
+                            <li>
+                              <a href="product-page(bundle).html">bundle</a>
+                            </li>
+                            <li>
+                              <a href="product-page(image-swatch).html">
+                                image swatch
+                              </a>
+                            </li>
+                            <li>
+                              <a href="product-page(vertical-tab).html">
+                                vertical tab
+                              </a>
+                            </li>
+                            <li>
+                              <a href="product-page(video-thumbnail).html">
+                                video thumbnail
+                              </a>
+                            </li>
+                          </ul>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="col mega-box">
+                      <div className="link-section">
+                        <div className="menu-title">
+                          <h5>product layout </h5>
+                        </div>
+                        <div className="menu-content">
+                          <ul>
+                            <li>
+                              <a href="product-page(4-image).html">4 image </a>
+                            </li>
+                            <li>
+                              <a href="product-page(sticky).html">sticky</a>
+                            </li>
+                            <li>
+                              <a href="product-page(accordian).html">
+                                accordian
+                              </a>
+                            </li>
+                            <li>
+                              <a href="product-page(360-view).html">360 view</a>
+                            </li>
+                          </ul>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="col mega-box">
+                      <div className="link-section">
+                        <div className="menu-title">
+                          <h5>thumbnail image</h5>
+                        </div>
+                        <div className="menu-content">
+                          <ul>
+                            <li>
+                              <a href="product-page(left-image).html">
+                                left image
+                              </a>
+                            </li>
+                            <li>
+                              <a href="product-page(right-image).html">
+                                right image
+                              </a>
+                            </li>
+                            <li>
+                              <a href="product-page(image-outside).html">
+                                image outside
+                              </a>
+                            </li>
+                          </ul>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="col mega-box">
+                      <div className="link-section">
+                        <div className="menu-title">
+                          <h5>3 column</h5>
+                        </div>
+                        <div className="menu-content">
+                          <ul>
+                            <li>
+                              <a href="product-page(3-col-left).html">
+                                thumbnail left
+                              </a>
+                            </li>
+                            <li>
+                              <a href="product-page(3-col-right).html">
+                                thumbnail right
+                              </a>
+                            </li>
+                            <li>
+                              <a href="product-page(3-column).html">
+                                thubnail bottom
+                              </a>
+                            </li>
+                          </ul>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="col mega-box">
+                      <div className="link-section">
+                        <div className="menu-title">
+                          <h5>product element</h5>
+                        </div>
+                        <div className="menu-content">
+                          <ul>
+                            <li>
+                              <a href="element-productbox.html">product box</a>
+                            </li>
+                            <li>
+                              <a href="element-product-slider.html">
+                                product slider
+                              </a>
+                            </li>
+                            <li>
+                              <a href="element-no_slider.html">no slider</a>
+                            </li>
+                          </ul>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="row menu-banner">
+                    <div className="col-lg-6">
+                      <div>
+                        <img
+                          src="../assets/images/mega-store/menu-banner/1.jpg"
+                          alt="menu-banner"
+                          className="img-fluid"
+                        />
+                      </div>
+                    </div>
+                    <div className="col-lg-6">
+                      <div>
+                        <img
+                          src="../assets/images/mega-store/menu-banner/2.jpg"
+                          alt="menu-banner"
+                          className="img-fluid"
+                        />
+                      </div>
+                    </div>
                   </div>
                 </div>
               </li>

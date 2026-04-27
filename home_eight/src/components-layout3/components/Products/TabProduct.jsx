@@ -3,6 +3,7 @@ import React, { useEffect, useState } from 'react'
 import Slider from 'react-slick'
 import 'slick-carousel/slick/slick.css'
 import 'slick-carousel/slick/slick-theme.css'
+import { Link } from 'react-router-dom'
 
 const defaultCategoryImg = '/assets/images/defaultImg.png'
 
@@ -166,19 +167,26 @@ const TabProduct = () => {
 
               <Slider {...sliderSettings}>
                 <div>
-                  <img
-                    src={selectedCategory.image || defaultCategoryImg}
-                    alt={selectedCategory.name}
-                    style={{
-                      width: '300px',
-                      height: '300px',
-                      objectFit: 'cover',
-                      borderRadius: '10px',
-                      margin: '0 auto',
-                      border: '1px solid gray',
-                    }}
-                    onError={(e) => (e.currentTarget.src = defaultCategoryImg)}
-                  />
+                  <Link
+                    to={`/category/${encodeURIComponent(selectedCategory.primary_categories_name)}`}
+                    style={{ textDecoration: 'none', color: '#000' }}
+                  >
+                    <img
+                      src={selectedCategory.image || defaultCategoryImg}
+                      alt={selectedCategory.name}
+                      style={{
+                        width: '300px',
+                        height: '300px',
+                        objectFit: 'cover',
+                        borderRadius: '10px',
+                        margin: '0 auto',
+                        border: '1px solid gray',
+                      }}
+                      onError={(e) =>
+                        (e.currentTarget.src = defaultCategoryImg)
+                      }
+                    />
+                  </Link>
                 </div>
               </Slider>
             </div>
