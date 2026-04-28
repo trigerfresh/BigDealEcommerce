@@ -252,7 +252,7 @@ const Navbar = () => {
     if (!$) return
 
     // // Hide initially
-    // $('.searchbar-input').hide()
+    $('.searchbar-input').hide()
 
     // // Open search
     $('.mobile-search').on('click', function () {
@@ -1505,7 +1505,7 @@ const Navbar = () => {
                   </li>
 
                   {/* My Account started */}
-                  {!user ? (
+                  {/* {!user ? (
                     <li className="mobile-user onhover-dropdown">
                       <Link to="/login">
                         <svg
@@ -1553,7 +1553,7 @@ const Navbar = () => {
                         }}
                       />
                     </Link>
-                  )}
+                  )} */}
                   {/* My Account sidebar started */}
                   <div id="myAccount" className="add_to_cart right account-bar">
                     <Link

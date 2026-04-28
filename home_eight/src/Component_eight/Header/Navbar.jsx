@@ -1316,7 +1316,7 @@ const Navbar = () => {
               <div className="icon-block">
                 <ul>
                   <li
-                    className="mobile-search m-1"
+                    className="mobile-search"
                     onClick={handleSearch}
                     style={{ cursor: 'pointer' }}
                   >
@@ -1349,7 +1349,7 @@ const Navbar = () => {
                   </li>
 
                   {/* Open Account Start */}
-                  {!user ? (
+                  {/* {!user ? (
                     <li className="mobile-user onhover-dropdown">
                       <Link to="/login">
                         <svg
@@ -1397,7 +1397,7 @@ const Navbar = () => {
                         }}
                       />
                     </Link>
-                  )}
+                  )} */}
 
                   <div id="myAccount" className="add_to_cart right account-bar">
                     <Link

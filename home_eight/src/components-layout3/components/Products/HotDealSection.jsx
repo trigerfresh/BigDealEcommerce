@@ -152,19 +152,19 @@ const HotDealSection = () => {
       {
         breakpoint: 1024, // tablet
         settings: {
-          slidesToShow: 1,
+          slidesToShow: 3,
         },
       },
       {
         breakpoint: 768, // mobile
         settings: {
-          slidesToShow: 1,
+          slidesToShow: 3,
         },
       },
       {
         breakpoint: 480, // small mobile
         settings: {
-          slidesToShow: 1,
+          slidesToShow: 3,
         },
       },
     ],

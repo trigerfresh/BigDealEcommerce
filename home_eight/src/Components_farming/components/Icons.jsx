@@ -1,7 +1,26 @@
-import React from 'react'
-import { Link } from 'react-router-dom'
+import React, { useEffect, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { getUser } from '../../utils/auth'
 
 const Icons = () => {
+  const [user, setUserState] = useState(null)
+  const navigate = useNavigate()
+  const [isMobile, setIsMobile] = useState(window.innerWidth <= 768)
+
+  useEffect(() => {
+    const handleResize = () => {
+      setIsMobile(window.innerWidth <= 768)
+    }
+
+    window.addEventListener('resize', handleResize)
+
+    return () => window.removeEventListener('resize', handleResize)
+  }, [])
+  useEffect(() => {
+    const u = getUser()
+    setUserState(u)
+  }, [])
+
   return (
     <div className="icon-block">
       <ul className="theme-color icon-radius">
@@ -17,7 +36,6 @@ const Icons = () => {
             </g>
           </svg>
         </li>
-
         <li className="mobile-setting " onClick={() => openSetting()}>
           <svg
             version="1.1"
@@ -47,9 +65,7 @@ const Icons = () => {
             </g>
           </svg>
         </li>
-
         {/* Open Setting start */}
-
         <div id="mySetting" className="add_to_cart right">
           <Link className="overlay" onClick={() => closeSetting()}></Link>
           <div className="cart-inner">
@@ -83,33 +99,6 @@ const Icons = () => {
           </div>
         </div>
         {/* Open Setting end*/}
-
-        <li
-          className="mobile-user icon-desk-none"
-          onClick={() => openAccount()}
-        >
-          <svg
-            version="1.1"
-            xmlns="http://www.w3.org/2000/svg"
-            xmlnsXlink="http://www.w3.org/1999/xlink"
-            x="0px"
-            y="0px"
-            viewBox="0 0 512 512"
-            style={{ enableBackground: 'new 0 0 512 512' }}
-            xmlSpace="preserve"
-          >
-            <g>
-              <g>
-                <path d="M255.999,0c-74.443,0-135,60.557-135,135s60.557,135,135,135s135-60.557,135-135S330.442,0,255.999,0z"></path>
-              </g>
-            </g>
-            <g>
-              <g>
-                <path d="M478.48,398.68C438.124,338.138,370.579,302,297.835,302h-83.672c-72.744,0-140.288,36.138-180.644,96.68l-2.52,3.779V512h450h0.001V402.459L478.48,398.68z"></path>
-              </g>
-            </g>
-          </svg>
-        </li>
         <li
           className="mobile-wishlist item-count icon-desk-none"
           onClick={(e) => {
@@ -142,6 +131,56 @@ const Icons = () => {
           {/* <div className="item-count-contain inverce">1</div> */}
         </li>
 
+        {isMobile &&
+          (!user ? (
+            <li
+              className="mobile-user icon-desk-none"
+              onClick={() => navigate('/login')}
+            >
+              <svg
+                version="1.1"
+                xmlns="http://www.w3.org/2000/svg"
+                xmlnsXlink="http://www.w3.org/1999/xlink"
+                x="0px"
+                y="0px"
+                viewBox="0 0 512 512"
+                style={{ enableBackground: 'new 0 0 512 512' }}
+                xmlSpace="preserve"
+              >
+                <g>
+                  <g>
+                    <path d="M255.999,0c-74.443,0-135,60.557-135,135s60.557,135,135,135s135-60.557,135-135S330.442,0,255.999,0z"></path>
+                  </g>
+                </g>
+                <g>
+                  <g>
+                    <path d="M478.48,398.68C438.124,338.138,370.579,302,297.835,302h-83.672c-72.744,0-140.288,36.138-180.644,96.68l-2.52,3.779V512h450h0.001V402.459L478.48,398.68z"></path>
+                  </g>
+                </g>
+              </svg>
+            </li>
+          ) : (
+            <Link to="/profile">
+              <img
+                src={
+                  user.picture
+                    ? `http://localhost:2600/uploads/${user.picture}`
+                    : '/assets/img/download.png'
+                }
+                alt="user"
+                style={{
+                  width: '40px',
+                  height: '40px',
+                  borderRadius: '50%',
+                  objectFit: 'cover',
+                  cursor: 'pointer',
+                  position: 'relative',
+                  top: '0px',
+                  left: '300px',
+                }}
+              />
+            </Link>
+          ))}
         {/* Open Wishlist */}
         <div id="wishlist_side" className="add_to_cart right ">
           <Link className="overlay" onClick={closeWishlist}></Link>
@@ -319,7 +358,6 @@ const Icons = () => {
           </div>
         </div>
         {/* Close Wishlist */}
-
         <li className="mobile-cart item-count" onClick={() => openCart()}>
           <svg
             version="1.1"

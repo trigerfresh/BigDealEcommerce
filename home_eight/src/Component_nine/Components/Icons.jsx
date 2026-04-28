@@ -288,14 +288,13 @@ const Icons = () => {
           </div>
         </div>
 
-        {/* Modal for setting icon end */}
         {/* Open setting end */}
 
         {isMobile &&
           (!user ? (
             <li
               className="mobile-user icon-desk-none"
-              onClick={handleOpenAccount}
+              onClick={() => navigate('/login')}
             >
               <svg
                 version="1.1"
@@ -329,12 +328,14 @@ const Icons = () => {
                 }
                 alt="user"
                 style={{
+                  position: 'relative',
                   width: '40px',
                   height: '40px',
                   borderRadius: '50%',
                   objectFit: 'cover',
                   cursor: 'pointer',
                   marginLeft: '5px',
+                  left: '300px',
                 }}
               />
             </Link>

@@ -16,8 +16,8 @@ const Categoryu_Products = () => {
         const res = await fetch('http://localhost:2600/api/categories')
         const data = await res.json()
         setCategories(data.data || [])
-        if (data.length > 0) {
-          setActiveCategory(data[0])
+        if (data.data && data.data.length > 0) {
+          setActiveCategory(data.data[0])
         }
       } catch (err) {
         console.error('Error fetching categories:', err)
@@ -52,9 +52,7 @@ const Categoryu_Products = () => {
     ],
   }
 
-  const displaySlots = activeCategory
-    ? [activeCategory, ...Array(4).fill(null)]
-    : Array(5).fill(null)
+  const displaySlots = categories.filter((cat) => activeCategory?.id === cat.id)
 
   // --- Styles ---
   const cardStyle = {

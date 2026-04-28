@@ -4,7 +4,9 @@ import { Link, useNavigate } from 'react-router-dom'
 
 const BottomHeader = () => {
   const [categories, setCategories] = useState([])
-  const [categoryOpen, setCategoryOpen] = useState(false)
+  const [categoryOpen, setCategoryOpen] = useState(() => {
+    return location.pathname === '/home_two'
+  })
   const [search, setSearch] = useState('')
   const [suggestions, setSuggestions] = useState([])
   const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false)

@@ -330,7 +330,7 @@ const MainHeader = () => {
                   </li>
                   {/* <li className="mobile-user" onClick={() => openAccount()}> */}
 
-                  {!user ? (
+                  {/* {!user ? (
                     <li className="mobile-user">
                       <Link to="/login">
                         <svg
@@ -382,65 +382,10 @@ const MainHeader = () => {
                         }}
                       />
                     </Link>
-                  )}
+                  )} */}
 
                   {/* Account started */}
-                  <div id="myAccount" className="add_to_cart right account-bar">
-                    <Link
-                      className="overlay"
-                      onClick={() => closeAccount()}
-                    ></Link>
-                    <div className="cart-inner">
-                      <div className="cart_top">
-                        <h3>my account</h3>
-                        <div className="close-cart">
-                          <Link onClick={() => closeAccount()}>
-                            <i className="fa fa-times" aria-hidden="true"></i>
-                          </Link>
-                        </div>
-                      </div>
-                      <form className="theme-form">
-                        <div className="form-group">
-                          <label htmlFor="email">Email</label>
-                          <input
-                            type="text"
-                            className="form-control"
-                            id="email"
-                            placeholder="Email"
-                            required=""
-                          />
-                        </div>
-                        <div className="form-group">
-                          <label htmlFor="review">Password</label>
-                          <input
-                            type="password"
-                            className="form-control"
-                            id="review"
-                            placeholder="Enter your password"
-                            required=""
-                          />
-                        </div>
-                        <div className="form-group">
-                          <a
-                            href="#"
-                            className="btn btn-solid btn-md btn-block "
-                          >
-                            Login
-                          </a>
-                        </div>
-                        <div className="accout-fwd">
-                          <a href="forget-pwd.html" className="d-block">
-                            <h5>forget password?</h5>
-                          </a>
-                          <a href="register.html" className="d-block">
-                            <h6>
-                              you have no account ?<span>signup now</span>
-                            </h6>
-                          </a>
-                        </div>
-                      </form>
-                    </div>
-                  </div>
+
                   {/* Account ended */}
                 </ul>
               </div>
@@ -448,7 +393,7 @@ const MainHeader = () => {
           </div>
           <div className="col-4">
             <div className="logo-block">
-              <a href="index.html">
+              <a href="#">
                 {' '}
                 <img
                   src="../assets/images/layout-4/logo/logo.png"
@@ -493,7 +438,18 @@ const MainHeader = () => {
                   {suggestions.length > 0 && (
                     <div>
                       {suggestions.length > 0 && (
-                        <div className="suggestion-box">
+                        <div
+                          className="suggestion-box"
+                          style={{
+                            position: 'absolute',
+                            background: '#ffff',
+                            width: '1000px',
+                            left: '-100%',
+                            border: '1px solid #ddd',
+                            // zIndex: '999',
+                            marginTop: '5px',
+                          }}
+                        >
                           {suggestions.map((item) => (
                             <div
                               key={item.productid}

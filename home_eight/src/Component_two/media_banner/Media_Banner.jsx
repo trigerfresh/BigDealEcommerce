@@ -16,6 +16,18 @@ const Media_Banner = () => {
   const { fetchCart } = useCart()
   const navigate = useNavigate()
 
+  const [isMobile, setIsMobile] = useState(window.innerWidth <= 768)
+
+  useEffect(() => {
+    const handleResize = () => {
+      setIsMobile(window.innerWidth <= 768)
+    }
+
+    window.addEventListener('resize', handleResize)
+
+    return () => window.removeEventListener('resize', handleResize)
+  }, [])
+
   const [hoveredBanner, setHoveredBanner] = useState(null)
 
   const mainSliderSettings = {
@@ -304,11 +316,14 @@ const Media_Banner = () => {
                         {/* Grouped products map (2 items per slide) */}
                         {group.map((product, index) => (
                           <div
-                            className="media-banner-box"
+                            className="media-banner-box "
                             key={product.id || product._id || index}
-                            style={{ height: '140px', width: '500px' }}
+                            style={{
+                              height: '140px',
+                              width: isMobile ? '420px' : '240px',
+                            }}
                           >
-                            <div className="media">
+                            <div className="media border p-2">
                               <a href="#" tabIndex="0">
                                 <img
                                   src={
@@ -495,7 +510,9 @@ const Media_Banner = () => {
 
                         <div className="media-banner-box">
                           <div className="media-view">
-                            <h5>View More</h5>
+                            <Link to={'/deals'}>
+                              <h5>View More</h5>
+                            </Link>
                           </div>
                         </div>
                       </div>

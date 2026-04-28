@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import MyAccountBar from '../PopUp/MyAccountBar'
 import MySettingBar from '../PopUp/MySettingBar'
 import WishlistBar from '../PopUp/WishlistBar'
@@ -23,6 +23,24 @@ const HeaderIcon = () => {
 
   const { cartItems, setCartItems, fetchCart } = useCart()
 
+  const inputRef = useRef()
+
+  const handleSearch1 = () => {
+    setIsMobileSearchOpen((prev) => {
+      const next = !prev
+
+      if (!next) {
+        setSearch('')
+        setSuggestions([])
+        console.log('clicked search bar')
+      } else {
+        setTimeout(() => inputRef.current?.focus(), 100)
+      }
+
+      return next
+    })
+  }
+
   const navigate = useNavigate()
 
   useEffect(() => {
@@ -30,9 +48,9 @@ const HeaderIcon = () => {
     setUserState(u)
   }, [])
 
-  const handleSearch1 = () => {
-    setIsMobileSearchOpen(true)
-  }
+  // const handleSearch1 = () => {
+  //   setIsMobileSearchOpen(true)
+  // }
 
   const closeSearch = () => {
     setSearch('')
@@ -191,18 +209,18 @@ const HeaderIcon = () => {
     <>
       <div className="icon-block">
         <ul>
-          <li className="mobile-search">
-            <a onClick={handleSearch}>
-              <svg viewBox="0 0 612.01 612.01">
-                <path
-                  d="M606.209,578.714L448.198,423.228C489.576,378.272,515,318.817,515,253.393C514.98,113.439,399.704,0,257.493,0
+          <li className="mobile-search" onClick={handleSearch1}>
+            {/* <a > */}
+            <svg viewBox="0 0 612.01 612.01">
+              <path
+                d="M606.209,578.714L448.198,423.228C489.576,378.272,515,318.817,515,253.393C514.98,113.439,399.704,0,257.493,0
                                                 C115.282,0,0.006,113.439,0.006,253.393s115.276,253.393,257.487,253.393c61.445,0,117.801-21.253,162.068-56.586
                                                 l158.624,156.099c7.729,7.614,20.277,7.614,28.006,0C613.938,598.686,613.938,586.328,606.209,578.714z M257.493,467.8
                                                 c-120.326,0-217.869-95.993-217.869-214.407S137.167,38.986,257.493,38.986c120.327,0,217.869,95.993,217.869,214.407
                                                 S377.82,467.8,257.493,467.8z"
-                />
-              </svg>
-            </a>
+              />
+            </svg>
+            {/* </a> */}
           </li>
           {/* USER */}
           <li
@@ -333,62 +351,75 @@ const HeaderIcon = () => {
           </div>
         </div>
       </div>
+      {isMobileSearchOpen && (
+        <div
+          className="searchbar-input"
+          style={{
+            position: 'fixed',
+            top: '0',
+            left: '0',
+            background: '#ffff',
+            width: '100%',
+            // zIndex: '9999',
+            padding: '10px',
+          }}
+          ref={inputRef}
+        >
+          <div className="input-group">
+            <span className="input-group-text">
+              <svg viewBox="0 0 28.931 28.932">
+                <path d="M28.344,25.518l-6.114-6.115c1.486-2.067,2.303-4.537,2.303-7.137c0-3.275-1.275-6.355-3.594-8.672C18.625,1.278,15.543,0,12.266,0C8.99,0,5.909,1.275,3.593,3.594C1.277,5.909,0.001,8.99,0.001,12.266c0,3.276,1.275,6.356,3.592,8.674c2.316,2.316,5.396,3.594,8.673,3.594c2.599,0,5.067-0.813,7.136-2.303l6.114,6.115c0.392,0.391,0.902,0.586,1.414,0.586c0.513,0,1.024-0.195,1.414-0.586C29.125,27.564,29.125,26.299,28.344,25.518z M6.422,18.111c-1.562-1.562-2.421-3.639-2.421-5.846S4.86,7.983,6.422,6.421c1.561-1.562,3.636-2.422,5.844-2.422s4.284,0.86,5.845,2.422c1.562,1.562,2.422,3.638,2.422,5.845s-0.859,4.283-2.422,5.846c-1.562,1.562-3.636,2.42-5.845,2.42S7.981,19.672,6.422,18.111z" />
+              </svg>
+            </span>
 
-      <div className="searchbar-input">
-        <div className="input-group">
-          <span className="input-group-text">
-            <svg viewBox="0 0 28.931 28.932">
-              <path d="M28.344,25.518l-6.114-6.115c1.486-2.067,2.303-4.537,2.303-7.137c0-3.275-1.275-6.355-3.594-8.672C18.625,1.278,15.543,0,12.266,0C8.99,0,5.909,1.275,3.593,3.594C1.277,5.909,0.001,8.99,0.001,12.266c0,3.276,1.275,6.356,3.592,8.674c2.316,2.316,5.396,3.594,8.673,3.594c2.599,0,5.067-0.813,7.136-2.303l6.114,6.115c0.392,0.391,0.902,0.586,1.414,0.586c0.513,0,1.024-0.195,1.414-0.586C29.125,27.564,29.125,26.299,28.344,25.518z M6.422,18.111c-1.562-1.562-2.421-3.639-2.421-5.846S4.86,7.983,6.422,6.421c1.561-1.562,3.636-2.422,5.844-2.422s4.284,0.86,5.845,2.422c1.562,1.562,2.422,3.638,2.422,5.845s-0.859,4.283-2.422,5.846c-1.562,1.562-3.636,2.42-5.845,2.42S7.981,19.672,6.422,18.111z" />
-            </svg>
-          </span>
+            <input
+              type="text"
+              className="form-control"
+              placeholder="search your product"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  handleSearch()
+                }
+              }}
+            />
 
-          <input
-            type="text"
-            className="form-control"
-            placeholder="search your product"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') {
-                handleSearch()
-              }
-            }}
-          />
-
-          <span
-            className="input-group-text close-searchbar"
-            onClick={closeSearch}
-            style={{ cursor: 'pointer' }}
-          >
-            <svg viewBox="0 0 329.26933 329">
-              <path d="m194.800781 164.769531 128.210938-128.214843c8.34375-8.339844 8.34375-21.824219 0-30.164063-8.339844-8.339844-21.824219-8.339844-30.164063 0l-128.214844 128.214844-128.210937-128.214844c-8.34375-8.339844-21.824219-8.339844-30.164063 0-8.34375 8.339844-8.34375 21.824219 0 30.164063l128.210938 128.214843-128.210938 128.214844c-8.34375 8.339844-8.34375 21.824219 0 30.164063 4.15625 4.160156 9.621094 6.25 15.082032 6.25 5.460937 0 10.921875-2.089844 15.082031-6.25l128.210937-128.214844 128.214844 128.214844c4.160156 4.160156 9.621094 6.25 15.082032 6.25 5.460937 0 10.921874-2.089844 15.082031-6.25 8.34375-8.339844 8.34375-21.824219 0-30.164063zm0 0" />
-            </svg>
-          </span>
-        </div>
-        {suggestions.length > 0 && (
-          <div
-            className={
-              isMobileSearchOpen
-                ? 'suggestion-box mobile-suggestion'
-                : 'suggestion-box'
-            }
-          >
-            {suggestions.map((item) => (
-              <div
-                key={item.productid}
-                onClick={() => {
-                  setSearch('')
-                  setSuggestions([])
-                  navigate(`/search?q=${encodeURIComponent(item.item_name)}`)
-                }}
-                style={{ cursor: 'pointer', padding: '5px' }}
-              >
-                {item.item_name}
-              </div>
-            ))}
+            <span
+              className="input-group-text close-searchbar"
+              onClick={closeSearch}
+              style={{ cursor: 'pointer' }}
+            >
+              <svg viewBox="0 0 329.26933 329">
+                <path d="m194.800781 164.769531 128.210938-128.214843c8.34375-8.339844 8.34375-21.824219 0-30.164063-8.339844-8.339844-21.824219-8.339844-30.164063 0l-128.214844 128.214844-128.210937-128.214844c-8.34375-8.339844-21.824219-8.339844-30.164063 0-8.34375 8.339844-8.34375 21.824219 0 30.164063l128.210938 128.214843-128.210938 128.214844c-8.34375 8.339844-8.34375 21.824219 0 30.164063 4.15625 4.160156 9.621094 6.25 15.082032 6.25 5.460937 0 10.921875-2.089844 15.082031-6.25l128.210937-128.214844 128.214844 128.214844c4.160156 4.160156 9.621094 6.25 15.082032 6.25 5.460937 0 10.921874-2.089844 15.082031-6.25 8.34375-8.339844 8.34375-21.824219 0-30.164063zm0 0" />
+              </svg>
+            </span>
           </div>
-        )}
-      </div>
+          {suggestions.length > 0 && (
+            <div
+              className={
+                isMobileSearchOpen
+                  ? 'suggestion-box mobile-suggestion'
+                  : 'suggestion-box'
+              }
+            >
+              {suggestions.map((item) => (
+                <div
+                  key={item.productid}
+                  onClick={() => {
+                    setSearch('')
+                    setSuggestions([])
+                    navigate(`/search?q=${encodeURIComponent(item.item_name)}`)
+                  }}
+                  style={{ cursor: 'pointer', padding: '5px' }}
+                >
+                  {item.item_name}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
 
       {/* SIDE BARS */}
       {/* {showAccount && (

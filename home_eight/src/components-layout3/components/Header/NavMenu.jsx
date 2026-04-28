@@ -5,8 +5,36 @@ const BASE_URL = import.meta.env.VITE_API_BASE_URL
 
 const NavMenu = () => {
   const [categories, setCategories] = useState([])
-  const [products, setProducts] = useState([])
+  // const [products, setProducts] = useState([])
   const { id } = useParams()
+
+  const menuRef = useRef()
+
+  useEffect(() => {
+    const $ = window.$
+
+    if (!$ || !$.fn.smartmenus || !menuRef.current) return
+
+    const $menu = $(menuRef.current)
+
+    // ✅ INIT only if not already initialized
+    if (!$menu.data('smartmenus')) {
+      $menu.smartmenus()
+    }
+
+    $('.sidebar-bar').on('click', function () {
+      $menu.toggleClass('open')
+    })
+
+    // ✅ CLEANUP on unmount
+    return () => {
+      if ($menu.data('smartmenus')) {
+        $menu.smartmenus('destroy')
+      }
+
+      $('.sidebar-bar').off('click')
+    }
+  }, [])
 
   const shuffleArray = (array) => {
     return [...array].sort(() => Math.random() - 0.5)
@@ -31,23 +59,15 @@ const NavMenu = () => {
       })
   }, [])
 
-  // useEffect(() => {
-  //   axios
-  //     .get(`${BASE_URL}/admin/allproductswithdetails`)
-  //     .then((res) => {
-  //       // console.log(res.data.data);
-
-  //       const shuffledProducts = shuffleArray(res.data.data || [])
-  //       setProducts(shuffledProducts)
-  //     })
-  //     .catch((err) => console.log(err))
-  // }, [id])
-
   const [open, setOpen] = useState(false)
 
   return (
     <div className="menu-nav">
-      <span className="toggle-nav-desc">
+      <span
+        className="toggle-nav-desc"
+        onClick={() => setOpen(!open)}
+        style={{ cursor: 'pointer' }}
+      >
         <i className="fa fa-bars"></i>
       </span>
 
@@ -66,11 +86,24 @@ const NavMenu = () => {
         <ul
           className="sm pixelstrap desc-horizontal sm-vertical sm-blue"
           style={{
-            display: open ? 'block' : 'none',
+            position: 'fixed',
+            top: 0,
+            left: open ? '0' : '-260px', // 🔥 main fix
+            width: '260px',
+            height: '100vh',
+            background: '#fff',
+            zIndex: 9999,
+            overflowY: 'auto',
+            transition: '0.3s ease',
+            boxShadow: '0 0 10px rgba(0,0,0,0.2)',
           }}
         >
           <li>
-            <div className="desc-back text-right">
+            <div
+              className="desc-back text-right"
+              onClick={() => setOpen(false)}
+              style={{ cursor: 'pointer' }}
+            >
               Back
               <i className="fa fa-angle-right ps-2"></i>
             </div>

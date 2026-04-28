@@ -278,37 +278,38 @@ const Icons = () => {
         </div>
         {/* OPen setting close */}
 
-        <li
-          className="mobile-wishlist item-count icon-desk-none  m-1"
-          onClick={(e) => {
-            e.preventDefault()
-            openWishlist()
-          }}
-        >
-          <div
-            className="item-count-contain"
-            style={{
-              position: 'relative',
-              left: '8px',
-              top: '8px',
+        {isMobile && (
+          <li
+            className="mobile-wishlist item-count icon-desk-none  m-1"
+            onClick={(e) => {
+              e.preventDefault()
+              openWishlist()
             }}
           >
-            {wishlist.length}
-          </div>
-          <svg
-            version="1.1"
-            xmlns="http://www.w3.org/2000/svg"
-            xmlnsXlink="http://www.w3.org/1999/xlink"
-            x="0px"
-            y="0px"
-            viewBox="0 0 512 512"
-            style={{ enableBackground: 'new 0 0 512 512' }}
-            xmlSpace="preserve"
-          >
-            <g>
+            <div
+              className="item-count-contain"
+              style={{
+                position: 'relative',
+                left: '8px',
+                top: '8px',
+              }}
+            >
+              {wishlist.length}
+            </div>
+            <svg
+              version="1.1"
+              xmlns="http://www.w3.org/2000/svg"
+              xmlnsXlink="http://www.w3.org/1999/xlink"
+              x="0px"
+              y="0px"
+              viewBox="0 0 512 512"
+              style={{ enableBackground: 'new 0 0 512 512' }}
+              xmlSpace="preserve"
+            >
               <g>
-                <path
-                  d="M474.644,74.27C449.391,45.616,414.358,29.836,376,29.836c-53.948,0-88.103,32.22-107.255,59.25
+                <g>
+                  <path
+                    d="M474.644,74.27C449.391,45.616,414.358,29.836,376,29.836c-53.948,0-88.103,32.22-107.255,59.25
                                 c-4.969,7.014-9.196,14.047-12.745,20.665c-3.549-6.618-7.775-13.651-12.745-20.665c-19.152-27.03-53.307-59.25-107.255-59.25
                                 c-38.358,0-73.391,15.781-98.645,44.435C13.267,101.605,0,138.213,0,177.351c0,42.603,16.633,82.228,52.345,124.7
                                 c31.917,37.96,77.834,77.088,131.005,122.397c19.813,16.884,40.302,34.344,62.115,53.429l0.655,0.574
@@ -320,13 +321,13 @@ const Icons = () => {
                                 c2.011,6.175,7.768,10.354,14.262,10.354c6.494,0,12.251-4.179,14.262-10.354c2.404-7.377,9.453-26.595,22.962-45.66
                                 c15.06-21.255,41.647-46.593,82.776-46.593c29.621,0,56.66,12.171,76.137,34.27C471.395,115.957,482,145.521,482,177.351
                                 C482,254.358,413.255,312.939,309.193,401.614z"
-                ></path>
+                  ></path>
+                </g>
               </g>
-            </g>
-          </svg>
-          {/* <div className="item-count-contain inverce"> 1 </div> */}
-        </li>
-
+            </svg>
+            {/* <div className="item-count-contain inverce"> 1 </div> */}
+          </li>
+        )}
         {/* Wishlist sidebar open */}
         <div id="wishlist_side" className="add_to_cart right ">
           <Link
@@ -516,70 +517,75 @@ const Icons = () => {
         </div>
         {/* Wishlist sidebar close */}
 
-        <li className="mobile-cart item-count  m-1" onClick={() => openCart()}>
-          <div
-            className="item-count-contain"
-            style={{
-              position: 'relative',
-              left: '8px',
-              top: '8px',
-            }}
+        {isMobile && (
+          <li
+            className="mobile-cart item-count  m-1"
+            onClick={() => openCart()}
           >
-            {cartItems.length}
-          </div>
-          <svg
-            version="1.1"
-            xmlns="http://www.w3.org/2000/svg"
-            xmlnsXlink="http://www.w3.org/1999/xlink"
-            x="0px"
-            y="0px"
-            viewBox="0 0 511.999 511.999"
-            style={{ enableBackground: 'new 0 0 511.999 511.999' }}
-            xmlSpace="preserve"
-          >
-            <g>
+            <div
+              className="item-count-contain"
+              style={{
+                position: 'relative',
+                left: '8px',
+                top: '8px',
+              }}
+            >
+              {cartItems.length}
+            </div>
+            <svg
+              version="1.1"
+              xmlns="http://www.w3.org/2000/svg"
+              xmlnsXlink="http://www.w3.org/1999/xlink"
+              x="0px"
+              y="0px"
+              viewBox="0 0 511.999 511.999"
+              style={{ enableBackground: 'new 0 0 511.999 511.999' }}
+              xmlSpace="preserve"
+            >
               <g>
-                <path
-                  d="M435.099,29.815h-71.361V0H148.262v29.814H76.901L40.464,181.549H0.008v103.359h30.969l34.508,227.091h381.029
+                <g>
+                  <path
+                    d="M435.099,29.815h-71.361V0H148.262v29.814H76.901L40.464,181.549H0.008v103.359h30.969l34.508,227.091h381.029
                                     l34.509-227.091h30.968V181.55h-40.456L435.099,29.815z M178.261,29.999h155.477v29.629H178.261V29.999z M100.549,59.813h47.714
                                     v29.814h215.475V59.813h47.714l29.233,121.736H71.316L100.549,59.813z M420.73,482.001H91.27L61.32,284.909h389.36L420.73,482.001
                                     z M481.993,254.91H30.007v-43.361h451.986V254.91z"
-                ></path>
+                  ></path>
+                </g>
               </g>
-            </g>
-            <g>
               <g>
-                <rect
-                  x="241.002"
-                  y="326.38"
-                  width="29.999"
-                  height="114.156"
-                ></rect>
+                <g>
+                  <rect
+                    x="241.002"
+                    y="326.38"
+                    width="29.999"
+                    height="114.156"
+                  ></rect>
+                </g>
               </g>
-            </g>
-            <g>
               <g>
-                <rect
-                  x="143.436"
-                  y="326.38"
-                  width="29.999"
-                  height="114.156"
-                ></rect>
+                <g>
+                  <rect
+                    x="143.436"
+                    y="326.38"
+                    width="29.999"
+                    height="114.156"
+                  ></rect>
+                </g>
               </g>
-            </g>
-            <g>
               <g>
-                <rect
-                  x="338.559"
-                  y="326.38"
-                  width="29.999"
-                  height="114.156"
-                ></rect>
+                <g>
+                  <rect
+                    x="338.559"
+                    y="326.38"
+                    width="29.999"
+                    height="114.156"
+                  ></rect>
+                </g>
               </g>
-            </g>
-          </svg>
-          {/* <div className="item-count-contain inverce"> 3 </div> */}
-        </li>
+            </svg>
+            {/* <div className="item-count-contain inverce"> 3 </div> */}
+          </li>
+        )}
       </ul>
     </div>
   )

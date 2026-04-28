@@ -10,6 +10,22 @@ const MainHeader = () => {
   const [search, setSearch] = useState('')
   const [suggestions, setSuggestions] = useState([])
 
+  const [isMobile, setIsMobile] = useState(window.innerWidth >= 768)
+
+  useEffect(() => {
+    const handleResize = () => {
+      setIsMobile(window.innerWidth <= 768)
+    }
+
+    window.addEventListener('resize', handleResize)
+
+    return () => window.removeEventListener('resize', handleResize)
+  }, [])
+  useEffect(() => {
+    const u = getUser()
+    setUserState(u)
+  }, [])
+
   const [wishlist, setWishlist] = useState([])
 
   const navigate = useNavigate()
@@ -1342,32 +1358,6 @@ const MainHeader = () => {
                   {/* Open Setting end*/}
 
                   <li
-                    className="mobile-user icon-desk-none"
-                    onClick={() => openAccount()}
-                  >
-                    <svg
-                      version="1.1"
-                      xmlns="http://www.w3.org/2000/svg"
-                      xmlnsXlink="http://www.w3.org/1999/xlink"
-                      x="0px"
-                      y="0px"
-                      viewBox="0 0 512 512"
-                      style={{ enableBackground: 'new 0 0 512 512' }}
-                      xmlSpace="preserve"
-                    >
-                      <g>
-                        <g>
-                          <path d="M255.999,0c-74.443,0-135,60.557-135,135s60.557,135,135,135s135-60.557,135-135S330.442,0,255.999,0z"></path>
-                        </g>
-                      </g>
-                      <g>
-                        <g>
-                          <path d="M478.48,398.68C438.124,338.138,370.579,302,297.835,302h-83.672c-72.744,0-140.288,36.138-180.644,96.68l-2.52,3.779V512h450h0.001V402.459L478.48,398.68z"></path>
-                        </g>
-                      </g>
-                    </svg>
-                  </li>
-                  <li
                     className="mobile-wishlist item-count icon-desk-none"
                     onClick={(e) => {
                       e.preventDefault()
@@ -1609,6 +1599,57 @@ const MainHeader = () => {
                       {cartItems.length}
                     </div>
                   </li>
+
+                  {/* {!isMobile &&
+                    (!user ? (
+                      <li
+                        className="mobile-user icon-desk-none"
+                        onClick={() => navigate('/login')}
+                      >
+                        <svg
+                          version="1.1"
+                          xmlns="http://www.w3.org/2000/svg"
+                          xmlnsXlink="http://www.w3.org/1999/xlink"
+                          x="0px"
+                          y="0px"
+                          viewBox="0 0 512 512"
+                          style={{ enableBackground: 'new 0 0 512 512' }}
+                          xmlSpace="preserve"
+                        >
+                          <g>
+                            <g>
+                              <path d="M255.999,0c-74.443,0-135,60.557-135,135s60.557,135,135,135s135-60.557,135-135S330.442,0,255.999,0z"></path>
+                            </g>
+                          </g>
+                          <g>
+                            <g>
+                              <path d="M478.48,398.68C438.124,338.138,370.579,302,297.835,302h-83.672c-72.744,0-140.288,36.138-180.644,96.68l-2.52,3.779V512h450h0.001V402.459L478.48,398.68z"></path>
+                            </g>
+                          </g>
+                        </svg>
+                      </li>
+                    ) : (
+                      <Link to="/profile">
+                        <img
+                          src={
+                            user.picture
+                              ? `http://localhost:2600/uploads/${user.picture}`
+                              : '/assets/img/download.png'
+                          }
+                          alt="user"
+                          style={{
+                            width: '40px',
+                            height: '40px',
+                            borderRadius: '50%',
+                            objectFit: 'cover',
+                            cursor: 'pointer',
+                            position: 'relative',
+                            top: '0px',
+                            left: '300px',
+                          }}
+                        />
+                      </Link>
+                    ))} */}
                 </ul>
                 <div className="toggle-nav">
                   <i className="fa fa-bars sidebar-bar"></i>

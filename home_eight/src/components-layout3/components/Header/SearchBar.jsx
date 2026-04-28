@@ -49,7 +49,12 @@ const SearchInput = () => {
   }, [search])
 
   return (
-    <div className="input-block">
+    <div
+      className="input-block"
+      style={{
+        position: 'relative',
+      }}
+    >
       <div className="input-box">
         <form className="big-deal-form">
           <div className="input-group">
@@ -63,6 +68,43 @@ const SearchInput = () => {
                 if (e.key === 'Enter') handleSearch()
               }}
             />
+            {suggestions.length > 0 && (
+              <div
+                className={
+                  isMobileSearchOpen
+                    ? 'suggestion-box mobile-suggestion'
+                    : 'suggestion-box'
+                }
+                style={{
+                  top: '100%',
+                  left: 0,
+                  width: '100%',
+                  background: '#ffff',
+                  border: '1px solid #ddd',
+                  borderRadius: '6px',
+                  maxHeight: '300px',
+                  overflowY: 'auto',
+                  zIndex: '999',
+                }}
+              >
+                {suggestions.map((item) => (
+                  <div
+                    key={item.productid}
+                    onClick={() => {
+                      setSearch('')
+                      setSuggestions([])
+                      navigate(
+                        `/search?q=${encodeURIComponent(item.item_name)}`,
+                      )
+                    }}
+                    style={{ cursor: 'pointer', padding: '5px' }}
+                  >
+                    {item.item_name}
+                  </div>
+                ))}
+              </div>
+            )}
+
             <div className="input-group-prepend search-line">
               <select>
                 <option>All Category</option>
@@ -76,41 +118,6 @@ const SearchInput = () => {
           </div>
         </form>
       </div>
-
-      {suggestions.length > 0 && (
-        <div
-          className={
-            isMobileSearchOpen
-              ? 'suggestion-box mobile-suggestion'
-              : 'suggestion-box'
-          }
-          style={{
-            top: '75px' /* input ke niche */,
-            left: '51.2%',
-            width: '23%',
-            background: '#fff',
-            border: '1px solid #ddd',
-            // zIndex: '9999',
-            borderRadius: '6px',
-            maxHeight: '300px',
-            // overflowY: 'auto',
-          }}
-        >
-          {suggestions.map((item) => (
-            <div
-              key={item.productid}
-              onClick={() => {
-                setSearch('')
-                setSuggestions([])
-                navigate(`/search?q=${encodeURIComponent(item.item_name)}`)
-              }}
-              style={{ cursor: 'pointer', padding: '5px' }}
-            >
-              {item.item_name}
-            </div>
-          ))}
-        </div>
-      )}
     </div>
   )
 }

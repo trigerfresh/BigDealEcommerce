@@ -1348,9 +1348,8 @@ const Navbar = () => {
                     </div>
                   </div>
 
-                  {/* Modal for setting icon end */}
                   {/* Open setting end */}
-                  {!user ? (
+                  {/* {!user ? (
                     <li
                       className="mobile-user icon-desk-none"
                       onClick={handleOpenAccount}
@@ -1398,7 +1397,7 @@ const Navbar = () => {
                         />
                       </Link>
                     )
-                  )}
+                  )} */}
 
                   {/* My Account started */}
                   <div id="myAccount" className="add_to_cart right account-bar">

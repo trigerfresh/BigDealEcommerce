@@ -38,6 +38,9 @@ import ProductInfoPage1 from './pages/categoriesPages/ProductInfoPage1'
 import DealsProductInfo from './pages/DealsProductInfo'
 import SearchPage from './pages/SearchPage'
 import SpecailProductInfoPage from './pages/SpecailProductInfoPage'
+import DealsViewMore from './pages/DealsViewMore'
+import NewProductsViewMore from './pages/NewProductsViewMore'
+import SpecialProductsViewMore from './pages/SpecialProductsViewMore'
 
 // other home imports...
 
@@ -70,7 +73,10 @@ const ThemeHandler = ({ children }) => {
       path.startsWith('/deals/') ||
       path.startsWith('/special/') ||
       path.startsWith('/login') ||
-      path.startsWith('/search')
+      path.startsWith('/search') ||
+      path.startsWith('/deals') ||
+      path.startsWith('/newProducts') ||
+      path.startsWith('/special')
     ) {
       themeHref = '/assets/css/color11.css'
     } else if (path === '/home_five') themeHref = '/assets/css/color5.css'
@@ -139,6 +145,9 @@ function App() {
               <Route path="/userOrders" element={<Orders />} />
               <Route path="/search" element={<SearchPage />} />
               <Route path="/login" element={<Login />} />
+              <Route path="/deals" element={<DealsViewMore />} />
+              <Route path="/newProducts" element={<NewProductsViewMore />} />
+              <Route path="/special" element={<SpecialProductsViewMore />} />
 
               <Route path="/category/:name" element={<SubCategories />} />
               <Route

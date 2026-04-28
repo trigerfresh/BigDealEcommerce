@@ -15,6 +15,34 @@ const Icons = () => {
   const navigate = useNavigate()
 
   useEffect(() => {
+    const $ = window.$
+    if (!$) return
+
+    // initially hide (important)
+    $('.searchbar-input').hide()
+
+    // TOGGLE open/close (single handler)
+    $('.mobile-search')
+      .off('click')
+      .on('click', function (e) {
+        e.preventDefault()
+        $('.searchbar-input').fadeToggle()
+      })
+
+    // close button
+    $('.close-searchbar')
+      .off('click')
+      .on('click', function () {
+        $('.searchbar-input').fadeOut()
+      })
+
+    return () => {
+      $('.mobile-search').off('click')
+      $('.close-searchbar').off('click')
+    }
+  }, [])
+
+  useEffect(() => {
     const handleResize = () => {
       setIsMobile(window.innerWidth <= 768)
     }
@@ -196,7 +224,7 @@ const Icons = () => {
       <ul>
         <li
           className="mobile-search"
-          onClick={handleSearch}
+          // onClick={handleSearch}
           style={{ cursor: 'pointer' }}
         >
           <Link>

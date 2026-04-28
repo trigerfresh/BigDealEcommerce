@@ -1383,7 +1383,7 @@ const Navbar = () => {
                     </Link>
                   </li>
 
-                  {!user ? (
+                  {/* {!user ? (
                     <li className="mobile-user onhover-dropdown m-1">
                       <Link to="/login">
                         <svg
@@ -1435,7 +1435,7 @@ const Navbar = () => {
                         }}
                       />
                     </Link>
-                  )}
+                  )} */}
 
                   {/* Open Account */}
                   <div id="myAccount" className="add_to_cart right account-bar">

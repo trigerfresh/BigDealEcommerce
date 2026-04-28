@@ -1105,7 +1105,7 @@ const Navbar = () => {
               </div>
               <div className="icon-block">
                 <ul className="theme-color">
-                  <li className="mobile-search icon-md-block m-2">
+                  <li className="mobile-search icon-md-block">
                     <svg
                       version="1.1"
                       xmlns="http://www.w3.org/2000/svg"
@@ -1132,7 +1132,7 @@ const Navbar = () => {
                     </svg>
                   </li>
 
-                  {!user ? (
+                  {/* {!user ? (
                     <li className="mobile-user icon-desk-none  ms-1">
                       <Link
                         onClick={(e) => {
@@ -1196,7 +1196,7 @@ const Navbar = () => {
                         }}
                       />
                     </Link>
-                  )}
+                  )} */}
 
                   {/* Open setting start */}
                   <li

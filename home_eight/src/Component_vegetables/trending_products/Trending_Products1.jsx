@@ -192,11 +192,8 @@ const Trending_Products1 = () => {
                               <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
                             </svg>
                           </Link>
-                          <a
-                            href="#"
-                            data-bs-toggle="modal"
-                            data-bs-target="#quick-view"
-                            className="tooltip-left"
+                          <Link
+                            to={`/special/${product.productid}`}
                             data-tippy-content="Quick View"
                             tabIndex="0"
                           >
@@ -215,7 +212,7 @@ const Trending_Products1 = () => {
                               <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
                               <circle cx="12" cy="12" r="3"></circle>
                             </svg>
-                          </a>
+                          </Link>
                           <a
                             href="#"
                             className="tooltip-left"

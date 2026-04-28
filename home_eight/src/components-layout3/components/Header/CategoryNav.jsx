@@ -42,36 +42,68 @@ const CategoryNav = () => {
                 <span
                   className="sm-nav-btn"
                   onClick={() => setMobileOpen(!mobileOpen)}
+                  style={{
+                    fontSize: '22px',
+                    cursor: 'pointer',
+                    zIndex: 99999,
+                    position: 'relative',
+                  }}
                 >
                   <i className="fa fa-bars"></i>
                 </span>
 
-                {mobileOpen && (
-                  <ul className="nav-slide">
-                    <li>
-                      <div
-                        className="nav-sm-back"
-                        onClick={() => setMobileOpen(false)}
-                      >
-                        Back <i className="fa fa-angle-right ps-2"></i>
-                      </div>
-                    </li>
+                <ul
+                  className="nav-slide"
+                  style={{
+                    position: 'fixed',
+                    top: 0,
+                    left: mobileOpen ? '0' : '-260px', // 👈 slide effect
+                    width: '250px',
+                    height: '100vh',
+                    background: '#fff',
+                    zIndex: 99999,
+                    overflowY: 'auto',
+                    transition: '0.3s ease',
+                    boxShadow: '0 0 10px rgba(0,0,0,0.2)',
+                    padding: '10px',
+                  }}
+                >
+                  <li>
+                    <div
+                      className="nav-sm-back"
+                      onClick={() => setMobileOpen(false)}
+                      style={{
+                        fontWeight: 'bold',
+                        marginBottom: '10px',
+                        cursor: 'pointer',
+                      }}
+                    >
+                      Back <i className="fa fa-angle-right ps-2"></i>
+                    </div>
+                  </li>
 
-                    {Array.isArray(categories) &&
-                      categories.map((cat) => (
-                        // <li key={cat._id}>
-                        <li key={cat.id}>
-                          {/* <Link to={`/layout3/category/${cat._id}`}> */}
-                          <Link
-                            to={`/category/${encodeURIComponent(cat.primary_categories_name)}`}
-                          >
-                            {cat.primary_categories_name || 'No Name'}
-                            {/* cat.primary_categories_name */}
-                          </Link>
-                        </li>
-                      ))}
-                  </ul>
-                )}
+                  {Array.isArray(categories) &&
+                    categories.map((cat) => (
+                      // <li key={cat._id}>
+                      <li key={cat.id}>
+                        {/* <Link to={`/layout3/category/${cat._id}`}> */}
+                        <Link
+                          to={`/category/${encodeURIComponent(cat.primary_categories_name)}`}
+                          style={{
+                            color: '#000', // 👈 force black color
+                            textDecoration: 'none', // 👈 remove underline
+                            display: 'block',
+                            padding: '10px 5px',
+                            borderBottom: '1px solid #eee',
+                            fontWeight: '700',
+                          }}
+                        >
+                          {cat.primary_categories_name || 'No Name'}
+                          {/* cat.primary_categories_name */}
+                        </Link>
+                      </li>
+                    ))}
+                </ul>
               </div>
 
               {/* ===== DESKTOP NAV ===== */}

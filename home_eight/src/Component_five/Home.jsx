@@ -18,6 +18,7 @@ import Hot_Deals from './hot_deals/Hot_Deals'
 import Blog from './blog/blog'
 import MediaBannerTab from './collection_banner/MediaBannerTab'
 import Newsletter_Popup from './newsletter_popup/Newsletter_Popup'
+import Icons from './components/Icons'
 
 const Home_five = () => {
   const [loading, setLoading] = useState(true)
@@ -59,6 +60,7 @@ const Home_five = () => {
         <TopHeader />
         <Navbar />
         <MainHeader style={{ fontFamily: "'PT Sans', sans-serif" }} />
+        <div className="mobile-fix-option">{/* <Icons /> */}</div>
       </header>
 
       <Appliance_Slider />
@@ -77,7 +79,6 @@ const Home_five = () => {
       <Insta />
       <NewsletterBanner />
       <Footer />
-      <div className="mobile-fix-option"></div>
     </>
   )
 }

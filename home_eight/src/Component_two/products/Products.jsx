@@ -184,13 +184,13 @@ const Products = () => {
             className="media-banner-box"
             key={product.id || product._id || index}
           >
-            <div className="media" style={{ alignItems: 'center' }}>
+            <div className="media border" style={{ alignItems: 'center' }}>
               {/* IMAGE */}
-              <a href="#">
+              <a href="#" className=" p-2">
                 <div
                   style={{
-                    width: '120px',
-                    height: '120px',
+                    width: '100px',
+                    height: '100px',
                     overflow: 'hidden',
                     flexShrink: 0,
                   }}
@@ -369,7 +369,9 @@ const Products = () => {
         {/* VIEW MORE */}
         <div className="media-banner-box">
           <div className="media-view">
-            <h5>View More</h5>
+            <Link to={`/${type}`}>
+              <h5>View More</h5>
+            </Link>
           </div>
         </div>
       </div>
@@ -381,10 +383,11 @@ const Products = () => {
       <div className="container p-0">
         {/* ✅ SLIDER START */}
         <Slider {...settings}>
-          {renderProducts('Special Offer', specialProducts)}
-          {renderProducts('New Products', featuredProducts)}
-          {renderProducts('Deals Offer', dealsProducts)}
-          {renderProducts('Featured Products', featured)}
+          {renderProducts('Special Offer', specialProducts, 'special')}
+          {renderProducts('New Products', featuredProducts, 'newProducts')}
+          {renderProducts('Deals Offer', dealsProducts, 'deals')}
+          {renderProducts('Featured Offer', dealsProducts, 'deals')}
+          {/* {renderProducts('Featured Products', featured)} */}
         </Slider>
       </div>
     </section>

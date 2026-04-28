@@ -374,17 +374,6 @@ const MainHeader = () => {
                       </svg>
                     </li>
 
-                    {!user && (
-                      <li
-                        className="mobile-user icon-desk-none"
-                        onClick={() => openAccount()}
-                      >
-                        <svg viewBox="0 0 512 512">
-                          {/* Your SVG path here */}
-                        </svg>
-                      </li>
-                    )}
-
                     <li className="mobile-setting" onClick={openSetting}>
                       <svg
                         version="1.1"

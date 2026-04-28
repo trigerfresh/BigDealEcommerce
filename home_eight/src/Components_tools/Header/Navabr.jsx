@@ -8,7 +8,7 @@ const Navbar = () => {
   const menuRef = useRef(null)
   const [categories, setCategories] = useState([])
   const [loading, setLoading] = useState(true)
-  const [isCategoryOpen, setIsCategoryOpen] = useState(false)
+  const [isCategoryOpen, setIsCategoryOpen] = useState()
   const [search, setSearch] = useState('')
   const [suggestions, setSuggestions] = useState([])
   const [user, setUserState] = useState(null)
@@ -1276,7 +1276,7 @@ const Navbar = () => {
                       </g>
                     </svg>
                   </li>
-                  <li
+                  {/* <li
                     className="mobile-user icon-desk-none  m-1"
                     onClick={() => openAccount()}
                   >
@@ -1314,7 +1314,7 @@ const Navbar = () => {
                         </g>
                       </g>
                     </svg>
-                  </li>
+                  </li> */}
                   <li
                     className="mobile-setting  m-1"
                     onClick={() => openSetting()}

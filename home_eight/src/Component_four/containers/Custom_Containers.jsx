@@ -1,22 +1,162 @@
-import React, { useEffect, useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import 'slick-carousel/slick/slick.css'
 import 'slick-carousel/slick/slick-theme.css'
 import Slider from 'react-slick'
-import defaultImg from './12.jpg'
-import noImage from './download_img.jfif'
-import { Link } from 'react-router-dom'
+import axios from 'axios'
+import defaultImg from './download_img.jfif'
 import { useCart } from '../../context/CartContext'
+import { useNavigate, Link } from 'react-router-dom'
 
-const Custom_Containers = () => {
+const Media_Banner = () => {
   const [products, setProducts] = useState([])
+  const [banner, setBanner] = useState([])
   const [selectedProduct, setSelectedProduct] = useState(null)
-  const [newProducts, setNewProducts] = useState([])
+  const [loading, setLoading] = useState(true)
+
   const { fetchCart } = useCart()
+  const navigate = useNavigate()
+
+  const [isMobile, setIsMobile] = useState(window.innerWidth <= 768)
+
+  useEffect(() => {
+    const handleResize = () => {
+      setIsMobile(window.innerWidth <= 768)
+    }
+
+    window.addEventListener('resize', handleResize)
+
+    return () => window.removeEventListener('resize', handleResize)
+  }, [])
+
+  const [hoveredBanner, setHoveredBanner] = useState(null)
+
+  const mainSliderSettings = {
+    dots: false,
+    infinite: products.length > 3,
+    vertical: true,
+    verticalSwiping: true,
+    slidesToShow: 3,
+    slidesToScroll: 1,
+    arrows: false,
+    autoplay: true,
+    autoplaySpeed: 3000,
+
+    responsive: [
+      {
+        breakpoint: 768,
+        settings: {
+          vertical: true, // ✅ IMPORTANT
+          verticalSwiping: true,
+          slidesToShow: 2,
+        },
+      },
+      {
+        breakpoint: 480,
+        settings: {
+          vertical: false,
+          verticalSwiping: false,
+          slidesToShow: 1,
+        },
+      },
+    ],
+  }
+  const thumbSettings = {
+    dots: false,
+    infinite: true,
+    vertical: true,
+    verticalSwiping: true,
+    slidesToShow: 3,
+    slidesToScroll: 1,
+    arrows: false,
+    autoplay: true,
+    autoplaySpeed: 2000, // ✅ important for autoplay
+    speed: 500,
+    responsive: [
+      {
+        breakpoint: 1024, // tablet
+        settings: {
+          slidesToShow: 3,
+        },
+      },
+      {
+        breakpoint: 768, // mobile
+        settings: {
+          slidesToShow: 3,
+        },
+      },
+      {
+        breakpoint: 480, // small mobile
+        settings: {
+          slidesToShow: 3,
+        },
+      },
+    ],
+  }
+
+  // For on sale
+  const settings = {
+    dots: false,
+    infinite: true,
+    speed: 500,
+    slidesToShow: 1, // ek column ek slide
+    slidesToScroll: 1,
+    arrows: false,
+    responsive: [
+      {
+        breakpoint: 1024, // tablet
+        settings: {
+          slidesToShow: 1,
+        },
+      },
+      {
+        breakpoint: 768, // mobile
+        settings: {
+          slidesToShow: 1,
+        },
+      },
+
+      {
+        breakpoint: 480,
+        settings: {
+          slidesToShow: 1,
+          width: '100%',
+        },
+      },
+      {
+        breakpoint: 576,
+        settings: {
+          slidesToShow: 1,
+        },
+      },
+    ],
+  }
+
+  const overlayStyle = (isHovered) => ({
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    width: '100%',
+    height: '100%',
+    // zIndex: 5,
+
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexDirection: 'column',
+
+    opacity: isHovered ? 1 : 0,
+    visibility: isHovered ? 'visible' : 'hidden',
+
+    transition: 'all 0.4s ease-in-out',
+
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    cursor: 'pointer',
+  })
 
   useEffect(() => {
     const fetchProducts = async () => {
       try {
-        const res = await fetch('http://localhost:2600/api/deals')
+        const res = await fetch('http://localhost:2600/api/special')
         const data = await res.json()
 
         const shuffled = [...data.data].sort(() => 0.5 - Math.random())
@@ -33,34 +173,74 @@ const Custom_Containers = () => {
     fetchProducts()
   }, [])
 
+  // For 2 products
   useEffect(() => {
-    const fetchProducts = async () => {
+    const fetchSpecialProducts = async () => {
       try {
-        const res = await fetch('http://localhost:2600/api/newProduct')
-        const data = await res.json()
-
-        if (data.success && data.data) {
-          const limited = data.data
-            .filter((item) => item.image1) // 👉 only products with image
-            .slice(0, 4)
-
-          setNewProducts(limited)
-        }
+        const res = await axios.get('http://localhost:2600/api/deals')
+        setProducts(res.data.data)
       } catch (err) {
-        console.error(err)
+        console.error('Error fetching products:', err)
       }
     }
-
-    fetchProducts()
+    fetchSpecialProducts()
   }, [])
 
-  const getImage = (img) => {
-    if (!img || img === 'null' || img === '') {
-      return defaultImg
+  const handleAddToCart = async (product) => {
+    try {
+      const token = localStorage.getItem('token')
+
+      if (!token) {
+        alert('Please login first')
+        return
+      }
+
+      const stock = Number(product.quantity || 0)
+
+      if (stock <= 0) {
+        alert('Out of stock')
+        return
+      }
+
+      const res = await fetch('http://localhost:2600/api/cart/add', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          productid: product.productid,
+          quantity: 1,
+          unit_price: product.mrp_price,
+        }),
+      })
+
+      const data = await res.json()
+
+      if (res.ok) {
+        alert('Added to cart ✅')
+        fetchCart()
+
+        // ✅ update UI instantly
+        setProducts((prev) =>
+          prev.map((p) =>
+            p.productid === product.productid
+              ? {
+                  ...p,
+                  quantity: Math.max(Number(p.quantity || 0) - 1, 0),
+                }
+              : p,
+          ),
+        )
+      } else {
+        alert(data.message)
+      }
+    } catch (err) {
+      console.error(err)
     }
-    return img
   }
 
+  //wishlist code
   const handleAddToWishlist = async (product) => {
     try {
       const token = localStorage.getItem('token')
@@ -95,579 +275,448 @@ const Custom_Containers = () => {
     }
   }
 
-  const handleAddToCart = async (product) => {
-    try {
-      const token = localStorage.getItem('token')
-      if (!token) {
-        alert('Please login first')
-      }
-
-      const stock = Number(product.quantity || 0)
-      if (stock <= 0) {
-        alert('Out of stock')
-        return
-      }
-
-      const res = await fetch('http://localhost:2600/api/cart/add', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({
-          productid: product.productid,
-          quantity: 1,
-          unit_price: product.mrp_price,
-        }),
+  useEffect(() => {
+    fetch('http://localhost:2600/api/offer-banners')
+      .then((res) => res.json())
+      .then((data) => {
+        setBanner((data?.data || []).slice(4, 6))
       })
+      .catch((err) => console.error('Error fetching banners: ', err))
+  }, [])
 
-      const data = await res.json()
+  const banner1 = banner[0]
 
-      if (res.ok) {
-        alert('Added to cart ✅')
-        fetchCart()
-        setProducts((prev) =>
-          prev.map((p) =>
-            p.productid === product.productid
-              ? {
-                  ...p,
-                  quantity: Math.max(Number(p.quantity || 0) - 1, 0),
-                }
-              : p,
-          ),
-        )
-      } else {
-        alert(data.message)
-      }
-    } catch (err) {
-      console.error(err)
-    }
+  const groupedProducts = []
+  for (let i = 0; i < products.length; i += 2) {
+    groupedProducts.push(products.slice(i, i + 2))
   }
-
-  const thumbSettings = {
-    dots: false,
-    infinite: true,
-    vertical: true,
-    verticalSwiping: true,
-    slidesToShow: 3,
-    slidesToScroll: 1,
-    arrows: false,
-    autoplay: true,
-    speed: 500,
-
-    responsive: [
-      {
-        breakpoint: 768,
-        settings: {
-          vertical: true, // ✅ KEEP TRUE
-          verticalSwiping: true, // ✅ KEEP TRUE
-          slidesToShow: 3, // ✅ show 3 images
-        },
-      },
-      {
-        breakpoint: 480,
-        settings: {
-          vertical: true, // ✅ IMPORTANT
-          verticalSwiping: true,
-          slidesToShow: 3,
-        },
-      },
-    ],
-  }
-
-  const mainSliderSettings = {
-    dots: false,
-    infinite: products.length > 3,
-    slidesToShow: 3,
-    slidesToScroll: 1,
-    arrows: false,
-    autoplay: true,
-
-    vertical: true,
-    verticalSwiping: true,
-
-    responsive: [
-      {
-        breakpoint: 768,
-        settings: {
-          vertical: true,
-          verticalSwiping: true,
-          slidesToShow: 3,
-        },
-      },
-    ],
-  }
-
   return (
-    <section>
-      <div className="custom-container ">
-        <div className="row hot-4">
-          <div className="col-12 col-md-4 col-lg-3 pr-lg-0">
-            <div className="media-banner banner-inverse b-g-white1 media-banner-2">
-              <div className="media-banner-box">
-                <div className="media-heading">
-                  <h5>on sale</h5>{' '}
-                </div>
-              </div>
-
-              {newProducts.map((product) => (
-                <div className="media-banner-box " key={product.id}>
-                  <div className="media">
-                    <Link to={`/deals/${product.productid}`}>
-                      <img
-                        src={getImage(product.image1)}
-                        className="img-fluid"
-                        alt={(product.item_name || '')
-                          .split(' ')
-                          .slice(0, 2)
-                          .join(' ')}
-                        onError={(e) => {
-                          e.currentTarget.src = defaultImg
-                        }}
-                      />
-                    </Link>
-
-                    <div className="media-body" style={{ height: '96px' }}>
-                      <div className="media-contant">
-                        <div className="product-detail">
-                          <ul className="rating">
-                            <li>
-                              <i className="fa fa-star"></i>
-                            </li>
-                            <li>
-                              <i className="fa fa-star"></i>
-                            </li>
-                            <li>
-                              <i className="fa fa-star"></i>
-                            </li>
-                            <li>
-                              <i className="fa fa-star"></i>
-                            </li>
-                            <li>
-                              <i className="fa fa-star-o"></i>
-                            </li>
-                          </ul>
-
-                          <Link to={`/deals/${product.productid}`}>
-                            <p>
-                              {(product.item_name || '')
-                                .split(' ')
-                                .slice(0, 2)
-                                .join(' ')}
-                            </p>
-                          </Link>
-
-                          <h6>₹{product.mrp_price || 0}</h6>
-                          {/* </div> */}
-                        </div>
-
-                        <div className="cart-info">
-                          <button
-                            className="tooltip-top"
-                            data-tippy-content="Add to cart"
-                            onClick={() => handleAddToCart(product)}
-                            disabled={Number(product.quantity || 0) <= 0}
-                            title={
-                              Number(product.quantity || 0) <= 0
-                                ? 'Out of Stock'
-                                : 'Add to cart'
-                            }
-                            style={{
-                              opacity:
-                                Number(product.quantity || 0) <= 0 ? 0.3 : 1,
-                              cursor:
-                                Number(product.quantity || 0) <= 0
-                                  ? 'not-allowed'
-                                  : 'pointer',
-                            }}
-                          >
-                            {' '}
-                            <svg
-                              xmlns="http://www.w3.org/2000/svg"
-                              width="24"
-                              height="24"
-                              viewBox="0 0 24 24"
-                              fill="none"
-                              stroke="currentColor"
-                              strokeWidth="2"
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              className="feather feather-shopping-cart"
-                            >
-                              <circle cx="9" cy="21" r="1"></circle>
-                              <circle cx="20" cy="21" r="1"></circle>
-                              <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
-                            </svg>{' '}
-                          </button>{' '}
-                          <a
-                            onClick={() => handleAddToWishlist(product)}
-                            className="add-to-wish tooltip-top"
-                            data-tippy-content="Add to Wishlist"
-                          >
-                            <svg
-                              xmlns="http://www.w3.org/2000/svg"
-                              width="24"
-                              height="24"
-                              viewBox="0 0 24 24"
-                              fill="none"
-                              stroke="currentColor"
-                              strokeWidth="2"
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              className="feather feather-heart add-to-wish"
-                            >
-                              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
-                            </svg>
-                          </a>{' '}
-                          <Link
-                            to={`/deals/${product.productid}`}
-                            className="tooltip-top"
-                            data-tippy-content="Quick View"
-                          >
-                            <svg
-                              xmlns="http://www.w3.org/2000/svg"
-                              width="24"
-                              height="24"
-                              viewBox="0 0 24 24"
-                              fill="none"
-                              stroke="currentColor"
-                              strokeWidth="2"
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              className="feather feather-eye"
-                            >
-                              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                              <circle cx="12" cy="12" r="3"></circle>
-                            </svg>
-                          </Link>
-                          <a
-                            href="#"
-                            className="tooltip-top"
-                            data-tippy-content="Compare"
-                          >
-                            <svg
-                              xmlns="http://www.w3.org/2000/svg"
-                              width="24"
-                              height="24"
-                              viewBox="0 0 24 24"
-                              fill="none"
-                              stroke="currentColor"
-                              strokeWidth="2"
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              className="feather feather-refresh-cw"
-                            >
-                              <polyline points="23 4 23 10 17 10"></polyline>
-                              <polyline points="1 20 1 14 7 14"></polyline>
-                              <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
-                            </svg>
-                          </a>{' '}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="col-12 col-md-8 col-lg-7">
-            <div className="hot-deal layout-4 hotdeal-third">
-              <div className="title1 pb-0 text-left ps-5">
-                <h4>today's hot deal</h4>
-              </div>
-
-              <div className="slide-1 no-arrow">
-                <Slider {...mainSliderSettings}>
-                  {/* SLIDE START */}
-                  <div>
-                    <div className="hot-deal-contain deal-abjust b-g-white1">
-                      <div className="row hot-deal-subcontain align-items-center">
-                        {/* MAIN IMAGE (col-lg-4) */}
-                        <div className="col-lg-4 col-md-4">
-                          <div className="hotdeal-right-slick">
-                            <div className="img-wrraper">
-                              <Link to={`/deals/${selectedProduct?.productid}`}>
-                                <div
-                                  className="bg-size"
-                                  style={{
-                                    backgroundImage: `url(${
-                                      selectedProduct?.image1 ||
-                                      selectedProduct?.image2 ||
-                                      selectedProduct?.image3 ||
-                                      noImage
-                                    })`,
-
-                                    backgroundSize: 'cover',
-                                    backgroundPosition: 'center',
-                                    height: '250px',
-                                  }}
-                                  onError={(e) => {
-                                    e.currentTarget.src = noImage
-                                  }}
-                                ></div>
-                              </Link>
-                            </div>
+    <section className=" b-g-white section-big-pt-space">
+      <div className="container">
+        <div className="row hot-1 ">
+          <div className="col-lg-3 col-sm-6 col-12">
+            <div className="slide-1 no-arrow">
+              <Slider {...settings}>
+                {groupedProducts.map((group, index) => (
+                  <div key={index}>
+                    <div
+                      style={{
+                        width: '',
+                        display: 'inline-block',
+                        minHeight: '300px',
+                      }}
+                    >
+                      <div className="media-banner">
+                        <div className="media-banner-box">
+                          <div className="media-heading">
+                            <h5>on sale</h5>
                           </div>
                         </div>
 
-                        {/* CONTENT (col-lg-6) */}
-                        <div className="col-lg-6 col-md-6">
-                          <div className="hotdeal-right-slick">
-                            <Link to={`/deals/${selectedProduct?.productid}`}>
-                              <h5>{selectedProduct?.item_name}</h5>
-                            </Link>
-
-                            <ul className="rating">
-                              {[...Array(5)].map((_, i) => (
-                                <li key={i}>
-                                  <i className="fa fa-star"></i>
-                                </li>
-                              ))}
-                            </ul>
-
-                            <div
-                              dangerouslySetInnerHTML={{
-                                __html: selectedProduct?.product_description,
-                              }}
-                            />
-                            <h6>
-                              ₹{selectedProduct?.mrp_price}{' '}
-                              <span>₹{selectedProduct?.mrp_price}</span>
-                            </h6>
-
-                            <div className="timer">
-                              <p>EXPIRED</p>
-                            </div>
-
-                            <Link
-                              to={`/deals/${selectedProduct?.productid}`}
-                              className="btn btn-normal btn-md"
-                            >
-                              shop now
-                            </Link>
-                          </div>
-                        </div>
-
-                        {/* RIGHT THUMBS VERTICAL SLIDER (col-md-2) */}
-                        <div className="col-md-2">
+                        {/* Grouped products map (2 items per slide) */}
+                        {group.map((product, index) => (
                           <div
-                            className="hotdeal-right-nav"
+                            className="media-banner-box "
+                            key={product.id || product._id || index}
                             style={{
-                              height: '400px',
-                              display: 'flex',
-                              justifyContent: 'center',
+                              height: '140px',
+                              width: isMobile ? '420px' : '240px',
                             }}
                           >
-                            <div style={{ width: '120px' }}>
-                              <Slider {...thumbSettings}>
-                                {products.map((item, index) => {
-                                  const images = [
-                                    item.image1,
-                                    item.image2,
-                                    item.image3,
-                                    item.image4,
-                                  ].filter(Boolean) // null हटाएगा
+                            <div className="media border p-2">
+                              <a href="#" tabIndex="0">
+                                <img
+                                  src={
+                                    product.image1 ||
+                                    '../assets/images/layout-1/media-banner/3.jpg'
+                                  }
+                                  className="img-fluid"
+                                  alt={(product.title || '')
+                                    .split(' ')
+                                    .slice(0, 2)
+                                    .join(' ')}
+                                  onError={(e) => {
+                                    e.target.src =
+                                      '../assets/images/layout-1/media-banner/3.jpg'
+                                  }}
+                                  style={{
+                                    height: '100px', // 🔥 same height for all
+                                    width: '100px',
+                                    objectFit: 'cover', // 🔥 image crop hogi but stretch nahi hogi
+                                  }}
+                                />
+                              </a>
 
-                                  return images.map((img, i) => (
-                                    <div className="p-1" key={index + '-' + i}>
-                                      <div className="">
-                                        <img
-                                          src={img || noImage}
-                                          className="img-fluid"
-                                          style={{
-                                            height: '105px',
-                                            width: '100%',
-                                            objectFit: 'cover',
-                                            cursor: 'pointer',
-                                          }}
-                                          alt=""
-                                          onClick={() =>
-                                            setSelectedProduct(item)
-                                          }
-                                          onError={(e) => {
-                                            e.currentTarget.src = noImage
-                                          }}
-                                        />
-                                      </div>
+                              <div className="media-body">
+                                <div className="media-contant">
+                                  <div>
+                                    <div className="product-detail">
+                                      <ul className="rating">
+                                        <li>
+                                          <i className="fa fa-star"></i>
+                                        </li>
+                                        <li>
+                                          <i className="fa fa-star"></i>
+                                        </li>
+                                        <li>
+                                          <i className="fa fa-star"></i>
+                                        </li>
+                                        <li>
+                                          <i className="fa fa-star"></i>
+                                        </li>
+                                        <li>
+                                          <i className="fa fa-star-o"></i>
+                                        </li>
+                                      </ul>
+                                      <a href="#" tabIndex="0">
+                                        <p>
+                                          {(product.item_name || '')
+                                            .split(' ')
+                                            .slice(0, 2)
+                                            .join(' ')}
+                                        </p>
+                                      </a>
+                                      <h6>₹{product.mrp_price || '0.00'}</h6>
                                     </div>
-                                  ))
-                                })}
-                              </Slider>
+
+                                    <div className="cart-info">
+                                      <button
+                                        className="tooltip-top"
+                                        data-tippy-content="Add to cart"
+                                        tabIndex="-1"
+                                        onClick={() => handleAddToCart(product)}
+                                        disabled={
+                                          Number(product.quantity || 0) <= 0
+                                        }
+                                        title={
+                                          Number(product.quantity || 0) <= 0
+                                            ? 'Out of Stock'
+                                            : 'Add to cart'
+                                        }
+                                        style={{
+                                          opacity:
+                                            Number(product.quantity || 0) <= 0
+                                              ? 0.3
+                                              : 1,
+                                          cursor:
+                                            Number(product.quantity || 0) <= 0
+                                              ? 'not-allowed'
+                                              : 'pointer',
+                                        }}
+                                      >
+                                        {' '}
+                                        <svg
+                                          xmlns="http://www.w3.org/2000/svg"
+                                          width="24"
+                                          height="24"
+                                          viewBox="0 0 24 24"
+                                          fill="none"
+                                          stroke="currentColor"
+                                          strokeWidth="2"
+                                          strokeLinecap="round"
+                                          strokeLinejoin="round"
+                                          className="feather feather-shopping-cart"
+                                        >
+                                          <circle cx="9" cy="21" r="1"></circle>
+                                          <circle
+                                            cx="20"
+                                            cy="21"
+                                            r="1"
+                                          ></circle>
+                                          <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                                        </svg>{' '}
+                                      </button>
+                                      <a
+                                        className="add-to-wish tooltip-top"
+                                        data-tippy-content="Add to Wishlist"
+                                        tabIndex="-1"
+                                        onClick={() =>
+                                          handleAddToWishlist(product)
+                                        }
+                                      >
+                                        <svg
+                                          xmlns="http://www.w3.org/2000/svg"
+                                          width="24"
+                                          height="24"
+                                          viewBox="0 0 24 24"
+                                          fill="none"
+                                          stroke="currentColor"
+                                          strokeWidth="2"
+                                          strokeLinecap="round"
+                                          strokeLinejoin="round"
+                                          className="feather feather-heart add-to-wish"
+                                        >
+                                          <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                                        </svg>
+                                      </a>
+                                      <a
+                                        href="#"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#quick-view"
+                                        className="tooltip-top"
+                                        data-tippy-content="Quick View"
+                                        tabIndex="-1"
+                                      >
+                                        <svg
+                                          xmlns="http://www.w3.org/2000/svg"
+                                          width="24"
+                                          height="24"
+                                          viewBox="0 0 24 24"
+                                          fill="none"
+                                          stroke="currentColor"
+                                          strokeWidth="2"
+                                          strokeLinecap="round"
+                                          strokeLinejoin="round"
+                                          className="feather feather-eye"
+                                        >
+                                          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                          <circle
+                                            cx="12"
+                                            cy="12"
+                                            r="3"
+                                          ></circle>
+                                        </svg>
+                                      </a>
+                                      <a
+                                        href="#"
+                                        className="tooltip-top"
+                                        data-tippy-content="Compare"
+                                        tabIndex="-1"
+                                      >
+                                        <svg
+                                          xmlns="http://www.w3.org/2000/svg"
+                                          width="24"
+                                          height="24"
+                                          viewBox="0 0 24 24"
+                                          fill="none"
+                                          stroke="currentColor"
+                                          strokeWidth="2"
+                                          strokeLinecap="round"
+                                          strokeLinejoin="round"
+                                          className="feather feather-refresh-cw"
+                                        >
+                                          <polyline points="23 4 23 10 17 10"></polyline>
+                                          <polyline points="1 20 1 14 7 14"></polyline>
+                                          <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+                                        </svg>
+                                      </a>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
                             </div>
+                          </div>
+                        ))}
+
+                        <div className="media-banner-box">
+                          <div className="media-view">
+                            <Link to={'/deals'}>
+                              <h5>View More</h5>
+                            </Link>
                           </div>
                         </div>
                       </div>
                     </div>
                   </div>
-                  {/* SLIDE END */}
-                </Slider>
-              </div>
+                ))}
+              </Slider>
             </div>
           </div>
 
-          <div className="col-12 col-md-4 col-lg-3 pr-lg-0 ">
-            <div className="media-banner banner-inverse b-g-white1  media-banner-2">
-              <div className="media-banner-box">
-                <div className="media-heading">
-                  <h5>on sale</h5>{' '}
+          {banner1 && (
+            <div
+              className="col-lg-2 col-md-2  col-12 border"
+              style={{ position: 'relative', overflow: 'hidden' }}
+              onMouseEnter={() => setHoveredBanner(1)} // Jab mouse aaye
+              onMouseLeave={() => setHoveredBanner(null)}
+            >
+              <a href="#">
+                <div
+                  className="Jewellery-banner bg-size"
+                  style={{
+                    backgroundImage: `url(${banner1.image || defaultImg})`,
+                    backgroundSize: 'cover',
+                    backgroundPosition: 'center center',
+                    display: 'block',
+                  }}
+                >
+                  <img
+                    src={banner1.image || defaultImg}
+                    alt={banner1.title}
+                    className="img-fluid bg-img"
+                    style={{ display: 'none' }}
+                    onError={(e) => {
+                      e.currentTarget.src = defaultImg // fallback if image fails to load
+                    }}
+                  />
+                </div>
+              </a>
+              {/* Overlay div inside the same relative parent */}
+              <div
+                className="Jewellery-banner-contian"
+                style={overlayStyle(hoveredBanner === 1)}
+              >
+                <h5 style={{ color: banner1.title_color }}>{banner1.title}</h5>
+                <h6 style={{ color: banner1.title_color }}>Jewellery</h6>
+                <div className="shop">
+                  <a href={banner1.url}>
+                    shop now <i className="fa fa-arrow-circle-right"></i>
+                  </a>
                 </div>
               </div>
+            </div>
+          )}
 
-              {newProducts.map((product) => (
-                <div className="media-banner-box" key={product.id}>
-                  <div className="media">
-                    <Link to={`/deals/${product.productid}`}>
-                      <img
-                        src={getImage(product.image1)}
-                        className="img-fluid"
-                        alt={product.title}
-                        onError={(e) => {
-                          e.currentTarget.src = defaultImg
-                        }}
-                      />
-                    </Link>
-
-                    <div className="media-body" style={{ height: '96px' }}>
-                      <div className="media-contant">
-                        <div className="product-detail">
-                          <ul className="rating">
-                            <li>
-                              <i className="fa fa-star"></i>
-                            </li>
-                            <li>
-                              <i className="fa fa-star"></i>
-                            </li>
-                            <li>
-                              <i className="fa fa-star"></i>
-                            </li>
-                            <li>
-                              <i className="fa fa-star"></i>
-                            </li>
-                            <li>
-                              <i className="fa fa-star-o"></i>
-                            </li>
-                          </ul>
-
-                          <a href="#">
-                            <p>
-                              {(product.item_name || '')
-                                .split(' ')
-                                .slice(0, 2)
-                                .join(' ')}
-                            </p>
-                          </a>
-
-                          <h6>₹{product.mrp_price || 0}</h6>
-                        </div>
-                        <div className="cart-info">
-                          <button
-                            className="tooltip-top"
-                            data-tippy-content="Add to cart"
-                            onClick={() => handleAddToCart(product)}
-                            disabled={Number(product.quantity || 0) <= 0}
-                            title={
-                              Number(product.quantity || 0) <= 0
-                                ? 'Out of Stock'
-                                : 'Add to cart'
-                            }
+          <div className="col-lg-7  col-sm-12 col-12 border">
+            <Slider {...mainSliderSettings}>
+              {/* SLIDE START */}
+              <div>
+                <div className="hot-deal-contain deal-abjust b-g-white1">
+                  <div className="row hot-deal-subcontain align-items-center">
+                    {/* MAIN IMAGE (col-lg-4) */}
+                    <div className="col-lg-4 col-md-4">
+                      <div className="hotdeal-right-slick ">
+                        <div className="img-wrraper">
+                          <div
+                            className="bg-size border"
                             style={{
-                              opacity:
-                                Number(product.quantity || 0) <= 0 ? 0.3 : 1,
-                              cursor:
-                                Number(product.quantity || 0) <= 0
-                                  ? 'not-allowed'
-                                  : 'pointer',
+                              backgroundImage: `url(${
+                                selectedProduct?.image1 ||
+                                selectedProduct?.image2 ||
+                                selectedProduct?.image3 ||
+                                '../assets/images/layout-2/hot-deal/8.jpg'
+                              })`,
+                              backgroundSize: 'cover',
+                              backgroundPosition: 'center',
+                              height: '280px',
+                              width: '200px',
+                              margin: '5%',
                             }}
+                          ></div>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* CONTENT (col-lg-6) */}
+                    <div className="col-lg-6 col-md-6 p-3">
+                      <div className="hotdeal-right-slick ">
+                        <h5
+                          style={{
+                            color: '#000',
+                            paddingBottom: '5px',
+                            fontSize: '16px',
+                            marginBottom: '10px',
+                          }}
+                        >
+                          {selectedProduct?.item_name}
+                        </h5>
+
+                        <ul
+                          className="rating"
+                          style={{
+                            marginBottom: '10px',
+                          }}
+                        >
+                          {[...Array(5)].map((_, i) => (
+                            <li key={i}>
+                              <i className="fa fa-star"></i>
+                            </li>
+                          ))}
+                        </ul>
+
+                        <div
+                          className="mb-1"
+                          dangerouslySetInnerHTML={{
+                            __html: selectedProduct?.product_description,
+                          }}
+                        />
+
+                        <h6
+                          style={{
+                            paddingBottom: '5px',
+                            marginTop: '10px',
+                            fontWeight: '700',
+                            fontSize: '16px',
+                          }}
+                        >
+                          <span
+                            style={{ color: '#ff6000', paddingRight: '10px' }}
                           >
-                            {' '}
-                            <svg
-                              xmlns="http://www.w3.org/2000/svg"
-                              width="24"
-                              height="24"
-                              viewBox="0 0 24 24"
-                              fill="none"
-                              stroke="currentColor"
-                              strokeWidth="2"
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              className="feather feather-shopping-cart"
-                            >
-                              <circle cx="9" cy="21" r="1"></circle>
-                              <circle cx="20" cy="21" r="1"></circle>
-                              <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
-                            </svg>{' '}
-                          </button>{' '}
-                          <a
-                            onClick={() => handleAddToWishlist(product)}
-                            className="add-to-wish tooltip-top"
-                            data-tippy-content="Add to Wishlist"
-                          >
-                            <svg
-                              xmlns="http://www.w3.org/2000/svg"
-                              width="24"
-                              height="24"
-                              viewBox="0 0 24 24"
-                              fill="none"
-                              stroke="currentColor"
-                              strokeWidth="2"
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              className="feather feather-heart add-to-wish"
-                            >
-                              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
-                            </svg>
-                          </a>{' '}
-                          <Link
-                            to={`/deals/${product.productid}`}
-                            className="tooltip-top"
-                            data-tippy-content="Quick View"
-                          >
-                            <svg
-                              xmlns="http://www.w3.org/2000/svg"
-                              width="24"
-                              height="24"
-                              viewBox="0 0 24 24"
-                              fill="none"
-                              stroke="currentColor"
-                              strokeWidth="2"
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              className="feather feather-eye"
-                            >
-                              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                              <circle cx="12" cy="12" r="3"></circle>
-                            </svg>
-                          </Link>{' '}
-                          <a
-                            href="#"
-                            className="tooltip-top"
-                            data-tippy-content="Compare"
-                          >
-                            <svg
-                              xmlns="http://www.w3.org/2000/svg"
-                              width="24"
-                              height="24"
-                              viewBox="0 0 24 24"
-                              fill="none"
-                              stroke="currentColor"
-                              strokeWidth="2"
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              className="feather feather-refresh-cw"
-                            >
-                              <polyline points="23 4 23 10 17 10"></polyline>
-                              <polyline points="1 20 1 14 7 14"></polyline>
-                              <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
-                            </svg>
-                          </a>{' '}
+                            ₹{selectedProduct?.mrp_price}{' '}
+                          </span>
+                          <span>₹{selectedProduct?.sale_price}</span>
+                        </h6>
+
+                        {/* <div className="timer">
+                          <p>EXPIRED</p>
+                        </div> */}
+
+                        <Link
+                          to={`/special/${selectedProduct?.productid}`}
+                          className="btn btn-normal btn-md"
+                          style={{
+                            borderRadius: '10px',
+                            marginTop: '10px',
+                          }}
+                        >
+                          shop now
+                        </Link>
+                      </div>
+                    </div>
+
+                    {/* RIGHT THUMBS VERTICAL SLIDER (col-md-2) */}
+                    <div className="col-md-2">
+                      <div
+                        className="hotdeal-right-nav"
+                        style={{
+                          height: '400px',
+                          display: 'flex',
+                          justifyContent: 'center',
+                        }}
+                      >
+                        <div style={{ width: '120px' }}>
+                          <Slider {...thumbSettings}>
+                            {products.map((item, index) => {
+                              const images = [
+                                item.image1,
+                                item.image2,
+                                item.image3,
+                                item.image4,
+                              ].filter(Boolean)
+
+                              return images.map((img, i) => (
+                                <div className="p-1" key={index + '-' + i}>
+                                  <div>
+                                    <img
+                                      src={img || defaultImg}
+                                      className="img-fluid"
+                                      style={{
+                                        height: '105px',
+                                        width: '80%',
+                                        objectFit: 'cover',
+                                        cursor: 'pointer',
+                                        marginLeft: '10%',
+                                      }}
+                                      className="border"
+                                      alt=""
+                                      onClick={() => setSelectedProduct(item)}
+                                      onError={(e) => {
+                                        e.currentTarget.src = defaultImg
+                                      }}
+                                    />
+                                  </div>
+                                </div>
+                              ))
+                            })}
+                          </Slider>
                         </div>
                       </div>
                     </div>
                   </div>
                 </div>
-              ))}
-            </div>
+              </div>
+              {/* SLIDE END */}
+            </Slider>
           </div>
         </div>
       </div>
@@ -675,4 +724,5 @@ const Custom_Containers = () => {
   )
 }
 
-export default Custom_Containers
+export default Media_Banner
+//Slider added to the 3 images layout 2
