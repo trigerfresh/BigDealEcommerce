@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
-import defaultImg from './cat_1.jpg'
+import defaultImg from './download.jfif'
 import { Link, useNavigate } from 'react-router-dom'
 import axios from 'axios'
 import { useCart } from '../../context/CartContext'
@@ -7,8 +7,9 @@ import { getUser } from '../../utils/auth'
 const Navbar = () => {
   const menuRef = useRef(null)
   const [categories, setCategories] = useState([])
+  const [isCategoryOpen, setIsCategoryOpen] = useState(false)
+
   const [loading, setLoading] = useState(true)
-  const [isCategoryOpen, setIsCategoryOpen] = useState()
   const [search, setSearch] = useState('')
   const [suggestions, setSuggestions] = useState([])
   const [user, setUserState] = useState(null)
@@ -283,13 +284,12 @@ const Navbar = () => {
                     </div> */}
                   </div>
                   <ul
-                    className={`collapse-category ${isCategoryOpen ? 'open' : ''}`}
+                    className="collapse-category"
+                    style={{
+                      display: isCategoryOpen ? 'block' : 'none',
+                    }}
                   >
-                    <li
-                      className="back-btn"
-                      style={{ cursor: 'pointer' }}
-                      onClick={() => setIsCategoryOpen(false)}
-                    >
+                    <li className="back-btn">
                       <i className="fa fa-angle-left "></i> back
                     </li>
                     {loading ? (
@@ -339,8 +339,8 @@ const Navbar = () => {
                 <div className="logo-block">
                   <div
                     className="mobilecat-toggle "
-                    onClick={toggleCategory}
-                    style={{ cursor: 'pointer' }}
+                    // onClick={toggleCategory}
+                    // style={{ cursor: 'pointer' }}
                   >
                     {' '}
                     <i className="fa fa-bars sidebar-bar"></i>{' '}
@@ -1681,7 +1681,7 @@ const Navbar = () => {
           </div>
         </div>
       </div>
-      <div className="searchbar-input ajax-search the-basics">
+      {/* <div className="searchbar-input ajax-search the-basics">
         <div className="input-group">
           <span className="input-group-text">
             <svg
@@ -1785,7 +1785,8 @@ const Navbar = () => {
             </svg>
           </span>
         </div>
-      </div>
+      </div> */}
+
       {suggestions.length > 0 && (
         <div
           className="suggestion-box"

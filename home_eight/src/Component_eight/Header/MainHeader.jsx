@@ -518,7 +518,10 @@ const MainHeader = () => {
                                           className="qty-minus"
                                           onClick={() => updateQty(item, -1)}
                                           disabled={item.quantity <= 1}
-                                        ></button>
+                                        >
+                                          {' '}
+                                          {/* <i className="fa fa-minus"></i> */}
+                                        </button>
                                         <input
                                           className="qty-adj form-control"
                                           type="number"
@@ -542,7 +545,10 @@ const MainHeader = () => {
                                                 ? 'Stock limit reached'
                                                 : ''
                                           }
-                                        ></button>
+                                        >
+                                          {' '}
+                                          {/* <i className="fa fa-plus"></i> */}
+                                        </button>
                                       </div>
                                     </div>
                                     <div className="pro-add">

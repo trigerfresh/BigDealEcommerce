@@ -6,6 +6,7 @@ import defaultImg from './download.jfif'
 import { useNavigate } from 'react-router-dom'
 import { useCart } from '../../context/CartContext'
 import { Link } from 'react-router-dom'
+import axios from 'axios'
 
 const Trending_Products1 = () => {
   const [products, setProducts] = useState([])

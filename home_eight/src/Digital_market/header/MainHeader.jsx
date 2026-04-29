@@ -11,6 +11,12 @@ const MainHeader = () => {
   const [suggestions, setSuggestions] = useState([])
   const [search, setSearch] = useState('')
 
+  const [searchMain, setSearchMain] = useState('')
+  const [suggestionsMain, setSuggestionsMain] = useState([])
+
+  const [searchSticky, setSearchSticky] = useState('')
+  const [suggestionsSticky, setSuggestionsSticky] = useState([])
+
   const navigate = useNavigate()
 
   const { cartItems, setCartItems, fetchCart } = useCart()
@@ -24,27 +30,37 @@ const MainHeader = () => {
 
   useEffect(() => {
     const fetchSuggestions = async () => {
-      if (!search.trim()) {
-        setSuggestions([])
+      if (!searchMain.trim()) {
+        setSuggestionsMain([])
         return
       }
 
-      try {
-        const res = await axios.get(
-          `http://localhost:2600/api/search?q=${search}`,
-        )
-        setSuggestions(res.data.data || [])
-      } catch (err) {
-        console.error(err)
-        setSuggestions([])
-      }
+      const res = await axios.get(
+        `http://localhost:2600/api/search?q=${searchMain}`,
+      )
+      setSuggestionsMain(res.data.data || [])
     }
 
-    const delay = setTimeout(fetchSuggestions, 100) // debounce
-
+    const delay = setTimeout(fetchSuggestions, 100)
     return () => clearTimeout(delay)
-  }, [search])
+  }, [searchMain])
 
+  useEffect(() => {
+    const fetchSuggestions = async () => {
+      if (!searchSticky.trim()) {
+        setSuggestionsSticky([])
+        return
+      }
+
+      const res = await axios.get(
+        `http://localhost:2600/api/search?q=${searchSticky}`,
+      )
+      setSuggestionsSticky(res.data.data || [])
+    }
+
+    const delay = setTimeout(fetchSuggestions, 100)
+    return () => clearTimeout(delay)
+  }, [searchSticky])
   // Categories fetch
 
   useEffect(() => {
@@ -256,7 +272,7 @@ const MainHeader = () => {
               </div>
             </div>
             <div className="input-block">
-              <div className="input-box">
+              <div className="input-box" style={{ position: 'relative' }}>
                 <form className="big-deal-form ">
                   <div className="input-group ">
                     <div className="input-group-text">
@@ -275,12 +291,49 @@ const MainHeader = () => {
                       type="search"
                       className="form-control"
                       placeholder="Search a Product"
-                      value={search}
-                      onChange={(e) => setSearch(e.target.value)}
+                      value={searchMain}
+                      onChange={(e) => setSearchMain(e.target.value)}
                       onKeyDown={(e) => {
                         if (e.key === 'Enter') handleSearch()
                       }}
                     />
+                    {suggestionsMain.length > 0 && (
+                      <div
+                        className="suggestion-box"
+                        style={{
+                          position: 'absolute',
+                          background: '#fff',
+                          width: '100%', // ✅ full width
+                          left: 0, // ✅ align properly
+                          top: '100%', // input ke niche
+                          border: '1px solid #ddd',
+                          zIndex: 9999,
+                          maxHeight: '300px',
+                          overflowY: 'auto',
+                          boxShadow: '0 4px 10px rgba(0,0,0,0.1)',
+                        }}
+                      >
+                        {suggestionsMain.map((item) => (
+                          <div
+                            key={item.productid}
+                            onClick={() => {
+                              setSearch('')
+                              setSuggestions([])
+                              navigate(
+                                `/search?q=${encodeURIComponent(item.item_name)}`,
+                              )
+                            }}
+                            style={{
+                              padding: '10px',
+                              cursor: 'pointer',
+                              borderBottom: '1px solid #eee',
+                            }}
+                          >
+                            {item.item_name}
+                          </div>
+                        ))}
+                      </div>
+                    )}
                     <div className="input-group-text">
                       <select>
                         <option>All Category</option>
@@ -688,7 +741,7 @@ const MainHeader = () => {
         </div>
       </div>
       <div className="searchbar-input">
-        <div className="input-group">
+        <div className="input-group" style={{ position: 'relative' }}>
           <span className="input-group-text">
             <svg
               version="1.1"
@@ -711,14 +764,49 @@ const MainHeader = () => {
             type="text"
             className="form-control"
             placeholder="search your product"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            value={searchSticky}
+            onChange={(e) => setSearchSticky(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === 'Enter') {
                 handleSearch()
               }
             }}
           />
+          {suggestionsSticky.length > 0 && (
+            <div
+              className="suggestion-box"
+              style={{
+                position: 'absolute',
+                background: '#fff',
+                width: '100%', // ✅ full width
+                left: 0, // ✅ align properly
+                top: '100%', // input ke niche
+                border: '1px solid #ddd',
+                zIndex: 9999,
+                maxHeight: '300px',
+                overflowY: 'auto',
+                boxShadow: '0 4px 10px rgba(0,0,0,0.1)',
+              }}
+            >
+              {suggestionsSticky.map((item) => (
+                <div
+                  key={item.productid}
+                  onClick={() => {
+                    setSearch('')
+                    setSuggestions([])
+                    navigate(`/search?q=${encodeURIComponent(item.item_name)}`)
+                  }}
+                  style={{
+                    padding: '10px',
+                    cursor: 'pointer',
+                    borderBottom: '1px solid #eee',
+                  }}
+                >
+                  {item.item_name}
+                </div>
+              ))}
+            </div>
+          )}
           <span className="input-group-text close-searchbar">
             <svg viewBox="0 0 329.26933 329" xmlns="http://www.w3.org/2000/svg">
               <path d="m194.800781 164.769531 128.210938-128.214843c8.34375-8.339844 8.34375-21.824219 0-30.164063-8.339844-8.339844-21.824219-8.339844-30.164063 0l-128.214844 128.214844-128.210937-128.214844c-8.34375-8.339844-21.824219-8.339844-30.164063 0-8.34375 8.339844-8.34375 21.824219 0 30.164063l128.210938 128.214843-128.210938 128.214844c-8.34375 8.339844-8.34375 21.824219 0 30.164063 4.15625 4.160156 9.621094 6.25 15.082032 6.25 5.460937 0 10.921875-2.089844 15.082031-6.25l128.210937-128.214844 128.214844 128.214844c4.160156 4.160156 9.621094 6.25 15.082032 6.25 5.460937 0 10.921874-2.089844 15.082031-6.25 8.34375-8.339844 8.34375-21.824219 0-30.164063zm0 0"></path>
@@ -726,7 +814,7 @@ const MainHeader = () => {
           </span>
         </div>
       </div>
-      {suggestions.length > 0 && (
+      {/* {suggestions.length > 0 && (
         <div
           className="suggestion-box"
           // style={{
@@ -755,7 +843,7 @@ const MainHeader = () => {
             </div>
           ))}
         </div>
-      )}
+      )} */}
     </div>
   )
 }

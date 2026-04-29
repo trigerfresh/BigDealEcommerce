@@ -71,7 +71,7 @@ const TabProduct = () => {
   return (
     <section className="section-pt-space">
       <div className="tab-product-main">
-        <div className="tab-prodcut-contain">
+        <div className="tab-prodcut-contain ">
           {/* CATEGORY LIST */}
           <div
             style={{
@@ -80,17 +80,21 @@ const TabProduct = () => {
               alignItems: 'center',
               margin: '40px 0',
             }}
+            className="border"
           >
             <ul
-              className="tabs tab-title"
+              className="tabs tab-title "
               style={{
                 display: 'flex',
                 gap: '15px',
                 margin: 0,
                 padding: 0,
                 listStyle: 'none',
-                justifyContent: 'center', // ✅ CENTERED
+                justifyContent: 'center',
                 flexWrap: 'wrap',
+                fontWeight: '700',
+                fontSize: '14px',
+                textTransform: 'uppercase',
               }}
             >
               {visibleCategories.map((cat) => (

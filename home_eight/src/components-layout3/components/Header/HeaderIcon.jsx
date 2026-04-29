@@ -7,6 +7,7 @@ import { useNavigate } from 'react-router-dom'
 import { useCart } from '../../../context/CartContext'
 import { getUser } from '../../../utils/auth'
 import axios from 'axios'
+import { Link } from 'react-router-dom'
 
 const HeaderIcon = () => {
   const [showAccount, setShowAccount] = useState(false)
@@ -18,39 +19,29 @@ const HeaderIcon = () => {
   const [isScrolled, setIsScrolled] = useState(false)
   const [user, setUserState] = useState(null)
   const [search, setSearch] = useState('')
+  const [isMobile, setIsMobile] = useState(window.innerWidth <= 768)
+
   const [suggestions, setSuggestions] = useState([])
-  const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false)
+
+  const [isSearchOpen, setIsSearchOpen] = useState(false)
 
   const { cartItems, setCartItems, fetchCart } = useCart()
 
   const inputRef = useRef()
 
-  const handleSearch1 = () => {
-    setIsMobileSearchOpen((prev) => {
-      const next = !prev
-
-      if (!next) {
-        setSearch('')
-        setSuggestions([])
-        console.log('clicked search bar')
-      } else {
-        setTimeout(() => inputRef.current?.focus(), 100)
-      }
-
-      return next
-    })
-  }
-
   const navigate = useNavigate()
 
   useEffect(() => {
-    const u = getUser()
-    setUserState(u)
+    const handleResize = () => {
+      setIsMobile(window.innerWidth <= 768)
+    }
+    window.addEventListener('resize', handleResize)
+    return () => window.removeEventListener('resize', handleResize)
   }, [])
 
-  // const handleSearch1 = () => {
-  //   setIsMobileSearchOpen(true)
-  // }
+  const handleSearch1 = () => {
+    setIsMobileSearchOpen(true)
+  }
 
   const closeSearch = () => {
     setSearch('')
@@ -88,12 +79,8 @@ const HeaderIcon = () => {
   }, [search])
 
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 50)
-    }
-
-    window.addEventListener('scroll', handleScroll)
-    return () => window.removeEventListener('scroll', handleScroll)
+    const u = getUser()
+    setUserState(u)
   }, [])
 
   // ✅ FETCH INITIAL COUNT FROM API
@@ -111,7 +98,6 @@ const HeaderIcon = () => {
       const data = await res.json()
       if (data.success) {
         setWishlistCount(data.data.length)
-        console.log(showWishlist)
       }
     } catch (err) {
       console.error(err)
@@ -205,12 +191,18 @@ const HeaderIcon = () => {
   const tax = cartTotal * 0.18
   const finalTotal = tax + cartTotal
 
+  useEffect(() => {
+    const u = getUser()
+    setUserState(u)
+  }, [])
+
   return (
     <>
       <div className="icon-block">
         <ul>
-          <li className="mobile-search" onClick={handleSearch1}>
+          <li className="mobile-search" onClick={() => setIsSearchOpen(true)}>
             {/* <a > */}
+
             <svg viewBox="0 0 612.01 612.01">
               <path
                 d="M606.209,578.714L448.198,423.228C489.576,378.272,515,318.817,515,253.393C514.98,113.439,399.704,0,257.493,0
@@ -223,23 +215,6 @@ const HeaderIcon = () => {
             {/* </a> */}
           </li>
           {/* USER */}
-          <li
-            className="mobile-user"
-            onClick={() => navigate('/login')}
-            style={{ cursor: 'pointer', marginRight: '6px' }}
-          >
-            <svg viewBox="0 0 512 512" width="20px">
-              {' '}
-              <path
-                d="M256,0c-74.439,0-135,60.561-135,135s60.561,135,135,135s135-60.561,135-135S330.439,0,256,0z M256,240
-                  c-57.897,0-105-47.103-105-105c0-57.897,47.103-105,105-105c57.897,0,105,47.103,105,105C361,192.897,313.897,240,256,240z"
-              />
-              <path
-                d="M297.833,301h-83.667C144.964,301,76.669,332.951,31,401.458V512h450V401.458C435.397,333.05,367.121,301,297.833,301z
-                  M451.001,482H451H61v-71.363C96.031,360.683,152.952,331,214.167,331h83.667c61.215,0,118.135,29.683,153.167,79.637V482z"
-              />{' '}
-            </svg>
-          </li>
 
           {/* SETTINGS */}
           <li
@@ -278,12 +253,16 @@ const HeaderIcon = () => {
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  fontSize: '13px',
+                  // fontSize: '13px',
                   fontWeight: '600',
 
                   ...(isScrolled
                     ? { top: '-1px', right: '1px' }
-                    : { top: '4px', left: '4px' }),
+                    : {
+                        top: '-10px',
+                        left: '10px',
+                        backgroundColor: '#f1bb3a',
+                      }),
                 }}
               >
                 {wishlistCount}
@@ -293,7 +272,19 @@ const HeaderIcon = () => {
               {/* <div>
                 {wishlistCount} item <span>wishlist</span>
               </div> */}
-              {/* <div className="item-count-contain">3</div> */}
+              <div
+                className="item-count-contain"
+                // style={{
+                //   position: 'relative',
+                //   top: '-17px',
+                //   left: '-10px',
+                //   // backgroundColor: '#f1bb3a',
+                //   padding: '3px',
+                //   borderRadius: '50%',
+                // }}
+              >
+                {/* {wishlistCount} */}
+              </div>
             </div>
           </li>
 
@@ -323,17 +314,75 @@ const HeaderIcon = () => {
 
                   ...(isScrolled
                     ? { top: '-1px', right: '-1px' }
-                    : { top: '4px', left: '5px' }),
+                    : {
+                        top: '-10px',
+                        left: '12px',
+                        zIndex: '999',
+                        backgroundColor: '#f1bb3a',
+                      }),
                 }}
               >
                 {cartItems.length}
               </span>
             )}
-
             <div className="item-count-contain" style={{ cursor: 'pointer' }}>
-              {cartItems.length}
+              <p
+                style={{
+                  position: 'relative',
+                  top: '0px',
+                  left: '8px',
+                  fontSize: '10px',
+                }}
+              >
+                {cartItems.length}
+              </p>
             </div>
           </li>
+
+          {/* Profile */}
+          {!user ? (
+            <li
+              className="mobile-user"
+              onClick={() => navigate('/login')}
+              style={{ cursor: 'pointer', marginRight: '6px' }}
+            >
+              <svg viewBox="0 0 512 512" width="20px">
+                {' '}
+                <path
+                  d="M256,0c-74.439,0-135,60.561-135,135s60.561,135,135,135s135-60.561,135-135S330.439,0,256,0z M256,240
+                  c-57.897,0-105-47.103-105-105c0-57.897,47.103-105,105-105c57.897,0,105,47.103,105,105C361,192.897,313.897,240,256,240z"
+                />
+                <path
+                  d="M297.833,301h-83.667C144.964,301,76.669,332.951,31,401.458V512h450V401.458C435.397,333.05,367.121,301,297.833,301z
+                  M451.001,482H451H61v-71.363C96.031,360.683,152.952,331,214.167,331h83.667c61.215,0,118.135,29.683,153.167,79.637V482z"
+                />{' '}
+              </svg>
+            </li>
+          ) : (
+            <li className="mobile-user">
+              <Link to="/profile">
+                <img
+                  src={
+                    user.picture
+                      ? `http://localhost:2600/uploads/${user.picture}`
+                      : '/assets/img/download.png'
+                  }
+                  alt="user"
+                  style={{
+                    position: 'relative',
+                    width: '40px',
+                    height: '30px',
+                    borderRadius: '50%',
+                    objectFit: 'cover',
+                    cursor: 'pointer',
+                    border: '1px solid #ffffff',
+                    left: '0px',
+                    top: isMobile ? '5px' : '0px',
+                  }}
+                />
+              </Link>
+            </li>
+          )}
         </ul>
         <div className="toggle-nav-desc">
           <i className="fa fa-bars sidebar-bar"></i>
@@ -351,57 +400,59 @@ const HeaderIcon = () => {
           </div>
         </div>
       </div>
-      {isMobileSearchOpen && (
+      {isSearchOpen && (
         <div
-          className="searchbar-input"
+          // className="searchbar-input"
+          className="border"
           style={{
             position: 'fixed',
-            top: '0',
-            left: '0',
-            background: '#ffff',
+            top: '6%',
+            left: 0,
             width: '100%',
-            // zIndex: '9999',
-            padding: '10px',
+            height: '20vh',
+            background: '#fff',
+            zIndex: 99999,
+            padding: '15px',
           }}
-          ref={inputRef}
         >
           <div className="input-group">
-            <span className="input-group-text">
+            {/* <span className="input-group-text">
               <svg viewBox="0 0 28.931 28.932">
                 <path d="M28.344,25.518l-6.114-6.115c1.486-2.067,2.303-4.537,2.303-7.137c0-3.275-1.275-6.355-3.594-8.672C18.625,1.278,15.543,0,12.266,0C8.99,0,5.909,1.275,3.593,3.594C1.277,5.909,0.001,8.99,0.001,12.266c0,3.276,1.275,6.356,3.592,8.674c2.316,2.316,5.396,3.594,8.673,3.594c2.599,0,5.067-0.813,7.136-2.303l6.114,6.115c0.392,0.391,0.902,0.586,1.414,0.586c0.513,0,1.024-0.195,1.414-0.586C29.125,27.564,29.125,26.299,28.344,25.518z M6.422,18.111c-1.562-1.562-2.421-3.639-2.421-5.846S4.86,7.983,6.422,6.421c1.561-1.562,3.636-2.422,5.844-2.422s4.284,0.86,5.845,2.422c1.562,1.562,2.422,3.638,2.422,5.845s-0.859,4.283-2.422,5.846c-1.562,1.562-3.636,2.42-5.845,2.42S7.981,19.672,6.422,18.111z" />
               </svg>
-            </span>
+            </span> */}
 
             <input
               type="text"
               className="form-control"
               placeholder="search your product"
-              value={search}
+              ref={inputRef}
+              value={search || ''}
               onChange={(e) => setSearch(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') {
-                  handleSearch()
-                }
-              }}
             />
 
             <span
               className="input-group-text close-searchbar"
-              onClick={closeSearch}
               style={{ cursor: 'pointer' }}
+              onClick={() => setIsSearchOpen(false)}
             >
               <svg viewBox="0 0 329.26933 329">
                 <path d="m194.800781 164.769531 128.210938-128.214843c8.34375-8.339844 8.34375-21.824219 0-30.164063-8.339844-8.339844-21.824219-8.339844-30.164063 0l-128.214844 128.214844-128.210937-128.214844c-8.34375-8.339844-21.824219-8.339844-30.164063 0-8.34375 8.339844-8.34375 21.824219 0 30.164063l128.210938 128.214843-128.210938 128.214844c-8.34375 8.339844-8.34375 21.824219 0 30.164063 4.15625 4.160156 9.621094 6.25 15.082032 6.25 5.460937 0 10.921875-2.089844 15.082031-6.25l128.210937-128.214844 128.214844 128.214844c4.160156 4.160156 9.621094 6.25 15.082032 6.25 5.460937 0 10.921874-2.089844 15.082031-6.25 8.34375-8.339844 8.34375-21.824219 0-30.164063zm0 0" />
               </svg>
+              X
             </span>
           </div>
+
           {suggestions.length > 0 && (
             <div
-              className={
-                isMobileSearchOpen
-                  ? 'suggestion-box mobile-suggestion'
-                  : 'suggestion-box'
-              }
+              style={{
+                marginTop: '10px',
+                background: '#fff',
+                border: '1px solid #ddd',
+                borderRadius: '6px',
+                maxHeight: '200px',
+                overflowY: 'auto',
+              }}
             >
               {suggestions.map((item) => (
                 <div
@@ -411,7 +462,11 @@ const HeaderIcon = () => {
                     setSuggestions([])
                     navigate(`/search?q=${encodeURIComponent(item.item_name)}`)
                   }}
-                  style={{ cursor: 'pointer', padding: '5px' }}
+                  style={{
+                    padding: '8px',
+                    cursor: 'pointer',
+                    borderBottom: '1px solid #eee',
+                  }}
                 >
                   {item.item_name}
                 </div>
@@ -426,9 +481,7 @@ const HeaderIcon = () => {
         <MyAccountBar closeSidebar={() => setShowAccount(false)} />
       )} */}
 
-      {/* {showSetting && (
-        <MySettingBar closeSidebar={() => setShowSetting(false)} />
-      )} */}
+      {/* {search && <searchBar closeSidebar={() => setSearch(false)} />} */}
 
       {showWishlist && (
         <WishlistBar closeSidebar={() => setShowWishlist(false)} />

@@ -51,7 +51,7 @@ const DiscountBanner = () => {
     opacity: hoverIndex === index ? 1 : 0,
     transform: hoverIndex === index ? 'scale(1)' : 'scale(1.05)',
     transition: 'all 0.3s ease',
-    pointerEvents: 'none',
+    // pointerEvents: 'none',
   })
 
   return (
@@ -60,7 +60,7 @@ const DiscountBanner = () => {
       style={{ paddingTop: '30px' }}
     >
       <div className="container-fluid">
-        <div className="row collection2">
+        <div className="row collection2 ">
           {banners.length > 0
             ? banners.map((banner, index) => (
                 <div
@@ -68,7 +68,7 @@ const DiscountBanner = () => {
                   key={banner._id || index}
                 >
                   <div
-                    className="collection-banner-main banner-1 w-100 h-100"
+                    className="collection-banner-main banner-1 w-100 h-100 border"
                     style={{
                       position: 'relative',
                       overflow: 'hidden',
@@ -77,7 +77,7 @@ const DiscountBanner = () => {
                     onMouseLeave={() => setHoverIndex(null)}
                   >
                     {/* IMAGE */}
-                    <div className="collection-img">
+                    <div className="collection-img border p-2">
                       <img
                         src={banner.image || DEFAULT_IMAGE}
                         className="img-fluid bg-img"
@@ -85,6 +85,9 @@ const DiscountBanner = () => {
                         onError={(e) => {
                           e.target.onerror = null
                           e.target.src = DEFAULT_IMAGE
+                        }}
+                        style={{
+                          backgroundImage: 'contain',
                         }}
                       />
                     </div>

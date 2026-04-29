@@ -10,7 +10,10 @@ const Header = () => {
       {/* ===== TOP HEADER ===== */}
       <div className="mobile-fix-option"></div>
 
-      <div className="top-header">
+      <div
+        className="top-header"
+        style={{ backgroundColor: 'rgb(247, 182, 14)' }}
+      >
         <div className="custom-container">
           <div className="row">
             <div className="col-xl-5 col-md-7 col-sm-6">
@@ -145,7 +148,7 @@ const Header = () => {
                 <NavImg />
 
                 <NavMenu />
-
+                {/* <NavMenu /> */}
                 <SearchBar />
 
                 <HeaderIcon />

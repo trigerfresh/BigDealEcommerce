@@ -239,7 +239,7 @@ const Navbar = () => {
     return () => {
       $('.mobile-search').off('click')
       $('.close-searchbar').off('click')
-      $('.close-mobile-search').off('click')
+      // $('.close-mobile-search').off('click')
     }
   }, [])
 
@@ -2021,7 +2021,7 @@ const Navbar = () => {
         </div>
       </div>
 
-      <div className="searchbar-input">
+      {/* <div className="searchbar-input">
         <div className="input-group">
           <span className="input-group-text">
             <svg
@@ -2052,7 +2052,7 @@ const Navbar = () => {
             </svg>
           </span>
         </div>
-      </div>
+      </div> */}
     </div>
   )
 }

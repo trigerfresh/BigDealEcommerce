@@ -15,6 +15,8 @@ const Navbar = () => {
   const [search, setSearch] = useState('')
   const [suggestions, setSuggestions] = useState([])
   const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false)
+  const [searchSticky, setSearchSticky] = useState('')
+  const [suggestionsSticky, setSuggestionsSticky] = useState([])
 
   const { cartItems, setCartItems, fetchCart } = useCart()
   const [user, setUserState] = useState(null)
@@ -22,6 +24,23 @@ const Navbar = () => {
   const navigate = useNavigate()
 
   const menuRef = useRef()
+
+  useEffect(() => {
+    const fetchSuggestions = async () => {
+      if (!searchSticky.trim()) {
+        setSuggestionsSticky([])
+        return
+      }
+
+      const res = await axios.get(
+        `http://localhost:2600/api/search?q=${searchSticky}`,
+      )
+      setSuggestionsSticky(res.data.data || [])
+    }
+
+    const delay = setTimeout(fetchSuggestions, 100)
+    return () => clearTimeout(delay)
+  }, [searchSticky])
 
   const handleSearch1 = () => {
     setIsMobileSearchOpen(true)
@@ -1329,7 +1348,10 @@ const Navbar = () => {
               <div className="input-block">
                 <div className="input-box">
                   <form className="big-deal-form">
-                    <div className="input-group ">
+                    <div
+                      className="input-group "
+                      style={{ position: 'relative' }}
+                    >
                       <span className="search" onClick={handleSearch}>
                         <i className="fa fa-search"></i>
                       </span>
@@ -1342,12 +1364,51 @@ const Navbar = () => {
                           verticalAlign: 'top',
                           backgroundColor: 'transparent',
                         }}
-                        value={search}
-                        onChange={(e) => setSearch(e.target.value)}
+                        // value={search}
+                        // onChange={(e) => setSearch(e.target.value)}
+                        value={searchSticky}
+                        onChange={(e) => setSearchSticky(e.target.value)}
                         onKeyDown={(e) => {
                           if (e.key === 'Enter') handleSearch()
                         }}
                       />
+                      {suggestionsSticky.length > 0 && (
+                        <div
+                          className="suggestion-box"
+                          style={{
+                            position: 'absolute',
+                            background: '#fff',
+                            width: '100%', // ✅ full width
+                            left: 0, // ✅ align properly
+                            top: '100%', // input ke niche
+                            border: '1px solid #ddd',
+                            zIndex: 9999,
+                            maxHeight: '300px',
+                            overflowY: 'auto',
+                            boxShadow: '0 4px 10px rgba(0,0,0,0.1)',
+                          }}
+                        >
+                          {suggestionsSticky.map((item) => (
+                            <div
+                              key={item.productid}
+                              onClick={() => {
+                                setSearch('')
+                                setSuggestions([])
+                                navigate(
+                                  `/search?q=${encodeURIComponent(item.item_name)}`,
+                                )
+                              }}
+                              style={{
+                                padding: '10px',
+                                cursor: 'pointer',
+                                borderBottom: '1px solid #eee',
+                              }}
+                            >
+                              {item.item_name}
+                            </div>
+                          ))}
+                        </div>
+                      )}
                       <div className="input-group-prepend">
                         <select>
                           <option>All Category</option>

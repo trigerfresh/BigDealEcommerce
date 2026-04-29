@@ -418,6 +418,9 @@ const MainHeader = () => {
                             alt="product"
                             className="me-3 border p-2"
                             src={item.image1 || download}
+                            onError={(e) => {
+                              e.currentTarget.src = download
+                            }}
                           />
 
                           <div className="media-body">

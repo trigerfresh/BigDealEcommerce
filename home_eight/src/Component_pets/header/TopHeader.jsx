@@ -238,12 +238,15 @@ const TopHeader = () => {
                           <a href="#">
                             <img
                               alt="product"
-                              className="me-3"
+                              className="me-3 border"
                               src={item.image1 || download}
                               style={{
                                 width: '70px',
                                 height: '70px',
                                 objectFit: 'cover',
+                              }}
+                              onError={(e) => {
+                                e.currentTarget.src = download
                               }}
                             />
                           </a>

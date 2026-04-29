@@ -357,6 +357,9 @@ const TopHeader = () => {
                                 height: '70px',
                                 objectFit: 'cover',
                               }}
+                              onError={(e) => {
+                                e.currentTarget.src = download
+                              }}
                             />
                           </a>
 

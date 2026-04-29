@@ -20,6 +20,7 @@ const CollectionBanner = () => {
         if (Array.isArray(data)) {
           const shuffled = shuffleArray(data)
           setBanners(shuffled.slice(8, 11))
+          console.log(data)
         } else {
           setBanners([])
         }
@@ -51,7 +52,7 @@ const CollectionBanner = () => {
     opacity: hoverIndex === index ? 1 : 0,
     transform: hoverIndex === index ? 'scale(1)' : 'scale(1.05)',
     transition: 'all 0.3s ease',
-    pointerEvents: 'none',
+    // pointerEvents: 'none',
   })
 
   return (
@@ -60,15 +61,15 @@ const CollectionBanner = () => {
       style={{ paddingTop: '30px' }}
     >
       <div className="container-fluid">
-        <div className="row collection2">
+        <div className="row collection2 ">
           {banners.length > 0
             ? banners.map((banner, index) => (
                 <div
-                  className="col-12 col-md-4 d-flex"
+                  className="col-12 col-md-4 d-flex  p-2"
                   key={banner._id || index}
                 >
                   <div
-                    className="collection-banner-main banner-1 w-100 h-100"
+                    className="collection-banner-main banner-1 w-100 h-100 border"
                     style={{
                       position: 'relative',
                       overflow: 'hidden',
@@ -77,11 +78,14 @@ const CollectionBanner = () => {
                     onMouseLeave={() => setHoverIndex(null)}
                   >
                     {/* IMAGE */}
-                    <div className="collection-img">
+                    <div className="collection-img border">
                       <img
                         src={banner.image || DEFAULT_IMAGE}
                         className="img-fluid bg-img"
                         alt={banner.title || 'banner'}
+                        style={{
+                          backgroundImage: 'contain',
+                        }}
                         onError={(e) => {
                           e.target.onerror = null
                           e.target.src = DEFAULT_IMAGE

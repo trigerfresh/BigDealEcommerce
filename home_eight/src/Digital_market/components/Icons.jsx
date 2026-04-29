@@ -28,7 +28,7 @@ const Icons = () => {
 
     // Cleanup (VERY IMPORTANT)
     return () => {
-      $('.mobile-search').off('click')
+      $('.mobile-search-icon').off('click')
       $('.close-searchbar').off('click')
     }
   }, [])

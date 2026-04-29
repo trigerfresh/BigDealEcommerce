@@ -7,6 +7,7 @@ const DEFAULT_IMAGE = '/assets/images/layout-3/collection-banner/1.jpg'
 
 const CollectionBanner = () => {
   const [banners, setBanners] = useState([])
+  const [hoverIndex, setHoverIndex] = useState(null)
 
   const shuffleArray = (array) => {
     return [...array].sort(() => Math.random() - 0.5)
@@ -14,7 +15,7 @@ const CollectionBanner = () => {
 
   useEffect(() => {
     axios
-      .get(`${BASE_URL}/admin/get-active-offer-banners`)
+      .get(`http://localhost:2600/api/offer-banners`)
       .then((res) => {
         const data = res.data?.data || []
 
@@ -42,30 +43,52 @@ const CollectionBanner = () => {
   // Only first 2 banners
   const displayBanners = banners.slice(0, 2)
 
+  const overlayStyle = (i) => ({
+    position: 'absolute',
+    inset: 0,
+    backgroundColor: 'rgba(255,255,255,0.85)',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexDirection: 'column',
+    textAlign: 'center',
+
+    opacity: hoverIndex === i ? 1 : 0,
+    transform: hoverIndex === i ? 'scale(1)' : 'scale(1.1)',
+    transition: 'all 0.3s ease',
+    // pointerEvents: 'none',
+  })
+
   return (
     <section className="collection-banner section-pb-space layout-3">
       <div className="custom-container">
-        <div className="row layout-3-collection">
+        <div className="row layout-3-collection border">
           {displayBanners.length > 0 ? (
             displayBanners.map((banner, index) => (
-              <div className="col-md-6" key={banner._id || index}>
+              <div
+                className="col-md-6"
+                key={banner._id || index}
+                onMouseEnter={() => setHoverIndex(index)}
+                onMouseLeave={() => setHoverIndex(null)}
+              >
                 <div className="collection-banner-main banner-7 p-left">
-                  <div className="collection-img">
+                  <div className="collection-img border p-2">
                     <img
-                      src={
-                        banner.image ? getImageUrl(banner.image) : DEFAULT_IMAGE
-                      }
+                      src={banner.image}
                       className="img-fluid bg-img"
                       alt={banner.title || 'banner'}
                       onError={(e) => {
                         e.target.onerror = null
                         e.target.src = DEFAULT_IMAGE
                       }}
+                      style={{
+                        objectFit: 'contain',
+                      }}
                     />
                   </div>
 
                   <div className="collection-banner-contain">
-                    <div>
+                    <div style={overlayStyle(index)}>
                       {/* <h3>{banner.title || "Title"}</h3> */}
                       <h3
                         style={{
@@ -81,7 +104,7 @@ const CollectionBanner = () => {
                       >
                         {banner.title || 'Title'}
                       </h3>
-                      <h4>{banner.subTitle || 'Subtitle'}</h4>
+                      {/* <h4>{banner.subTitle || 'Subtitle'}</h4> */}
 
                       {/* SHOP NOW LINK */}
                       <div className="shop">
@@ -121,8 +144,8 @@ const CollectionBanner = () => {
 
                     <div className="collection-banner-contain">
                       <div>
-                        <h3>Title</h3>
-                        <h4>Subtitle</h4>
+                        {/* <h3>Title</h3> */}
+                        {/* <h4>Subtitle</h4> */}
 
                         <div className="shop">
                           <a href="#">

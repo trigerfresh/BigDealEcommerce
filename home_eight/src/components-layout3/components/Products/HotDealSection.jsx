@@ -175,7 +175,7 @@ const HotDealSection = () => {
       <div className="custom-container">
         <div className="row layout-3-hotdeal">
           <div className="col-xl-2 col-lg-4 col-md-4 col-sm-6">
-            <div className="media-banner banner-inverse b-g-white1 border-0">
+            <div className="media-banner banner-inverse border">
               <div className="media-banner-box">
                 <div className="media-heading">
                   <h5>on sale</h5>
@@ -344,14 +344,16 @@ const HotDealSection = () => {
               ))}
               <div className="media-banner-box">
                 <div className="media-view">
-                  <h5>View More</h5>
+                  <Link to={'/deals'}>
+                    <h5>View More</h5>
+                  </Link>
                 </div>
               </div>
             </div>
           </div>
 
           <div className="col-xl-2 col-lg-4 col-md-4 col-sm-6">
-            <div className="media-banner banner-inverse b-g-white1 border-0">
+            <div className="media-banner banner-inverse border">
               <div className="media-banner-box">
                 <div className="media-heading">
                   <h5>on sale</h5>
@@ -520,7 +522,9 @@ const HotDealSection = () => {
               ))}
               <div className="media-banner-box">
                 <div className="media-view">
-                  <h5>View More</h5>
+                  <Link to={'/deals'}>
+                    <h5>View More</h5>
+                  </Link>
                 </div>
               </div>
             </div>
@@ -727,7 +731,7 @@ const HotDealSection = () => {
           </div>
 
           <div className="col-xl-2 col-lg-4 col-md-4 col-sm-6">
-            <div className="media-banner banner-inverse b-g-white1 border-0">
+            <div className="media-banner banner-inverse border">
               <div className="media-banner-box">
                 <div className="media-heading">
                   <h5>on sale</h5>
@@ -893,7 +897,9 @@ const HotDealSection = () => {
               ))}
               <div className="media-banner-box">
                 <div className="media-view">
-                  <h5>View More</h5>
+                  <Link to={'/deals'}>
+                    <h5>View More</h5>
+                  </Link>
                 </div>
               </div>
             </div>

@@ -4,68 +4,19 @@ import axios from 'axios'
 const BASE_URL = import.meta.env.VITE_API_BASE_URL
 
 const NavMenu = () => {
-  const [categories, setCategories] = useState([])
-  // const [products, setProducts] = useState([])
-  const { id } = useParams()
+  const [openSidebar, setOpenSidebar] = useState(false)
+  const [openMenu, setOpenMenu] = useState(null)
 
-  const menuRef = useRef()
-
-  useEffect(() => {
-    const $ = window.$
-
-    if (!$ || !$.fn.smartmenus || !menuRef.current) return
-
-    const $menu = $(menuRef.current)
-
-    // ✅ INIT only if not already initialized
-    if (!$menu.data('smartmenus')) {
-      $menu.smartmenus()
-    }
-
-    $('.sidebar-bar').on('click', function () {
-      $menu.toggleClass('open')
-    })
-
-    // ✅ CLEANUP on unmount
-    return () => {
-      if ($menu.data('smartmenus')) {
-        $menu.smartmenus('destroy')
-      }
-
-      $('.sidebar-bar').off('click')
-    }
-  }, [])
-
-  const shuffleArray = (array) => {
-    return [...array].sort(() => Math.random() - 0.5)
+  const toggleMenu = (menu) => {
+    console.log('clicked:', menu)
+    console.log('prev:', openMenu)
+    setOpenMenu(openMenu === menu ? null : menu)
   }
-
-  useEffect(() => {
-    axios
-      .get('http://localhost:2600/api/categories')
-      .then((res) => {
-        const data = res.data?.data || res.data.data || []
-
-        if (Array.isArray(data)) {
-          const shuffled = shuffleArray(data)
-          setCategories(shuffled)
-        } else {
-          setCategories([])
-        }
-      })
-      .catch((err) => {
-        console.error('Error fetching categories:', err)
-        setCategories([])
-      })
-  }, [])
-
-  const [open, setOpen] = useState(false)
-
   return (
     <div className="menu-nav">
       <span
         className="toggle-nav-desc"
-        onClick={() => setOpen(!open)}
+        onClick={() => setOpenSidebar(true)}
         style={{ cursor: 'pointer' }}
       >
         <i className="fa fa-bars"></i>
@@ -76,10 +27,7 @@ const NavMenu = () => {
           <i
             className="fa fa-bars sidebar-bar"
             style={{ background: 'red', padding: '20px', zIndex: 9999 }}
-            onClick={() => {
-              console.log('clicked')
-              setOpen(!open)
-            }}
+            onClick={() => setOpenSidebar(!openSidebar)}
           ></i>
         </div>
 
@@ -88,7 +36,7 @@ const NavMenu = () => {
           style={{
             position: 'fixed',
             top: 0,
-            left: open ? '0' : '-260px', // 🔥 main fix
+            left: openSidebar ? '0' : '-260px', // 🔥 main fix
             width: '260px',
             height: '100vh',
             background: '#fff',
@@ -101,7 +49,10 @@ const NavMenu = () => {
           <li>
             <div
               className="desc-back text-right"
-              onClick={() => setOpen(false)}
+              onClick={() => {
+                setOpenSidebar(false)
+                setOpenMenu(null)
+              }}
               style={{ cursor: 'pointer' }}
             >
               Back
@@ -111,73 +62,80 @@ const NavMenu = () => {
 
           {/* HOME */}
           <li>
-            <a className="dark-menu-item">Home</a>
-            <ul>
-              <li>
-                <a href="index.html">mega store 1</a>
-              </li>
-              <li>
-                <a href="layout-2.html">mega store 2</a>
-              </li>
-              <li>
-                <Link to="/layout3">mega store 3</Link>
-              </li>
-              <li>
-                <a href="layout-4.html">mega store 4</a>
-              </li>
-              <li>
-                {/* <a href="megastore.html">mega store 5</a> */}
-                <Link to="/">mega store 5</Link>
-              </li>
-              <li>
-                <Link to="/home_five">electronics</Link>
+            <a
+              href="#"
+              className="dark-menu-item"
+              onClick={(e) => {
+                e.preventDefault() // 🔥 important
+                toggleMenu('home')
+              }}
+              style={{ cursor: 'pointer' }}
+            >
+              Home
+            </a>
+            {openMenu === 'home' && (
+              <ul
+                style={{
+                  display: 'block', // 🔥 force show
+                  // paddingLeft: '105px',
+                }}
+              >
+                <li>
+                  <a href="index.html">mega store 1</a>
+                </li>
+                <li>
+                  <a href="layout-2.html">mega store 2</a>
+                </li>
+                <li>
+                  <Link to="/layout3">mega store 3</Link>
+                </li>
+                <li>
+                  <a href="layout-4.html">mega store 4</a>
+                </li>
+                <li>
+                  {/* <a href="megastore.html">mega store 5</a> */}
+                  <Link to="/">mega store 5</Link>
+                </li>
+                <li>
+                  <Link to="/home_five">electronics</Link>
 
-                {/* <a href="/layout5">electronics</a> */}
-              </li>
-              <li>
-                <a href="layout-6.html">vegetable</a>
-              </li>
-              <li>
-                <a href="/home_eight">furniture</a>
-              </li>
-              <li>
-                <a href="/home_nine">cosmetic</a>
-              </li>
-              <li>
-                <a href="kids.html">kids</a>
-              </li>
-              <li>
-                <a href="/home_tools">tools</a>
-              </li>
-              <li>
-                <a href="grocery.html">grocery</a>
-              </li>
-              <li>
-                <a href="pets.html">pets</a>
-              </li>
-              <li>
-                <a href="farming.html">farming</a>
-              </li>
-              <li>
-                <a href="digital-marketplace.html">digital marketplace</a>
-              </li>
-            </ul>
+                  {/* <a href="/layout5">electronics</a> */}
+                </li>
+                <li>
+                  <a href="layout-6.html">vegetable</a>
+                </li>
+                <li>
+                  <a href="/home_eight">furniture</a>
+                </li>
+                <li>
+                  <a href="/home_nine">cosmetic</a>
+                </li>
+                <li>
+                  <a href="kids.html">kids</a>
+                </li>
+                <li>
+                  <a href="/home_tools">tools</a>
+                </li>
+                <li>
+                  <a href="grocery.html">grocery</a>
+                </li>
+                <li>
+                  <a href="pets.html">pets</a>
+                </li>
+                <li>
+                  <a href="farming.html">farming</a>
+                </li>
+                <li>
+                  <a href="digital-marketplace.html">digital marketplace</a>
+                </li>
+              </ul>
+            )}
           </li>
 
           {/* SHOP */}
           <li>
             <a className="dark-menu-item">shop</a>
-            <ul>
-              {categories.map((cat) => (
-                <li key={cat.id || cat._id}>
-                  <Link
-                    to={`/category/${encodeURIComponent(cat.primary_categories_name)}`}
-                  >
-                    {cat.primary_categories_name || cat.name || 'No Name'}
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            <ul></ul>
           </li>
 
           {/* PRODUCT MEGA MENU */}

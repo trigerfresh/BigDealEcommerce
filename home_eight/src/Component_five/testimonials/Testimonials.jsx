@@ -1,9 +1,11 @@
-import React, { useRef } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import Slider from 'react-slick'
 import 'slick-carousel/slick/slick.css'
 import 'slick-carousel/slick/slick-theme.css'
 
 const Testimonials = () => {
+  const [testimonialData, setTestimonialData] = useState([])
+  const [loading, setLoading] = useState(true)
   const sliderRef = useRef(null)
 
   const settings = {
@@ -12,122 +14,75 @@ const Testimonials = () => {
     speed: 500,
     slidesToShow: 1,
     slidesToScroll: 1,
-    arrows: false, // Set to false because we are using your hardcoded buttons
+    arrows: false,
+    autoplay: true,
+    autoplaySpeed: 3000,
   }
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const response = await fetch('http://localhost:2600/api/testimonial')
+        const data = await response.json()
+        if (data.success && Array.isArray(data.data)) {
+          // Convert HTML description to plain text
+          const formatted = data.data.map((item) => ({
+            id: item.id,
+            name: item.title || 'Anonymous',
+            img: item.image || DEFAULT_IMAGE,
+            text: item.description
+              ? item.description.replace(/<\/?[^>]+(>|$)/g, '')
+              : '',
+          }))
+          setTestimonialData(formatted)
+        }
+        setLoading(false)
+      } catch (error) {
+        console.error('Error fetching testimonials:', error)
+        setLoading(false)
+      }
+    }
+
+    fetchData()
+  }, [])
 
   return (
     <section className="testimonial testimonial-inverse section-mb-space">
       <div className="container">
         <div className="row">
           <div className="col-md-12">
-            <div className="slide-1 no-arrow slick-initialized slick-slider">
-              {/* Previous Button - Linked to Slider */}
-              <button
-                className="slick-prev slick-arrow"
-                aria-label="Previous"
-                type="button"
-                style={{ display: 'inline-block' }}
-                onClick={() => sliderRef.current.slickPrev()}
-              >
-                Previous
-              </button>
+            {/* Buttons */}
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                marginBottom: '10px',
+              }}
+            ></div>
 
-              <div className="slick-list draggable">
-                <Slider ref={sliderRef} {...settings}>
-                  {/* Slide 1 */}
-                  <div>
-                    <div style={{ width: '100%', display: 'inline-block' }}>
-                      <div className="testimonial-contain">
-                        <div className="media">
-                          <div className="testimonial-img">
-                            <img
-                              src="../assets/images/testimonial/1.jpg"
-                              className="img-fluid rounded-circle"
-                              alt="testimonial"
-                            />
-                          </div>
-                          <div className="media-body">
-                            <h5>mark jecno</h5>
-                            <p>
-                              Contrary to popular belief, Lorem Ipsum is not
-                              simply random text. It has roots in a piece of
-                              classical Latin literature from 45 BC, making it
-                              over 2000 years old. Richard McClintock, a Latin
-                              professor at Hampden-Sydney College in Virginia.
-                            </p>
-                          </div>
-                        </div>
+            {/* ✅ Only Slider (NO extra slick divs) */}
+            <Slider ref={sliderRef} {...settings}>
+              {/* Slide 1 */}
+              {testimonialData.map((item) => (
+                <div key={item.id}>
+                  <div className="testimonial-contain">
+                    <div className="media">
+                      <div className="testimonial-img">
+                        <img
+                          src={item.img}
+                          className="img-fluid rounded-circle"
+                          alt="testimonial"
+                        />
+                      </div>
+                      <div className="media-body">
+                        <h5>{item.name}</h5>
+                        <p>{item.text}</p>
                       </div>
                     </div>
                   </div>
-
-                  {/* Slide 2 */}
-                  <div>
-                    <div style={{ width: '100%', display: 'inline-block' }}>
-                      <div className="testimonial-contain">
-                        <div className="media">
-                          <div className="testimonial-img">
-                            <img
-                              src="../assets/images/testimonial/2.jpg"
-                              className="img-fluid rounded-circle"
-                              alt="testimonial"
-                            />
-                          </div>
-                          <div className="media-body">
-                            <h5>mark jecno</h5>
-                            <p>
-                              Contrary to popular belief, Lorem Ipsum is not
-                              simply random text. It has roots in a piece of
-                              classical Latin literature from 45 BC, making it
-                              over 2000 years old. Richard McClintock, a Latin
-                              professor at Hampden-Sydney College in Virginia.
-                            </p>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Slide 3 */}
-                  <div>
-                    <div style={{ width: '100%', display: 'inline-block' }}>
-                      <div className="testimonial-contain">
-                        <div className="media">
-                          <div className="testimonial-img">
-                            <img
-                              src="../assets/images/testimonial/3.jpg"
-                              className="img-fluid rounded-circle"
-                              alt="testimonial"
-                            />
-                          </div>
-                          <div className="media-body">
-                            <h5>mark jecno</h5>
-                            <p>
-                              Contrary to popular belief, Lorem Ipsum is not
-                              simply random text. It has roots in a piece of
-                              classical Latin literature from 45 BC, making it
-                              over 2000 years old. Richard McClintock, a Latin
-                              professor at Hampden-Sydney College in Virginia.
-                            </p>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </Slider>
-              </div>
-
-              {/* Next Button - Linked to Slider */}
-              <button
-                className="slick-next slick-arrow"
-                aria-label="Next"
-                type="button"
-                style={{ display: 'inline-block' }}
-                onClick={() => sliderRef.current.slickNext()}
-              >
-                Next
-              </button>
-            </div>
+                </div>
+              ))}
+            </Slider>
           </div>
         </div>
       </div>

@@ -34,7 +34,7 @@ const CollectionBigBanner = () => {
     opacity: hoverIndex === i ? 1 : 0,
     transform: hoverIndex === i ? 'scale(1)' : 'scale(1.1)',
     transition: 'all 0.3s ease',
-    pointerEvents: 'none',
+    // pointerEvents: 'none',
   })
 
   const boxStyle = {

@@ -7,6 +7,7 @@ import { useCart } from '../../context/CartContext'
 
 const Navbar = () => {
   const [categories, setCategories] = useState([])
+  const [isCategoryOpen, setIsCategoryOpen] = useState(false)
   const menuRef = useRef()
 
   const [user, setUserState] = useState(null)
@@ -287,7 +288,10 @@ const Navbar = () => {
             <div className="category-contain">
               <div className="category-left">
                 <div className="header-category3">
-                  <a className="category-toggle">
+                  <a
+                    className="category-toggle"
+                    onClick={() => setIsCategoryOpen(!isCategoryOpen)}
+                  >
                     <i className="ti-layout-grid2-alt"></i>Shop by category
                   </a>
                   <div className="category-heandle">
@@ -298,7 +302,12 @@ const Navbar = () => {
                       <div className="point"></div>
                     </div> */}
                   </div>
-                  <ul className="collapse-category">
+                  <ul
+                    className="collapse-category"
+                    style={{
+                      display: isCategoryOpen ? 'block' : 'none',
+                    }}
+                  >
                     <li className="back-btn">
                       <i className="fa fa-angle-left"></i> back
                     </li>
@@ -1281,7 +1290,7 @@ const Navbar = () => {
                     </svg>
                   </li>
 
-                  {!user ? (
+                  {/* {!user ? (
                     <li
                       className="mobile-user icon-desk-none  m-1"
                       onClick={() => openAccount()}
@@ -1339,7 +1348,7 @@ const Navbar = () => {
                         }}
                       />
                     </Link>
-                  )}
+                  )} */}
 
                   <li className="mobile-setting " onClick={() => openSetting()}>
                     <svg

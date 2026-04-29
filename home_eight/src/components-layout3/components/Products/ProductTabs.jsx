@@ -373,10 +373,7 @@ const Special_Products = () => {
                                       <i className="fa fa-star"></i>
                                       <i className="fa fa-star"></i>
                                     </div>
-                                    <a
-                                      href="product-page(left-sidebar).html"
-                                      tabIndex="-1"
-                                    >
+                                    <a href="#" tabIndex="-1">
                                       <h6 className="price-title">
                                         {cleanText
                                           .split(' ')
