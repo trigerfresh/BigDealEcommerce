@@ -1798,7 +1798,7 @@ const Navbar = () => {
             justifyContent: 'center',
             left: '0%',
             border: '1px solid #ddd',
-            // zIndex: 999,
+            zIndex: 999,
             marginTop: '5px',
           }}
         >

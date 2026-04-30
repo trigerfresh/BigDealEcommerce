@@ -60,8 +60,14 @@ const ProductCard = ({ data, categoryImg, categoryName }) => {
       onMouseLeave={() => setHover(false)}
     >
       <div
-        className="product-imgbox"
-        style={{ position: 'relative', height: '280px', overflow: 'hidden' }}
+        className="product-imgbox border"
+        style={{
+          position: 'relative',
+          height: '250px',
+          overflow: 'hidden',
+          left: '8px',
+          // top: '2px',
+        }}
       >
         <Link to={`/category/${encodeURIComponent(categoryName)}`}>
           <div className="product-front" style={{ height: '100%' }}>

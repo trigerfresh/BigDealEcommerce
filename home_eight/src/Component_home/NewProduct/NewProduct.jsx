@@ -181,7 +181,7 @@ const NewProduct = () => {
                               <a href="#">
                                 <img
                                   src={product.image1 || download}
-                                  className="img-fluid"
+                                  className="img-fluid border p-2"
                                   alt={product.title}
                                   style={imageStyle}
                                   onError={(e) => {
@@ -194,7 +194,7 @@ const NewProduct = () => {
                               <a href="#">
                                 <img
                                   src={product.image1 || download}
-                                  className="img-fluid"
+                                  className="img-fluid border p-2"
                                   alt={product.title}
                                   style={imageStyle}
                                   onError={(e) => {

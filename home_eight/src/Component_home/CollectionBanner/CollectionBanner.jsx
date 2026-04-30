@@ -59,7 +59,7 @@ const CollectionBanner = () => {
               >
                 <div className="collection-banner-main p-center text-center p-top banner-16 banner-style7">
                   <div
-                    className="collection-img bg-size"
+                    className="collection-img bg-size border"
                     style={{
                       backgroundImage: `url(${banner1.image})`,
                       backgroundSize: 'cover',
@@ -120,7 +120,7 @@ const CollectionBanner = () => {
                   >
                     <div className="collection-banner-main p-left text-center banner-13 banner-style7">
                       <div
-                        className="collection-img bg-size"
+                        className="collection-img bg-size border"
                         style={{
                           backgroundImage: `url(${banner2.image})`,
                           backgroundSize: 'cover',
@@ -180,7 +180,7 @@ const CollectionBanner = () => {
                       onMouseLeave={() => setHoveredBanner(null)}
                     >
                       <div
-                        className="collection-img bg-size"
+                        className="collection-img bg-size border"
                         style={{
                           backgroundImage: `url(${banner3.image})`,
                           backgroundSize: 'cover',
@@ -242,7 +242,7 @@ const CollectionBanner = () => {
                   onMouseLeave={() => setHoveredBanner(null)}
                 >
                   <div
-                    className="collection-img bg-size"
+                    className="collection-img bg-size border"
                     style={{
                       backgroundImage: `url(${banner4.image})`,
                       backgroundSize: 'cover',

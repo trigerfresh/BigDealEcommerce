@@ -1,7 +1,13 @@
+import axios from 'axios'
 import React, { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 
 const Home_Slider = () => {
   const [slide1, setSlide1] = useState(null)
+  const [search, setSearch] = useState('')
+  const [suggestions, setSuggestions] = useState([])
+
+  const navigate = useNavigate()
 
   useEffect(() => {
     fetch('http://localhost:2600/api/banners')
@@ -13,6 +19,36 @@ const Home_Slider = () => {
       })
       .catch((err) => console.error('Error fetching banners: ', err))
   }, [])
+
+  const handleSearch = () => {
+    if (!search.trim()) return
+    setSuggestions([])
+    navigate(`/search?q=${encodeURIComponent(search)}`)
+    setSearch('')
+  }
+
+  useEffect(() => {
+    const fetchSuggestions = async () => {
+      if (!search.trim()) {
+        setSuggestions([])
+        return
+      }
+
+      try {
+        const res = await axios.get(
+          `http://localhost:2600/api/search?q=${search}`,
+        )
+        setSuggestions(res.data.data || [])
+      } catch (err) {
+        console.error(err)
+        setSuggestions([])
+      }
+    }
+
+    const delay = setTimeout(fetchSuggestions, 100) // debounce
+
+    return () => clearTimeout(delay)
+  }, [search])
 
   return (
     <section className="digitalmark-slide">
@@ -43,7 +79,14 @@ const Home_Slider = () => {
                     <input
                       type="text"
                       className="form-control"
-                      placeholder="search your templates"
+                      placeholder="search products"
+                      value={search}
+                      onChange={(e) => setSearch(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          handleSearch()
+                        }
+                      }}
                     />
                     <a href="#" className="btn btn-rounded">
                       search

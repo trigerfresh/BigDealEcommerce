@@ -17,6 +17,14 @@ const HotDealSection = () => {
 
   const navigate = useNavigate()
 
+  const [isMobile, setIsMobile] = useState(window.innerWidth < 768)
+
+  useEffect(() => {
+    const handleResize = () => setIsMobile(window.innerWidth < 768)
+    window.addEventListener('resize', handleResize)
+    return () => window.removeEventListener('resize', handleResize)
+  }, [])
+
   useEffect(() => {
     const fetchSpecialProducts = async () => {
       try {
@@ -128,15 +136,36 @@ const HotDealSection = () => {
     groupedProducts.push(products.slice(i, i + 2))
   }
 
-  const settings = {
+  const mainSliderSettings = {
     dots: false,
-    infinite: true,
-    speed: 500,
-    slidesToShow: 1,
+    infinite: products.length > 3,
+    vertical: true,
+    verticalSwiping: true,
+    slidesToShow: 3,
     slidesToScroll: 1,
     arrows: false,
-  }
+    autoplay: true,
+    autoplaySpeed: 3000,
 
+    responsive: [
+      {
+        breakpoint: 768,
+        settings: {
+          vertical: true, // ✅ IMPORTANT
+          verticalSwiping: true,
+          slidesToShow: 2,
+        },
+      },
+      {
+        breakpoint: 480,
+        settings: {
+          vertical: false,
+          verticalSwiping: false,
+          slidesToShow: 1,
+        },
+      },
+    ],
+  }
   const thumbSettings = {
     dots: false,
     infinite: true,
@@ -169,7 +198,6 @@ const HotDealSection = () => {
       },
     ],
   }
-
   return (
     <section className="section-pb-space ">
       <div className="custom-container">
@@ -533,161 +561,147 @@ const HotDealSection = () => {
           <div className="col-xl-6 col-lg-12 col-md-12">
             <div className="hot-deal hotdeal-two">
               <div className="hot-deal-box">
-                <div className="slide-1 slick-initialized slick-slider">
-                  <div className="slick-list draggable">
-                    <div>
-                      <div style={{ width: '100%', display: 'inline-block' }}>
-                        <div className="hot-deal-contain  hot-deal-contain1 hot-deal-banner-1">
-                          <div className="hot-deal-heading">
-                            <h3>today’s hot deal</h3>
-                          </div>
-                          <div className="row hot-deal-subcontain">
-                            <div className="col-lg-4 col-sm-4 col-12">
-                              <div className="hotdeal-right-slick-1 no-arrow slick-initialized slick-slider">
-                                <Slider {...settings}>
-                                  <div className="">
-                                    <div>
-                                      <a
-                                        href="#"
-                                        tabIndex="0"
-                                        style={{
-                                          width: '100%',
-                                          display: 'inline-block',
-                                        }}
-                                      >
-                                        <div className="right-slick-img img-wrraper">
-                                          <div
-                                            className="bg-size"
-                                            style={{
-                                              backgroundImage: `url(${
-                                                selectedProduct?.image1 ||
-                                                selectedProduct?.image2 ||
-                                                selectedProduct?.image3 ||
-                                                defaultImg
-                                              })`,
-                                              backgroundSize: 'cover',
-                                              backgroundPosition: 'center',
-                                              height: '250px',
-                                            }}
-                                            onError={(e) => {
-                                              e.currentTarget.src = defaultImg
-                                            }}
-                                          >
-                                            <img
-                                              src={
-                                                selectedProduct?.image1 ||
-                                                selectedProduct?.image2 ||
-                                                selectedProduct?.image3 ||
-                                                defaultImg
-                                              }
-                                              alt="hot-deal"
-                                              className="img-fluid bg-img "
-                                              style={{ display: 'none' }}
-                                              onError={(e) => {
-                                                e.currentTarget.src = defaultImg
-                                              }}
-                                            />
-                                          </div>
-                                        </div>
-                                      </a>
-                                    </div>
-                                  </div>
-                                </Slider>
-                              </div>
-                            </div>
-
-                            <div className="col-lg-6 col-sm-6">
-                              <div className="hotdeal-right-slick-1 no-arrow slick-initialized slick-slider">
-                                <div className="slick-list draggable">
-                                  <div
-                                    className="slick-track"
-                                    style={{
-                                      opacity: '1',
-                                      width: '1140px',
-                                    }}
-                                  >
-                                    <div>
+                <div>
+                  <div
+                    style={{
+                      width: '',
+                      display: 'inline-block',
+                    }}
+                  >
+                    <div className="hot-deal-contain  hot-deal-contain1 hot-deal-banner-1">
+                      <div className="hot-deal-heading">
+                        <h3>today’s hot deal</h3>
+                      </div>
+                      <div className="row hot-deal-subcontain ">
+                        <Slider {...mainSliderSettings}>
+                          {/* SLIDE START */}
+                          <div>
+                            <div className="hot-deal-contain deal-abjust">
+                              <div className="row hot-deal-subcontain align-items-center">
+                                {/* MAIN IMAGE (col-lg-4) */}
+                                <div className="col-lg-4 col-md-4">
+                                  <div className="hotdeal-right-slick ">
+                                    <div className="img-wrraper">
                                       <div
+                                        className="bg-size border"
                                         style={{
-                                          width: '',
-                                          display: 'inline-block',
+                                          backgroundImage: `url(${
+                                            selectedProduct?.image1 ||
+                                            selectedProduct?.image2 ||
+                                            selectedProduct?.image3 ||
+                                            defaultImg
+                                          })`,
+                                          backgroundSize: 'cover',
+                                          backgroundPosition: 'center',
+                                          height: '200px',
+                                          width: '200px',
+                                          margin: '0 auto',
                                         }}
-                                      >
-                                        <div>
-                                          <a href="#" tabIndex="0">
-                                            <h5>
-                                              {selectedProduct?.item_name}
-                                            </h5>
-                                          </a>
-
-                                          <ul className="rating">
-                                            {[...Array(5)].map((_, i) => (
-                                              <li key={i}>
-                                                <i className="fa fa-star"></i>
-                                              </li>
-                                            ))}
-                                          </ul>
-
-                                          <h6>
-                                            ${selectedProduct?.mrp_price}{' '}
-                                            <span>
-                                              ${selectedProduct?.sale_price}
-                                            </span>
-                                          </h6>
-                                          <p>
-                                            <div
-                                              dangerouslySetInnerHTML={{
-                                                __html:
-                                                  selectedProduct?.product_description ||
-                                                  'No description ',
-                                              }}
-                                            />
-                                          </p>
-                                          <div className="timer">
-                                            <p id="demo" className="demo1">
-                                              {/* EXPIRED */}
-                                            </p>
-                                          </div>
-                                          <a
-                                            onClick={() =>
-                                              navigate(
-                                                `/deals/${selectedProduct.productid}`,
-                                              )
-                                            }
-                                            className="btn btn-normal btn-md "
-                                            tabIndex="0"
-                                          >
-                                            shop now
-                                          </a>
-                                        </div>
-                                      </div>
+                                      ></div>
                                     </div>
                                   </div>
                                 </div>
-                              </div>
-                            </div>
 
-                            <div className="col-lg-2 col-sm-2 p-l-md-0">
-                              <div className="">
-                                <div className="" style={{ height: '280px' }}>
-                                  <div>
-                                    <div
+                                {/* CONTENT (col-lg-6) */}
+                                <div
+                                  className="col-lg-6 col-md-6 p-3"
+                                  style={{
+                                    display: 'flex',
+                                    justifyContent: 'center',
+                                    alignItems: 'center',
+                                    textAlign: 'center',
+                                  }}
+                                >
+                                  <div className="hotdeal-right-slick ">
+                                    <h5
                                       style={{
-                                        width: '100%',
-                                        display: 'inline-block',
+                                        color: '#000',
+                                        paddingBottom: '5px',
+                                        fontSize: '16px',
+                                        marginBottom: '10px',
                                       }}
                                     >
-                                      <Slider
-                                        {...thumbSettings}
-                                        className="slick-vertical"
+                                      {selectedProduct?.item_name}
+                                    </h5>
+
+                                    <ul
+                                      className="rating"
+                                      style={{
+                                        marginBottom: '10px',
+                                      }}
+                                    >
+                                      {[...Array(5)].map((_, i) => (
+                                        <li key={i}>
+                                          <i className="fa fa-star"></i>
+                                        </li>
+                                      ))}
+                                    </ul>
+
+                                    <div
+                                      className="mb-1"
+                                      dangerouslySetInnerHTML={{
+                                        __html:
+                                          selectedProduct?.product_description,
+                                      }}
+                                    />
+
+                                    <h6
+                                      style={{
+                                        paddingBottom: '5px',
+                                        marginTop: '10px',
+                                        fontWeight: '700',
+                                        fontSize: '16px',
+                                      }}
+                                    >
+                                      <span
+                                        style={{
+                                          color: '#ff6000',
+                                          paddingRight: '10px',
+                                        }}
                                       >
+                                        ₹{selectedProduct?.mrp_price}{' '}
+                                      </span>
+                                      <span>
+                                        ₹{selectedProduct?.sale_price}
+                                      </span>
+                                    </h6>
+
+                                    {/* <div className="timer">
+                          <p>EXPIRED</p>
+                        </div> */}
+
+                                    <Link
+                                      to={`/special/${selectedProduct?.productid}`}
+                                      className="btn btn-normal btn-md"
+                                      style={{
+                                        borderRadius: '10px',
+                                        marginTop: '10px',
+                                      }}
+                                    >
+                                      shop now
+                                    </Link>
+                                  </div>
+                                </div>
+
+                                {/* RIGHT THUMBS VERTICAL SLIDER (col-md-2) */}
+                                <div className="col-md-2">
+                                  <div
+                                    className="hotdeal-right-nav"
+                                    style={{
+                                      height: isMobile ? '400px' : '220px',
+                                      display: 'flex',
+                                      justifyContent: 'center',
+                                      alignItems: 'center',
+                                    }}
+                                  >
+                                    <div style={{ width: '130px' }}>
+                                      <Slider {...thumbSettings}>
                                         {products.map((item, index) => {
                                           const images = [
                                             item.image1,
                                             item.image2,
                                             item.image3,
                                             item.image4,
-                                            defaultImg,
                                           ].filter(Boolean)
 
                                           return images.map((img, i) => (
@@ -695,20 +709,26 @@ const HotDealSection = () => {
                                               className="p-1"
                                               key={index + '-' + i}
                                             >
-                                              <div className="border">
+                                              <div>
                                                 <img
-                                                  src={img}
+                                                  src={img || defaultImg}
                                                   className="img-fluid"
                                                   style={{
                                                     height: '105px',
-                                                    width: '100%',
+                                                    width: '80%',
                                                     objectFit: 'cover',
                                                     cursor: 'pointer',
+                                                    marginLeft: '10%',
                                                   }}
+                                                  className="border"
                                                   alt=""
                                                   onClick={() =>
                                                     setSelectedProduct(item)
                                                   }
+                                                  onError={(e) => {
+                                                    e.currentTarget.src =
+                                                      defaultImg
+                                                  }}
                                                 />
                                               </div>
                                             </div>
@@ -721,7 +741,8 @@ const HotDealSection = () => {
                               </div>
                             </div>
                           </div>
-                        </div>
+                          {/* SLIDE END */}
+                        </Slider>
                       </div>
                     </div>
                   </div>

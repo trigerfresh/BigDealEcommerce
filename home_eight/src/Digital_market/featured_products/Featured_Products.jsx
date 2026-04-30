@@ -54,7 +54,7 @@ const Featured_Products = () => {
 
   return (
     <>
-      <div className="title7 section-big-pt-space">
+      <div className="title7 section-big-pt-space ">
         <h3>features product</h3>
         <div className="line"></div>
       </div>

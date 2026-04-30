@@ -14,6 +14,46 @@ const MainHeader = () => {
 
   const { cartItems, setCartItems, fetchCart } = useCart()
 
+  const [searchMain, setSearchMain] = useState('')
+  const [suggestionsMain, setSuggestionsMain] = useState([])
+
+  const [searchSticky, setSearchSticky] = useState('')
+  const [suggestionsSticky, setSuggestionsSticky] = useState([])
+
+  useEffect(() => {
+    const fetchSuggestions = async () => {
+      if (!searchMain.trim()) {
+        setSuggestionsMain([])
+        return
+      }
+
+      const res = await axios.get(
+        `http://localhost:2600/api/search?q=${searchMain}`,
+      )
+      setSuggestionsMain(res.data.data || [])
+    }
+
+    const delay = setTimeout(fetchSuggestions, 100)
+    return () => clearTimeout(delay)
+  }, [searchMain])
+
+  useEffect(() => {
+    const fetchSuggestions = async () => {
+      if (!searchSticky.trim()) {
+        setSuggestionsSticky([])
+        return
+      }
+
+      const res = await axios.get(
+        `http://localhost:2600/api/search?q=${searchSticky}`,
+      )
+      setSuggestionsSticky(res.data.data || [])
+    }
+
+    const delay = setTimeout(fetchSuggestions, 100)
+    return () => clearTimeout(delay)
+  }, [searchSticky])
+
   const handleSearch = () => {
     if (!search.trim()) return
 
@@ -214,12 +254,49 @@ const MainHeader = () => {
                         verticalAlign: 'top',
                         backgroundColor: 'transparent',
                       }}
-                      value={search}
-                      onChange={(e) => setSearch(e.target.value)}
+                      value={searchSticky}
+                      onChange={(e) => setSearchSticky(e.target.value)}
                       onKeyDown={(e) => {
                         if (e.key === 'Enter') handleSearch()
                       }}
                     />
+                    {suggestionsSticky.length > 0 && (
+                      <div
+                        className="suggestion-box"
+                        style={{
+                          position: 'absolute',
+                          background: '#fff',
+                          width: '100%', // ✅ full width
+                          left: 0, // ✅ align properly
+                          top: '100%', // input ke niche
+                          border: '1px solid #ddd',
+                          zIndex: 9999,
+                          maxHeight: '300px',
+                          overflowY: 'auto',
+                          boxShadow: '0 4px 10px rgba(0,0,0,0.1)',
+                        }}
+                      >
+                        {suggestionsSticky.map((item) => (
+                          <div
+                            key={item.productid}
+                            onClick={() => {
+                              setSearch('')
+                              setSuggestions([])
+                              navigate(
+                                `/search?q=${encodeURIComponent(item.item_name)}`,
+                              )
+                            }}
+                            style={{
+                              padding: '10px',
+                              cursor: 'pointer',
+                              borderBottom: '1px solid #eee',
+                            }}
+                          >
+                            {item.item_name}
+                          </div>
+                        ))}
+                      </div>
+                    )}
                     <pre
                       aria-hidden="true"
                       style={{
@@ -651,8 +728,8 @@ const MainHeader = () => {
             type="text"
             className="form-control"
             placeholder="search your product"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            value={searchMain}
+            onChange={(e) => setSearchMain(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === 'Enter') {
                 handleSearch()
@@ -671,22 +748,23 @@ const MainHeader = () => {
           </div>
         </div>
       </div>
-      {suggestions.length > 0 && (
+      {suggestionsMain.length > 0 && (
         <div
           className="suggestion-box"
           style={{
             position: 'absolute',
-            background: 'white',
-            width: '47%',
-            alignItems: 'center',
-            justifyContent: 'center',
-            left: '28.5%',
+            background: '#fff',
+            width: '100%', // ✅ full width
+            left: 0, // ✅ align properly
+            top: '100%', // input ke niche
             border: '1px solid #ddd',
-            // zIndex: 999,
-            marginTop: '5px',
+            zIndex: 9999,
+            maxHeight: '300px',
+            overflowY: 'auto',
+            boxShadow: '0 4px 10px rgba(0,0,0,0.1)',
           }}
         >
-          {suggestions.map((item) => (
+          {suggestionsMain.map((item) => (
             <div
               key={item.productid}
               onClick={() => {
@@ -694,7 +772,11 @@ const MainHeader = () => {
                 setSuggestions([])
                 navigate(`/search?q=${encodeURIComponent(item.item_name)}`)
               }}
-              style={{ cursor: 'pointer', padding: '5px' }}
+              style={{
+                padding: '10px',
+                cursor: 'pointer',
+                borderBottom: '1px solid #eee',
+              }}
             >
               {item.item_name}
             </div>

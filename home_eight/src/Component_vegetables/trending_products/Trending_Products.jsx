@@ -148,7 +148,7 @@ const Category_Products = () => {
                                           src={
                                             activeCategoryImage || defaultImg
                                           }
-                                          className="img-fluid"
+                                          className="img-fluid border p-2"
                                           alt="category"
                                           onError={(e) => {
                                             e.target.src = defaultImg
@@ -165,7 +165,7 @@ const Category_Products = () => {
                                           src={
                                             activeCategoryImage || defaultImg
                                           }
-                                          className="img-fluid"
+                                          className="img-fluid border p-2"
                                           alt="product"
                                         />
                                       </Link>

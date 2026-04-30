@@ -1,36 +1,36 @@
-import React, { useEffect, useState } from "react";
-import axios from "axios";
-import { useParams, useNavigate, Link, useLocation } from "react-router-dom";
-import Slider from "react-slick";
+import React, { useEffect, useState } from 'react'
+import axios from 'axios'
+import { useParams, useNavigate, Link, useLocation } from 'react-router-dom'
+import Slider from 'react-slick'
 
-const BASE_URL = import.meta.env.VITE_API_BASE_URL;
+const BASE_URL = import.meta.env.VITE_API_BASE_URL
 
-import noImage from "/assets/img/sof.png";
-import HeaderWarper from "../components/Header/HeaderWarper";
-import Footer from "../components/Header/Footer";
+import noImage from '/assets/img/sof.png'
+import HeaderWarper from '../components/Header/HeaderWarper'
+import Footer from '../components/Header/Footer'
 
 const ChildCategoryProducts = () => {
-  const { id } = useParams();
-  const navigate = useNavigate();
-  const location = useLocation();
+  const { id } = useParams()
+  const navigate = useNavigate()
+  const location = useLocation()
 
-  const [products, setProducts] = useState([]);
-  const [relatedProducts, setRelatedProducts] = useState([]);
-  const [qty, setQty] = useState(1);
-  const fromCategory = location.state?.fromCategory;
+  const [products, setProducts] = useState([])
+  const [relatedProducts, setRelatedProducts] = useState([])
+  const [qty, setQty] = useState(1)
+  const fromCategory = location.state?.fromCategory
 
-  const [showLoginModal, setShowLoginModal] = useState(false);
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [pendingProduct, setPendingProduct] = useState(null);
+  const [showLoginModal, setShowLoginModal] = useState(false)
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [pendingProduct, setPendingProduct] = useState(null)
 
-  const shuffleArray = (array) => [...array].sort(() => Math.random() - 0.5);
+  const shuffleArray = (array) => [...array].sort(() => Math.random() - 0.5)
 
   useEffect(() => {
     axios
       .get(`${BASE_URL}/admin/allproductswithdetails`)
       .then(async (res) => {
-        const allProducts = res.data?.data || [];
+        const allProducts = res.data?.data || []
 
         // ⭐ Add price to every product
         const productsWithPrice = await Promise.all(
@@ -38,23 +38,23 @@ const ChildCategoryProducts = () => {
             try {
               const priceRes = await axios.get(
                 `${BASE_URL}/admin/get-product-price?productid=${product.productid}`,
-              );
+              )
 
               return {
                 ...product,
                 priceDetails: priceRes.data.findProDetails,
-              };
+              }
             } catch (err) {
-              return product;
+              return product
             }
           }),
-        );
+        )
         const productMatch = productsWithPrice.find(
           (item) => String(item._id) === String(id),
-        );
+        )
 
         if (productMatch) {
-          setProducts([productMatch]);
+          setProducts([productMatch])
 
           const related = productsWithPrice.filter(
             (item) =>
@@ -63,113 +63,113 @@ const ChildCategoryProducts = () => {
                   productMatch.childCategoryId?._id ||
                     productMatch.childCategoryId,
                 ) && String(item._id) !== String(productMatch._id),
-          );
+          )
 
-          setRelatedProducts(shuffleArray(related).slice(0, 6));
+          setRelatedProducts(shuffleArray(related).slice(0, 6))
         }
       })
-      .catch((err) => console.log(err));
-  }, [id]);
+      .catch((err) => console.log(err))
+  }, [id])
   const getImage = (img) => {
-    if (!img || img.trim() === "") return noImage;
-    return img.replace(/\\/g, "/");
-  };
+    if (!img || img.trim() === '') return noImage
+    return img.replace(/\\/g, '/')
+  }
 
   const getStorageArray = (key) => {
     try {
-      const data = localStorage.getItem(key);
-      return data ? JSON.parse(data) : [];
+      const data = localStorage.getItem(key)
+      return data ? JSON.parse(data) : []
     } catch (error) {
-      return [];
+      return []
     }
-  };
+  }
   /* ADD TO CART */
   const addProductToCart = (product) => {
-    let cart = JSON.parse(localStorage.getItem("cart")) || [];
+    let cart = JSON.parse(localStorage.getItem('cart')) || []
 
-    const exists = cart.find((item) => item._id === product._id);
+    const exists = cart.find((item) => item._id === product._id)
 
     if (!exists) {
-      cart.push({ ...product, quantity: qty });
-      localStorage.setItem("cart", JSON.stringify(cart));
+      cart.push({ ...product, quantity: qty })
+      localStorage.setItem('cart', JSON.stringify(cart))
     }
 
-    navigate("/layout3/cart");
-  };
+    navigate('/layout3/cart')
+  }
 
   const handleAddToCart = (product) => {
-    const cart = getStorageArray("cart");
+    const cart = getStorageArray('cart')
 
-    const exists = cart.find((item) => item._id === product._id);
+    const exists = cart.find((item) => item._id === product._id)
 
     if (exists) {
-      alert("Product already in cart 🛒");
-      navigate("/layout3/cart");
-      return;
+      alert('Product already in cart 🛒')
+      navigate('/layout3/cart')
+      return
     }
 
-    cart.push({ ...product, quantity: qty });
+    cart.push({ ...product, quantity: qty })
 
-    localStorage.setItem("cart", JSON.stringify(cart));
+    localStorage.setItem('cart', JSON.stringify(cart))
 
-    window.dispatchEvent(new Event("cartUpdated"));
+    window.dispatchEvent(new Event('cartUpdated'))
 
-    alert("Product added to cart 🛒");
+    alert('Product added to cart 🛒')
 
-    navigate("/layout3/cart");
-  };
+    navigate('/layout3/cart')
+  }
 
   /* BUY NOW */
   const handleBuyNow = (product) => {
-    const user = JSON.parse(localStorage.getItem("user"));
+    const user = JSON.parse(localStorage.getItem('user'))
 
     if (!user) {
-      setPendingProduct(product);
-      setShowLoginModal(true);
-      return;
+      setPendingProduct(product)
+      setShowLoginModal(true)
+      return
     }
 
-    let cart = [];
-    cart.push({ ...product, quantity: qty });
+    let cart = []
+    cart.push({ ...product, quantity: qty })
 
-    localStorage.setItem("cart", JSON.stringify(cart));
-    navigate("/layout3/checkout");
-  };
+    localStorage.setItem('cart', JSON.stringify(cart))
+    navigate('/layout3/checkout')
+  }
   const addToWishlist = async (product) => {
     try {
-      const user = JSON.parse(localStorage.getItem("user"));
+      const user = JSON.parse(localStorage.getItem('user'))
 
       const payload = {
         userId: user?._id || null,
-        sessionId: !user ? localStorage.getItem("sessionId") : null,
+        sessionId: !user ? localStorage.getItem('sessionId') : null,
         productId: product._id,
-        ipAddress: "",
-        location: "",
-      };
-
-      const res = await axios.post(`${BASE_URL}/wishlist/add`, payload);
-
-      // ⭐ Update localStorage
-      const wishlist = JSON.parse(localStorage.getItem("wishlist")) || [];
-
-      const exists = wishlist.find((item) => item._id === product._id);
-
-      if (!exists) {
-        wishlist.push(product);
-        localStorage.setItem("wishlist", JSON.stringify(wishlist));
-
-        // ⭐ trigger header update
-        window.dispatchEvent(new Event("wishlistUpdated"));
+        ipAddress: '',
+        location: '',
       }
 
-      alert(res.data.message);
+      const res = await axios.post(`${BASE_URL}/wishlist/add`, payload)
 
-      navigate("/layout3/wishlist");
+      // ⭐ Update localStorage
+      const wishlist = JSON.parse(localStorage.getItem('wishlist')) || []
+
+      const exists = wishlist.find((item) => item._id === product._id)
+
+      if (!exists) {
+        wishlist.push(product)
+        localStorage.setItem('wishlist', JSON.stringify(wishlist))
+
+        // ⭐ trigger header update
+        window.dispatchEvent(new Event('wishlistUpdated'))
+      }
+
+      alert(res.data.message)
+
+      navigate('/layout3/wishlist')
     } catch (error) {
-      console.error("Wishlist Error:", error.response?.data || error.message);
-      alert("Failed to add wishlist");
+      console.error('Wishlist Error:', error.response?.data || error.message)
+      alert('Failed to add wishlist')
     }
-  };
+  }
   /* LOGIN */
   // const handleWishlist = (product) => {
   //   const wishlist = getStorageArray("wishlist");
@@ -197,15 +197,15 @@ const ChildCategoryProducts = () => {
       const res = await axios.post(`${BASE_URL}/password/login`, {
         email,
         password,
-      });
+      })
 
-      const { token, user } = res.data;
+      const { token, user } = res.data
 
-      localStorage.setItem("token", token);
-      localStorage.setItem("user", JSON.stringify(user));
+      localStorage.setItem('token', token)
+      localStorage.setItem('user', JSON.stringify(user))
 
       // ⭐ attach session to user
-      const sessionId = localStorage.getItem("sessionId");
+      const sessionId = localStorage.getItem('sessionId')
 
       if (sessionId) {
         await axios.post(
@@ -213,30 +213,30 @@ const ChildCategoryProducts = () => {
           {},
           {
             headers: {
-              "session-id": sessionId,
+              'session-id': sessionId,
               Authorization: `Bearer ${token}`,
             },
           },
-        );
+        )
       }
 
-      setShowLoginModal(false);
+      setShowLoginModal(false)
 
       if (pendingProduct) {
-        addProductToCart(pendingProduct);
-        setPendingProduct(null);
+        addProductToCart(pendingProduct)
+        setPendingProduct(null)
       }
     } catch (err) {
-      console.log(err);
-      alert("Login failed");
+      console.log(err)
+      alert('Login failed')
     }
-  };
+  }
 
   return (
     <>
       <HeaderWarper />
 
-      <div style={{ padding: "40px", background: "#f8f8f8" }}>
+      <div style={{ padding: '40px', background: '#f8f8f8' }}>
         {/* BREADCRUMB */}
         <div style={breadcrumbWrapper}>
           <Link to="/layout3" style={breadcrumbLink}>
@@ -284,7 +284,7 @@ const ChildCategoryProducts = () => {
           )}
 
           <span style={breadcrumbSeparator}> &gt; </span>
-          <span style={{ fontWeight: "600" }}>Product Details</span>
+          <span style={{ fontWeight: '600' }}>Product Details</span>
         </div>
 
         {products.map((product) => {
@@ -295,20 +295,20 @@ const ChildCategoryProducts = () => {
                   product.priceDetails.mrpPrice) *
                   100,
               )
-            : 0;
+            : 0
 
           return (
             <div key={product._id}>
               {/* PRODUCT DETAILS */}
               <div
                 style={{
-                  display: "flex",
-                  gap: "50px",
-                  background: "#fff",
-                  padding: "40px",
-                  borderRadius: "10px",
-                  maxWidth: "1200px",
-                  margin: "auto",
+                  display: 'flex',
+                  gap: '50px',
+                  background: '#fff',
+                  padding: '40px',
+                  borderRadius: '10px',
+                  maxWidth: '1200px',
+                  margin: 'auto',
                 }}
               >
                 {/* IMAGE */}
@@ -316,11 +316,11 @@ const ChildCategoryProducts = () => {
                   {discountPercent > 0 && (
                     <div
                       style={{
-                        position: "absolute",
-                        background: "red",
-                        color: "#fff",
-                        padding: "5px 10px",
-                        borderRadius: "5px",
+                        position: 'absolute',
+                        background: 'red',
+                        color: '#fff',
+                        padding: '5px 10px',
+                        borderRadius: '5px',
                       }}
                     >
                       {discountPercent}% OFF
@@ -330,9 +330,9 @@ const ChildCategoryProducts = () => {
                   <img
                     src={getImage(product.image1)}
                     alt={product.itemName}
-                    style={{ width: "100%", maxWidth: "400px" }}
+                    style={{ width: '100%', maxWidth: '400px' }}
                     onError={(e) => {
-                      e.target.src = noImage;
+                      e.target.src = noImage
                     }}
                   />
                 </div>
@@ -343,21 +343,21 @@ const ChildCategoryProducts = () => {
 
                   <p>{product.productDescription}</p>
 
-                  <div style={{ marginTop: "15px", width: "300px" }}>
+                  <div style={{ marginTop: '15px', width: '300px' }}>
                     {/* Row 1 */}
                     <div
                       style={{
-                        display: "flex",
-                        alignItems: "center",
-                        gap: "22px", // control space here
-                        color: "black",
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '22px', // control space here
+                        color: 'black',
                       }}
                     >
                       {/* Sale Price */}
                       <span
                         style={{
-                          fontSize: "22px",
-                          fontWeight: "600",
+                          fontSize: '22px',
+                          fontWeight: '600',
                         }}
                       >
                         ₹{product.priceDetails?.salePrice ?? 0}
@@ -366,10 +366,10 @@ const ChildCategoryProducts = () => {
                       {/* MRP */}
                       <span
                         style={{
-                          textDecoration: "line-through",
-                          color: "#888",
-                          fontWeight: "600",
-                          fontSize: "18px",
+                          textDecoration: 'line-through',
+                          color: '#888',
+                          fontWeight: '600',
+                          fontSize: '18px',
                         }}
                       >
                         ₹{product.priceDetails?.mrpPrice ?? 0}
@@ -379,13 +379,13 @@ const ChildCategoryProducts = () => {
                     {/* Row 2 */}
                     <div
                       style={{
-                        display: "flex",
-                        justifyContent: "space-between",
-                        alignItems: "center",
-                        marginTop: "5px",
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        marginTop: '5px',
                       }}
                     >
-                      <div style={{ color: "#f5a623", fontSize: "16px" }}>
+                      <div style={{ color: '#f5a623', fontSize: '16px' }}>
                         ⭐⭐⭐⭐☆
                       </div>
                     </div>
@@ -393,13 +393,13 @@ const ChildCategoryProducts = () => {
 
                   {/* STOCK */}
                   {product.stock === 0 ? (
-                    <p style={{ color: "red", fontWeight: "bold" }}>
+                    <p style={{ color: 'red', fontWeight: 'bold' }}>
                       Out of Stock
                     </p>
                   ) : (
                     <>
                       {/* QUANTITY */}
-                      <div style={{ marginTop: "20px" }}>
+                      <div style={{ marginTop: '20px' }}>
                         <label>Quantity:</label>
 
                         <input
@@ -409,24 +409,24 @@ const ChildCategoryProducts = () => {
                           value={qty}
                           onChange={(e) => setQty(Number(e.target.value))}
                           style={{
-                            width: "70px",
-                            marginLeft: "10px",
-                            padding: "5px",
+                            width: '70px',
+                            marginLeft: '10px',
+                            padding: '5px',
                           }}
                         />
 
-                        <span style={{ marginLeft: "10px", color: "#777" }}>
+                        <span style={{ marginLeft: '10px', color: '#777' }}>
                           {product.stock}
-                          <span style={{ color: "green" }}>In Stock</span>
+                          <span style={{ color: 'green' }}>In Stock</span>
                         </span>
                       </div>
 
                       {/* BUTTONS */}
-                      <div style={{ marginTop: "20px" }}>
+                      <div style={{ marginTop: '20px' }}>
                         <button
                           className="btn btn-primary me-2"
                           onClick={() => handleAddToCart(product)}
-                          style={{ fontSize: "20px" }}
+                          style={{ fontSize: '20px' }}
                         >
                           🛒
                           {/* Add to Cart */}
@@ -435,14 +435,14 @@ const ChildCategoryProducts = () => {
                         <button
                           className="btn btn-success me-2"
                           onClick={() => handleBuyNow(product)}
-                          style={{ fontSize: "20px" }}
+                          style={{ fontSize: '20px' }}
                         >
                           ⚡{/* Buy Now */}
                         </button>
                         <button
                           className="btn btn-outline-danger"
                           onClick={() => addToWishlist(product)}
-                          style={{ fontSize: "20px" }}
+                          style={{ fontSize: '20px' }}
                         >
                           ❤️
                         </button>
@@ -456,10 +456,10 @@ const ChildCategoryProducts = () => {
               {relatedProducts.length > 0 && (
                 <div
                   style={{
-                    marginTop: "60px",
-                    maxWidth: "1200px",
-                    margin: "auto",
-                    padding: "30px",
+                    marginTop: '60px',
+                    maxWidth: '1200px',
+                    margin: 'auto',
+                    padding: '30px',
                   }}
                 >
                   <h3>Related Products</h3>
@@ -473,7 +473,7 @@ const ChildCategoryProducts = () => {
                     {relatedProducts.map((rel) => (
                       <div
                         key={rel._id}
-                        style={{ padding: "10px" }}
+                        style={{ padding: '10px' }}
                         onClick={() =>
                           navigate(`/layout3/child-category/${rel._id}`)
                         }
@@ -482,9 +482,9 @@ const ChildCategoryProducts = () => {
                           <img
                             src={getImage(rel.image1)}
                             className="card-img-top"
-                            style={{ height: "200px", objectFit: "cover" }}
+                            style={{ height: '200px', objectFit: 'cover' }}
                             onError={(e) => {
-                              e.target.src = noImage;
+                              e.target.src = noImage
                             }}
                           />
 
@@ -499,14 +499,14 @@ const ChildCategoryProducts = () => {
                 </div>
               )}
             </div>
-          );
+          )
         })}
       </div>
 
       {/* LOGIN MODAL */}
       {showLoginModal && (
         <>
-          <div className="modal fade show" style={{ display: "block" }}>
+          <div className="modal fade show" style={{ display: 'block' }}>
             <div className="modal-dialog modal-dialog-centered">
               <div className="modal-content">
                 <div className="modal-header">
@@ -542,8 +542,8 @@ const ChildCategoryProducts = () => {
                     Login
                   </button>
 
-                  <p style={{ marginTop: "10px", textAlign: "center" }}>
-                    Don't have an account?{" "}
+                  <p style={{ marginTop: '10px', textAlign: 'center' }}>
+                    Don't have an account?{' '}
                     <Link to="/layout3/register">Register</Link>
                   </p>
                 </div>
@@ -557,25 +557,25 @@ const ChildCategoryProducts = () => {
 
       <Footer />
     </>
-  );
-};
+  )
+}
 
 const breadcrumbWrapper = {
-  fontSize: "14px",
-  color: "#666",
-  padding: "15px 20px",
-  display: "flex",
-  justifyContent: "flex-end",
-  backgroundColor: "#fff",
-};
+  fontSize: '14px',
+  color: '#666',
+  padding: '15px 20px',
+  display: 'flex',
+  justifyContent: 'flex-end',
+  backgroundColor: '#fff',
+}
 
 const breadcrumbLink = {
-  textDecoration: "none",
-  color: "#007bff",
-};
+  textDecoration: 'none',
+  color: '#007bff',
+}
 
 const breadcrumbSeparator = {
-  margin: "0 5px",
-};
+  margin: '0 5px',
+}
 
-export default ChildCategoryProducts;
+export default ChildCategoryProducts

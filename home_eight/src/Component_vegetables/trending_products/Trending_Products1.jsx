@@ -150,7 +150,7 @@ const Trending_Products1 = () => {
                         <div className="product-front">
                           <img
                             src={product.image1 || defaultImg}
-                            className="img-fluid"
+                            className="img-fluid border p-1"
                             alt="product"
                             style={{ width: '300px', height: '250px' }}
                             onError={(e) => {
@@ -162,7 +162,7 @@ const Trending_Products1 = () => {
                         <div className="product-back">
                           <img
                             src={product.image1 || defaultImg}
-                            className="img-fluid"
+                            className="img-fluid border p-1"
                             alt="product"
                             style={{ width: '300px', height: '250px' }}
                             onError={(e) => {

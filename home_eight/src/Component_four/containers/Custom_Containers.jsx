@@ -584,13 +584,14 @@ const Media_Banner = () => {
                                 selectedProduct?.image1 ||
                                 selectedProduct?.image2 ||
                                 selectedProduct?.image3 ||
-                                '../assets/images/layout-2/hot-deal/8.jpg'
+                                defaultImg
                               })`,
                               backgroundSize: 'cover',
                               backgroundPosition: 'center',
                               height: '280px',
                               width: '200px',
-                              margin: '5%',
+                              // margin: '5%',
+                              margin: '0 auto',
                             }}
                           ></div>
                         </div>
@@ -598,7 +599,15 @@ const Media_Banner = () => {
                     </div>
 
                     {/* CONTENT (col-lg-6) */}
-                    <div className="col-lg-6 col-md-6 p-3">
+                    <div
+                      className="col-lg-6 col-md-6 p-3"
+                      style={{
+                        display: 'flex',
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                        textAlign: 'center',
+                      }}
+                    >
                       <div className="hotdeal-right-slick ">
                         <h5
                           style={{

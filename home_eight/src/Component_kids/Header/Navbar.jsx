@@ -1466,9 +1466,9 @@ const Navbar = () => {
                 <ul>
                   <li
                     className="mobile-search  p-1"
-                    // onClick={handleSearch}
-                    // style={{ cursor: 'pointer' }}
-                    onClick={() => setIsMobileSearchOpen(true)}
+                    onClick={handleSearch}
+                    style={{ cursor: 'pointer' }}
+                    // onClick={() => setIsMobileSearchOpen(true)}
                   >
                     <a
                       href="#"
@@ -1993,7 +1993,7 @@ const Navbar = () => {
           </div>
         </div>
       </div>
-      <div className="searchbar-input">
+      {/* <div className="searchbar-input">
         <div className="input-group">
           <span className="input-group-text">
             <svg
@@ -2035,7 +2035,7 @@ const Navbar = () => {
             </svg>
           </span>
         </div>
-      </div>
+      </div> */}
 
       {/* Add to cart sidebar start */}
       <div id="cart_side" className="add_to_cart right ">

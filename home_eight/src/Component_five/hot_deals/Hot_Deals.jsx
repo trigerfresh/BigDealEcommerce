@@ -324,7 +324,12 @@ const Hot_Deals = () => {
 
           {/* RIGHT SIDE (New Products) */}
           <div className="col-lg-3 d-flex">
-            <div className="slide-1-section no-arrow w-100 h-100 bg-white p-3 border">
+            <div
+              className="slide-1-section no-arrow w-100 h-100 p-3 border"
+              style={{
+                backgroundColor: '#f2f2f2',
+              }}
+            >
               <div className="media-heading mb-3">
                 <h5
                   style={{
@@ -464,7 +469,8 @@ const Hot_Deals = () => {
               <div></div>
 
               <div className="mt-2">
-                <a
+                <Link
+                  to={'/newProducts'}
                   href="#"
                   style={{
                     color: 'black',
@@ -473,7 +479,7 @@ const Hot_Deals = () => {
                   }}
                 >
                   View More
-                </a>
+                </Link>
               </div>
             </div>
           </div>

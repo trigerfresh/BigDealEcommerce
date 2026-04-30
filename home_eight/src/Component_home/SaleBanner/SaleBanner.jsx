@@ -62,7 +62,7 @@ const SaleBanner = () => {
                               : '../assets/images/mega-store/category/1.jpg'
                           }
                           alt={cat.primary_categories_name}
-                          className="img-fluid"
+                          className="img-fluid border p-2"
                           style={{ height: '200px' }}
                         />
                       </a>

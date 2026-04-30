@@ -113,10 +113,11 @@ const Deals = () => {
                 {products.map((product) => (
                   <div>
                     <div className="hotdeal-box">
-                      <div className="img-wrapper">
-                        <a
-                          href="#"
-                          className="bg-size"
+                      <div className="img-wrapper ">
+                        <Link
+                          to={`/deals/${product.productid}`}
+                          key={product.productid}
+                          className="bg-size border p-2"
                           style={{
                             backgroundImage: `url(${product.image1 || defaultImg})`,
                             backgroundSize: 'cover',
@@ -127,13 +128,13 @@ const Deals = () => {
                           <img
                             src={product.image1 || defaultImg}
                             alt="hot-deal"
-                            className="img-fluid bg-img"
+                            className="img-fluid bg-img "
                             style={{ display: 'none' }}
                             onError={(e) => {
                               e.currentTarget.src = defaultImg // fallback if image fails to load
                             }}
                           />
-                        </a>
+                        </Link>
                       </div>
                       <div className="hotdeal-contain">
                         <div>

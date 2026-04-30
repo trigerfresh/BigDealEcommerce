@@ -44,6 +44,29 @@ const ShopBy = () => {
   }
 
   useEffect(() => {
+    const fetchSuggestions = async () => {
+      if (!search.trim()) {
+        setSuggestions([])
+        return
+      }
+
+      try {
+        const res = await axios.get(
+          `http://localhost:2600/api/search?q=${search}`,
+        )
+        setSuggestions(res.data.data || [])
+      } catch (err) {
+        console.error(err)
+        setSuggestions([])
+      }
+    }
+
+    const delay = setTimeout(fetchSuggestions, 100)
+
+    return () => clearTimeout(delay)
+  }, [search])
+
+  useEffect(() => {
     if (location.pathname === '/') {
       setCategoryOpen(true)
     } else {
@@ -575,7 +598,7 @@ const ShopBy = () => {
       </div>
 
       <div className="searchbar-input ajax-search the-basics">
-        <div className="input-group">
+        <div className="input-group" style={{ position: 'relative' }}>
           <span className="input-group-text">
             <svg
               version="1.1"
@@ -606,7 +629,10 @@ const ShopBy = () => {
           />
           <span
             className="input-group-text close-searchbar"
-            onClick={handleSearch}
+            onClick={() => {
+              setSearch('')
+              setSuggestions([])
+            }}
             style={{ cursor: 'pointer' }}
           >
             <svg viewBox="0 0 329.26933 329" xmlns="http://www.w3.org/2000/svg">
@@ -614,6 +640,40 @@ const ShopBy = () => {
             </svg>
           </span>
         </div>
+        {suggestions.length > 0 && (
+          <div
+            style={{
+              position: 'absolute',
+              top: '100%',
+              left: 0,
+              width: '100%', // 👈 important
+              background: '#fff',
+              border: '1px solid #ddd',
+              zIndex: 99999,
+              maxHeight: '250px',
+              overflowY: 'auto',
+              boxShadow: '0 4px 10px rgba(0,0,0,0.1)',
+            }}
+          >
+            {suggestions.map((item) => (
+              <div
+                key={item.productid}
+                onClick={() => {
+                  setSearch('')
+                  setSuggestions([])
+                  navigate(`/search?q=${encodeURIComponent(item.item_name)}`)
+                }}
+                style={{
+                  padding: '10px',
+                  cursor: 'pointer',
+                  borderBottom: '1px solid #eee',
+                }}
+              >
+                {item.item_name}
+              </div>
+            ))}
+          </div>
+        )}
       </div>
     </>
   )

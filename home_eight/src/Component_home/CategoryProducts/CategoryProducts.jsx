@@ -113,7 +113,7 @@ const CategoryProducts = () => {
                       <div className="media">
                         <div className="img-wrapper">
                           <img
-                            className="img-fluid"
+                            className="img-fluid border p-2"
                             src={selectedCategory.image}
                             alt={selectedCategory.primary_categories_name}
                             onError={(e) => {

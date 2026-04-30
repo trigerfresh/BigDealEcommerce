@@ -1556,7 +1556,7 @@ const Navbar = () => {
           </div>
         </div>
       </div>
-      <div className="searchbar-input ajax-search the-basics">
+      {/* <div className="searchbar-input ajax-search the-basics">
         <div className="input-group">
           <span className="input-group-text">
             <svg
@@ -1596,7 +1596,7 @@ const Navbar = () => {
             </svg>
           </span>
         </div>
-      </div>
+      </div> */}
       {suggestions.length > 0 && (
         <div
           className="suggestion-box"

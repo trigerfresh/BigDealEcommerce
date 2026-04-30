@@ -165,7 +165,7 @@ const SpecialProducts = () => {
                             <Link to={`/special/${product.productid}`}>
                               <img
                                 src={product.image1 || defaultImg}
-                                className="img-fluid"
+                                className="img-fluid border p-2"
                                 alt={product.item_name}
                                 style={imageStyle}
                                 onError={(e) => {
@@ -178,7 +178,7 @@ const SpecialProducts = () => {
                             <Link to={`/special/${product.productid}`}>
                               <img
                                 src={product.image1 || defaultImg}
-                                className="img-fluid"
+                                className="img-fluid border p-2"
                                 alt="product"
                                 style={imageStyle}
                                 onError={(e) => {

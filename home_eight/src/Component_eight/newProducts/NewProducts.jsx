@@ -165,7 +165,7 @@ const NewProducts = () => {
                               <img
                                 src={product.image1 || download} // Logic for null/empty strings
                                 onError={handleImageError} // Logic for broken links
-                                className="img-fluid"
+                                className="img-fluid border p-2"
                                 alt={product.title}
                                 style={imageStyle}
                               />
@@ -178,7 +178,7 @@ const NewProducts = () => {
                               <img
                                 src={product.image1 || download} // Logic for null/empty strings
                                 onError={handleImageError} // Logic for broken links
-                                className="img-fluid"
+                                className="img-fluid border p-2"
                                 alt={product.item_name}
                                 style={imageStyle}
                               />

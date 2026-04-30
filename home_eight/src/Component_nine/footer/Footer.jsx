@@ -15,7 +15,7 @@ const Footer = () => {
                     </div>
                     <div className="footer-contant">
                       <div className="footer-logo">
-                        <a href="index.html">
+                        <a href="#">
                           <img
                             src="../assets/images/cosmetic/logo.png"
                             className="img-fluid"
@@ -139,7 +139,10 @@ const Footer = () => {
                               placeholder="enter full name"
                             />
                             <span className="input-group-text">
-                              <i className="ti-user"></i>
+                              <i
+                                className="fa fa-user-o"
+                                aria-hidden="true"
+                              ></i>
                             </span>
                           </div>
                         </div>
@@ -151,7 +154,10 @@ const Footer = () => {
                               placeholder="enter email address"
                             />
                             <span className="input-group-text">
-                              <i className="ti-email"></i>
+                              <i
+                                className="fa fa-envelope-o"
+                                aria-hidden="true"
+                              ></i>{' '}
                             </span>
                           </div>
                         </div>

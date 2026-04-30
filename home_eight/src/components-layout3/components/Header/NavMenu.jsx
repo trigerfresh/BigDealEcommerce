@@ -1,149 +1,275 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import axios from 'axios'
-const BASE_URL = import.meta.env.VITE_API_BASE_URL
 
 const NavMenu = () => {
-  const [openSidebar, setOpenSidebar] = useState(false)
-  const [openMenu, setOpenMenu] = useState(null)
+  const [isOpen, setIsOpen] = useState(false)
+  const [activeMenu, setActiveMenu] = useState(null)
+  const [mobileOpen, setMobileOpen] = useState(false)
 
-  const toggleMenu = (menu) => {
-    console.log('clicked:', menu)
-    console.log('prev:', openMenu)
-    setOpenMenu(openMenu === menu ? null : menu)
+  const menuRef = useRef()
+
+  useEffect(() => {
+    const handleResize = () => {
+      if (window.innerWidth > 991) {
+        setIsOpen(false) // mobile sidebar force close
+      }
+    }
+
+    window.addEventListener('resize', handleResize)
+    return () => window.removeEventListener('resize', handleResize)
+  }, [])
+
+  useEffect(() => {
+    const $ = window.$
+
+    if (!$ || !$.fn.smartmenus || !menuRef.current) return
+
+    const $menu = $(menuRef.current)
+
+    // ✅ INIT only if not already initialized
+    if (!$menu.data('smartmenus')) {
+      $menu.smartmenus()
+    }
+
+    $('.sidebar-bar').on('click', function () {
+      $menu.toggleClass('open')
+    })
+
+    // ✅ CLEANUP on unmount
+    return () => {
+      if ($menu.data('smartmenus')) {
+        $menu.smartmenus('destroy')
+      }
+
+      $('.sidebar-bar').off('click')
+    }
+  }, [])
+
+  const toggleSidebar = () => {
+    setIsOpen((prev) => !prev)
+    setActiveMenu(null)
   }
+
   return (
     <div className="menu-nav">
-      <span
-        className="toggle-nav-desc"
-        onClick={() => setOpenSidebar(true)}
-        style={{ cursor: 'pointer' }}
-      >
-        <i className="fa fa-bars"></i>
+      <span className="toggle-nav-desc">
+        <i className="fa fa-bars " onClick={toggleSidebar}></i>
       </span>
-
       <nav id="main-nav">
         <div className="toggle-nav">
           <i
             className="fa fa-bars sidebar-bar"
-            style={{ background: 'red', padding: '20px', zIndex: 9999 }}
-            onClick={() => setOpenSidebar(!openSidebar)}
+            onClick={() => setIsOpen(true)}
           ></i>
         </div>
-
         <ul
-          className="sm pixelstrap desc-horizontal sm-vertical sm-blue"
+          id="main-menu"
+          ref={menuRef}
           style={{
+            transform: isOpen ? 'translateX(0)' : 'translateX(100%)',
+            transition: '0.3s',
             position: 'fixed',
+            right: 0,
             top: 0,
-            left: openSidebar ? '0' : '-260px', // 🔥 main fix
-            width: '260px',
-            height: '100vh',
-            background: '#fff',
-            zIndex: 9999,
-            overflowY: 'auto',
-            transition: '0.3s ease',
-            boxShadow: '0 0 10px rgba(0,0,0,0.2)',
           }}
+          // className="sm pixelstrap desc-horizontal sm-vertical sm-blue"
+          className={`sm pixelstrap desc-horizontal sm-vertical sm-blue ${isOpen ? 'open' : ''}`}
         >
           <li>
             <div
               className="desc-back text-right"
-              onClick={() => {
-                setOpenSidebar(false)
-                setOpenMenu(null)
-              }}
-              style={{ cursor: 'pointer' }}
+              // onClick={() => setActiveMenu(null)}
+              onClick={() => setIsOpen(false)}
             >
-              Back
-              <i className="fa fa-angle-right ps-2"></i>
+              Back<i className="fa fa-angle-right ps-2" aria-hidden="true"></i>
             </div>
           </li>
 
-          {/* HOME */}
           <li>
             <a
+              className="dark-menu-item has-submenu"
               href="#"
-              className="dark-menu-item"
               onClick={(e) => {
-                e.preventDefault() // 🔥 important
-                toggleMenu('home')
+                e.preventDefault()
+                setActiveMenu('home') // unique id
               }}
-              style={{ cursor: 'pointer' }}
             >
-              Home
+              Home<span className="sub-arrow"></span>
             </a>
-            {openMenu === 'home' && (
-              <ul
-                style={{
-                  display: 'block', // 🔥 force show
-                  // paddingLeft: '105px',
-                }}
-              >
-                <li>
-                  <a href="index.html">mega store 1</a>
-                </li>
-                <li>
-                  <a href="layout-2.html">mega store 2</a>
-                </li>
-                <li>
-                  <Link to="/layout3">mega store 3</Link>
-                </li>
-                <li>
-                  <a href="layout-4.html">mega store 4</a>
-                </li>
-                <li>
-                  {/* <a href="megastore.html">mega store 5</a> */}
-                  <Link to="/">mega store 5</Link>
-                </li>
-                <li>
-                  <Link to="/home_five">electronics</Link>
-
-                  {/* <a href="/layout5">electronics</a> */}
-                </li>
-                <li>
-                  <a href="layout-6.html">vegetable</a>
-                </li>
-                <li>
-                  <a href="/home_eight">furniture</a>
-                </li>
-                <li>
-                  <a href="/home_nine">cosmetic</a>
-                </li>
-                <li>
-                  <a href="kids.html">kids</a>
-                </li>
-                <li>
-                  <a href="/home_tools">tools</a>
-                </li>
-                <li>
-                  <a href="grocery.html">grocery</a>
-                </li>
-                <li>
-                  <a href="pets.html">pets</a>
-                </li>
-                <li>
-                  <a href="farming.html">farming</a>
-                </li>
-                <li>
-                  <a href="digital-marketplace.html">digital marketplace</a>
-                </li>
-              </ul>
-            )}
+            <ul className={`submenu ${activeMenu === 'home' ? 'active' : ''}`}>
+              <li>
+                <a href="/">mega store 1</a>
+              </li>
+              <li>
+                <a href="/home_two">mega store 2</a>
+              </li>
+              <li>
+                <a href="/layout3">mega store 3</a>
+              </li>
+              <li>
+                <a href="/home_four">mega store 4</a>
+              </li>
+              {/* <li>
+                <a href="megastore.html">mega store 5</a>
+              </li> */}
+              <li>
+                <a href="/home_five">electronics</a>
+              </li>
+              <li>
+                <a href="/home_vegetables">vegetable</a>
+              </li>
+              <li>
+                <a href="/home_furniture">furniture</a>
+              </li>
+              <li>
+                <a href="/home_cosmetic">cosmetic</a>
+              </li>
+              <li>
+                <a href="/home_kids">kids</a>
+              </li>
+              <li>
+                <a href="/home_tools">tools</a>
+              </li>
+              <li>
+                <a href="/home_grocery">grocery</a>
+              </li>
+              <li>
+                <a href="/home_pets">pets</a>
+              </li>
+              <li>
+                <a href="/home_farming">farming</a>
+              </li>
+              <li>
+                <a href="home_digital">digital marketplace</a>
+              </li>
+            </ul>
+            <span
+              className="scroll-up"
+              style={{
+                top: 'auto',
+                left: '0px',
+                marginLeft: '-192px',
+                width: '188px',
+                zIndex: 100,
+                display: 'none',
+                marginTop: '-105px',
+                visibility: 'hidden',
+              }}
+            >
+              <span className="scroll-up-arrow"></span>
+            </span>
+            <span
+              className="scroll-down"
+              style={{
+                display: 'none',
+                top: 'auto',
+                left: '0px',
+                marginLeft: '-192px',
+                width: '188px',
+                zIndex: 100,
+                marginTop: '426px',
+                visibility: 'hidden',
+              }}
+            >
+              <span className="scroll-down-arrow"></span>
+            </span>
           </li>
 
-          {/* SHOP */}
           <li>
-            <a className="dark-menu-item">shop</a>
-            <ul></ul>
+            <a
+              className="dark-menu-item has-submenu"
+              href="#"
+              id="sm-1777449377777052-3"
+              aria-haspopup="true"
+              aria-controls="sm-1777449377777052-4"
+              aria-expanded="false"
+            >
+              shop<span className="sub-arrow"></span>
+            </a>
+            <ul
+              id="sm-1777449377777052-4"
+              role="group"
+              aria-hidden="true"
+              aria-labelledby="sm-1777449377777052-3"
+              aria-expanded="false"
+              className="sm-nowrap"
+              style={{
+                width: 'auto',
+                display: 'none',
+                top: 'auto',
+                left: '0px',
+                marginLeft: '-196px',
+                marginTop: '-44.3333px',
+                minWidth: '10em',
+                maxWidth: '20em',
+              }}
+            >
+              <li>
+                <a href="category-page(left-sidebar).html">left sidebar</a>
+              </li>
+              <li>
+                <a href="category-page(right-sidebar).html">right sidebar</a>
+              </li>
+              <li>
+                <a href="category-page(no-sidebar).html">no sidebar</a>
+              </li>
+              <li>
+                <a href="category-page(sidebar-popup).html">sidebar popup</a>
+              </li>
+              <li>
+                <a href="category-page(metro).html">metro </a>
+              </li>
+              <li>
+                <a href="category-page(full-width).html">full width </a>
+              </li>
+              <li>
+                <a href="category-page(infinite-scroll).html">
+                  infinite scroll
+                </a>
+              </li>
+              <li>
+                <a href="category-page(3-grid).html">3 grid</a>
+              </li>
+              <li>
+                <a href="category-page(6-grid).html">6 grid</a>
+              </li>
+              <li>
+                <a href="category-page(list-view).html">list view</a>
+              </li>
+            </ul>
           </li>
 
-          {/* PRODUCT MEGA MENU */}
           <li className="mega">
-            <a className="dark-menu-item" href="#">
+            <a
+              className="dark-menu-item has-submenu"
+              href="#"
+              id="sm-1777449377777052-5"
+              aria-haspopup="true"
+              aria-controls="sm-1777449377777052-6"
+              aria-expanded="false"
+            >
               product
+              <span className="sub-arrow"></span>
             </a>
-            <ul className="mega-menu full-mega-menu">
+            <ul
+              className="mega-menu full-mega-menu  sm-nowrap"
+              id="sm-1777449377777052-6"
+              role="group"
+              aria-hidden="true"
+              aria-labelledby="sm-1777449377777052-5"
+              aria-expanded="false"
+              style={{
+                width: 'auto',
+                display: 'none',
+                top: 'auto',
+                left: '0px',
+                marginLeft: '-298.667px',
+                marginTop: '-187px',
+                minWidth: '10em',
+                maxWidth: '20em',
+              }}
+            >
               <li>
                 <div className="container">
                   <div className="row">
@@ -306,7 +432,7 @@ const NavMenu = () => {
                     <div className="col-lg-6">
                       <div>
                         <img
-                          src="../assets/images/mega-store/menu-banner/1.jpg"
+                          src="../assets/images/layout-2/menu-banner/1.jpg"
                           alt="menu-banner"
                           className="img-fluid"
                         />
@@ -315,7 +441,7 @@ const NavMenu = () => {
                     <div className="col-lg-6">
                       <div>
                         <img
-                          src="../assets/images/mega-store/menu-banner/2.jpg"
+                          src="../assets/images/layout-2/menu-banner/2.jpg"
                           alt="menu-banner"
                           className="img-fluid"
                         />
@@ -325,14 +451,63 @@ const NavMenu = () => {
                 </div>
               </li>
             </ul>
+            <span
+              className="scroll-up"
+              style={{
+                top: 'auto',
+                left: '0px',
+                marginLeft: '-294.667px',
+                width: '290.667px',
+                zIndex: 100,
+                display: 'none',
+              }}
+            >
+              <span className="scroll-up-arrow"></span>
+            </span>
+            <span
+              className="scroll-down"
+              style={{
+                display: 'none',
+                top: 'auto',
+                left: '0px',
+                marginLeft: '-294.667px',
+                width: '290.667px',
+                zIndex: 100,
+              }}
+            >
+              <span className="scroll-down-arrow"></span>
+            </span>
           </li>
 
-          {/* FEATURES / MEGA MENU */}
           <li className="mega">
-            <a className="dark-menu-item" href="#">
-              features
+            <a
+              className="dark-menu-item has-submenu"
+              href="#"
+              id="sm-1777449377777052-7"
+              aria-haspopup="true"
+              aria-controls="sm-1777449377777052-8"
+              aria-expanded="false"
+            >
+              features<span className="sub-arrow"></span>
             </a>
-            <ul className="mega-menu full-mega-menu ratio_landscape">
+            <ul
+              className="mega-menu full-mega-menu ratio_landscape sm-nowrap"
+              id="sm-1777449377777052-8"
+              role="group"
+              aria-hidden="true"
+              aria-labelledby="sm-1777449377777052-7"
+              aria-expanded="false"
+              style={{
+                width: 'auto',
+                display: 'none',
+                top: 'auto',
+                left: '0px',
+                marginLeft: '-298.667px',
+                marginTop: '-228px',
+                minWidth: '10em',
+                maxWidth: '20em',
+              }}
+            >
               <li>
                 <div className="container">
                   <div className="row">
@@ -373,7 +548,6 @@ const NavMenu = () => {
                         </div>
                       </div>
                     </div>
-
                     <div className="col mega-box">
                       <div className="link-section">
                         <div className="menu-title">
@@ -385,7 +559,7 @@ const NavMenu = () => {
                               <a href="layout-5.html">cart modal popup</a>
                             </li>
                             <li>
-                              <a href="layout-6.html">qty. counter</a>
+                              <a href="layout-6.html">qty. counter </a>
                             </li>
                             <li>
                               <a href="index.html">cart top</a>
@@ -403,7 +577,6 @@ const NavMenu = () => {
                         </div>
                       </div>
                     </div>
-
                     <div className="col mega-box">
                       <div className="link-section">
                         <div className="menu-title">
@@ -451,7 +624,6 @@ const NavMenu = () => {
                         </div>
                       </div>
                     </div>
-
                     <div className="col mega-box">
                       <div className="link-section">
                         <div className="menu-title">
@@ -497,10 +669,10 @@ const NavMenu = () => {
                       </div>
                     </div>
 
-                    <div className="col mega-box product">
+                    <div className="col mega-box product ">
                       <div className="mega-img">
                         <img
-                          src="/assets/images/layout-2/menu-banner/3.jpg"
+                          src="../assets/images/layout-2/menu-banner/3.jpg"
                           alt="menu-banner"
                           className="img-fluid"
                         />
@@ -510,18 +682,82 @@ const NavMenu = () => {
                 </div>
               </li>
             </ul>
+            <span
+              className="scroll-up"
+              style={{
+                top: 'auto',
+                left: '0px',
+                marginLeft: '-294.667px',
+                width: '290.667px',
+                zIndex: 100,
+                display: 'none',
+              }}
+            >
+              <span className="scroll-up-arrow"></span>
+            </span>
+            <span
+              className="scroll-down"
+              style={{
+                display: 'none',
+                top: 'auto',
+                left: '0px',
+                marginLeft: '-294.667px',
+                width: '290.667px',
+                zIndex: 100,
+              }}
+            >
+              <span className="scroll-down-arrow"></span>
+            </span>
           </li>
 
           <li>
-            <a className="dark-menu-item" href="#">
-              pages
+            <a
+              className="dark-menu-item has-submenu"
+              href="#"
+              id="sm-1777449377777052-9"
+              aria-haspopup="true"
+              aria-controls="sm-1777449377777052-10"
+              aria-expanded="false"
+            >
+              pages<span className="sub-arrow"></span>
             </a>
-            <ul>
+            <ul
+              id="sm-1777449377777052-10"
+              role="group"
+              aria-hidden="true"
+              aria-labelledby="sm-1777449377777052-9"
+              aria-expanded="false"
+              className="sm-nowrap"
+              style={{
+                width: 'auto',
+                display: 'none',
+                top: 'auto',
+                left: '0px',
+                marginLeft: '-196px',
+                marginTop: '-269px',
+                minWidth: '10em',
+                maxWidth: '20em',
+              }}
+            >
               <li>
-                <a href="#">
+                <a
+                  href="#"
+                  className="has-submenu"
+                  id="sm-1777449377777052-11"
+                  aria-haspopup="true"
+                  aria-controls="sm-1777449377777052-12"
+                  aria-expanded="false"
+                >
                   invoice<span className="new-tag">new</span>
+                  <span className="sub-arrow"></span>
                 </a>
-                <ul>
+                <ul
+                  id="sm-1777449377777052-12"
+                  role="group"
+                  aria-hidden="true"
+                  aria-labelledby="sm-1777449377777052-11"
+                  aria-expanded="false"
+                >
                   <li>
                     <a href="../invoice-template/element-invoice.html">
                       invoice one
@@ -550,8 +786,23 @@ const NavMenu = () => {
                 </ul>
               </li>
               <li>
-                <a href="#">account</a>
-                <ul>
+                <a
+                  href="#"
+                  className="has-submenu"
+                  id="sm-1777449377777052-13"
+                  aria-haspopup="true"
+                  aria-controls="sm-1777449377777052-14"
+                  aria-expanded="false"
+                >
+                  account<span className="sub-arrow"></span>
+                </a>
+                <ul
+                  id="sm-1777449377777052-14"
+                  role="group"
+                  aria-hidden="true"
+                  aria-labelledby="sm-1777449377777052-13"
+                  aria-expanded="false"
+                >
                   <li>
                     <a href="wishlist.html">wishlist</a>
                   </li>
@@ -574,11 +825,26 @@ const NavMenu = () => {
                     <a href="forget-pwd.html">forget password</a>
                   </li>
                   <li>
-                    <a href="profile.html">profile</a>
+                    <a href="profile.html">profile </a>
                   </li>
                   <li>
-                    <a href="#">checkout</a>
-                    <ul>
+                    <a
+                      href="#"
+                      className="has-submenu"
+                      id="sm-1777449377777052-15"
+                      aria-haspopup="true"
+                      aria-controls="sm-1777449377777052-16"
+                      aria-expanded="false"
+                    >
+                      checkout<span className="sub-arrow"></span>
+                    </a>
+                    <ul
+                      id="sm-1777449377777052-16"
+                      role="group"
+                      aria-hidden="true"
+                      aria-labelledby="sm-1777449377777052-15"
+                      aria-expanded="false"
+                    >
                       <li>
                         <a href="checkout.html">checkout 1</a>
                       </li>
@@ -598,10 +864,10 @@ const NavMenu = () => {
                 <a href="search.html">search</a>
               </li>
               <li>
-                <a href="typography.html">typography</a>
+                <a href="typography.html">typography </a>
               </li>
               <li>
-                <a href="review.html">review</a>
+                <a href="review.html">review </a>
               </li>
               <li>
                 <a href="order-success.html">order success</a>
@@ -613,8 +879,23 @@ const NavMenu = () => {
                 <a href="order-tracking.html">order tracking</a>
               </li>
               <li>
-                <a href="#">compare</a>
-                <ul>
+                <a
+                  href="#"
+                  className="has-submenu"
+                  id="sm-1777449377777052-17"
+                  aria-haspopup="true"
+                  aria-controls="sm-1777449377777052-18"
+                  aria-expanded="false"
+                >
+                  compare<span className="sub-arrow"></span>
+                </a>
+                <ul
+                  id="sm-1777449377777052-18"
+                  role="group"
+                  aria-hidden="true"
+                  aria-labelledby="sm-1777449377777052-17"
+                  aria-expanded="false"
+                >
                   <li>
                     <a href="compare.html">compare</a>
                   </li>
@@ -633,20 +914,73 @@ const NavMenu = () => {
                 <a href="404.html">404</a>
               </li>
               <li>
-                <a href="coming-soon.html">coming soon</a>
+                <a href="coming-soon.html">coming soon </a>
               </li>
               <li>
                 <a href="faq.html">FAQ</a>
               </li>
             </ul>
+            <span
+              className="scroll-up"
+              style={{
+                top: 'auto',
+                left: '0px',
+                marginLeft: '-192px',
+                width: '188px',
+                zIndex: 101,
+                marginTop: '-269px',
+                visibility: 'hidden',
+                display: 'none',
+              }}
+            >
+              <span className="scroll-up-arrow"></span>
+            </span>
+            <span
+              className="scroll-down"
+              style={{
+                display: 'none',
+                top: 'auto',
+                left: '0px',
+                marginLeft: '-192px',
+                width: '188px',
+                zIndex: 101,
+                marginTop: '262px',
+                visibility: 'hidden',
+              }}
+            >
+              <span className="scroll-down-arrow"></span>
+            </span>
           </li>
 
-          {/* BLOG */}
           <li>
-            <a className="dark-menu-item" href="#">
-              blog
+            <a
+              className="dark-menu-item has-submenu"
+              href="#"
+              id="sm-1777449377777052-19"
+              aria-haspopup="true"
+              aria-controls="sm-1777449377777052-20"
+              aria-expanded="false"
+            >
+              blog<span className="sub-arrow"></span>
             </a>
-            <ul>
+            <ul
+              id="sm-1777449377777052-20"
+              role="group"
+              aria-hidden="true"
+              aria-labelledby="sm-1777449377777052-19"
+              aria-expanded="false"
+              className="sm-nowrap"
+              style={{
+                width: 'auto',
+                display: 'none',
+                top: 'auto',
+                left: '0px',
+                marginLeft: '-196px',
+                marginTop: '-41px',
+                minWidth: '10em',
+                maxWidth: '20em',
+              }}
+            >
               <li>
                 <a href="blog(left-sidebar).html">left sidebar</a>
               </li>
@@ -670,13 +1004,6 @@ const NavMenu = () => {
       </nav>
     </div>
   )
-}
-
-const linkStyle = {
-  textDecoration: 'none',
-  fontWeight: '600',
-  whiteSpace: 'nowrap',
-  marginRight: '10px',
 }
 
 export default NavMenu

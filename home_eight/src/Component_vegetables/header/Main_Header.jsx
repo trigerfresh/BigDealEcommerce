@@ -417,7 +417,7 @@ const Main_Header = () => {
 
                             <span
                               style={{
-                                fontSize: '1px',
+                                fontSize: '14px',
                                 whiteSpace: 'nowrap',
                                 overflow: 'hidden',
                                 textOverflow: 'ellipsis',
@@ -432,7 +432,7 @@ const Main_Header = () => {
                   </ul>
                 </div>
                 <div className="brand-logo logo-sm-center">
-                  <a href="index.html">
+                  <a href="#">
                     <img
                       src="../assets/images/layout-1/logo/logo.png"
                       className="img-fluid "

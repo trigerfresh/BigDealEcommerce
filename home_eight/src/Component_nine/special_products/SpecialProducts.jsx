@@ -46,7 +46,7 @@ const ProductCard = ({ data, handleAddToCart, handleAddToWishlist }) => {
       onMouseLeave={() => setHover(false)}
     >
       <div
-        className="product-imgbox"
+        className="product-imgbox "
         style={{ position: 'relative', height: '280px', overflow: 'hidden' }}
       >
         <div className="product-front" style={{ height: '100%' }}>

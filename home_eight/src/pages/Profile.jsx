@@ -286,21 +286,22 @@ const breadcrumbSeparator = {
 }
 const container = {
   display: 'flex',
-  minHeight: '80vh',
+  flexDirection: window.innerWidth < 768 ? 'column' : 'row',
+  minHeight: '100vh',
   background: '#f4f6fb',
 }
 
 const sidebar = {
-  width: '250px',
+  width: window.innerWidth < 768 ? '100%' : '250px',
+  padding: window.innerWidth < 768 ? '20px' : '30px',
   background: '#fff',
-  padding: '30px',
   textAlign: 'center',
   boxShadow: '0 0 10px rgba(0,0,0,0.1)',
 }
 
 const profileImg = {
-  width: '100px',
-  height: '100px',
+  width: window.innerWidth < 768 ? '80px' : '100px',
+  height: window.innerWidth < 768 ? '80px' : '100px',
   borderRadius: '50%',
   objectFit: 'cover',
   marginBottom: '10px',
@@ -311,7 +312,7 @@ const menu = {
   padding: 0,
   marginTop: '20px',
   display: 'grid',
-  gridTemplateColumns: '1fr 1fr',
+  gridTemplateColumns: window.innerWidth < 768 ? '1fr' : '1fr 1fr', // ✅ fix
   gap: '10px',
 }
 
@@ -326,7 +327,7 @@ const linkStyle = {
 
 const content = {
   flex: 1,
-  padding: '40px',
+  padding: window.innerWidth < 768 ? '20px' : '40px',
 }
 
 const infoGrid = {

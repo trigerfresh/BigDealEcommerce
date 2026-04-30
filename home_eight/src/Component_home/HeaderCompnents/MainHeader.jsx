@@ -39,7 +39,7 @@ const MainHeader = () => {
       }
     }
 
-    const delay = setTimeout(fetchSuggestions, 100) // debounce
+    const delay = setTimeout(fetchSuggestions, 100)
 
     return () => clearTimeout(delay)
   }, [search])
@@ -933,7 +933,7 @@ c16.96,0,33.472,6.784,45.312,18.656C313.353,62.72,319.977,78.816,319.977,96V128z
         </div>
 
         <div className="searchbar-input">
-          <div className="input-group">
+          <div className="input-group" style={{ position: 'relative' }}>
             <div className="input-group-append">
               <span className="input-group-text"></span>
             </div>
@@ -950,6 +950,7 @@ c16.96,0,33.472,6.784,45.312,18.656C313.353,62.72,319.977,78.816,319.977,96V128z
               }}
             />
             <div className="input-group-append">
+              {' '}
               <span className="input-group-text close-searchbar"></span>
             </div>
           </div>
@@ -960,14 +961,20 @@ c16.96,0,33.472,6.784,45.312,18.656C313.353,62.72,319.977,78.816,319.977,96V128z
             className="suggestion-box"
             style={{
               position: 'absolute',
+              // top: '100%',
+              top: window.innerWidth <= 768 ? '60px' : '65px',
+              left: window.innerWidth <= 768 ? '0' : '28.5%',
+
+              // ✅ RESPONSIVE WIDTH LOGIC
+              width: window.innerWidth <= 768 ? '100%' : '47%',
+
               background: 'white',
-              width: '47%',
-              alignItems: 'center',
-              justifyContent: 'center',
-              left: '28.5%',
               border: '1px solid #ddd',
-              zIndex: 999,
+              zIndex: 9999,
               marginTop: '5px',
+              maxHeight: '250px',
+              overflowY: 'auto',
+              boxShadow: '0 4px 10px rgba(0,0,0,0.1)',
             }}
           >
             {suggestions.map((item) => (
@@ -978,7 +985,11 @@ c16.96,0,33.472,6.784,45.312,18.656C313.353,62.72,319.977,78.816,319.977,96V128z
                   setSuggestions([])
                   navigate(`/search?q=${encodeURIComponent(item.item_name)}`)
                 }}
-                style={{ cursor: 'pointer', padding: '5px' }}
+                style={{
+                  cursor: 'pointer',
+                  padding: '10px',
+                  borderBottom: '1px solid #eee',
+                }}
               >
                 {item.item_name}
               </div>
