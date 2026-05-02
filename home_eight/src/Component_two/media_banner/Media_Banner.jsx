@@ -17,10 +17,14 @@ const Media_Banner = () => {
   const navigate = useNavigate()
 
   const [isMobile, setIsMobile] = useState(window.innerWidth <= 768)
+  const [isTablet, setIsTablet] = useState(
+    window.innerWidth > 768 && window.innerWidth <= 1024,
+  )
 
   useEffect(() => {
     const handleResize = () => {
       setIsMobile(window.innerWidth <= 768)
+      setIsTablet(window.innerWidth > 768 && window.innerWidth <= 1024)
     }
 
     window.addEventListener('resize', handleResize)
@@ -590,7 +594,8 @@ const Media_Banner = () => {
                               backgroundPosition: 'center',
                               height: '280px',
                               width: '200px',
-                              margin: '0 auto',
+                              // margin: '0 auto',
+                              marginLeft: '15px',
                             }}
                           ></div>
                         </div>
@@ -602,9 +607,11 @@ const Media_Banner = () => {
                       className="col-lg-6 col-md-6 p-3"
                       style={{
                         display: 'flex',
-                        justifyContent: 'center',
-                        alignItems: 'center',
-                        textAlign: 'center',
+                        justifyContent: isTablet ? 'start' : 'start',
+                        alignItems: isTablet ? 'start' : 'start',
+                        textAlign: isTablet ? 'start' : 'start',
+                        position: 'relative',
+                        left: isTablet ? '0px' : '25px',
                       }}
                     >
                       <div className="hotdeal-right-slick ">
@@ -700,12 +707,12 @@ const Media_Banner = () => {
                                       className="img-fluid"
                                       style={{
                                         height: '105px',
-                                        width: '80%',
+                                        width: isTablet ? '0px' : '100%',
                                         objectFit: 'cover',
                                         cursor: 'pointer',
                                         marginLeft: '10%',
                                       }}
-                                      className="border"
+                                      className="border m-1"
                                       alt=""
                                       onClick={() => setSelectedProduct(item)}
                                       onError={(e) => {

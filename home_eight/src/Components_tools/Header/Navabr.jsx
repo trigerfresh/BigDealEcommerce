@@ -4,10 +4,10 @@ import { Link, useNavigate } from 'react-router-dom'
 import axios from 'axios'
 import { useCart } from '../../context/CartContext'
 import { getUser } from '../../utils/auth'
-const Navbar = () => {
+const Navbar = ({ isCategoryOpen, toggleCategory }) => {
   const menuRef = useRef(null)
   const [categories, setCategories] = useState([])
-  const [isCategoryOpen, setIsCategoryOpen] = useState(false)
+  // const [isCategoryOpen, setIsCategoryOpen] = useState(false)
 
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')
@@ -55,9 +55,9 @@ const Navbar = () => {
     return () => clearTimeout(delay)
   }, [search])
 
-  const toggleCategory = () => {
-    setIsCategoryOpen((prev) => !prev)
-  }
+  // const toggleCategory = () => {
+  //   setIsCategoryOpen((prev) => !prev)
+  // }
 
   useEffect(() => {
     const u = getUser()
@@ -266,7 +266,6 @@ const Navbar = () => {
           <div className="col-12">
             <div className="category-contain">
               <div className="category-left">
-                {/* Shop by category started */}
                 <div className="header-category3">
                   <a
                     className="category-toggle"
@@ -289,7 +288,7 @@ const Navbar = () => {
                       display: isCategoryOpen ? 'block' : 'none',
                     }}
                   >
-                    <li className="back-btn">
+                    <li className="back-btn" onClick={toggleCategory}>
                       <i className="fa fa-angle-left "></i> back
                     </li>
                     {loading ? (

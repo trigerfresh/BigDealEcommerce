@@ -5,7 +5,7 @@ import { getUser, setUser, logout } from '../../utils/auth'
 import axios from 'axios'
 import download from './download.jfif'
 
-const MainHeader = () => {
+const MainHeader = ({ toggleMenu }) => {
   const [user, setUserState] = useState(null)
   const [search, setSearch] = useState('')
   const [suggestions, setSuggestions] = useState([])
@@ -236,7 +236,7 @@ const MainHeader = () => {
             <div className="col-12">
               <div className="header-contain">
                 <div className="logo-block">
-                  <div className="mobilecat-toggle ">
+                  <div className="mobilecat-toggle " onClick={toggleMenu}>
                     {' '}
                     <i className="fa fa-bars sidebar-bar"></i>{' '}
                   </div>

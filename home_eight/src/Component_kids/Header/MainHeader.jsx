@@ -439,16 +439,10 @@ const MainHeader = () => {
                 <ul>
                   <li
                     className="mobile-search  p-1"
-                    // onClick={handleSearch}
-                    // style={{ cursor: 'pointer' }}
+                    onClick={handleSearch}
+                    style={{ cursor: 'pointer' }}
                   >
-                    <a
-                      href="#"
-                      onClick={(e) => {
-                        e.preventDefault() // ✅ IMPORTANT
-                        handleSearch()
-                      }}
-                    >
+                    <a href="#">
                       <svg
                         version="1.1"
                         xmlns="http://www.w3.org/2000/svg"

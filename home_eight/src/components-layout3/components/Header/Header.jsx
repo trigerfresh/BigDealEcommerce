@@ -1,10 +1,23 @@
-import React from 'react'
+import React, { useState } from 'react'
 import CategoryNav from './CategoryNav'
 import NavImg from './NavImg'
 import NavMenu from './NavMenu'
 import SearchBar from './SearchBar'
 import HeaderIcon from './HeaderIcon'
 const Header = () => {
+  const [isOpen, setIsOpen] = useState(false)
+  const [activeMenu, setActiveMenu] = useState(null)
+
+  const toggleSidebar = () => {
+    setIsOpen((prev) => !prev)
+    setActiveMenu(null)
+  }
+
+  const closeSidebar = () => {
+    setIsOpen(false)
+    setActiveMenu(null)
+  }
+
   return (
     <header id="stickyheader">
       {/* ===== TOP HEADER ===== */}
@@ -147,11 +160,16 @@ const Header = () => {
 
                 <NavImg />
 
-                <NavMenu />
+                <NavMenu
+                  isOpen={isOpen}
+                  setIsOpen={setIsOpen}
+                  activeMenu={activeMenu}
+                  setActiveMenu={setActiveMenu}
+                />
                 {/* <NavMenu /> */}
                 <SearchBar />
 
-                <HeaderIcon />
+                <HeaderIcon toggleMenu={toggleSidebar} />
               </div>
             </div>
           </div>

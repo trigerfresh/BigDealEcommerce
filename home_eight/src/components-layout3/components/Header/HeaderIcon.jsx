@@ -9,7 +9,7 @@ import { getUser } from '../../../utils/auth'
 import axios from 'axios'
 import { Link } from 'react-router-dom'
 
-const HeaderIcon = () => {
+const HeaderIcon = ({ toggleMenu }) => {
   const [showAccount, setShowAccount] = useState(false)
   const [showSetting, setShowSetting] = useState(false)
   const [showWishlist, setShowWishlist] = useState(false)
@@ -384,7 +384,7 @@ const HeaderIcon = () => {
             </li>
           )}
         </ul>
-        <div className="toggle-nav-desc">
+        <div className="toggle-nav-desc" onClick={toggleMenu}>
           <i className="fa fa-bars sidebar-bar"></i>
         </div>
       </div>

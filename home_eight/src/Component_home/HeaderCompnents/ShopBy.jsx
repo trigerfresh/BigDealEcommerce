@@ -6,13 +6,13 @@ import axios from 'axios'
 import { useCart } from '../../context/CartContext'
 import { getUser, setUser, logout } from '../../utils/auth'
 
-const ShopBy = () => {
+const ShopBy = ({ categoryOpen, toggleMenu }) => {
   const [categories, setCategories] = useState([])
   const location = useLocation()
 
-  const [categoryOpen, setCategoryOpen] = useState(() => {
-    return location.pathname === '/'
-  })
+  // const [categoryOpen, setCategoryOpen] = useState(() => {
+  //   return location.pathname === '/'
+  // })
   const [wishlist, setWishlist] = useState([])
 
   const [search, setSearch] = useState('')
@@ -66,17 +66,9 @@ const ShopBy = () => {
     return () => clearTimeout(delay)
   }, [search])
 
-  useEffect(() => {
-    if (location.pathname === '/') {
-      setCategoryOpen(true)
-    } else {
-      setCategoryOpen(false)
-    }
-  }, [location.pathname])
-
-  const handleCategoryToggle = () => {
-    setCategoryOpen((prev) => !prev)
-  }
+  // const handleCategoryToggle = () => {
+  //   setCategoryOpen((prev) => !prev)
+  // }
 
   useEffect(() => {
     const updateUser = () => {
@@ -194,7 +186,7 @@ const ShopBy = () => {
                 <div className="header-category">
                   <a
                     className="category-toggle"
-                    onClick={handleCategoryToggle}
+                    onClick={toggleMenu}
                     style={{
                       fontFamily: "'PT Sans', sans-serif",
                       cursor: 'pointer',
@@ -212,7 +204,7 @@ const ShopBy = () => {
                   >
                     <li
                       className="back-btn"
-                      onClick={() => setCategoryOpen(false)}
+                      onClick={() => toggleMenu}
                       style={{ cursor: 'pointer' }}
                     >
                       <i className="fa fa-angle-left"></i> back
@@ -279,7 +271,7 @@ const ShopBy = () => {
                 <div className="logo-block">
                   <div
                     className="mobilecat-toggle"
-                    onClick={() => setCategoryOpen(true)}
+                    onClick={() => toggleMenu}
                     style={{ cursor: 'pointer' }}
                   >
                     <i className="fa fa-bars sidebar-bar"></i>

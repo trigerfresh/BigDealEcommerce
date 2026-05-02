@@ -41,7 +41,7 @@ const Home_Slider = () => {
   const overlayStyle = (isHovered) => ({
     position: 'absolute',
     top: 0,
-    left: 0,
+    left: isMobile ? 0 : '60px',
     width: '100%',
     height: '100%',
 

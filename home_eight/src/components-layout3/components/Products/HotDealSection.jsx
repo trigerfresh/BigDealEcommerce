@@ -715,7 +715,7 @@ const HotDealSection = () => {
                                                   className="img-fluid"
                                                   style={{
                                                     height: '105px',
-                                                    width: '80%',
+                                                    width: '100%',
                                                     objectFit: 'cover',
                                                     cursor: 'pointer',
                                                     marginLeft: '10%',

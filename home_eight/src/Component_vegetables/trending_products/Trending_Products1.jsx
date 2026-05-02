@@ -148,27 +148,31 @@ const Trending_Products1 = () => {
                       {/* IMAGE */}
                       <div className="product-imgbox">
                         <div className="product-front">
-                          <img
-                            src={product.image1 || defaultImg}
-                            className="img-fluid border p-1"
-                            alt="product"
-                            style={{ width: '300px', height: '250px' }}
-                            onError={(e) => {
-                              e.target.src = defaultImg
-                            }}
-                          />
+                          <Link to={`/special/${product.productid}`}>
+                            <img
+                              src={product.image1 || defaultImg}
+                              className="img-fluid border p-1"
+                              alt="product"
+                              style={{ width: '300px', height: '250px' }}
+                              onError={(e) => {
+                                e.target.src = defaultImg
+                              }}
+                            />
+                          </Link>
                         </div>
 
                         <div className="product-back">
-                          <img
-                            src={product.image1 || defaultImg}
-                            className="img-fluid border p-1"
-                            alt="product"
-                            style={{ width: '300px', height: '250px' }}
-                            onError={(e) => {
-                              e.target.src = defaultImg
-                            }}
-                          />
+                          <Link to={`/special/${product.productid}`}>
+                            <img
+                              src={product.image1 || defaultImg}
+                              className="img-fluid border p-1"
+                              alt="product"
+                              style={{ width: '300px', height: '250px' }}
+                              onError={(e) => {
+                                e.target.src = defaultImg
+                              }}
+                            />
+                          </Link>
                         </div>
 
                         <div className="product-icon">

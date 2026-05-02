@@ -20,6 +20,11 @@ import '../../../home_eight/public/assets/css/color10.css'
 const Home_tools = () => {
   const [loading, setLoading] = useState([])
   const [showPopup, setShowPopup] = useState(false)
+  const [isCategoryOpen, setIsCategoryOpen] = useState(false)
+
+  const toggleCategory = () => {
+    setIsCategoryOpen((prev) => !prev)
+  }
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -50,8 +55,11 @@ const Home_tools = () => {
     <>
       <header id="stickyheader" className="header-style2">
         <TopHeader />
-        <MainHeader />
-        <Navbar />
+        <MainHeader toggleCategory={toggleCategory} />
+        <Navbar
+          isCategoryOpen={isCategoryOpen}
+          toggleCategory={toggleCategory}
+        />
       </header>
       <Home_Slider />
       <Services />

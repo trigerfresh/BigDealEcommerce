@@ -147,7 +147,8 @@ const TopHeader = () => {
                       style={{
                         position: 'absolute',
                         top: '2px',
-                        right: '105px',
+
+                        right: '155px',
                         background: 'red',
                         color: '#fff',
                         borderRadius: '50%',
@@ -211,7 +212,7 @@ const TopHeader = () => {
               // ❌ NOT LOGGED IN
               <div style={{ padding: '20px', textAlign: 'center' }}>
                 <p>You need to login first 🔒</p>
-                <button className="btn btn-solid btn-sm" onClick={openAccount}>
+                <button className="btn btn-solid btn-sm" to="/login">
                   Login
                 </button>
               </div>

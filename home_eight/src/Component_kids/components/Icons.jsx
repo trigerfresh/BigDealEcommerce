@@ -224,7 +224,7 @@ const Icons = () => {
       <ul>
         <li
           className="mobile-search"
-          // onClick={handleSearch}
+          onClick={handleSearch}
           style={{ cursor: 'pointer' }}
         >
           <Link>

@@ -5,7 +5,7 @@ import { getUser, setUser, logout } from '../../utils/auth'
 import axios from 'axios'
 import download from './download.jfif'
 
-const MainHeader = () => {
+const MainHeader = ({ toggleCategory }) => {
   const [user, setUserState] = useState(null)
   const [search, setSearch] = useState('')
   const [suggestions, setSuggestions] = useState([])
@@ -17,7 +17,26 @@ const MainHeader = () => {
   const [searchSticky, setSearchSticky] = useState('')
   const [suggestionsSticky, setSuggestionsSticky] = useState([])
 
+  const [isCategoryOpen, setIsCategoryOpen] = useState(false)
+  const [categories, setCategories] = useState([])
+  const [loading, setLoading] = useState(true)
+
   const { cartItems, setCartItems, fetchCart } = useCart()
+
+  useEffect(() => {
+    const fetchCategories = async () => {
+      try {
+        const res = await fetch('http://localhost:2600/api/categories')
+        const data = await res.json()
+        setCategories(data.data)
+      } catch (err) {
+        console.error('Error fetching categories:', err)
+      } finally {
+        setLoading(false)
+      }
+    }
+    fetchCategories()
+  }, [])
 
   useEffect(() => {
     const fetchSuggestions = async () => {
@@ -201,50 +220,51 @@ const MainHeader = () => {
   }
 
   //Hamburger menu
-  useEffect(() => {
-    const $ = window.$
-    if (!$) return
+  // useEffect(() => {
+  //   const $ = window.$
+  //   if (!$) return
 
-    // 1. Initial State: Ensure the mobile menu starts closed on small screens
-    // If the menu is meant to be a popup/sidebar on mobile, remove 'show' via JS if needed
-    if ($(window).width() < 991) {
-      $('.collapse-category').removeClass('show')
-    }
+  //   // 1. Initial State: Ensure the mobile menu starts closed on small screens
+  //   // If the menu is meant to be a popup/sidebar on mobile, remove 'show' via JS if needed
+  //   if ($(window).width() < 991) {
+  //     $('.collapse-category').removeClass('show')
+  //   }
 
-    // --- Hamburger Sidebar Logic (Main Navigation) ---
-    $('.toggle-nav').on('click', function () {
-      $('.sm-horizontal').css('right', '0px')
-    })
-    $('.mobile-back').on('click', function () {
-      $('.sm-horizontal').css('right', '-410px')
-    })
+  //   // --- Hamburger Sidebar Logic (Main Navigation) ---
+  //   $('.toggle-nav').on('click', function () {
+  //     $('.sm-horizontal').css('right', '0px')
+  //   })
+  //   $('.mobile-back').on('click', function () {
+  //     $('.sm-horizontal').css('right', '-410px')
+  //   })
 
-    // --- Shop By Category Logic (The Fix) ---
-    $('.mobilecat-toggle').on('click', function (e) {
-      e.preventDefault()
-      e.stopPropagation() // Prevents the click from bubbling up
-      $('.collapse-category').addClass('open')
-    })
+  //   $(document).on('click', '.mobilecat-toggle', function (e) {
+  //     e.preventDefault()
+  //     e.stopPropagation()
+  //     $('.collapse-category').toggleClass('show')
+  //   })
 
-    $('.back-btn').on('click', function (e) {
-      e.preventDefault()
-      $('.collapse-category').removeClass('open')
-    })
+  //   $(document).on('click', '.back-btn', function (e) {
+  //     e.preventDefault()
+  //     $('.collapse-category').removeClass('show')
+  //   })
 
-    // --- Desktop Category Toggle ---
-    $('.category-toggle').on('click', function () {
-      // Toggle the slide effect for desktop view
-      $('.collapse-category').slideToggle('slow')
-    })
+  //   // --- Desktop Category Toggle ---
+  //   $('.category-toggle').on('click', function () {
+  //     // Toggle the slide effect for desktop view
+  //     $('.collapse-category').slideToggle('slow')
+  //   })
 
-    return () => {
-      $('.toggle-nav').off('click')
-      $('.mobile-back').off('click')
-      $('.mobilecat-toggle').off('click')
-      $('.back-btn').off('click')
-      $('.category-toggle').off('click')
-    }
-  }, [])
+  //   return () => {
+  //     $('.toggle-nav').off('click')
+  //     $('.mobile-back').off('click')
+  //     $(document).off('click', '.mobilecat-toggle')
+  //     $(document).off('click', '.back-btn')
+  //     // $('.mobilecat-toggle').off('click')
+  //     // $('.back-btn').off('click')
+  //     // $('.category-toggle').off('click')
+  //   }
+  // }, [])
 
   useEffect(() => {
     const $ = window.$
@@ -280,8 +300,15 @@ const MainHeader = () => {
           <div className="row">
             <div className="col-12">
               <div className="header-contain">
+                {/* Shop by category started */}
+
+                {/* Shop by category ended */}
                 <div className="logo-block">
-                  <div className="mobilecat-toggle ">
+                  <div
+                    className="mobilecat-toggle "
+                    onClick={toggleCategory}
+                    style={{ cursor: 'pointer' }}
+                  >
                     {' '}
                     <i className="fa fa-bars sidebar-bar"></i>{' '}
                   </div>

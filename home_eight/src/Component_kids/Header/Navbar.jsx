@@ -237,8 +237,8 @@ const Navbar = () => {
     })
 
     return () => {
-      // $('.mobile-search').off('click')
-      // $('.close-searchbar').off('click')
+      $('.mobile-search').off('click')
+      $('.close-searchbar').off('click')
       $('.toggle-nav').off('click')
       $('.mobile-back').off('click')
       //     // $('.mobilecat-toggle').off('click')

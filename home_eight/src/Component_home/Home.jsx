@@ -6,11 +6,25 @@ import MainHeader from './HeaderCompnents/MainHeader'
 import TopHeader from './HeaderCompnents/TopHeader'
 import ShopBy from './HeaderCompnents/ShopBy'
 import Footer_1 from './Footer/Footer_1.jsx'
-// import '../../../home_eight/public/assets/css/color11.css'
 
 const Header = () => {
   const [loading, setLoading] = useState(true)
   const [showPopup, setShowPopup] = useState(false)
+  const [categoryOpen, setCategoryOpen] = useState(() => {
+    return location.pathname === '/'
+  })
+
+  useEffect(() => {
+    if (location.pathname === '/') {
+      setCategoryOpen(true)
+    } else {
+      setCategoryOpen(false)
+    }
+  }, [location.pathname])
+
+  const toggleSidebar = () => {
+    setCategoryOpen((prev) => !prev)
+  }
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -46,9 +60,16 @@ const Header = () => {
       {/* Header */}
       <header id="stickyheader" className="header-style2">
         <TopHeader style={{ fontFamily: "'PT Sans', sans-serif" }} />
-        <MainHeader style={{ fontFamily: "'PT Sans', sans-serif" }} />
+        <MainHeader
+          toggleMenu={toggleSidebar}
+          style={{ fontFamily: "'PT Sans', sans-serif" }}
+        />
         <div className="category-header7">
-          <ShopBy style={{ fontFamily: "'PT Sans', sans-serif" }} />
+          <ShopBy
+            categoryOpen={categoryOpen}
+            toggleMenu={toggleSidebar}
+            style={{ fontFamily: "'PT Sans', sans-serif" }}
+          />
         </div>
       </header>
 

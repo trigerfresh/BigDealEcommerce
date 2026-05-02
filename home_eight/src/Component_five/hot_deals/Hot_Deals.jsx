@@ -287,10 +287,10 @@ const Hot_Deals = () => {
                 </div>
               </div>
 
-              <div className="col-lg-2">
+              <div className="col-lg-2 d-flex justify-content-center">
                 <div
                   className="hot-deal-slider-wrapper"
-                  style={{ height: '400px' }}
+                  style={{ height: '400px', width: '120px' }}
                 >
                   <Slider {...leftSliderSettings}>
                     {products.map((product) => (
@@ -311,7 +311,11 @@ const Hot_Deals = () => {
                             src={product.image1 || defaultImg}
                             alt={product.title}
                             className="img-fluid mx-auto"
-                            style={{ height: '90px', objectFit: 'contain' }}
+                            style={{
+                              height: '90px',
+                              objectFit: 'contain',
+                              width: '80px',
+                            }}
                           />
                         </div>
                       </div>

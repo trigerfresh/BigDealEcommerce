@@ -2,9 +2,9 @@ import React, { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import axios from 'axios'
 
-const NavMenu = () => {
-  const [isOpen, setIsOpen] = useState(false)
-  const [activeMenu, setActiveMenu] = useState(null)
+const NavMenu = ({ isOpen, setIsOpen, activeMenu, setActiveMenu }) => {
+  // const [isOpen, setIsOpen] = useState(false)
+  // const [activeMenu, setActiveMenu] = useState(null)
   const [mobileOpen, setMobileOpen] = useState(false)
 
   const menuRef = useRef()
