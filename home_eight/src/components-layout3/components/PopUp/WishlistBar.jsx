@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import axios from 'axios'
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL
-import noImage from '/assets/img/sof.png'
+import noImage from './download.jfif'
 import { getUser } from '../../../utils/auth'
 
 const WishlistBar = ({ closeSidebar }) => {

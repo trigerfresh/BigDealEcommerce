@@ -9,6 +9,29 @@ const CollectionBanner = () => {
   const [banners, setBanners] = useState([])
   const [hoverIndex, setHoverIndex] = useState(null)
 
+  const [isMobile, setIsMobile] = useState(window.innerWidth < 768)
+  const [isTablet, setIsTablet] = useState(
+    window.innerWidth > 768 && window.innerWidth <= 1024,
+  )
+
+  useEffect(() => {
+    const handleResize = () => {
+      const width = window.innerWidth
+
+      setIsMobile(width < 768)
+      setIsTablet(width > 768 && width <= 1024)
+    }
+
+    window.addEventListener('resize', handleResize)
+    return () => window.removeEventListener('resize', handleResize)
+  }, [])
+
+  useEffect(() => {
+    const handleResize = () => setIsMobile(window.innerWidth < 768)
+    window.addEventListener('resize', handleResize)
+    return () => window.removeEventListener('resize', handleResize)
+  }, [])
+
   const shuffleArray = (array) => {
     return [...array].sort(() => Math.random() - 0.5)
   }
@@ -62,7 +85,7 @@ const CollectionBanner = () => {
   return (
     <section className="collection-banner section-pb-space layout-3">
       <div className="custom-container">
-        <div className="row layout-3-collection border">
+        <div className="row layout-3-collection">
           {displayBanners.length > 0 ? (
             displayBanners.map((banner, index) => (
               <div
@@ -75,13 +98,17 @@ const CollectionBanner = () => {
                   <div className="collection-img border p-2">
                     <img
                       src={banner.image}
-                      className="img-fluid bg-img"
+                      className="img-fluid bg-img border"
                       alt={banner.title || 'banner'}
                       onError={(e) => {
                         e.target.onerror = null
                         e.target.src = DEFAULT_IMAGE
                       }}
                       style={{
+                        // width: '100%',
+                        // height: '100%',
+                        width: isMobile ? '440px' : '800px',
+                        height: isMobile ? '170px' : '180px',
                         objectFit: 'contain',
                       }}
                     />
@@ -139,6 +166,11 @@ const CollectionBanner = () => {
                         src={DEFAULT_IMAGE}
                         className="img-fluid bg-img"
                         alt="default banner"
+                        style={{
+                          width: '100%',
+                          height: '100%',
+                          objectFit: 'contain',
+                        }}
                       />
                     </div>
 

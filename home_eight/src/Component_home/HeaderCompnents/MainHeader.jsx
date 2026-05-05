@@ -32,7 +32,13 @@ const MainHeader = ({ toggleMenu }) => {
         const res = await axios.get(
           `http://localhost:2600/api/search?q=${search}`,
         )
-        setSuggestions(res.data.data || [])
+        const data = res.data.data || []
+        const uniqueSuggestions = Array.from(
+          new Map(
+            data.map((item) => [item.item_name.toLowerCase(), item]),
+          ).values(),
+        )
+        setSuggestions(uniqueSuggestions || [])
       } catch (err) {
         console.error(err)
         setSuggestions([])
@@ -795,7 +801,12 @@ c16.96,0,33.472,6.784,45.312,18.656C313.353,62.72,319.977,78.816,319.977,96V128z
                                 />
 
                                 <div className="media-body">
-                                  <h4>{item.item_name}</h4>
+                                  <h4>
+                                    {item.item_name
+                                      .split(' ')
+                                      .slice(0, 2)
+                                      .join(' ')}
+                                  </h4>
 
                                   <h6>
                                     ₹{item.mrp_price} × {item.quantity}
@@ -961,11 +972,8 @@ c16.96,0,33.472,6.784,45.312,18.656C313.353,62.72,319.977,78.816,319.977,96V128z
             className="suggestion-box"
             style={{
               position: 'absolute',
-              // top: '100%',
               top: window.innerWidth <= 768 ? '60px' : '65px',
               left: window.innerWidth <= 768 ? '0' : '28.5%',
-
-              // ✅ RESPONSIVE WIDTH LOGIC
               width: window.innerWidth <= 768 ? '100%' : '47%',
 
               background: 'white',

@@ -58,7 +58,13 @@ const MainHeader = () => {
         const res = await axios.get(
           `http://localhost:2600/api/search?q=${search}`,
         )
-        setSuggestions(res.data.data || [])
+        const data = res.data.data || []
+        const uniqueSuggestions = Array.from(
+          new Map(
+            data.map((item) => [item.item_name.toLowerCase(), item]),
+          ).values(),
+        )
+        setSuggestions(uniqueSuggestions || [])
       } catch (err) {
         console.error(err)
         setSuggestions([])
@@ -508,9 +514,9 @@ const MainHeader = () => {
                           <li>
                             <a href="/home_two">mega store 2</a>
                           </li>
-                          {/* <li>
-                            <a href="layout-3.html">mega store 3</a>
-                          </li> */}
+                          <li>
+                            <a href="/layout3">mega store 3</a>
+                          </li>
                           <li>
                             <a href="/home_four">mega store 4</a>
                           </li>
@@ -1981,7 +1987,11 @@ const MainHeader = () => {
                   setSuggestions([])
                   navigate(`/search?q=${encodeURIComponent(item.item_name)}`)
                 }}
-                style={{ cursor: 'pointer', padding: '5px' }}
+                style={{
+                  cursor: 'pointer',
+                  padding: '5px',
+                  top: isMobile ? '10px' : '0px',
+                }}
               >
                 {item.item_name}
               </div>

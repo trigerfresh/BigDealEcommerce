@@ -102,18 +102,18 @@ const Media_Banner = () => {
     dots: false,
     infinite: true,
     speed: 500,
-    slidesToShow: 1, // ek column ek slide
+    slidesToShow: 1,
     slidesToScroll: 1,
     arrows: false,
     responsive: [
       {
-        breakpoint: 1024, // tablet
+        breakpoint: 1024,
         settings: {
           slidesToShow: 1,
         },
       },
       {
-        breakpoint: 768, // mobile
+        breakpoint: 768,
         settings: {
           slidesToShow: 1,
         },
@@ -296,9 +296,24 @@ const Media_Banner = () => {
   }
   return (
     <section className=" b-g-white section-big-pt-space">
-      <div className="container">
-        <div className="row hot-1 ">
-          <div className="col-lg-3 col-sm-6 col-12">
+      <div
+        className="container"
+        // style={{
+        //   paddingLeft: '12px',
+        //   paddingRight: '12px',
+        // }}
+      >
+        <div
+          className="row hot-1"
+          style={{
+            marginLeft: '0px',
+            marginRight: '0px',
+          }}
+        >
+          <div
+            className="col-lg-3 col-sm-6 col-12"
+            style={{ paddingRight: '0px' }}
+          >
             <div className="slide-1 no-arrow">
               <Slider {...settings}>
                 {groupedProducts.map((group, index) => (
@@ -324,28 +339,24 @@ const Media_Banner = () => {
                             key={product.id || product._id || index}
                             style={{
                               height: '140px',
-                              width: isMobile ? '420px' : '240px',
+                              width: isMobile ? '420px' : '200px',
                             }}
                           >
                             <div className="media border p-2">
                               <a href="#" tabIndex="0">
                                 <img
-                                  src={
-                                    product.image1 ||
-                                    '../assets/images/layout-1/media-banner/3.jpg'
-                                  }
+                                  src={product.image1 || defaultImg}
                                   className="img-fluid"
                                   alt={(product.title || '')
                                     .split(' ')
                                     .slice(0, 2)
                                     .join(' ')}
                                   onError={(e) => {
-                                    e.target.src =
-                                      '../assets/images/layout-1/media-banner/3.jpg'
+                                    e.target.src = defaultImg
                                   }}
                                   style={{
-                                    height: '100px', // 🔥 same height for all
-                                    width: '100px',
+                                    height: '90px', // 🔥 same height for all
+                                    width: '60px',
                                     objectFit: 'cover', // 🔥 image crop hogi but stretch nahi hogi
                                   }}
                                 />
@@ -529,8 +540,12 @@ const Media_Banner = () => {
 
           {banner1 && (
             <div
-              className="col-lg-2 col-md-2  col-12 border"
-              style={{ position: 'relative', overflow: 'hidden' }}
+              className="col-lg-2 col-md-2  col-12 border "
+              style={{
+                position: 'relative',
+                overflow: 'hidden',
+                padding: '0px',
+              }}
               onMouseEnter={() => setHoveredBanner(1)} // Jab mouse aaye
               onMouseLeave={() => setHoveredBanner(null)}
             >
@@ -594,8 +609,8 @@ const Media_Banner = () => {
                               backgroundPosition: 'center',
                               height: '280px',
                               width: '200px',
-                              // margin: '0 auto',
-                              marginLeft: '15px',
+                              margin: '15px auto',
+                              marginLeft: '10px',
                             }}
                           ></div>
                         </div>
@@ -607,9 +622,21 @@ const Media_Banner = () => {
                       className="col-lg-6 col-md-6 p-3"
                       style={{
                         display: 'flex',
-                        justifyContent: isTablet ? 'start' : 'start',
-                        alignItems: isTablet ? 'start' : 'start',
-                        textAlign: isTablet ? 'start' : 'start',
+                        justifyContent: isMobile
+                          ? 'center'
+                          : isTablet
+                            ? 'start'
+                            : 'start',
+                        alignItems: isMobile
+                          ? 'center'
+                          : isTablet
+                            ? 'start'
+                            : 'start',
+                        textAlign: isMobile
+                          ? 'center'
+                          : isTablet
+                            ? 'start'
+                            : 'start',
                         position: 'relative',
                         left: isTablet ? '0px' : '25px',
                       }}
@@ -623,7 +650,10 @@ const Media_Banner = () => {
                             marginBottom: '10px',
                           }}
                         >
-                          {selectedProduct?.item_name}
+                          {selectedProduct?.item_name
+                            .split(' ')
+                            .slice(0, 2)
+                            .join(' ')}
                         </h5>
 
                         <ul
@@ -634,7 +664,10 @@ const Media_Banner = () => {
                         >
                           {[...Array(5)].map((_, i) => (
                             <li key={i}>
-                              <i className="fa fa-star"></i>
+                              <i
+                                className="fa fa-star"
+                                style={{ color: 'gold' }}
+                              ></i>
                             </li>
                           ))}
                         </ul>

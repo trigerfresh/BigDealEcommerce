@@ -111,7 +111,7 @@ const NavMenu = ({ isOpen, setIsOpen, activeMenu, setActiveMenu }) => {
                 <a href="/home_four">mega store 4</a>
               </li>
               {/* <li>
-                <a href="megastore.html">mega store 5</a>
+                <a href="/layout3">mega store 5</a>
               </li> */}
               <li>
                 <a href="/home_five">electronics</a>

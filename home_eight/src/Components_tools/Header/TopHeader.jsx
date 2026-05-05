@@ -364,7 +364,9 @@ const TopHeader = () => {
                           </a>
 
                           <div className="media-body">
-                            <h4>{item.item_name}</h4>
+                            <h4>
+                              {item.item_name.split(' ').slice(0, 2).join(' ')}
+                            </h4>
                             <h6>₹{item.mrp_price}</h6>
 
                             <div className="addit-box">

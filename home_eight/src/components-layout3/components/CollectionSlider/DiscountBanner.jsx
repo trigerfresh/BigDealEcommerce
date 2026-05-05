@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import axios from 'axios'
+import { useNavigate } from 'react-router-dom'
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL
 const DEFAULT_IMAGE = '/assets/images/layout-3/collection-banner/8.jpg'
@@ -7,6 +8,31 @@ const DEFAULT_IMAGE = '/assets/images/layout-3/collection-banner/8.jpg'
 const DiscountBanner = () => {
   const [banners, setBanners] = useState([])
   const [hoverIndex, setHoverIndex] = useState(null)
+
+  const navigate = useNavigate()
+
+  const [isMobile, setIsMobile] = useState(window.innerWidth < 768)
+  const [isTablet, setIsTablet] = useState(
+    window.innerWidth > 768 && window.innerWidth <= 1024,
+  )
+
+  useEffect(() => {
+    const handleResize = () => {
+      const width = window.innerWidth
+
+      setIsMobile(width < 768)
+      setIsTablet(width > 768 && width <= 1024)
+    }
+
+    window.addEventListener('resize', handleResize)
+    return () => window.removeEventListener('resize', handleResize)
+  }, [])
+
+  useEffect(() => {
+    const handleResize = () => setIsMobile(window.innerWidth < 768)
+    window.addEventListener('resize', handleResize)
+    return () => window.removeEventListener('resize', handleResize)
+  }, [])
 
   const shuffleArray = (array) => {
     return [...array].sort(() => Math.random() - 0.5)
@@ -46,7 +72,7 @@ const DiscountBanner = () => {
     flexDirection: 'column',
     textAlign: 'center',
 
-    zIndex: 2,
+    // zIndex: 2,
 
     opacity: hoverIndex === index ? 1 : 0,
     transform: hoverIndex === index ? 'scale(1)' : 'scale(1.05)',
@@ -78,20 +104,23 @@ const DiscountBanner = () => {
                   >
                     {/* IMAGE */}
                     <div className="collection-img border p-2">
-                      <img
-                        src={banner.image || DEFAULT_IMAGE}
-                        className="img-fluid bg-img"
-                        alt={banner.title || 'banner'}
-                        onError={(e) => {
-                          e.target.onerror = null
-                          e.target.src = DEFAULT_IMAGE
-                        }}
-                        style={{
-                          backgroundImage: 'contain',
-                        }}
-                      />
+                      <div>
+                        <img
+                          src={banner.image || DEFAULT_IMAGE}
+                          className="img-fluid bg-img border"
+                          alt={banner.title || 'banner'}
+                          onError={(e) => {
+                            e.target.onerror = null
+                            e.target.src = DEFAULT_IMAGE
+                          }}
+                          style={{
+                            backgroundImage: 'contain',
+                            width: isMobile ? '440px' : '400px',
+                            height: isMobile ? '170px' : '180px',
+                          }}
+                        />
+                      </div>
                     </div>
-
                     {/* OVERLAY */}
                     <div style={overlayStyle(index)}>
                       {banner.title ? (

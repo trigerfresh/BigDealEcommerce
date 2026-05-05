@@ -35,7 +35,15 @@ const Navbar = () => {
       const res = await axios.get(
         `http://localhost:2600/api/search?q=${searchSticky}`,
       )
-      setSuggestionsSticky(res.data.data || [])
+      const data = res.data.data || []
+
+      const uniqueSuggestions = Array.from(
+        new Map(
+          data.map((item) => [item.item_name.toLowerCase(), item]),
+        ).values(),
+      )
+
+      setSuggestionsSticky(uniqueSuggestions || [])
     }
 
     const delay = setTimeout(fetchSuggestions, 100)
@@ -71,7 +79,14 @@ const Navbar = () => {
         const res = await axios.get(
           `http://localhost:2600/api/search?q=${search}`,
         )
-        setSuggestions(res.data.data || [])
+        const data = res.data.data || []
+
+        const uniqueSuggestions = Array.from(
+          new Map(
+            data.map((item) => [item.item_name.toLowerCase(), item]),
+          ).values(),
+        )
+        setSuggestions(uniqueSuggestions || [])
       } catch (err) {
         console.error(err)
         setSuggestions([])
@@ -442,9 +457,9 @@ const Navbar = () => {
                       <li>
                         <a href="/home_two">mega store 2</a>
                       </li>
-                      {/* <li>
-                            <a href="layout-3.html">mega store 3</a>
-                          </li> */}
+                      <li>
+                        <a href="/layout3">mega store 3</a>
+                      </li>
                       <li>
                         <a href="/home_four">mega store 4</a>
                       </li>

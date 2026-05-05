@@ -169,8 +169,17 @@ const Products = () => {
 
   // ✅ SINGLE COLUMN UI (ONLY 2 PRODUCTS)
   const renderProducts = (title, products, type) => (
-    <div style={{ padding: '0 5px' }}>
-      <div className="media-banner">
+    <div style={{ padding: '0 5px', width: '100%', height: '100%' }}>
+      <div
+        className="media-banner"
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          justifyContent: 'space-between',
+          height: '100%',
+          minHeight: '380px', // ✅ KEY FIX (increase if needed)
+        }}
+      >
         {/* Heading */}
         <div className="media-banner-box">
           <div className="media-heading">
@@ -368,7 +377,14 @@ const Products = () => {
 
         {/* VIEW MORE */}
         <div className="media-banner-box">
-          <div className="media-view">
+          <div
+            className="media-view"
+            style={{
+              textAlign: 'start',
+              marginTop: '10px',
+              paddingBottom: '10px', // ✅ extra space
+            }}
+          >
             <Link to={`/${type}`}>
               <h5>View More</h5>
             </Link>

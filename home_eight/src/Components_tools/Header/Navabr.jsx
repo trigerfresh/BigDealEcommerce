@@ -412,9 +412,9 @@ const Navbar = ({ isCategoryOpen, toggleCategory }) => {
                           <li>
                             <a href="/home_two">mega store 2</a>
                           </li>
-                          {/* <li>
-                            <a href="layout-3.html">mega store 3</a>
-                          </li> */}
+                          <li>
+                            <a href="/layout3">mega store 3</a>
+                          </li>
                           <li>
                             <a href="/home_four">mega store 4</a>
                           </li>

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useCart } from '../context/CartContext'
 import EditCart from './EditCart'
+import noImage from './download.jfif'
 
 const CartPage = () => {
   const { cartItems, setCartItems, fetchCart } = useCart()
@@ -166,103 +167,102 @@ const CartPage = () => {
 
       <h2 className="title">My Cart</h2>
 
-      {cartItems.length === 0 ? (
-        <p className="empty">Cart is empty 😢</p>
-      ) : (
-        <div className="cart-container">
-          {/* LEFT */}
-          <div>
-            {cartItems.map((item) => (
-              <div key={item.cart_id} className="cart-card">
-                <img
-                  src={item.image1}
-                  alt=""
-                  onError={(e) =>
-                    (e.target.src = '/assets/images/product/1.jpg')
-                  }
-                />
+      <div style={{ minHeight: '350px' }}>
+        {cartItems.length === 0 ? (
+          <p className="empty">Cart is empty 😢</p>
+        ) : (
+          <div className="cart-container">
+            {/* LEFT */}
+            <div>
+              {cartItems.map((item) => (
+                <div key={item.cart_id} className="cart-card">
+                  <img
+                    src={item.image1 || noImage}
+                    alt={item.name}
+                    onError={(e) => (e.target.src = noImage)}
+                  />
 
-                <div className="cart-info">
-                  <h4>{item.item_name}</h4>
-                  {Number(item.qty || 0) <= 0 && (
-                    <p style={{ color: 'red', fontWeight: 'bold' }}>
-                      Out of Stock
+                  <div className="cart-info">
+                    <h4>{item.item_name}</h4>
+                    {Number(item.qty || 0) <= 0 && (
+                      <p style={{ color: 'red', fontWeight: 'bold' }}>
+                        Out of Stock
+                      </p>
+                    )}
+                    <p>₹{item.mrp_price}</p>
+                    <p>
+                      <b>Color:</b> {item.color || 'N/A'}
                     </p>
-                  )}
-                  <p>₹{item.mrp_price}</p>
-                  <p>
-                    <b>Color:</b> {item.color || 'N/A'}
-                  </p>
 
-                  <div className="qty">
-                    {/* MINUS */}
+                    <div className="qty">
+                      {/* MINUS */}
+                      <button
+                        onClick={() => updateQty(item, -1)}
+                        disabled={item.quantity <= 1}
+                      >
+                        -
+                      </button>
+
+                      <span className="p-2">{item.quantity}</span>
+
+                      {/* PLUS */}
+                      <button
+                        onClick={() => updateQty(item, 1)}
+                        disabled={item.quantity >= Number(item.qty || 0)} // ✅ FIXED
+                        title={
+                          item.quantity >= Number(item.qty || 0)
+                            ? 'Stock limit reached'
+                            : ''
+                        }
+                      >
+                        +
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="actions">
                     <button
-                      onClick={() => updateQty(item, -1)}
-                      disabled={item.quantity <= 1}
+                      onClick={() => {
+                        setSelectedItem(item)
+                        setShowModal(true)
+                      }}
+                      className="edit"
                     >
-                      -
+                      <i className="fa-regular fa-pen-to-square"></i>
                     </button>
 
-                    <span className="p-2">{item.quantity}</span>
-
-                    {/* PLUS */}
                     <button
-                      onClick={() => updateQty(item, 1)}
-                      disabled={item.quantity >= Number(item.qty || 0)} // ✅ FIXED
-                      title={
-                        item.quantity >= Number(item.qty || 0)
-                          ? 'Stock limit reached'
-                          : ''
-                      }
+                      onClick={() => removeItem(item.cart_id)}
+                      className="remove"
                     >
-                      +
+                      <i className="fa-solid fa-trash"></i>
                     </button>
                   </div>
                 </div>
+              ))}
+            </div>
 
-                <div className="actions">
-                  <button
-                    onClick={() => {
-                      setSelectedItem(item)
-                      setShowModal(true)
-                    }}
-                    className="edit"
-                  >
-                    <i className="fa-regular fa-pen-to-square"></i>
-                  </button>
+            {/* RIGHT */}
+            <div className="summary">
+              <h3>Order Summary</h3>
+              <p>Total Items: {cartItems.length}</p>
+              <h2>₹{finalTotal.toFixed(2)}</h2>
 
-                  <button
-                    onClick={() => removeItem(item.cart_id)}
-                    className="remove"
-                  >
-                    <i className="fa-solid fa-trash"></i>
-                  </button>
-                </div>
-              </div>
-            ))}
+              <button onClick={handleCheckout}>Checkout</button>
+            </div>
           </div>
+        )}
 
-          {/* RIGHT */}
-          <div className="summary">
-            <h3>Order Summary</h3>
-            <p>Total Items: {cartItems.length}</p>
-            <h2>₹{finalTotal.toFixed(2)}</h2>
+        {/* MODAL */}
+        <EditCart
+          show={showModal}
+          onClose={() => setShowModal(false)}
+          product={selectedItem}
+          onSave={handleUpdateFromModal}
+        />
 
-            <button onClick={handleCheckout}>Checkout</button>
-          </div>
-        </div>
-      )}
-
-      {/* MODAL */}
-      <EditCart
-        show={showModal}
-        onClose={() => setShowModal(false)}
-        product={selectedItem}
-        onSave={handleUpdateFromModal}
-      />
-
-      {/* ✅ RESPONSIVE CSS */}
-      <style>{`
+        {/* ✅ RESPONSIVE CSS */}
+        <style>{`
       .cart-page{
         padding:40px;
         background:#f8f8f8;
@@ -397,6 +397,7 @@ const CartPage = () => {
         }
       }
     `}</style>
+      </div>
     </div>
   )
 }

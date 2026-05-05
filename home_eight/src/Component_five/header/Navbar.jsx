@@ -3,6 +3,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useCart } from '../../context/CartContext'
 import { getUser } from '../../utils/auth'
+import downloadImg from './download.jfif'
 
 const Navbar = () => {
   const [categories, setCategories] = useState([])
@@ -56,7 +57,15 @@ const Navbar = () => {
         const res = await axios.get(
           `http://localhost:2600/api/search?q=${search}`,
         )
-        setSuggestions(res.data.data || [])
+
+        const data = res.data.data || []
+
+        const uniqueSuggestions = Array.from(
+          new Map(
+            data.map((item) => [item.item_name.toLowerCase(), item]),
+          ).values(),
+        )
+        setSuggestions(uniqueSuggestions || [])
       } catch (err) {
         console.error(err)
         setSuggestions([])
@@ -507,9 +516,9 @@ const Navbar = () => {
                         <li>
                           <a href="/home_two">mega store 2</a>
                         </li>
-                        {/* <li>
-                            <a href="layout-3.html">mega store 3</a>
-                          </li> */}
+                        <li>
+                          <a href="/layout3">mega store 3</a>
+                        </li>
                         <li>
                           <a href="/home_four">mega store 4</a>
                         </li>
@@ -1654,14 +1663,14 @@ const Navbar = () => {
                                           <img
                                             alt="product"
                                             className="me-3"
-                                            src={
-                                              item.image1 ||
-                                              '../assets/images/mega-store/product/1.jpg'
-                                            }
+                                            src={item.image1 || downloadImg}
                                             style={{
                                               width: '70px',
                                               height: '70px',
                                               objectFit: 'cover',
+                                            }}
+                                            onError={(e) => {
+                                              e.currentTarget.src = downloadImg // fallback if image fails to load
                                             }}
                                           />
                                         </a>

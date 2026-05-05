@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useCart } from '../../context/CartContext'
 import { getUser, setUser, logout } from '../../utils/auth'
 import axios from 'axios'
+import defaultImg from './download.jfif'
 
 const MainHeader = () => {
   const [user, setUserState] = useState(null)
@@ -30,7 +31,14 @@ const MainHeader = () => {
       const res = await axios.get(
         `http://localhost:2600/api/search?q=${searchMain}`,
       )
-      setSuggestionsMain(res.data.data || [])
+      const data = res.data.data || []
+
+      const uniqueSuggestions = Array.from(
+        new Map(
+          data.map((item) => [item.item_name.toLowerCase(), item]),
+        ).values(),
+      )
+      setSuggestionsMain(uniqueSuggestions || [])
     }
 
     const delay = setTimeout(fetchSuggestions, 100)
@@ -47,7 +55,14 @@ const MainHeader = () => {
       const res = await axios.get(
         `http://localhost:2600/api/search?q=${searchSticky}`,
       )
-      setSuggestionsSticky(res.data.data || [])
+      const data = res.data.data || []
+
+      const uniqueSuggestions = Array.from(
+        new Map(
+          data.map((item) => [item.item_name.toLowerCase(), item]),
+        ).values(),
+      )
+      setSuggestionsSticky(uniqueSuggestions || [])
     }
 
     const delay = setTimeout(fetchSuggestions, 100)
@@ -526,11 +541,11 @@ const MainHeader = () => {
                             <a href="#">
                               <img
                                 alt="megastore1"
-                                className="me-3"
-                                src={
-                                  item.image1 ||
-                                  '../assets/images/layout-5/product/1.jpg'
-                                }
+                                className="me-3 border"
+                                src={item.image1 || defaultImg}
+                                onError={(e) => {
+                                  e.currentTarget.src = defaultImg // fallback if image fails to load
+                                }}
                               />
                             </a>
 

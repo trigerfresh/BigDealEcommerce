@@ -31,7 +31,15 @@ const MainHeader = () => {
       const res = await axios.get(
         `http://localhost:2600/api/search?q=${searchMain}`,
       )
-      setSuggestionsMain(res.data.data || [])
+      const data = res.data.data || []
+
+      const uniqueSuggestions = Array.from(
+        new Map(
+          data.map((item) => [item.item_name.toLowerCase(), item]),
+        ).values(),
+      )
+
+      setSuggestionsMain(uniqueSuggestions || [])
     }
 
     const delay = setTimeout(fetchSuggestions, 100)
@@ -48,7 +56,16 @@ const MainHeader = () => {
       const res = await axios.get(
         `http://localhost:2600/api/search?q=${searchSticky}`,
       )
-      setSuggestionsSticky(res.data.data || [])
+      const data = res.data.data || []
+
+      // ✅ REMOVE DUPLICATES
+      const uniqueSuggestions = Array.from(
+        new Map(
+          data.map((item) => [item.item_name.toLowerCase(), item]),
+        ).values(),
+      )
+
+      setSuggestionsSticky(uniqueSuggestions)
     }
 
     const delay = setTimeout(fetchSuggestions, 100)

@@ -18,6 +18,21 @@ const HotDealSection = () => {
   const navigate = useNavigate()
 
   const [isMobile, setIsMobile] = useState(window.innerWidth < 768)
+  const [isTablet, setIsTablet] = useState(
+    window.innerWidth > 768 && window.innerWidth <= 1024,
+  )
+
+  useEffect(() => {
+    const handleResize = () => {
+      const width = window.innerWidth
+
+      setIsMobile(width < 768)
+      setIsTablet(width > 768 && width <= 1024)
+    }
+
+    window.addEventListener('resize', handleResize)
+    return () => window.removeEventListener('resize', handleResize)
+  }, [])
 
   useEffect(() => {
     const handleResize = () => setIsMobile(window.innerWidth < 768)
@@ -565,7 +580,7 @@ const HotDealSection = () => {
                   <div
                     style={{
                       width: '',
-                      display: 'inline-block',
+                      // display: 'inline-block',
                     }}
                   >
                     <div className="hot-deal-contain  hot-deal-contain1 hot-deal-banner-1">
@@ -581,9 +596,9 @@ const HotDealSection = () => {
                                 {/* MAIN IMAGE (col-lg-4) */}
                                 <div className="col-lg-4 col-md-4">
                                   <div className="hotdeal-right-slick ">
-                                    <div className="img-wrraper">
+                                    <div className="img-wrraper ">
                                       <div
-                                        className="bg-size border"
+                                        className="bg-size"
                                         style={{
                                           backgroundImage: `url(${
                                             selectedProduct?.image1 ||
@@ -595,7 +610,9 @@ const HotDealSection = () => {
                                           backgroundPosition: 'center',
                                           height: '200px',
                                           width: '200px',
-                                          margin: '0 auto',
+                                          margin: '0',
+                                          position: 'relative',
+                                          left: isMobile ? '100px' : '-50px',
                                         }}
                                       ></div>
                                     </div>
@@ -604,12 +621,14 @@ const HotDealSection = () => {
 
                                 {/* CONTENT (col-lg-6) */}
                                 <div
-                                  className="col-lg-6 col-md-6 p-3"
+                                  className="col-lg-6 col-md-6"
                                   style={{
                                     display: 'flex',
-                                    justifyContent: 'center',
-                                    alignItems: 'center',
-                                    textAlign: 'center',
+                                    justifyContent: isMobile
+                                      ? 'center'
+                                      : 'start',
+                                    alignItems: isMobile ? 'center' : 'start',
+                                    textAlign: isMobile ? 'center' : 'start',
                                   }}
                                 >
                                   <div className="hotdeal-right-slick ">
@@ -641,7 +660,10 @@ const HotDealSection = () => {
                                       className="mb-1"
                                       dangerouslySetInnerHTML={{
                                         __html:
-                                          selectedProduct?.product_description,
+                                          selectedProduct?.product_description
+                                            .split(' ')
+                                            .slice(0, 15)
+                                            .join(' '),
                                       }}
                                     />
 
@@ -720,7 +742,7 @@ const HotDealSection = () => {
                                                     cursor: 'pointer',
                                                     marginLeft: '10%',
                                                   }}
-                                                  className="border"
+                                                  className=""
                                                   alt=""
                                                   onClick={() =>
                                                     setSelectedProduct(item)

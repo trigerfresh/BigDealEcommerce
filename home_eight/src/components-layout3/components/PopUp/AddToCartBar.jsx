@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react'
 import { useCart } from '../../../context/CartContext'
 import { getUser } from '../../../utils/auth'
 import { Link } from 'react-router-dom'
+import downloadImg from './download.jfif'
 
 const CartBar = ({ closeSidebar }) => {
   const [items, setItems] = useState([])
@@ -127,7 +128,7 @@ const CartBar = ({ closeSidebar }) => {
                 <li key={item._id}>
                   <div className="media">
                     <img
-                      src={item.image1 || '/assets/img/sof.png'}
+                      src={item.image1 || downloadImg}
                       alt={item.item_name}
                       style={{
                         width: '80px',
@@ -135,7 +136,7 @@ const CartBar = ({ closeSidebar }) => {
                         objectFit: 'contain',
                         borderRadius: '8px',
                       }}
-                      onError={(e) => (e.target.src = '/assets/img/sof.png')}
+                      onError={(e) => (e.target.src = downloadImg)}
                     />
 
                     <div className="media-body">

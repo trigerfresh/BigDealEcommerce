@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { getUser } from '../../utils/auth'
 import { useCart } from '../../context/CartContext'
 import axios from 'axios'
+import defaultImg from './download.jfif'
 // import './suggetions.css'
 
 const Main_Header = () => {
@@ -59,7 +60,13 @@ const Main_Header = () => {
         const res = await axios.get(
           `http://localhost:2600/api/search?q=${search}`,
         )
-        setSuggestions(res.data.data || [])
+        const data = res.data.data || []
+        const uniqueSuggestions = Array.from(
+          new Map(
+            data.map((item) => [item.item_name.toLowerCase(), item]),
+          ).values(),
+        )
+        setSuggestions(uniqueSuggestions || [])
       } catch (err) {
         console.error(err)
         setSuggestions([])
@@ -497,9 +504,9 @@ const Main_Header = () => {
                         <li>
                           <a href="/home_two">mega store 2</a>
                         </li>
-                        {/* <li>
-                            <a href="layout-3.html">mega store 3</a>
-                          </li> */}
+                        <li>
+                          <a href="/layout">mega store 3</a>
+                        </li>
                         <li>
                           <a href="/home_four">mega store 4</a>
                         </li>
@@ -1597,12 +1604,12 @@ const Main_Header = () => {
                               style={{ padding: '20px', textAlign: 'center' }}
                             >
                               <p>You need to login first 🔒</p>
-                              <button
+                              <Link
                                 className="btn btn-solid btn-sm"
-                                onClick={openAccount}
+                                to="/login"
                               >
                                 Login
-                              </button>
+                              </Link>
                             </div>
                           ) : (
                             // ✅ LOGGED IN
@@ -1625,29 +1632,34 @@ const Main_Header = () => {
                                           <img
                                             alt="product"
                                             className="me-3"
-                                            src={
-                                              item.image1 ||
-                                              '../assets/images/mega-store/product/1.jpg'
-                                            }
+                                            src={item.image1 || defaultImg}
                                             style={{
                                               width: '70px',
                                               height: '70px',
                                               objectFit: 'cover',
                                             }}
+                                            onError={(e) => {
+                                              e.currentTarget.src = defaultImg // fallback if image fails to load
+                                            }}
                                           />
                                         </a>
 
                                         <div className="media-body">
-                                          <h4>{item.item_name}</h4>
+                                          <h4>
+                                            {item.item_name
+                                              .split(' ')
+                                              .slice(0, 2)
+                                              .join(' ')}
+                                          </h4>
                                           <h6>₹{item.mrp_price}</h6>
 
                                           <div className="addit-box">
                                             <div className="qty-box">
-                                              <input
+                                              {/* <input
                                                 className="qty-adj form-control"
                                                 value={item.wishlist_qty}
                                                 readOnly
-                                              />
+                                              /> */}
                                             </div>
 
                                             <div className="pro-add">
@@ -1768,10 +1780,10 @@ const Main_Header = () => {
                                             <img
                                               alt="megastore1"
                                               className="me-3"
-                                              src={
-                                                item.image1 ||
-                                                '../assets/images/layout-5/product/1.jpg'
-                                              }
+                                              src={item.image1 || defaultImg}
+                                              onError={(e) => {
+                                                e.currentTarget.src = defaultImg // fallback if image fails to load
+                                              }}
                                             />
                                           </a>
 

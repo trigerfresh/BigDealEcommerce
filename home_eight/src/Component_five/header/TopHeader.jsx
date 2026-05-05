@@ -210,7 +210,7 @@ const TopHeader = () => {
                         alt="user"
                         style={{
                           width: '40px',
-                          height: '20px',
+                          height: '15px',
                           borderRadius: '50%',
                           objectFit: 'cover',
                           cursor: 'pointer',

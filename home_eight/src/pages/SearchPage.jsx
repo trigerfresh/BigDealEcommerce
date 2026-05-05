@@ -2,6 +2,7 @@ import axios from 'axios'
 import { useEffect, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useNavigate } from 'react-router-dom'
+import download from './download.jfif'
 
 const SearchPage = () => {
   const [products, setProducts] = useState([])
@@ -23,7 +24,6 @@ const SearchPage = () => {
         )
 
         setProducts(res.data.data || [])
-        console.log('QUERY =', res.data.data)
       } catch (err) {
         console.error(err)
         setProducts([])
@@ -39,7 +39,7 @@ const SearchPage = () => {
     return <h3 style={{ textAlign: 'center', padding: '20px' }}>Loading...</h3>
   return (
     <div className="container mt-4">
-      <h3>Search Results for: "{query}"</h3>
+      {/* <h3>Search Results for: "{query}"</h3> */}
 
       <div className="row">
         {products.length === 0 ? (
@@ -53,10 +53,13 @@ const SearchPage = () => {
                 onClick={() => navigate(`/product-details/${p.productid}`)}
               >
                 <img
-                  src={p.image1 || '/assets/img/sof.png'}
+                  src={p.image1 || download}
                   className="card-img-top"
                   alt={p.item_name}
                   style={{ height: '200px', objectFit: 'cover' }}
+                  onError={(e) => {
+                    e.currentTarget.src = download // fallback if image fails to load
+                  }}
                 />
                 <div className="card-body">
                   <h6>{p.item_name}</h6>

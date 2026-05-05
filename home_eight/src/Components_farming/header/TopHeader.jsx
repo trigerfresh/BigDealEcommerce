@@ -4,6 +4,7 @@ import { getUser, setUser, logout } from '../../utils/auth'
 import { useCart } from '../../context/CartContext'
 import axios from 'axios'
 import { useCallback } from 'react'
+import defaultImg from './download.jfif'
 
 const TopHeader = () => {
   const [user, setUserState] = useState(null)
@@ -145,15 +146,17 @@ const TopHeader = () => {
                     <i className="fa fa-heart"></i> wishlist
                     <span
                       style={{
-                        position: 'absolute',
-                        top: '2px',
+                        position: 'relative',
+                        top: '-12px',
 
                         right: '155px',
                         background: 'red',
                         color: '#fff',
+                        backgroundColor: '#f3725c',
                         borderRadius: '50%',
                         padding: '0px 5px',
                         fontSize: '12px',
+                        left: '-75px',
                       }}
                     >
                       {wishlist.length}
@@ -236,15 +239,15 @@ const TopHeader = () => {
                           <a href="#">
                             <img
                               alt="product"
-                              className="me-3"
-                              src={
-                                item.image1 ||
-                                '../assets/images/mega-store/product/1.jpg'
-                              }
+                              className="me-3 border"
+                              src={item.image1 || defaultImg}
                               style={{
                                 width: '70px',
                                 height: '70px',
                                 objectFit: 'cover',
+                              }}
+                              onError={(e) => {
+                                e.currentTarget.src = defaultImg
                               }}
                             />
                           </a>

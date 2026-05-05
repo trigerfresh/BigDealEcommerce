@@ -34,7 +34,14 @@ const MainHeader = () => {
         const res = await axios.get(
           `http://localhost:2600/api/search?q=${search}`,
         )
-        setSuggestions(res.data.data || [])
+        const data = res.data.data || []
+
+        const uniqueSuggestions = Array.from(
+          new Map(
+            data.map((item) => [item.item_name.toLowerCase(), item]),
+          ).values(),
+        )
+        setSuggestions(uniqueSuggestions || [])
       } catch (err) {
         console.error(err)
         setSuggestions([])
@@ -139,7 +146,7 @@ const MainHeader = () => {
                 </div>
                 <div className="brand-logo logo-sm-center">
                   {' '}
-                  <a href="index.html">
+                  <a href="#">
                     {' '}
                     <img
                       src="../assets/images/pets/logo.png"

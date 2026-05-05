@@ -215,17 +215,29 @@ const HotDealSection = () => {
           style={{
             display: 'flex',
             flexWrap: 'wrap',
+            alignItems: 'stretch',
             gap: isTablet ? '10px' : isMobile ? '15px' : '0px',
           }}
         >
           <div
-            className="col-xl-3 col-lg-4 col-md-4 col-sm-6 border m-1"
+            className="col-xl-3 col-lg-4 col-md-4 col-sm-6 border "
             style={{
               flex: isTablet ? '0 0 32%' : isMobile ? '0 0 100%' : '',
               maxWidth: isTablet ? '32%' : isMobile ? '100%' : '25%',
+              display: 'flex',
+              flexDirection: 'column',
+              marginRight: '5px',
             }}
           >
-            <div className="media-banner banner-inverse border b-g-white1">
+            <div
+              className="media-banner banner-inverse border b-g-white1"
+              style={{
+                flex: 1,
+                display: 'flex',
+                flexDirection: 'column',
+                justifyContent: 'space-between',
+              }}
+            >
               <div className="media-banner-box">
                 <div className="media-heading">
                   <h5>on sale</h5>
@@ -411,12 +423,14 @@ const HotDealSection = () => {
             style={{
               flex: isTablet ? '0 0 36%' : isMobile ? '0 0 100%' : '',
               maxWidth: isTablet ? '36%' : isMobile ? '100%' : '',
+              display: 'flex',
+              flexDirection: 'column',
             }}
           >
             <Slider {...mainSliderSettings}>
               {/* SLIDE START */}
 
-              <div>
+              <div style={{ flex: 1 }}>
                 <div className="hot-deal-contain deal-abjust ">
                   <div className="row hot-deal-subcontain align-items-center">
                     {/* MAIN IMAGE (col-lg-4) */}
@@ -555,7 +569,7 @@ const HotDealSection = () => {
                                       className="img-fluid"
                                       style={{
                                         height: '105px',
-                                        width: isTablet ? '10%' : '60%',
+                                        width: isTablet ? '10%' : '100%',
                                         objectFit: 'cover',
                                         cursor: 'pointer',
                                         marginLeft: '2%',
@@ -588,9 +602,14 @@ const HotDealSection = () => {
             style={{
               flex: isTablet ? '0 0 32%' : isMobile ? '0 0 100%' : '',
               maxWidth: isTablet ? '32%' : isMobile ? '100%' : '24%',
+              display: 'flex',
+              flexDirection: 'column',
             }}
           >
-            <div className="media-banner banner-inverse border b-g-white1">
+            <div
+              className="media-banner banner-inverse border b-g-white1"
+              style={{ flex: 1 }}
+            >
               <div className="media-banner-box">
                 <div className="media-heading">
                   <h5>on sale</h5>

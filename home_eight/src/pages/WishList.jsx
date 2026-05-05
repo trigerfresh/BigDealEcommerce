@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import axios from 'axios'
 import { Link } from 'react-router-dom'
-import noImage from '/assets/img/sof.png'
+import noImage from './download.jfif'
 import { useCart } from '../context/CartContext'
 
 // BASE URLS
@@ -165,15 +165,17 @@ const WishlistPage = () => {
   const removeItem = async (id) => {
     try {
       const token = localStorage.getItem('token')
+
       await axios.delete(`${API_URL}/wishlist/${id}`, {
         headers: token ? { Authorization: `Bearer ${token}` } : {},
       })
-      fetchWishlist()
+
+      // ✅ No refetch → no scroll jump
+      setWishlist((prev) => prev.filter((item) => item.id !== id))
     } catch (error) {
       console.error(error)
     }
   }
-
   // ✅ IMAGE FIX
   const getImage = (img) => {
     if (!img || img.trim() === '') return noImage
@@ -186,149 +188,184 @@ const WishlistPage = () => {
       <div className="container">
         <div className="wishlist-header">
           <h3 className="wishlist-title text-center m-1">My Wishlist</h3>
-          <div className="wishlist-breadcrumb  text-end">
+
+          <div className="wishlist-breadcrumb text-end">
             <Link to="/">Home</Link>
             <span>&gt;</span>
             <span className="active">Wishlist</span>
           </div>
         </div>
 
-        {loading ? (
-          <div className="text-center m-5">
-            <div className="spinner-border text-primary"></div>
-          </div>
-        ) : wishlist.length === 0 ? (
-          <div className="empty-wishlist text-center m-1 p-3">
-            <p>Your wishlist is empty 😢</p>
-          </div>
-        ) : (
-          <>
-            <h5 className="mb-3">Total Items: {wishlist.length}</h5>
+        <div style={{ minHeight: '500px' }}>
+          {loading ? (
+            <div className="text-center m-5">
+              <div className="spinner-border text-primary"></div>
+            </div>
+          ) : wishlist.length === 0 ? (
+            <div className="text-center p-3">
+              <p>Your wishlist is empty 😢</p>
+            </div>
+          ) : (
+            <>
+              <h5 className="mb-3">Total Items: {wishlist.length}</h5>
 
-            <div className="table-responsive">
-              <table className="table table-bordered table-hover align-middle text-center">
-                <thead className="table-dark">
-                  <tr>
-                    {/* <th>#</th> */}
-                    <th style={{ textAlign: 'left' }}>Product Name</th>
-                    <th>Image</th>
-                    <th>Price</th>
-                    {/* <th>Quantity</th> */}
-                    <th>Add To Cart</th> {/* ✅ NEW */}
-                    <th>Action</th>
-                  </tr>
-                </thead>
+              {/* ✅ DESKTOP TABLE */}
+              <div className="d-none d-md-block">
+                <div style={{ overflowX: 'auto' }}>
+                  <table
+                    className="table table-bordered text-center"
+                    style={{ minWidth: '800px' }}
+                  >
+                    <thead className="table-dark">
+                      <tr>
+                        <th style={{ textAlign: 'left' }}>Product</th>
+                        <th>Image</th>
+                        <th>Price</th>
+                        <th>Add To Cart</th>
+                        <th>Action</th>
+                      </tr>
+                    </thead>
 
-                <tbody>
-                  {wishlist.map((item, index) => {
-                    const qty = Number(item.quantity) || 0
+                    <tbody>
+                      {wishlist.map((item) => (
+                        <tr key={item.id}>
+                          <td style={{ textAlign: 'left' }}>
+                            {item.item_name}
+                          </td>
 
-                    return (
-                      <tr key={item.id}>
-                        {/* <td>{index + 1}</td> */}
-
-                        <td style={{ textAlign: 'left' }}>{item.item_name}</td>
-
-                        <td>
-                          <img
-                            src={getImage(item.image1)}
-                            alt={item.item_name}
-                            style={{
-                              width: '70px',
-                              height: '70px',
-                              objectFit: 'contain',
-                            }}
-                            onError={(e) => (e.target.src = noImage)}
-                          />
-                        </td>
-
-                        {/* ✅ FIXED PRICE */}
-                        <td>
-                          ₹{item.sale_price}{' '}
-                          {item.mrp_price > item.sale_price && (
-                            <small
-                              style={{
-                                textDecoration: 'line-through',
-                                color: '#888',
+                          <td>
+                            <img
+                              src={getImage(item.image1) || noImage}
+                              alt={item.item_name}
+                              style={{ width: 70, height: 70 }}
+                              className="border"
+                              onError={(e) => {
+                                e.currentTarget.src = noImage
                               }}
-                            >
-                              ₹{item.mrp_price}
-                            </small>
-                          )}
-                        </td>
+                            />
+                          </td>
 
-                        {/* <td>{qty}</td> */}
+                          <td>₹{item.sale_price}</td>
 
-                        {/* ✅ OUT OF STOCK LABEL */}
-                        {/* <td>
-                          {qty <= 0 ? (
-                            <span className="badge bg-danger">
-                              Out of Stock
-                            </span>
-                          ) : (
-                            <span className="badge bg-success">In Stock</span>
-                          )}
-                        </td> */}
+                          <td>
+                            <div className="d-flex justify-content-center">
+                              <button
+                                className="btn btn-sm btn-secondary"
+                                onClick={() => updateCartQty(item, -1)}
+                              >
+                                -
+                              </button>
 
-                        <td>
-                          {/* 🗑 REMOVE WISHLIST */}
+                              <span className="mx-2">
+                                {getCartItem(item.productid)?.quantity || 0}
+                              </span>
 
-                          {/* 🛒 CART CONTROLS */}
-                          <div className="d-inline-flex align-items-center ms-2">
+                              <button
+                                className="btn btn-sm btn-success"
+                                onClick={() => updateCartQty(item, 1)}
+                              >
+                                +
+                              </button>
+                            </div>
+                          </td>
+
+                          <td>
                             <button
-                              className="btn btn-sm btn-secondary"
-                              onClick={() => updateCartQty(item, -1)}
+                              className="btn btn-danger btn-sm"
+                              onClick={() => removeItem(item.id)}
                             >
-                              -
+                              🗑
                             </button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
 
-                            <span className="mx-2">
-                              {getCartItem(item.productid)?.quantity || 0}
-                            </span>
+              {/* ✅ MOBILE VIEW (CARD) */}
+              <div className="d-block d-md-none">
+                {wishlist.map((item) => (
+                  <div
+                    key={item.id}
+                    style={{
+                      border: '1px solid #ddd',
+                      borderRadius: '8px',
+                      padding: '10px',
+                      marginBottom: '10px',
+                      background: '#fff',
+                    }}
+                  >
+                    <div style={{ display: 'flex', gap: '10px' }}>
+                      <img
+                        src={getImage(item.image1)}
+                        alt={item.item_name}
+                        style={{ width: 80, height: 80 }}
+                        className="border"
+                        onError={(e) => {
+                          e.currentTarget.src = noImage
+                        }}
+                      />
 
-                            <button
-                              className="btn btn-sm btn-success"
-                              onClick={() => updateCartQty(item, 1)}
-                            >
-                              +
-                            </button>
-                          </div>
-                        </td>
+                      <div style={{ flex: 1 }}>
+                        <h6 style={{ margin: 0 }}>{item.item_name}</h6>
 
-                        <td>
+                        <p style={{ margin: '5px 0' }}>
+                          <b>Price:</b> ₹{item.sale_price}
+                        </p>
+
+                        <div
+                          style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '5px',
+                          }}
+                        >
                           <button
-                            className="btn btn-danger btn-sm"
-                            onClick={() => removeItem(item.id)}
+                            className="btn btn-sm btn-secondary"
+                            onClick={() => updateCartQty(item, -1)}
                           >
-                            <i className="fa fa-trash"></i>
+                            -
                           </button>
 
-                          {/* <button
-                            className="btn btn-success btn-sm m-1"
-                            onClick={() => handleAddToCart(item)}
-                            disabled={qty <= 0}
-                          >
-                            <i className="fa fa-shopping-cart"></i>
-                          </button> */}
-                        </td>
-                      </tr>
-                    )
-                  })}
-                </tbody>
-              </table>
+                          <span>
+                            {getCartItem(item.productid)?.quantity || 0}
+                          </span>
 
-              <div>
-                <Link to="/" className="btn btn-success btn-sm p-2">
+                          <button
+                            className="btn btn-sm btn-success"
+                            onClick={() => updateCartQty(item, 1)}
+                          >
+                            +
+                          </button>
+                        </div>
+                      </div>
+
+                      <button
+                        className="btn btn-danger btn-sm"
+                        onClick={() => removeItem(item.id)}
+                      >
+                        🗑
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* ✅ BUTTONS */}
+              <div className="mt-3">
+                <Link to="/" className="btn btn-success btn-sm">
                   Continue Shopping
                 </Link>
 
-                <Link to="/checkout" className="btn btn-primary btn-sm m-1 p-2">
+                <Link to="/checkout" className="btn btn-primary btn-sm ms-2">
                   Checkout
                 </Link>
               </div>
-            </div>
-          </>
-        )}
+            </>
+          )}
+        </div>
       </div>
     </section>
   )

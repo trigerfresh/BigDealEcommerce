@@ -2,8 +2,8 @@ import React, { useEffect, useState } from 'react'
 import Slider from 'react-slick'
 import 'slick-carousel/slick/slick.css'
 import 'slick-carousel/slick/slick-theme.css'
-import defaultImg from './10.jpg'
-import defaultImg1 from './11.jpg'
+import defaultImg from './download.jfif'
+// import defaultImg1 from './11.jpg'
 import { useCart } from '../../../context/CartContext'
 import { useNavigate } from 'react-router-dom'
 import axios from 'axios'
@@ -224,12 +224,14 @@ const Special_Products = () => {
                                 <div className="product-back">
                                   <a href="#">
                                     <img
-                                      src={product.image2 || defaultImg1}
+                                      src={product.image1 || defaultImg}
                                       className="img-fluid"
                                       alt="product"
-                                      style={{ height: '250px' }}
+                                      style={{
+                                        height: '250px',
+                                      }}
                                       onError={(e) => {
-                                        e.currentTarget.src = defaultImg1
+                                        e.currentTarget.src = defaultImg
                                       }}
                                     />
                                   </a>

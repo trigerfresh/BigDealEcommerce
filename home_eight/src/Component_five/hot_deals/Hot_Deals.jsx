@@ -13,6 +13,22 @@ const Hot_Deals = () => {
 
   const navigate = useNavigate()
 
+  const [isMobile, setIsMobile] = useState(window.innerWidth <= 768)
+  const [isTablet, setIsTablet] = useState(
+    window.innerWidth > 768 && window.innerWidth <= 1024,
+  )
+
+  useEffect(() => {
+    const handleResize = () => {
+      setIsMobile(window.innerWidth <= 768)
+      setIsTablet(window.innerWidth > 768 && window.innerWidth <= 1024)
+    }
+
+    window.addEventListener('resize', handleResize)
+
+    return () => window.removeEventListener('resize', handleResize)
+  }, [])
+
   //cart and wishlist
   const handleAddToCart = async (product) => {
     try {
@@ -224,7 +240,15 @@ const Hot_Deals = () => {
               </div>
 
               <div className="col-lg-4 d-flex align-items-center">
-                <div className="w-100 text-start">
+                <div
+                  className="w-100 text-start "
+                  style={{
+                    textAlign: isMobile ? 'center' : 'left',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: isMobile ? 'center' : 'flex-start',
+                  }}
+                >
                   <h3
                     className="mb-3"
                     style={{ color: '#444', fontWeight: '700' }}
