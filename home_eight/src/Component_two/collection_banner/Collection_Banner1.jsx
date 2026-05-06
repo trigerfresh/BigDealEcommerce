@@ -37,8 +37,6 @@ const Collection_Banner1 = () => {
 
     backgroundColor: 'rgba(0, 0, 0, 0.5)',
     cursor: 'pointer',
-
-    pointerEvents: 'none',
   })
 
   return (

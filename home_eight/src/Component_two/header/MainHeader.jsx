@@ -1604,12 +1604,12 @@ const MainHeader = () => {
                                 style={{ padding: '20px', textAlign: 'center' }}
                               >
                                 <p>You need to login first 🔒</p>
-                                <button
+                                <Link
                                   className="btn btn-solid btn-sm"
-                                  onClick={openAccount}
+                                  to="/login"
                                 >
                                   Login
-                                </button>
+                                </Link>
                               </div>
                             ) : (
                               // ✅ LOGGED IN
@@ -1631,21 +1631,26 @@ const MainHeader = () => {
                                           <a href="#">
                                             <img
                                               alt="product"
-                                              className="me-3"
-                                              src={
-                                                item.image1 ||
-                                                '../assets/images/mega-store/product/1.jpg'
-                                              }
+                                              className="me-3 border"
+                                              src={item.image1 || defaultImg}
                                               style={{
                                                 width: '70px',
                                                 height: '70px',
                                                 objectFit: 'cover',
                                               }}
+                                              onError={(e) => {
+                                                e.currentTarget.src = defaultImg
+                                              }}
                                             />
                                           </a>
 
                                           <div className="media-body">
-                                            <h4>{item.item_name}</h4>
+                                            <h4>
+                                              {item.item_name
+                                                .split(' ')
+                                                .slice(0, 2)
+                                                .join(' ')}
+                                            </h4>
                                             <h6>₹{item.mrp_price}</h6>
 
                                             <div className="addit-box">
@@ -1793,7 +1798,7 @@ const MainHeader = () => {
                                     <h4>
                                       {(item.item_name || ' ')
                                         .split(' ')
-                                        .slice(0, 3)
+                                        .slice(0, 2)
                                         .join(' ')}
                                     </h4>
                                   </a>

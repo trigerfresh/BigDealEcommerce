@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { getUser, setUser } from '../../utils/auth'
 import { useCart } from '../../context/CartContext'
+import defaultImg1 from './download.jfif'
 
 import defaultImg from './2.jpg'
 const Navbar = () => {
@@ -1623,17 +1624,22 @@ const Navbar = () => {
                                         <a href="#">
                                           <img
                                             alt="product"
-                                            className="me-3"
-                                            src={
-                                              item.image1 ||
-                                              '../assets/images/furniture1/product/7.jpg'
-                                            }
+                                            className="me-3 border"
+                                            src={item.image1 || defaultImg1}
+                                            onError={(e) => {
+                                              e.currentTarget.src = defaultImg1
+                                            }}
                                             style={{ objectFit: 'cover' }}
                                           />
                                         </a>
                                         <div className="media-body">
                                           <a href="#">
-                                            <h4>{item.item_name}</h4>
+                                            <h4>
+                                              {item.item_name
+                                                .split(' ')
+                                                .slice(0, 2)
+                                                .join(' ')}
+                                            </h4>
                                           </a>
                                           <h6>
                                             ₹{item.mrp_price}{' '}

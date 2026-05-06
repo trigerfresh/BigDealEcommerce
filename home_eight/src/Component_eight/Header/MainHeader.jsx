@@ -652,7 +652,7 @@ const MainHeader = () => {
                                 <a href="#">
                                   <img
                                     alt="megastore1"
-                                    className="me-3"
+                                    className="me-3 border"
                                     src={item.image1 || downloadImg}
                                     onError={(e) => {
                                       e.currentTarget.src = downloadImg // fallback if image fails to load
@@ -665,7 +665,7 @@ const MainHeader = () => {
                                     <h4>
                                       {(item.item_name || ' ')
                                         .split(' ')
-                                        .slice(0, 3)
+                                        .slice(0, 2)
                                         .join(' ')}
                                     </h4>
                                   </a>

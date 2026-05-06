@@ -1751,7 +1751,7 @@ const Navbar = () => {
                                       <a href="#">
                                         <img
                                           alt="product"
-                                          className="me-3"
+                                          className="me-3 border"
                                           src={item.image1 || defaultImg}
                                           style={{
                                             width: '70px',
@@ -2080,7 +2080,7 @@ const Navbar = () => {
                             <a href="#">
                               <img
                                 alt="megastore1"
-                                className="me-3"
+                                className="me-3 border"
                                 src={item.image1 || defaultImg}
                                 onError={(e) => {
                                   e.currentTarget.src = defaultImg
@@ -2097,7 +2097,7 @@ const Navbar = () => {
                                 >
                                   {(item.item_name || ' ')
                                     .split(' ')
-                                    .slice(0, 3)
+                                    .slice(0, 2)
                                     .join(' ')}
                                 </h4>
                               </a>

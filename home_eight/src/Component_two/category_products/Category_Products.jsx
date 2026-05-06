@@ -3,12 +3,22 @@ import React, { useEffect, useState } from 'react'
 import Slider from 'react-slick'
 import 'slick-carousel/slick/slick.css'
 import 'slick-carousel/slick/slick-theme.css'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 
 const Category_Products = () => {
   const [categories, setCategories] = useState([])
   const [activeCategoryId, setActiveCategoryId] = useState(null)
   const [activeCategory, setActiveCategory] = useState(null)
+
+  const location = useLocation()
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      window.dispatchEvent(new Event('resize'))
+    }, 300)
+
+    return () => clearTimeout(timer)
+  }, [])
 
   const tabSliderSettings = {
     dots: false,
@@ -107,11 +117,14 @@ const Category_Products = () => {
                     style={{ display: 'block' }}
                   >
                     <div className="product-slide-6 product-m no-arrow slick-initialized slick-slider ">
-                      <Slider {...productSliderSettings}>
+                      <Slider
+                        key={'product-' + location.pathname}
+                        {...productSliderSettings}
+                      >
                         <div>
                           <div
                             style={{
-                              width: '100%',
+                              // width: '100%',
                               display: 'inline-block',
                             }}
                           >

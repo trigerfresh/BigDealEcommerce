@@ -493,7 +493,10 @@ const HotDealSection = () => {
                         >
                           {[...Array(5)].map((_, i) => (
                             <li key={i}>
-                              <i className="fa fa-star"></i>
+                              <i
+                                className="fa fa-star"
+                                style={{ color: '#FFD700' }}
+                              ></i>
                             </li>
                           ))}
                         </ul>
@@ -569,7 +572,7 @@ const HotDealSection = () => {
                                       className="img-fluid"
                                       style={{
                                         height: '105px',
-                                        width: isTablet ? '10%' : '100%',
+                                        width: isTablet ? '10%' : '70%',
                                         objectFit: 'cover',
                                         cursor: 'pointer',
                                         marginLeft: '2%',

@@ -99,9 +99,9 @@ const Kids_slide = () => {
     position: 'relative',
 
     top: 0,
-    left: '600px',
+    left: '520px',
     zIndex: 2,
-    paddingLeft: isDesktop ? '100px' : '0px', // ❌ 700px bahut zyada hai
+    paddingLeft: isDesktop ? '100px' : '0px',
     textAlign: isDesktop ? 'right' : 'center',
   })
 
@@ -217,7 +217,7 @@ const Kids_slide = () => {
                       fontFamily: '"Balsamiq Sans", cursive',
                     }}
                   >
-                    {slide1?.title}
+                    {slide1?.title.split(' ').slice(0, 5).join(' ')}
                   </h2>
                   <div>
                     <a
@@ -283,7 +283,7 @@ const Kids_slide = () => {
                     margin: '5px auto',
                   }}
                 >
-                  {slide2?.title.split(' ').slice(4, 9).join(' ')}
+                  {/* {slide2?.title.split(' ').slice(4, 8).join(' ')} */}
                 </p>
                 <div>
                   <a

@@ -19,9 +19,9 @@ const Collection_Banner = () => {
   const banner2 = banners[1]
   const banner3 = banners[2]
 
-  // Step 2: Ek common overlay style function banaya, purani styles ke saath interfere na karne ke liye
+  const isMobile = window.innerWidth < 768
+
   const overlayStyle = (isHovered) => ({
-    // Positioning details taaki ye image ke upar sahi se baithe
     position: 'absolute',
     top: 0,
     left: 0,
@@ -29,20 +29,17 @@ const Collection_Banner = () => {
     height: '100%',
     //zIndex: 5,  Image se upar rakhne ke liye
 
-    // Centering content
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
     flexDirection: 'column',
 
-    // Toggle Effect (Key Change)
-    opacity: isHovered ? 1 : 0, // Hover pe 1 (visible), otherwise 0 (hidden)
-    visibility: isHovered ? 'visible' : 'hidden', // Accessibility aur clicks ke liye zaroori
+    opacity: isMobile || isHovered ? 1 : 0,
+    visibility: isHovered ? 'visible' : 'hidden',
 
     // Smooth transition
     transition: 'all 0.4s ease-in-out',
 
-    // Screenshot jaisa background (dark semi-transparent)
     backgroundColor: 'rgba(0,0,0,0.5)',
     cursor: 'pointer',
   })
