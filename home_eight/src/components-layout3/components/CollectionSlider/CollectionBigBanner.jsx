@@ -46,6 +46,7 @@ const CollectionBigBanner = () => {
   const imgStyle = (img) => ({
     backgroundImage: `url(${img})`,
     backgroundSize: 'cover',
+    backgroundRepeat: 'no-repeat',
     backgroundPosition: 'center',
     height: '100%',
     minHeight: '180px',

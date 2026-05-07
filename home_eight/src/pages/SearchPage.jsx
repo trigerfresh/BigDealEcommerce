@@ -48,7 +48,7 @@ const SearchPage = () => {
           products.map((p) => (
             <div className="col-md-3 mb-4" key={p.productid}>
               <div
-                className="card h-100"
+                className="card h-100 pt-1"
                 style={{ cursor: 'pointer' }}
                 onClick={() => navigate(`/product-details/${p.productid}`)}
               >
@@ -56,7 +56,7 @@ const SearchPage = () => {
                   src={p.image1 || download}
                   className="card-img-top"
                   alt={p.item_name}
-                  style={{ height: '200px', objectFit: 'cover' }}
+                  style={{ height: '200px', objectFit: 'contain' }}
                   onError={(e) => {
                     e.currentTarget.src = download // fallback if image fails to load
                   }}

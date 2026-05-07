@@ -41,7 +41,7 @@ const Appliance_Slider = () => {
   const overlayStyle = (isHovered) => ({
     position: 'absolute',
     top: 0,
-    left: isMobile ? 0 : '70px',
+    left: isMobile ? 0 : '7%',
     width: '100%',
     height: '100%',
 
@@ -56,7 +56,7 @@ const Appliance_Slider = () => {
     visibility: isMobile ? (isHovered ? 'visible' : 'hidden') : 'visible',
     transition: '0.3s ease',
     paddingBottom: isMobile ? '0' : '180px',
-    paddingRight: isMobile ? '0' : '50px',
+    paddingRight: isMobile ? '0' : '250px',
   })
 
   return (
@@ -88,7 +88,7 @@ const Appliance_Slider = () => {
                             backgroundPosition: '0% center', // center
                             backgroundRepeat: 'no-repeat',
                             width: '100%',
-                            height: isMobile ? '250px' : '450px',
+                            height: isMobile ? '250px' : '380px',
                           }}
                         >
                           <ul className={`layout4-slide-${index + 1}`}>
@@ -110,8 +110,8 @@ const Appliance_Slider = () => {
                             style={{
                               textAlign: isMobile ? 'center' : 'center',
                               position: isMobile ? '' : 'relative',
-                              left: isMobile ? '' : '-15%',
-                              top: isMobile ? '' : '20px',
+                              left: isMobile ? '' : '-5%',
+                              top: isMobile ? '' : '60px',
                             }}
                           >
                             <h3 style={{ color: item.title_color }}>

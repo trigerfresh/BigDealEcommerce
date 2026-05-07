@@ -129,7 +129,9 @@ const Collection_Banner1 = () => {
                 className="collection-img bg-size"
                 style={{
                   backgroundImage: `url(${slide2?.image})`,
-                  backgroundSize: 'cover',
+                  backgroundSize: 'contain',
+                  backgroundRepeat: 'no-repeat',
+                  backgroundColor: '#ffff',
                   backgroundPosition: 'center center',
                   display: 'block',
                 }}

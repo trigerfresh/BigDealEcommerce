@@ -1,11 +1,11 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import Slider from 'react-slick'
 import 'slick-carousel/slick/slick.css'
 import 'slick-carousel/slick/slick-theme.css'
 import defaultImg from './download.jfif'
 // import defaultImg1 from './11.jpg'
 import { useCart } from '../../../context/CartContext'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate, Link } from 'react-router-dom'
 import axios from 'axios'
 
 const Special_Products = () => {
@@ -14,6 +14,45 @@ const Special_Products = () => {
   const { fetchCart } = useCart()
 
   const navigate = useNavigate()
+
+  const [sliderKey, setSliderKey] = useState(0)
+  const [slidesToShow, setSlidesToShow] = useState(5)
+
+  const location = useLocation()
+  const sliderRef = useRef(null)
+
+  const getSlides = () => {
+    const width = window.innerWidth
+
+    if (width < 576) return 2
+    if (width < 768) return 2
+    if (width < 992) return 3
+    return 5
+  }
+
+  useEffect(() => {
+    const handleResize = () => {
+      setSlidesToShow(getSlides())
+    }
+
+    handleResize() // initial
+    window.addEventListener('resize', handleResize)
+
+    return () => window.removeEventListener('resize', handleResize)
+  }, [])
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setSlidesToShow(getSlides()) // 🔥 FORCE CORRECT VALUE
+      setSliderKey((prev) => prev + 1)
+
+      if (sliderRef.current) {
+        sliderRef.current.slickGoTo(0, true)
+      }
+    }, 300)
+
+    return () => clearTimeout(timer)
+  }, [location.pathname])
 
   useEffect(() => {
     const fetchProducts = async () => {
@@ -145,26 +184,12 @@ const Special_Products = () => {
 
   const settings = {
     dots: false,
-    infinite: true,
+    infinite: products.length > slidesToShow,
     speed: 500,
-    slidesToShow: 5,
+    slidesToShow: slidesToShow,
     slidesToScroll: 1,
     autoplay: true,
     arrows: false,
-    responsive: [
-      {
-        breakpoint: 1200,
-        settings: { slidesToShow: 4 },
-      },
-      {
-        breakpoint: 992,
-        settings: { slidesToShow: 3 },
-      },
-      {
-        breakpoint: 576,
-        settings: { slidesToShow: 2 },
-      },
-    ],
   }
 
   if (!products.length) {
@@ -182,7 +207,7 @@ const Special_Products = () => {
           <div className="row">
             <div className="col pr-0">
               <div className="product-slide-6 no-arrow mb--10">
-                <Slider {...settings}>
+                <Slider key={sliderKey} ref={sliderRef} {...settings}>
                   {products
                     .filter((p) => p) // ✅ remove null
                     .map((product, index) => {
@@ -204,8 +229,14 @@ const Special_Products = () => {
                                 }}
                               >
                                 {/* FRONT IMAGE */}
-                                <div className="product-front">
-                                  <a href="#">
+                                <div
+                                  className="product-front"
+                                  style={{
+                                    position: 'relative',
+                                    zIndex: 2,
+                                  }}
+                                >
+                                  <Link to={`/special/${product.productid}`}>
                                     <img
                                       src={product.image1 || defaultImg}
                                       className="img-fluid"
@@ -217,11 +248,11 @@ const Special_Products = () => {
                                         e.currentTarget.src = defaultImg
                                       }}
                                     />
-                                  </a>
+                                  </Link>
                                 </div>
 
                                 {/* BACK IMAGE */}
-                                <div className="product-back">
+                                {/* <div className="product-back">
                                   <a href="#">
                                     <img
                                       src={product.image1 || defaultImg}
@@ -235,10 +266,22 @@ const Special_Products = () => {
                                       }}
                                     />
                                   </a>
-                                </div>
+                                </div> */}
 
                                 {/* ICONS */}
-                                <div className="product-icon icon-center">
+                                <div
+                                  className="product-icon icon-center"
+                                  style={{
+                                    zIndex: 999,
+                                    pointerEvents: 'auto',
+                                    opacity: window.innerWidth <= 768 ? 1 : '',
+                                    visibility:
+                                      window.innerWidth <= 768 ? 'visible' : '',
+                                    bottom:
+                                      window.innerWidth <= 768 ? '10px' : '',
+                                    position: 'absolute',
+                                  }}
+                                >
                                   <div>
                                     <button
                                       // onclick=""

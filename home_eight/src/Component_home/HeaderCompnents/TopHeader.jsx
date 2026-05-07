@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { getUser, setUser, logout } from '../../utils/auth'
 import { useCart } from '../../context/CartContext'
 import axios from 'axios'
@@ -9,6 +9,13 @@ import download from './download.jfif'
 const TopHeader = () => {
   const [wishlist, setWishlist] = useState([])
   const { fetchCart, setCartItems } = useCart()
+  const location = useLocation()
+
+  useEffect(() => {
+    if (window.closeWishlist) {
+      window.closeWishlist()
+    }
+  }, [location.pathname])
 
   const fetchWishlist = useCallback(async () => {
     try {

@@ -5,10 +5,11 @@ import { useCart } from '../context/CartContext'
 const Checkout = () => {
   const navigate = useNavigate()
 
-  const { cartItems, fetchCart } = useCart()
+  const { cartItems, fetchCart, setCartItems } = useCart()
 
   const [loading, setLoading] = useState(true)
   const [sameAddress, setSameAddress] = useState(false)
+  const [placingOrder, setPlacingOrder] = useState(false)
 
   const [formData, setFormData] = useState({
     name: '',
@@ -36,7 +37,7 @@ const Checkout = () => {
   const [paymentMethod, setPaymentMethod] = useState('')
   const [referral, setReferral] = useState('')
 
-  // ✅ LOAD CART PROPERLY
+  // ✅ LOAD CART
   useEffect(() => {
     const loadCart = async () => {
       await fetchCart()
@@ -46,17 +47,17 @@ const Checkout = () => {
     loadCart()
   }, [])
 
-  // ✅ REDIRECT ONLY AFTER LOADING
+  // ✅ REDIRECT IF CART EMPTY
   useEffect(() => {
     if (!loading && cartItems.length === 0) {
       navigate('/cartPage')
     }
-  }, [cartItems, loading])
+  }, [cartItems, loading, navigate])
 
-  // ✅ SAFE CART
+  // ✅ SAFE ARRAY
   const safeCartItems = Array.isArray(cartItems) ? cartItems : []
 
-  // ✅ TOTAL CALCULATION
+  // ✅ TOTALS
   const total = safeCartItems.reduce((sum, item) => {
     const price = Number(item.mrp_price) || 0
     const qty = Number(item.quantity) || 0
@@ -64,22 +65,30 @@ const Checkout = () => {
   }, 0)
 
   const tax = total * 0.18
-  const finalTotal = tax + total
+  const finalTotal = total + tax
 
-  // ✅ FORM HANDLERS
+  // ✅ FORM CHANGE
   const handleChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value })
+    setFormData({
+      ...formData,
+      [e.target.name]: e.target.value,
+    })
   }
 
+  // ✅ SHIPPING CHANGE
   const handleShippingChange = (e) => {
-    setShipping({ ...shipping, [e.target.name]: e.target.value })
+    setShipping({
+      ...shipping,
+      [e.target.name]: e.target.value,
+    })
   }
 
+  // ✅ SAME ADDRESS
   const handleSameAddress = () => {
     setSameAddress((prev) => !prev)
   }
 
-  // ✅ SYNC ADDRESS
+  // ✅ AUTO COPY ADDRESS
   useEffect(() => {
     if (sameAddress) {
       setShipping({
@@ -97,8 +106,10 @@ const Checkout = () => {
   // ✅ PINCODE API
   const fetchPincodeDetails = async (pincode) => {
     if (pincode.length !== 6) return
+
     try {
       const res = await fetch(`http://localhost:2600/api/pincode/${pincode}`)
+
       const data = await res.json()
 
       if (res.ok) {
@@ -107,8 +118,6 @@ const Checkout = () => {
           city: data.city_name,
           state: data.state_name,
         }))
-      } else {
-        alert('Invalid pincode')
       }
     } catch (err) {
       console.error(err)
@@ -117,30 +126,66 @@ const Checkout = () => {
 
   const handlePincodeChange = (e) => {
     const value = e.target.value
+
     handleChange(e)
-    if (value.length === 6) fetchPincodeDetails(value)
+
+    if (value.length === 6) {
+      fetchPincodeDetails(value)
+    }
   }
 
   // ✅ PLACE ORDER
   const handlePlaceOrder = async () => {
-    const token = localStorage.getItem('token')
-
-    const payload = {
-      billing: formData,
-      shipping,
-      totalAmount: finalTotal,
-      paymentMethod,
-      referralCode: referral,
-      cartItems: safeCartItems.map((item) => ({
-        product_name: item.item_name,
-        quantity: item.quantity,
-        unit_price: item.mrp_price,
-        product_id: item.product_id || item._id,
-      })),
-    }
-
     try {
-      const res = await fetch('http://localhost:2600/api/orders', {
+      setPlacingOrder(true)
+
+      const token = localStorage.getItem('token')
+
+      if (!token) {
+        alert('Please login first')
+        navigate('/login')
+        return
+      }
+
+      // ✅ VALIDATION
+      if (
+        !formData.name ||
+        !formData.phone ||
+        !formData.email ||
+        !formData.address ||
+        !formData.city ||
+        !formData.state ||
+        !formData.pincode
+      ) {
+        alert('Please fill all required billing fields')
+        return
+      }
+
+      if (!paymentMethod) {
+        alert('Please select payment method')
+        return
+      }
+
+      const payload = {
+        billing: formData,
+        shipping,
+        totalAmount: finalTotal,
+        paymentMethod,
+        referralCode: referral,
+
+        // ✅ ADD ORDER DATE & TIME
+        orderDate: new Date().toISOString(),
+
+        cartItems: safeCartItems.map((item) => ({
+          product_name: item.item_name,
+          quantity: item.quantity,
+          unit_price: item.mrp_price,
+          product_id: item.productid || item.product_id || item._id,
+        })),
+      }
+
+      // ✅ CREATE ORDER
+      const orderRes = await fetch('http://localhost:2600/api/orders', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -149,24 +194,47 @@ const Checkout = () => {
         body: JSON.stringify(payload),
       })
 
-      const data = await res.json()
+      const orderData = await orderRes.json()
 
-      if (!res.ok) {
-        alert('Order failed')
+      if (!orderRes.ok) {
+        alert(orderData.message || 'Order failed')
         return
       }
 
-      alert(`Order Success ✅\nInvoice: ${data.invoiceNo}`)
+      // ✅ CLEAR CART FROM DATABASE
+      const clearRes = await fetch('http://localhost:2600/api/cart/clear', {
+        method: 'DELETE',
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      })
 
+      const clearData = await clearRes.json()
+
+      console.log('CLEAR CART RESPONSE:', clearData)
+
+      // ✅ FORCE CLEAR UI
+      setCartItems([])
+
+      // ✅ CLEAR LOCAL STORAGE
       localStorage.removeItem('cart')
+
+      // ✅ OPTIONAL
+      await fetchCart()
+
+      alert(`Order Success ✅\nInvoice: ${orderData.invoiceNo}`)
+
+      // ✅ REDIRECT
       navigate('/userOrders')
     } catch (err) {
       console.error(err)
       alert('Server error')
+    } finally {
+      setPlacingOrder(false)
     }
   }
 
-  // ✅ LOADING STATE
+  // ✅ LOADING
   if (loading) {
     return <div className="text-center m-5">Loading checkout...</div>
   }
@@ -175,7 +243,11 @@ const Checkout = () => {
     <>
       <div style={{ background: 'white' }}>
         <h4
-          style={{ textAlign: 'center', fontSize: '22px', paddingTop: '20px' }}
+          style={{
+            textAlign: 'center',
+            fontSize: '22px',
+            paddingTop: '20px',
+          }}
         >
           Checkout
         </h4>
@@ -194,13 +266,19 @@ const Checkout = () => {
 
         <div
           className="container mt-2"
-          style={{ background: 'white', width: '100%' }}
+          style={{
+            background: 'white',
+            width: '100%',
+          }}
         >
           <div className="row m-1">
-            {/* LEFT SIDE */}
+            {/* LEFT */}
             <div
               className="col-md-8 p-2"
-              style={{ border: '1px solid black', borderRadius: '10px' }}
+              style={{
+                border: '1px solid black',
+                borderRadius: '10px',
+              }}
             >
               <h6
                 style={{
@@ -209,7 +287,7 @@ const Checkout = () => {
                   color: 'red',
                 }}
               >
-                * indicates a required field
+                * indicates required field
               </h6>
 
               <h4
@@ -222,7 +300,6 @@ const Checkout = () => {
                 Billing Details
               </h4>
 
-              {/* FORM (UNCHANGED UI) */}
               <div className="row">
                 <div className="col-md-6 mb-3">
                   <label>Name *</label>
@@ -286,6 +363,7 @@ const Checkout = () => {
 
                 <div className="col-md-3 mb-3">
                   <label>Country *</label>
+
                   <select
                     className="form-control"
                     name="country"
@@ -298,6 +376,7 @@ const Checkout = () => {
 
                 <div className="col-md-3 mb-3">
                   <label>State *</label>
+
                   <input
                     className="form-control"
                     name="state"
@@ -308,6 +387,7 @@ const Checkout = () => {
 
                 <div className="col-md-3 mb-3">
                   <label>City *</label>
+
                   <input
                     className="form-control"
                     name="city"
@@ -318,6 +398,7 @@ const Checkout = () => {
 
                 <div className="col-md-3 mb-3">
                   <label>Pincode *</label>
+
                   <input
                     className="form-control"
                     name="pincode"
@@ -338,14 +419,19 @@ const Checkout = () => {
                 Same as billing address
               </div>
 
-              {/* SHIPPING SAME AS BEFORE */}
-              <h4 style={{ marginTop: '20px', color: '#f0ad4e' }}>
+              <h4
+                style={{
+                  marginTop: '20px',
+                  color: '#f0ad4e',
+                }}
+              >
                 Shipping Details
               </h4>
 
               <div className="row">
                 <div className="col-md-6 mb-3">
                   <label>Name *</label>
+
                   <input
                     className="form-control"
                     name="name"
@@ -356,6 +442,7 @@ const Checkout = () => {
 
                 <div className="col-md-6 mb-3">
                   <label>Whatsapp No</label>
+
                   <input
                     className="form-control"
                     name="whatsapp"
@@ -366,50 +453,11 @@ const Checkout = () => {
 
                 <div className="col-md-12 mb-3">
                   <label>Address *</label>
+
                   <input
                     className="form-control"
                     name="address"
                     value={shipping.address}
-                    onChange={handleShippingChange}
-                  />
-                </div>
-
-                <div className="col-md-3 mb-3">
-                  <label>Country *</label>
-                  <input
-                    className="form-control"
-                    name="country"
-                    value={shipping.country}
-                    onChange={handleShippingChange}
-                  />
-                </div>
-
-                <div className="col-md-3 mb-3">
-                  <label>State *</label>
-                  <input
-                    className="form-control"
-                    name="state"
-                    value={shipping.state}
-                    onChange={handleShippingChange}
-                  />
-                </div>
-
-                <div className="col-md-3 mb-3">
-                  <label>City *</label>
-                  <input
-                    className="form-control"
-                    name="city"
-                    value={shipping.city}
-                    onChange={handleShippingChange}
-                  />
-                </div>
-
-                <div className="col-md-3 mb-3">
-                  <label>Pincode *</label>
-                  <input
-                    className="form-control"
-                    name="pincode"
-                    value={shipping.pincode}
                     onChange={handleShippingChange}
                   />
                 </div>
@@ -418,6 +466,7 @@ const Checkout = () => {
               <div className="row">
                 <div className="col-md-6 mb-3">
                   <label>Referral Code</label>
+
                   <input
                     className="form-control"
                     value={referral}
@@ -427,6 +476,7 @@ const Checkout = () => {
 
                 <div className="col-md-6 mb-3">
                   <label>Choose Payment Method *</label>
+
                   <select
                     className="form-control"
                     value={paymentMethod}
@@ -454,18 +504,26 @@ const Checkout = () => {
                 >
                   Back
                 </button>
-                <button onClick={handlePlaceOrder} className="btn btn-success">
-                  Place Order
+
+                <button
+                  onClick={handlePlaceOrder}
+                  className="btn btn-success"
+                  disabled={placingOrder}
+                >
+                  {placingOrder ? 'Placing Order...' : 'Place Order'}
                 </button>
               </div>
             </div>
 
-            {/* RIGHT SIDE */}
+            {/* RIGHT */}
             <div className="col-md-4">
               <div className="card mb-1 pt-1">
                 <div
                   className="card-body"
-                  style={{ border: '1px solid black', borderRadius: '10px' }}
+                  style={{
+                    border: '1px solid black',
+                    borderRadius: '10px',
+                  }}
                 >
                   <h5>Order Summary</h5>
 
@@ -480,24 +538,35 @@ const Checkout = () => {
                       <span>
                         {item.item_name} × {item.quantity}
                       </span>
-                      <span>₹{item.mrp_price * item.quantity}</span>
+
+                      <span>
+                        ₹
+                        {(Number(item.mrp_price) || 0) *
+                          (Number(item.quantity) || 0)}
+                      </span>
                     </div>
                   ))}
 
                   <div
-                    style={{ display: 'flex', justifyContent: 'space-between' }}
+                    style={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                    }}
                   >
                     <span>Tax</span>
-                    <span>₹{tax}</span>
+                    <span>₹{tax.toFixed(2)}</span>
                   </div>
 
                   <hr />
 
                   <div
-                    style={{ display: 'flex', justifyContent: 'space-between' }}
+                    style={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                    }}
                   >
                     <b>Total</b>
-                    <b>₹{finalTotal}</b>
+                    <b>₹{finalTotal.toFixed(2)}</b>
                   </div>
                 </div>
               </div>

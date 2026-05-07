@@ -52,11 +52,10 @@ const Collection_Banner = () => {
             <div className="col-md-4 offset-xl-2 p-r-md-0">
               <div
                 className="collection-banner-main p-left border"
-                // Step 3: Event Handlers aur required inline styles add kiye
-                onMouseEnter={() => setHoveredBanner(1)} // Jab mouse aaye
-                onMouseLeave={() => setHoveredBanner(null)} // Jab mouse jaye
+                onMouseEnter={() => setHoveredBanner(1)}
+                onMouseLeave={() => setHoveredBanner(null)}
                 style={{
-                  position: 'relative', // Overlay ke liye alignment fix
+                  position: 'relative',
                 }}
               >
                 <div
@@ -119,7 +118,9 @@ const Collection_Banner = () => {
                   className="collection-img bg-size"
                   style={{
                     backgroundImage: `url(${banner2.image})`,
-                    backgroundSize: 'cover',
+                    backgroundSize: 'contain',
+                    backgroundRepeat: 'no-repeat',
+                    backgroundColor: '#ffff',
                     backgroundPosition: 'center center',
                     display: 'block',
                   }}

@@ -83,7 +83,9 @@ const CollectionBanner = () => {
                       className="collection-img bg-size"
                       style={{
                         backgroundImage: `url(${slide1?.image})`,
-                        backgroundSize: 'cover',
+                        backgroundSize: 'contain',
+                        backgroundRepeat: 'no-repeat',
+                        backgroundColor: '#ffff',
                         backgroundPosition: 'center center',
                         display: 'block',
                       }}
@@ -129,7 +131,9 @@ const CollectionBanner = () => {
                       className="collection-img bg-size "
                       style={{
                         backgroundImage: `url(${slide2?.image})`,
-                        backgroundSize: 'cover',
+                        backgroundSize: 'contain',
+                        backgroundRepeat: 'no-repeat',
+                        backgroundColor: '#ffff',
                         backgroundPosition: 'center center',
                         display: 'block',
                       }}
@@ -177,7 +181,9 @@ const CollectionBanner = () => {
                   className="collection-img bg-size"
                   style={{
                     backgroundImage: `url(${slide3?.image})`,
-                    backgroundSize: 'cover',
+                    backgroundSize: 'contain',
+                    backgroundRepeat: 'no-repeat',
+                    backgroundColor: '#ffff',
                     backgroundPosition: 'center center',
                     display: 'block',
                   }}
@@ -225,7 +231,9 @@ const CollectionBanner = () => {
                       className="collection-img bg-size"
                       style={{
                         backgroundImage: `url(${slide4?.image})`,
-                        backgroundSize: 'cover',
+                        backgroundSize: 'contain',
+                        backgroundRepeat: 'no-repeat',
+                        backgroundColor: '#ffff',
                         backgroundPosition: 'center center',
                         display: 'block',
                       }}
@@ -271,7 +279,9 @@ const CollectionBanner = () => {
                       className="collection-img bg-size"
                       style={{
                         backgroundImage: `url(${slide5?.image})`,
-                        backgroundSize: 'cover',
+                        backgroundSize: 'contain',
+                        backgroundRepeat: 'no-repeat',
+                        backgroundColor: '#ffff',
                         backgroundPosition: 'center center',
                         display: 'block',
                       }}

@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import axios from 'axios'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import Slider from 'react-slick'
 import defaultCategoryImg from '/assets/images/defaultImg.png'
 import 'slick-carousel/slick/slick.css'
@@ -31,24 +31,59 @@ const RoundedCategory = () => {
     fetchCategories()
   }, [])
 
+  const [sliderKey, setSliderKey] = useState(0)
+  const [slidesToShow, setSlidesToShow] = useState(4)
+
+  const location = useLocation()
+  const sliderRef = useRef(null)
+
+  // ✅ width-based slides fix
+  const getSlides = () => {
+    const width = window.innerWidth
+
+    if (width < 576) return 3
+    if (width < 768) return 3
+    if (width < 992) return 3
+    return 5
+  }
+
+  useEffect(() => {
+    const handleResize = () => {
+      setSlidesToShow(getSlides())
+    }
+
+    handleResize() // initial
+    window.addEventListener('resize', handleResize)
+
+    return () => window.removeEventListener('resize', handleResize)
+  }, [])
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setSlidesToShow(getSlides()) // 🔥 FORCE CORRECT VALUE
+      setSliderKey((prev) => prev + 1)
+
+      if (sliderRef.current) {
+        sliderRef.current.slickGoTo(0, true)
+      }
+    }, 300)
+
+    return () => clearTimeout(timer)
+  }, [location.pathname])
+
   const sliderSettings = {
     dots: false,
-    infinite: true,
+    infinite: categories.length > slidesToShow,
     speed: 500,
-    slidesToShow: 5,
+    slidesToShow: slidesToShow,
     slidesToScroll: 1,
     arrows: false,
-    responsive: [
-      { breakpoint: 1024, settings: { slidesToShow: 4 } },
-      { breakpoint: 768, settings: { slidesToShow: 2 } },
-      { breakpoint: 480, settings: { slidesToShow: 1 } },
-    ],
   }
 
   return (
     <section className="rounded-category section-mb-space">
       <div className="container">
-        <Slider {...sliderSettings}>
+        <Slider key={sliderKey} ref={sliderRef} {...sliderSettings}>
           {categories.map((cat) => {
             // const imagePath = cat.image ? cat.image : defaultCategoryImg
 

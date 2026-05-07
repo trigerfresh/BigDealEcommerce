@@ -1,26 +1,12 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import Slider from 'react-slick'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 
 import 'slick-carousel/slick/slick.css'
 import 'slick-carousel/slick/slick-theme.css'
 import defaultImg from './download.jfif'
 import { useCart } from '../../context/CartContext'
 import { useNavigate } from 'react-router-dom'
-
-const productSlide6 = {
-  arrows: false,
-  dots: false,
-  infinite: false,
-  speed: 300,
-  slidesToShow: 5, // Shows 5 products on normal screen
-  slidesToScroll: 1,
-  responsive: [
-    { breakpoint: 1400, settings: { slidesToShow: 5 } },
-    { breakpoint: 992, settings: { slidesToShow: 3 } },
-    { breakpoint: 576, settings: { slidesToShow: 2 } },
-  ],
-}
 
 const ProductCard = ({ data, handleAddToCart, handleAddToWishlist }) => {
   const [hover, setHover] = useState(false)
@@ -293,6 +279,44 @@ const CategoryProducts = () => {
 
   const navigate = useNavigate()
 
+  const [sliderKey, setSliderKey] = useState(0)
+  const [slidesToShow, setSlidesToShow] = useState(5)
+
+  const location = useLocation()
+  const sliderRef = useRef(null)
+
+  const getSlides = () => {
+    const width = window.innerWidth
+
+    if (width < 576) return 2
+    if (width < 768) return 2
+    if (width < 992) return 3
+    return 5
+  }
+
+  useEffect(() => {
+    const handleResize = () => {
+      setSlidesToShow(getSlides())
+    }
+
+    handleResize() // initial
+    window.addEventListener('resize', handleResize)
+
+    return () => window.removeEventListener('resize', handleResize)
+  }, [])
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setSlidesToShow(getSlides()) // 🔥 FORCE CORRECT VALUE
+      setSliderKey((prev) => prev + 1)
+
+      if (sliderRef.current) {
+        sliderRef.current.slickGoTo(0, true)
+      }
+    }, 300)
+
+    return () => clearTimeout(timer)
+  }, [location.pathname])
   useEffect(() => {
     const fetchProducts = async () => {
       try {
@@ -397,6 +421,15 @@ const CategoryProducts = () => {
     }
   }
 
+  const productSlide6 = {
+    dots: false,
+    arrows: false,
+    infinite: products.length > slidesToShow,
+    speed: 500,
+    slidesToShow: slidesToShow, // 🔥 FIXED
+    slidesToScroll: 1,
+  }
+
   return (
     <section className="section-py-space ratio_square product">
       <div className="title8 section-big-my-space">
@@ -410,6 +443,8 @@ const CategoryProducts = () => {
               <div className="tab-content-cls">
                 <div className="tab-box active">
                   <Slider
+                    key={sliderKey}
+                    ref={sliderRef}
                     {...productSlide6}
                     className="product-slide-6 product-m no-arrow"
                   >

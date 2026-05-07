@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import Slider from 'react-slick'
 import 'slick-carousel/slick/slick.css'
 import 'slick-carousel/slick/slick-theme.css'
@@ -6,13 +6,52 @@ import defaultImg from './download.jfif'
 import defaultImg1 from './2.jpg'
 import axios from 'axios'
 import { useCart } from '../../context/CartContext'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate, Link } from 'react-router-dom'
 const NewProduct = () => {
   const [productData, setProductData] = useState([])
   const [loading, setLoading] = useState(true)
   const { fetchCart } = useCart()
 
   const navigate = useNavigate()
+
+  const [sliderKey, setSliderKey] = useState(0)
+  const [slidesToShow, setSlidesToShow] = useState(5)
+
+  const location = useLocation()
+  const sliderRef = useRef(null)
+
+  const getSlides = () => {
+    const width = window.innerWidth
+
+    if (width < 576) return 2
+    if (width < 768) return 2
+    if (width < 992) return 3
+    return 5
+  }
+
+  useEffect(() => {
+    const handleResize = () => {
+      setSlidesToShow(getSlides())
+    }
+
+    handleResize() // initial
+    window.addEventListener('resize', handleResize)
+
+    return () => window.removeEventListener('resize', handleResize)
+  }, [])
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setSlidesToShow(getSlides()) // 🔥 FORCE CORRECT VALUE
+      setSliderKey((prev) => prev + 1)
+
+      if (sliderRef.current) {
+        sliderRef.current.slickGoTo(0, true)
+      }
+    }, 300)
+
+    return () => clearTimeout(timer)
+  }, [location.pathname])
 
   // 🔥 FETCH PRODUCTS (IMPORTANT: reusable for refresh)
 
@@ -132,17 +171,12 @@ const NewProduct = () => {
 
   const settings = {
     dots: false,
-    infinite: true,
+    infinite: productData.length > slidesToShow,
     speed: 500,
-    slidesToShow: 5,
+    slidesToShow: slidesToShow,
     slidesToScroll: 1,
     arrows: false,
     lazyLoad: 'ondemand',
-    responsive: [
-      { breakpoint: 1200, settings: { slidesToShow: 4 } },
-      { breakpoint: 992, settings: { slidesToShow: 3 } },
-      { breakpoint: 576, settings: { slidesToShow: 2 } },
-    ],
   }
 
   const imageStyle = {
@@ -168,6 +202,8 @@ const NewProduct = () => {
             <h3 style={{ marginBottom: '30px' }}>Recommended Products</h3>
             <div className="col-12 pr-0">
               <Slider
+                key={sliderKey}
+                ref={sliderRef}
                 {...settings}
                 className="product-slide-5 product-m no-arrow"
               >
@@ -181,32 +217,34 @@ const NewProduct = () => {
                           className="product-imgbox"
                           style={{ overflow: 'hidden' }}
                         >
-                          <div className="product-front">
-                            <a href="#">
-                              <img
-                                src={product.image1 || defaultImg}
-                                className="img-fluid"
-                                alt={product.title}
-                                style={imageStyle}
-                                onError={(e) => {
-                                  e.currentTarget.src = defaultImg // fallback if image fails to load
-                                }}
-                              />
-                            </a>
-                          </div>
-                          <div className="product-back">
-                            <a href="#">
-                              <img
-                                src={product.image1 || defaultImg}
-                                className="img-fluid"
-                                alt={product.title}
-                                style={imageStyle}
-                                onError={(e) => {
-                                  e.currentTarget.src = defaultImg // fallback if image fails to load
-                                }}
-                              />
-                            </a>
-                          </div>
+                          <Link to={`/newProduct/${product.productid}`}>
+                            <div className="product-front">
+                              <a href="#">
+                                <img
+                                  src={product.image1 || defaultImg}
+                                  className="img-fluid"
+                                  alt={product.title}
+                                  style={imageStyle}
+                                  onError={(e) => {
+                                    e.currentTarget.src = defaultImg // fallback if image fails to load
+                                  }}
+                                />
+                              </a>
+                            </div>
+                            <div className="product-back">
+                              <a href="#">
+                                <img
+                                  src={product.image1 || defaultImg}
+                                  className="img-fluid"
+                                  alt={product.title}
+                                  style={imageStyle}
+                                  onError={(e) => {
+                                    e.currentTarget.src = defaultImg // fallback if image fails to load
+                                  }}
+                                />
+                              </a>
+                            </div>
+                          </Link>
 
                           <div className="product-icon icon-inline">
                             <button

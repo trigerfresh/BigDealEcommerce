@@ -205,7 +205,7 @@ const TopHeader = () => {
                       </Link>
                     </li>
                   ) : (
-                    <li className="mobile-user m-1">
+                    <li className="mobile-user">
                       <Link to="/profile">
                         <img
                           src={

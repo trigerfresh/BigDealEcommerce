@@ -1,14 +1,52 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import Slider from 'react-slick'
 import defaultImg from './2.jpg'
 import 'slick-carousel/slick/slick.css'
 import 'slick-carousel/slick/slick-theme.css'
+import { Link } from 'react-router-dom'
 
 const CategoryProductTab1 = () => {
   const [activeTabId, setActiveTabId] = useState(null)
   const [categories, setCategories] = useState([])
   const [loading, setLoading] = useState(true)
   const [hoveredId, setHoveredId] = useState(null)
+
+  const [sliderKey, setSliderKey] = useState(0)
+  const [slidesToShow, setSlidesToShow] = useState(4)
+  const sliderRef = useRef(null)
+
+  const getSlides = () => {
+    const width = window.innerWidth
+
+    if (width < 576) return 2
+    if (width < 768) return 3
+    if (width < 992) return 3
+    return 5
+  }
+
+  useEffect(() => {
+    const handleResize = () => {
+      setSlidesToShow(getSlides())
+    }
+
+    handleResize() // initial
+    window.addEventListener('resize', handleResize)
+
+    return () => window.removeEventListener('resize', handleResize)
+  }, [])
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setSlidesToShow(getSlides()) // 🔥 FORCE CORRECT VALUE
+      setSliderKey((prev) => prev + 1)
+
+      if (sliderRef.current) {
+        sliderRef.current.slickGoTo(0, true)
+      }
+    }, 300)
+
+    return () => clearTimeout(timer)
+  }, [location.pathname])
 
   // Fetch Categories
   useEffect(() => {
@@ -38,20 +76,14 @@ const CategoryProductTab1 = () => {
   const settings = {
     arrows: false,
     dots: false,
-    infinite: categories.length > 5,
+    infinite: categories.length > slidesToShow,
     speed: 500,
-    slidesToShow: 4,
+    slidesToShow: slidesToShow,
     slidesToScroll: 1,
-    responsive: [
-      { breakpoint: 1200, settings: { slidesToShow: 3 } },
-      { breakpoint: 992, settings: { slidesToShow: 2 } },
-      { breakpoint: 768, settings: { slidesToShow: 2 } },
-    ],
   }
 
   const activeCategoryData = categories.find((cat) => cat.id === activeTabId)
 
-  // ✅ Loading UI (better UX)
   if (loading) {
     return <div className="text-center py-5">Loading...</div>
   }
@@ -62,13 +94,7 @@ const CategoryProductTab1 = () => {
       <section className="section-pt-space">
         <div className="tab-product-main border">
           <div className="tab-prodcut-contain">
-            <Slider
-              arrows={false}
-              dots={false}
-              slidesToShow={6}
-              infinite={categories.length > 6}
-              {...settings}
-            >
+            <Slider key={sliderKey} ref={sliderRef} {...settings}>
               {categories.map((item) => (
                 <div key={item.id}>
                   <ul className="tabs tab-title">
@@ -107,25 +133,31 @@ const CategoryProductTab1 = () => {
                     className="position-relative d-flex align-items-center justify-content-center mb-2 p-2"
                     style={{ height: '250px' }}
                   >
-                    <img
-                      src={
-                        hoveredId === activeCategoryData.id &&
-                        activeCategoryData.image2
-                          ? activeCategoryData.image2
-                          : activeCategoryData.image
-                      }
-                      alt={activeCategoryData.name}
-                      className="img-fluid  border"
-                      style={{
-                        height: '100%', // ✅ full container height
-                        width: '100%',
-                        objectFit: 'cover', // ✅ no crop, no overlap
-                        transition: '0.3s ease',
-                      }}
-                      onError={(e) => {
-                        e.target.src = defaultImg
-                      }}
-                    />
+                    <Link
+                      to={`/category/${encodeURIComponent(
+                        activeCategoryData.primary_categories_name,
+                      )}`}
+                    >
+                      <img
+                        src={
+                          hoveredId === activeCategoryData.id &&
+                          activeCategoryData.image2
+                            ? activeCategoryData.image2
+                            : activeCategoryData.image
+                        }
+                        alt={activeCategoryData.name}
+                        className="img-fluid  border"
+                        style={{
+                          height: '100%', // ✅ full container height
+                          width: '100%',
+                          objectFit: 'cover', // ✅ no crop, no overlap
+                          transition: '0.3s ease',
+                        }}
+                        onError={(e) => {
+                          e.target.src = defaultImg
+                        }}
+                      />
+                    </Link>
 
                     {hoveredId === activeCategoryData.id && (
                       <div className="position-absolute bottom-0 start-50 translate-middle-x mb-2 d-flex gap-2">

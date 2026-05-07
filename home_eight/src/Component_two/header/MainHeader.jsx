@@ -1462,12 +1462,12 @@ const MainHeader = () => {
                                 alt="user"
                                 style={{
                                   width: '40px',
-                                  height: '40px',
+                                  height: '25px',
                                   borderRadius: '50%',
                                   objectFit: 'cover',
                                   cursor: 'pointer',
                                   position: 'relative',
-                                  top: '12px',
+                                  top: '5px',
                                   left: '13px',
                                 }}
                               />

@@ -52,6 +52,12 @@ const HotDealSection = () => {
     fetchSpecialProducts()
   }, [])
 
+  useEffect(() => {
+    if (products.length > 0 && !selectedProduct) {
+      setSelectedProduct(products[0])
+    }
+  }, [products])
+
   const handleAddToCart = async (product) => {
     try {
       const token = localStorage.getItem('token')
@@ -181,6 +187,7 @@ const HotDealSection = () => {
       },
     ],
   }
+
   const thumbSettings = {
     dots: false,
     infinite: true,

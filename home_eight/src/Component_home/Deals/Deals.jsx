@@ -46,9 +46,9 @@ const Deals = () => {
           Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({
-          productid: product.id,
+          productid: product.productid,
           quantity: 1,
-          unit_price: product.price,
+          unit_price: product.sale_price,
         }),
       })
 

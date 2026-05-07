@@ -28,7 +28,7 @@ const DiscountBanner = () => {
             <div className="col-md-12 col-lg-4 ">
               <div className="deal-banner-containe">
                 <div className="deal-btn">
-                  <a href="cate#" className="btn-white">
+                  <a href="#" className="btn-white">
                     View more
                   </a>
                 </div>

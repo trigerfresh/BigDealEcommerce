@@ -4,180 +4,159 @@ import 'slick-carousel/slick/slick.css'
 import 'slick-carousel/slick/slick-theme.css'
 
 const Home_Banner = () => {
-  const [slide1, setSlide1] = useState(null)
-  const [slide2, setSlide2] = useState(null)
-  // const [slide3, setSlide3] = useState(null)
+  const [slides, setSlides] = useState([])
+  const [hovered, setHovered] = useState(null)
+  const [isMobile, setIsMobile] = useState(window.innerWidth < 768)
 
   useEffect(() => {
     fetch('http://localhost:2600/api/banners')
       .then((res) => res.json())
       .then((data) => {
-        if (data.success && data.data.length >= 0) {
-          setSlide1(data.data[0])
-          setSlide2(data.data[1])
-          // setSlide3(data.data[2])
+        if (data.success) {
+          setSlides(data.data)
         }
       })
-      .catch((err) => console.error('Error fetching banners : ', err))
+      .catch((err) => console.log('Error fetching banners: ', err))
   }, [])
 
-  const renderTitle = (title) => {
-    if (!title) return null
-    const words = title.split(' ')
-    const mid = Math.ceil(words.length / 2)
-    return (
-      <>
-        <h3
-          style={{
-            fontWeight: '700',
-            fontFamily: '"Roboto", sans-serif',
-            marginBottom: '17px',
-            textTransform: 'capitalize',
-          }}
-        >
-          {words.slice(0, 4).join(' ')}
-        </h3>
-        <h2
-          style={{
-            fontWeight: '700',
-            fontFamily: '"Libre Baskerville", serif',
-            textTransform: 'uppercase',
-            marginBottom: '10px',
-          }}
-        >
-          {words.slice(5, mid + 1).join(' ')}
-        </h2>
-        <h4>{words.slice(mid).join(' ')}</h4>
-      </>
-    )
-  }
+  useEffect(() => {
+    const handleResize = () => {
+      setIsMobile(window.innerWidth < 768)
+    }
+    window.addEventListener('resize', handleResize)
+    return () => window.removeEventListener('resize', handleResize)
+  }, [])
 
   const settings = {
     dots: false,
     infinite: true,
-    speed: 600,
+    speed: 500,
     slidesToShow: 1,
     slidesToScroll: 1,
-    arrows: false,
     autoplay: true,
     autoplaySpeed: 3000,
-    pauseOnHover: false,
+    arrows: false,
   }
 
+  const overlayStyle = (isHovered) => ({
+    position: 'absolute',
+    top: 0,
+    left: isMobile ? 0 : '7%',
+    width: '100%',
+    height: '100%',
+
+    background: isMobile ? 'rgba(0,0,0,0.5)' : 'transparent',
+
+    display: 'flex',
+    alignItems: isMobile ? 'center' : 'flex-end',
+    justifyContent: isMobile ? 'center' : 'flex-end',
+    flexDirection: 'column',
+
+    opacity: isMobile ? (isHovered ? 1 : 0) : 1,
+    visibility: isMobile ? (isHovered ? 'visible' : 'hidden') : 'visible',
+    transition: '0.3s ease',
+    paddingBottom: isMobile ? '0' : '180px',
+    paddingRight: isMobile ? '0' : '250px',
+  })
+
   return (
-    <section className="cosmetic-slide home-slide">
-      <div className="slide-1 no-arrow">
-        <Slider {...settings}>
-          {/* Slide 1 */}
-          <div>
-            <div
-              className="slide-main bg-size pt-3"
-              style={{
-                backgroundImage: `url(${slide1?.image})`,
-                backgroundSize: 'cover',
-                backgroundPosition: 'center center',
-                display: 'block',
-              }}
-            >
-              <img
-                src={slide1?.image}
-                className="img-fluid bg-img"
-                alt={slide1?.title}
-                style={{ display: 'none' }}
-              />
-              <div className="custom-container">
-                <div className="row">
-                  <div className="col-12 p-0">
-                    <div className="slide-contain">
-                      <div>
-                        <h3 style={{ color: slide1?.title_color }}>
-                          {renderTitle(slide1?.title)}
-                        </h3>
-                        {/* <h2>cosmetics store</h2>
-                        <h4>Biggest Offers On This Season</h4> */}
-                        <a href={slide1?.url} className="btn btn-solid">
-                          Shop Now
-                        </a>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
+    <section
+      className="theme-slider section-py-space home-slide p-0"
+      // style={{ paddingTop: isMobile ? '40px' : '' }}
+    >
+      <div className="custom-container p-0">
+        <div className="row m-0">
+          <div className="col-12 p-0">
+            <div className="slide-1 no-arrow">
+              <Slider {...settings}>
+                {slides.map((item, index) => {
+                  const color = item.title_color || '#000'
 
-          {/* Slide 2 */}
-          <div>
-            <div
-              className="slide-main bg-size"
-              style={{
-                backgroundImage: `url(${slide2?.image})`,
-                backgroundSize: 'cover',
-                backgroundPosition: 'center center',
-                display: 'block',
-              }}
-            >
-              <img
-                src={slide2?.image}
-                className="img-fluid bg-img"
-                alt={slide2?.title}
-                style={{ display: 'none' }}
-              />
-              <div className="custom-container">
-                <div className="row">
-                  <div className="col-12 p-0">
-                    <div className="slide-contain">
-                      <div style={{ color: slide2?.title_color }}>
-                        {renderTitle(slide2?.title)}
-                        <a href={slide2?.url} className="btn btn-solid">
-                          Shop Now
-                        </a>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Slide 3 */}
-          {/* <div>
-            <div
-              className="slide-main bg-size"
-              style={{
-                backgroundImage: `url(${slide3?.image})`,
-                backgroundSize: 'cover',
-                backgroundPosition: 'center center',
-                display: 'block',
-              }}
-            >
-              <img
-                src={slide3?.image}
-                className="img-fluid bg-img"
-                alt="slider"
-                style={{ display: 'none' }}
-              />
-              <div className="custom-container">
-                <div className="row">
-                  <div className="col-12 p-0">
-                    <div className="slide-contain">
-                      <div>
-                        {renderTitle(slide3?.title)}
-
-                        <a
-                          href="product-page(left-sidebar).html"
-                          className="btn btn-solid"
+                  return (
+                    <div key={index}>
+                      <div
+                        className="slider-banner slide-banner-3 border"
+                        style={{ position: 'relative' }}
+                        onMouseEnter={() => setHovered(index)}
+                        onMouseLeave={() => setHovered(null)}
+                      >
+                        <div
+                          className="slider-img"
+                          style={{
+                            backgroundImage: `url(${item.image})`,
+                            backgroundSize: 'cover', // full cover
+                            backgroundPosition: '0% center', // center
+                            backgroundRepeat: 'no-repeat',
+                            width: '100%',
+                            height: isMobile ? '250px' : '380px',
+                          }}
                         >
-                          Shop Now
-                        </a>
+                          <ul className={`layout4-slide-${index + 1}`}>
+                            {/* <li>
+                              <img
+                                src={item.image}
+                                className="img-fluid"
+                                alt={item.title}
+                              /> 
+                            </li>*/}
+                          </ul>
+                        </div>
+
+                        <div
+                          className="slider-banner-contain"
+                          style={overlayStyle(hovered === index)}
+                        >
+                          <div
+                            style={{
+                              textAlign: isMobile ? 'center' : 'center',
+                              position: isMobile ? '' : 'relative',
+                              left: isMobile ? '' : '-5%',
+                              top: isMobile ? '' : '60px',
+                            }}
+                          >
+                            <h3
+                              style={{
+                                color: item.title_color,
+                                fontSize: isMobile ? '30px' : '30px',
+                                fontWeight: isMobile ? '500' : '700',
+                                fontFamily: '"Roboto", sans-serif',
+                              }}
+                            >
+                              {item.title.split(' ').slice(0, 2).join(' ')}
+                            </h3>
+                            <h1
+                              style={{
+                                color: item.title_color,
+                                fontSize: isMobile ? '20px' : '50px',
+                                fontWeight: isMobile ? '100' : '100',
+                                // fontFamily: '"Roboto", sans-serif',
+                                fontFamily: '"Libre Baskerville", serif',
+                              }}
+                            >
+                              {item.title.split(' ').slice(2, 4).join(' & ')}
+                            </h1>
+                            {/* <h2 style={{ color: item.title_color }}>
+                              {item.title.split(' ').slice(4).join(' ')}
+                            </h2> */}
+                            <a
+                              href={item.url}
+                              className="btn btn-solid"
+                              style={{
+                                fontSize: '20px',
+                              }}
+                            >
+                              shop now
+                            </a>
+                          </div>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                </div>
-              </div>
+                  )
+                })}
+              </Slider>
             </div>
-          </div> */}
-        </Slider>
+          </div>
+        </div>
       </div>
     </section>
   )

@@ -110,7 +110,7 @@ const HomeSlider = () => {
                             style={{
                               textAlign: isMobile ? 'center' : 'center',
                               position: isMobile ? '' : 'relative',
-                              left: isMobile ? '' : '-15%',
+                              left: isMobile ? '' : '-10%',
                               top: isMobile ? '' : '20px',
                             }}
                           >

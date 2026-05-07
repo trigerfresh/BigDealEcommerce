@@ -1,18 +1,57 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import Slider from 'react-slick'
 import 'slick-carousel/slick/slick.css'
 import 'slick-carousel/slick/slick-theme.css'
 import download from './download.jfif'
 import axios from 'axios'
 import { useCart } from '../../context/CartContext'
-import { useNavigate, Link } from 'react-router-dom'
+import { useNavigate, Link, useLocation } from 'react-router-dom'
 
 const NewProduct = () => {
   const [productData, setProductData] = useState([])
   const [loading, setLoading] = useState(true)
   const { fetchCart } = useCart()
 
+  const [sliderKey, setSliderKey] = useState(0)
+  const [slidesToShow, setSlidesToShow] = useState(5)
+
+  const location = useLocation()
+  const sliderRef = useRef(null)
+
   const navigate = useNavigate()
+
+  const getSlides = () => {
+    const width = window.innerWidth
+
+    if (width < 576) return 2
+    if (width < 768) return 2
+    if (width < 992) return 3
+    return 5
+  }
+
+  useEffect(() => {
+    const handleResize = () => {
+      setSlidesToShow(getSlides())
+    }
+
+    handleResize() // initial
+    window.addEventListener('resize', handleResize)
+
+    return () => window.removeEventListener('resize', handleResize)
+  }, [])
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setSlidesToShow(getSlides()) // 🔥 FORCE CORRECT VALUE
+      setSliderKey((prev) => prev + 1)
+
+      if (sliderRef.current) {
+        sliderRef.current.slickGoTo(0, true)
+      }
+    }, 300)
+
+    return () => clearTimeout(timer)
+  }, [location.pathname])
 
   // 🔥 FETCH PRODUCTS (IMPORTANT: reusable for refresh)
   const fetchProducts = async () => {
@@ -127,17 +166,11 @@ const NewProduct = () => {
 
   const settings = {
     dots: false,
-    infinite: true,
-    speed: 500,
-    slidesToShow: 5,
-    slidesToScroll: 1,
     arrows: false,
-    lazyLoad: 'ondemand',
-    responsive: [
-      { breakpoint: 1200, settings: { slidesToShow: 4 } },
-      { breakpoint: 992, settings: { slidesToShow: 3 } },
-      { breakpoint: 576, settings: { slidesToShow: 2 } },
-    ],
+    infinite: productData.length > slidesToShow,
+    speed: 500,
+    slidesToShow: slidesToShow, // 🔥 FIXED
+    slidesToScroll: 1,
   }
 
   // Common styling for images to ensure they are the same size
@@ -163,6 +196,8 @@ const NewProduct = () => {
           <div className="row">
             <div className="col-12 pr-0">
               <Slider
+                key={sliderKey}
+                ref={sliderRef}
                 {...settings}
                 className="product-slide-5 product-m no-arrow"
               >
@@ -408,5 +443,19 @@ const NewProduct = () => {
     </>
   )
 }
+
+;`<style>
+.slick-slider {
+  width: 100% !important;
+}
+
+.slick-track {
+  display: flex !important;
+}
+
+.slick-slide {
+  height: auto !important;
+}
+</style>`
 
 export default NewProduct

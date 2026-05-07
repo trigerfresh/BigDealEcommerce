@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import Slider from 'react-slick'
 import 'slick-carousel/slick/slick.css'
 import 'slick-carousel/slick/slick-theme.css'
@@ -7,6 +7,43 @@ import { Link } from 'react-router-dom'
 
 const CategoryProducts = () => {
   const [categories, setCategories] = useState([])
+
+  const [sliderKey, setSliderKey] = useState(0)
+  const [slidesToShow, setSlidesToShow] = useState(4)
+  const sliderRef = useRef(null)
+
+  const getSlides = () => {
+    const width = window.innerWidth
+
+    if (width < 576) return 2
+    if (width < 768) return 2
+    if (width < 992) return 3
+    return 4
+  }
+
+  useEffect(() => {
+    const handleResize = () => {
+      setSlidesToShow(getSlides())
+    }
+
+    handleResize() // initial
+    window.addEventListener('resize', handleResize)
+
+    return () => window.removeEventListener('resize', handleResize)
+  }, [])
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setSlidesToShow(getSlides()) // 🔥 FORCE CORRECT VALUE
+      setSliderKey((prev) => prev + 1)
+
+      if (sliderRef.current) {
+        sliderRef.current.slickGoTo(0, true)
+      }
+    }, 300)
+
+    return () => clearTimeout(timer)
+  }, [location.pathname])
 
   useEffect(() => {
     const fetchCategories = async () => {
@@ -24,16 +61,10 @@ const CategoryProducts = () => {
   const settings = {
     dots: false,
     arrows: true,
-    infinite: true,
+    infinite: categories.length > slidesToShow,
     speed: 500,
-    slidesToShow: 6,
+    slidesToShow: slidesToShow,
     slidesToScroll: 1,
-    responsive: [
-      { breakpoint: 1200, settings: { slidesToShow: 5 } },
-      { breakpoint: 992, settings: { slidesToShow: 4 } },
-      { breakpoint: 768, settings: { slidesToShow: 3 } },
-      { breakpoint: 576, settings: { slidesToShow: 2 } },
-    ],
   }
 
   return (
@@ -42,7 +73,12 @@ const CategoryProducts = () => {
         <div className="row">
           <div className="col-12 pr-0">
             {/* Only this part changed → wrapped in Slider */}
-            <Slider {...settings} className="category-slide7 no-arrow mb--5">
+            <Slider
+              key={sliderKey}
+              ref={sliderRef}
+              {...settings}
+              className="category-slide7 no-arrow mb--5"
+            >
               {categories.map((cat) => (
                 <div>
                   <Link

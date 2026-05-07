@@ -15,7 +15,7 @@ const SaleBanner_1 = () => {
       .catch((err) => console.error('Error fetching banners : ', err))
   }, [])
 
-  const banner = banners[10]
+  const banner = banners[11]
   if (!banner) return null
 
   // ✅ Overlay style
@@ -47,10 +47,12 @@ const SaleBanner_1 = () => {
         backgroundImage: `url(${banner.image})`,
         backgroundSize: 'cover',
         backgroundPosition: 'center center',
-        objectFit: 'contain',
+        backgroundRepeat: 'no-repeat',
+        // objectFit: 'contain',
         position: 'relative',
         overflow: 'hidden',
         height: '400px',
+        width: '100%',
       }}
       onMouseEnter={() => setHoveredBanner(5)}
       onMouseLeave={() => setHoveredBanner(null)}

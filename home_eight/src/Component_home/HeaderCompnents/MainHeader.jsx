@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useCart } from '../../context/CartContext'
 import { getUser, setUser, logout } from '../../utils/auth'
 import axios from 'axios'
@@ -10,6 +10,7 @@ const MainHeader = ({ toggleMenu }) => {
   const [search, setSearch] = useState('')
   const [suggestions, setSuggestions] = useState([])
   const navigate = useNavigate()
+  const location = useLocation()
 
   const { cartItems, setCartItems, fetchCart } = useCart()
 
@@ -161,6 +162,12 @@ const MainHeader = ({ toggleMenu }) => {
     }
   }
 
+  useEffect(() => {
+    if (window.closeCart) {
+      window.closeCart()
+    }
+  }, [location.pathname])
+
   //Hamburger menu
   useEffect(() => {
     const $ = window.$
@@ -181,11 +188,11 @@ const MainHeader = ({ toggleMenu }) => {
     })
 
     // --- Shop By Category Logic (The Fix) ---
-    $('.mobilecat-toggle').on('click', function (e) {
-      e.preventDefault()
-      e.stopPropagation() // Prevents the click from bubbling up
-      $('.collapse-category').addClass('open')
-    })
+    // $('.mobilecat-toggle').on('click', function (e) {
+    //   e.preventDefault()
+    //   e.stopPropagation() // Prevents the click from bubbling up
+    //   $('.collapse-category').addClass('open')
+    // })
 
     $('.back-btn').on('click', function (e) {
       e.preventDefault()
@@ -201,9 +208,9 @@ const MainHeader = ({ toggleMenu }) => {
     return () => {
       $('.toggle-nav').off('click')
       $('.mobile-back').off('click')
-      $('.mobilecat-toggle').off('click')
-      $('.back-btn').off('click')
-      $('.category-toggle').off('click')
+      // $('.mobilecat-toggle').off('click')
+      // $('.back-btn').off('click')
+      // $('.category-toggle').off('click')
     }
   }, [])
 
@@ -228,8 +235,8 @@ const MainHeader = ({ toggleMenu }) => {
 
     // // Cleanup (VERY IMPORTANT)
     return () => {
-      $('.mobile-search').off('click')
-      $('.close-searchbar').off('click')
+      // $('.mobile-search').off('click')
+      // $('.close-searchbar').off('click')
     }
   }, [])
 

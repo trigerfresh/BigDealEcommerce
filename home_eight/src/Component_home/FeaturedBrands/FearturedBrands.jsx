@@ -1,46 +1,49 @@
-import React from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import Slider from 'react-slick'
 import 'slick-carousel/slick/slick.css'
 import 'slick-carousel/slick/slick-theme.css'
+import { useLocation } from 'react-router-dom'
 
 const FearturedBrands = () => {
-  // Slider settings to match "brand-slide12" behavior
-  const settings = {
-    arrows: false,
-    dots: false,
-    infinite: true,
-    speed: 500,
-    slidesToShow: 8,
-    slidesToScroll: 1,
-    autoplay: true,
-    autoplaySpeed: 3000,
-    responsive: [
-      {
-        breakpoint: 1367,
-        settings: {
-          slidesToShow: 6,
-        },
-      },
-      {
-        breakpoint: 1024,
-        settings: {
-          slidesToShow: 4,
-        },
-      },
-      {
-        breakpoint: 768,
-        settings: {
-          slidesToShow: 3,
-        },
-      },
-      {
-        breakpoint: 480,
-        settings: {
-          slidesToShow: 2,
-        },
-      },
-    ],
+  const [sliderKey, setSliderKey] = useState(0)
+  const [slidesToShow, setSlidesToShow] = useState(4)
+
+  const location = useLocation()
+  const sliderRef = useRef(null)
+
+  // ✅ width-based slides fix
+  const getSlides = () => {
+    const width = window.innerWidth
+
+    if (width < 576) return 3
+    if (width < 768) return 3
+    if (width < 992) return 3
+    return 8
   }
+
+  useEffect(() => {
+    const handleResize = () => {
+      setSlidesToShow(getSlides())
+    }
+
+    handleResize() // initial
+    window.addEventListener('resize', handleResize)
+
+    return () => window.removeEventListener('resize', handleResize)
+  }, [])
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setSlidesToShow(getSlides()) // 🔥 FORCE CORRECT VALUE
+      setSliderKey((prev) => prev + 1)
+
+      if (sliderRef.current) {
+        sliderRef.current.slickGoTo(0, true)
+      }
+    }, 300)
+
+    return () => clearTimeout(timer)
+  }, [location.pathname])
 
   const brands = [
     { id: 1, img: '../assets/images/mega-store/brand/1.png' },
@@ -56,6 +59,16 @@ const FearturedBrands = () => {
     { id: 5, img: '../assets/images/mega-store/brand/5.png' },
   ]
 
+  // Slider settings to match "brand-slide12" behavior
+  const settings = {
+    dots: false,
+    arrows: false,
+    infinite: brands.length > slidesToShow,
+    speed: 500,
+    slidesToShow: slidesToShow, // 🔥 FIXED
+    slidesToScroll: 1,
+  }
+
   return (
     <>
       <div className="title8 section-mb-space ">
@@ -67,7 +80,7 @@ const FearturedBrands = () => {
           <div className="row brand-block">
             <div className="col-12">
               <div className="brand-slide12 no-arrow mb--5">
-                <Slider {...settings}>
+                <Slider key={sliderKey} ref={sliderRef} {...settings}>
                   {brands.map((brand) => (
                     <div key={brand.id}>
                       <div style={{ width: '100%', display: 'inline-block' }}>

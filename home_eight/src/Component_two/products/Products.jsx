@@ -1,9 +1,9 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import Slider from 'react-slick'
 import 'slick-carousel/slick/slick.css'
 import 'slick-carousel/slick/slick-theme.css'
 import { useCart } from '../../context/CartContext'
-import { Link } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 
 const Products = () => {
   const [specialProducts, setSpecialProducts] = useState([])
@@ -12,6 +12,47 @@ const Products = () => {
   const [dealsProducts, setDeals] = useState([])
   const [loading, setLoading] = useState(true)
   const { fetchCart } = useCart()
+
+  const [sliderKey, setSliderKey] = useState(0)
+  const [slidesToShow, setSlidesToShow] = useState(5)
+
+  const location = useLocation()
+  const sliderRef = useRef(null)
+
+  const navigate = useNavigate()
+
+  const getSlides = () => {
+    const width = window.innerWidth
+
+    if (width < 576) return 1
+    if (width < 768) return 2
+    if (width < 992) return 3
+    return 4
+  }
+
+  useEffect(() => {
+    const handleResize = () => {
+      setSlidesToShow(getSlides())
+    }
+
+    handleResize() // initial
+    window.addEventListener('resize', handleResize)
+
+    return () => window.removeEventListener('resize', handleResize)
+  }, [])
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setSlidesToShow(getSlides()) // 🔥 FORCE CORRECT VALUE
+      setSliderKey((prev) => prev + 1)
+
+      if (sliderRef.current) {
+        sliderRef.current.slickGoTo(0, true)
+      }
+    }, 300)
+
+    return () => clearTimeout(timer)
+  }, [location.pathname])
 
   // ✅ FETCH BOTH APIs
   useEffect(() => {
@@ -134,37 +175,21 @@ const Products = () => {
     }
   }
 
+  const totalSlides = [
+    specialProducts,
+    featuredProducts,
+    dealsProducts,
+    featured,
+  ].filter((item) => item?.length > 0).length
+
   // ✅ MAIN SLIDER (COLUMNS SLIDER)
   const settings = {
     dots: false,
-    infinite: true,
+    infinite: totalSlides > slidesToShow,
     speed: 500,
-    slidesToShow: 4,
+    slidesToShow: slidesToShow,
     slidesToScroll: 1,
     arrows: false,
-    responsive: [
-      {
-        breakpoint: 1200,
-        settings: { slidesToShow: 3 },
-      },
-      {
-        breakpoint: 992,
-        settings: { slidesToShow: 2 },
-      },
-      {
-        breakpoint: 768, // 👈 Tablet
-        settings: { slidesToShow: 2 },
-      },
-      {
-        breakpoint: 576, // 👈 Mobile
-        settings: {
-          slidesToShow: 1, // ✅ ONLY 1 COLUMN
-          slidesToScroll: 1,
-          arrows: false, // 👈 optional (mobile clean UI)
-          dots: true, // 👈 optional (indicator dots)
-        },
-      },
-    ],
   }
 
   // ✅ SINGLE COLUMN UI (ONLY 2 PRODUCTS)
@@ -398,7 +423,7 @@ const Products = () => {
     <section className="section-big-py-space b-g-white">
       <div className="container p-0">
         {/* ✅ SLIDER START */}
-        <Slider {...settings}>
+        <Slider key={sliderKey} ref={sliderRef} {...settings}>
           {renderProducts('Special Offer', specialProducts, 'special')}
           {renderProducts('New Products', featuredProducts, 'newProducts')}
           {renderProducts('Deals Offer', dealsProducts, 'deals')}

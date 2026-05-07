@@ -554,7 +554,8 @@ const Media_Banner = () => {
                   className="Jewellery-banner bg-size"
                   style={{
                     backgroundImage: `url(${banner1.image || defaultImg})`,
-                    backgroundSize: 'cover',
+                    backgroundSize: 'contain',
+                    backgroundRepeat: 'no-repeat',
                     backgroundPosition: 'center center',
                     display: 'block',
                   }}
@@ -610,7 +611,7 @@ const Media_Banner = () => {
                               height: '280px',
                               width: '200px',
                               margin: '15px auto',
-                              marginLeft: '10px',
+                              // marginLeft: '10px',
                             }}
                           ></div>
                         </div>

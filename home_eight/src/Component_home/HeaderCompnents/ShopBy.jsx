@@ -211,7 +211,7 @@ const ShopBy = ({ categoryOpen, toggleMenu }) => {
                   >
                     <li
                       className="back-btn"
-                      onClick={() => toggleMenu}
+                      onClick={toggleMenu}
                       style={{ cursor: 'pointer' }}
                     >
                       <i className="fa fa-angle-left"></i> back
@@ -278,7 +278,7 @@ const ShopBy = ({ categoryOpen, toggleMenu }) => {
                 <div className="logo-block">
                   <div
                     className="mobilecat-toggle"
-                    onClick={() => toggleMenu}
+                    onClick={toggleMenu}
                     style={{ cursor: 'pointer' }}
                   >
                     <i className="fa fa-bars sidebar-bar"></i>
@@ -298,7 +298,10 @@ const ShopBy = ({ categoryOpen, toggleMenu }) => {
               <ShopByCategory style={{ fontFamily: "'PT Sans', sans-serif" }} />
               <div className="icon-block">
                 <ul className="theme-color">
-                  <li className="mobile-search icon-md-block">
+                  <li
+                    className="mobile-search icon-md-block"
+                    onClick={handleSearch}
+                  >
                     <svg
                       version="1.1"
                       xmlns="http://www.w3.org/2000/svg"
@@ -384,12 +387,12 @@ const ShopBy = ({ categoryOpen, toggleMenu }) => {
                             alt="user"
                             style={{
                               width: '40px',
-                              height: '40px',
+                              height: '30px',
                               borderRadius: '50%',
                               objectFit: 'cover',
                               cursor: 'pointer',
                               position: 'relative',
-                              top: '12px',
+                              top: '5px',
                               left: '13px',
                             }}
                           />

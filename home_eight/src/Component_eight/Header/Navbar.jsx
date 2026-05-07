@@ -1672,15 +1672,19 @@ const Navbar = () => {
                             </ul>
 
                             <ul className="cart_total">
-                              <li>
+                              <li
+                                style={{
+                                  padding: '25px',
+                                }}
+                              >
                                 subtotal : <span>₹{total}</span>
                               </li>
                               <li>
-                                shipping : <span>free</span>
+                                Tax : <span>{taxAmount}</span>
                               </li>
                               <li>
                                 <div className="total">
-                                  total <span>₹{taxAmount}</span>
+                                  total <span>₹{finalAmount}</span>
                                 </div>
                               </li>
                               <li>

@@ -244,6 +244,7 @@ const MegaStore = () => {
                               display: 'flex',
                               flexDirection: 'column',
                               alignItems: 'center',
+                              width: isMobile ? '100%' : 'auto',
                               opacity: hoveredBanner === 1 ? 1 : 0,
                               transition: 'all 0.5s ease', // 👈 IMPORTANT
                             }}
@@ -295,7 +296,9 @@ const MegaStore = () => {
                       className="collection-img bg-size"
                       style={{
                         backgroundImage: `url(${getOfferData(0).image})`,
-                        backgroundSize: 'cover',
+                        backgroundSize: isMobile ? 'contain' : 'cover',
+                        backgroundRepeat: 'no-repeat',
+                        backgroundPosition: 'center ',
                         display: 'block',
                       }}
                     >
@@ -306,7 +309,7 @@ const MegaStore = () => {
                         style={{
                           width: '100%',
                           height: '100%',
-                          objectFit: 'cover', // Ab ye perfect kaam karega
+                          objectFit: isMobile ? 'cover' : 'cover', // Ab ye perfect kaam karega
                           display: 'block',
                         }}
                       />
@@ -361,7 +364,9 @@ const MegaStore = () => {
                       className="collection-img bg-size"
                       style={{
                         backgroundImage: `url(${getOfferData(1).image})`,
-                        backgroundSize: 'cover',
+                        backgroundSize: isMobile ? 'contain' : 'cover',
+                        backgroundRepeat: 'no-repeat',
+                        backgroundPosition: 'center ',
                         display: 'block',
                       }}
                     >
@@ -372,7 +377,7 @@ const MegaStore = () => {
                         style={{
                           width: '100%',
                           height: '100%',
-                          objectFit: 'cover', // Ab ye perfect kaam karega
+                          objectFit: isMobile ? 'contain' : 'cover', // Ab ye perfect kaam karega
                           display: 'block',
                         }}
                       />
@@ -432,7 +437,9 @@ const MegaStore = () => {
                       className="collection-img bg-size"
                       style={{
                         backgroundImage: `url(${getOfferData(2).image})`,
-                        backgroundSize: 'cover',
+                        backgroundSize: isMobile ? 'contain' : 'cover',
+                        backgroundRepeat: 'no-repeat',
+                        backgroundPosition: 'center ',
                         display: 'block',
                         objectFit: 'cover',
                       }}
@@ -441,7 +448,10 @@ const MegaStore = () => {
                         src={getOfferData(2).image}
                         className="img-fluid bg-img"
                         alt="banner"
-                        style={{ display: 'none', objectFit: 'cover' }}
+                        style={{
+                          display: 'none',
+                          objectFit: isMobile ? 'cover' : 'cover',
+                        }}
                       />
                     </div>
                     <div
@@ -495,7 +505,9 @@ const MegaStore = () => {
                       className="collection-img bg-size"
                       style={{
                         backgroundImage: `url(${getOfferData(4).image})`,
-                        backgroundSize: 'cover',
+                        backgroundSize: isMobile ? 'contain' : 'contain',
+                        backgroundRepeat: 'no-repeat',
+                        backgroundPosition: 'center ',
                         display: 'block',
                         // color: {banner.title_color}
                       }}
@@ -504,7 +516,10 @@ const MegaStore = () => {
                         src={getOfferData(4).image}
                         className="img-fluid bg-img"
                         alt="banner"
-                        style={{ display: 'none', objectFit: 'cover' }}
+                        style={{
+                          display: 'none',
+                          backgroundSize: 'contain',
+                        }}
                       />
                     </div>
                     <div
@@ -557,7 +572,9 @@ const MegaStore = () => {
                       className="collection-img bg-size"
                       style={{
                         backgroundImage: `url(${getOfferData(3).image})`,
-                        backgroundSize: 'cover',
+                        backgroundSize: isMobile ? 'contain' : 'cover',
+                        backgroundRepeat: 'no-repeat',
+                        backgroundPosition: 'center ',
                         display: 'block',
                       }}
                     >
@@ -568,7 +585,7 @@ const MegaStore = () => {
                         style={{
                           width: '100%',
                           height: '100%',
-                          objectFit: 'cover', // Ab ye perfect kaam karega
+                          backgroundSize: isMobile ? 'contain' : 'cover', // Ab ye perfect kaam karega
                           display: 'block',
                         }}
                       />

@@ -17,6 +17,26 @@ const OrdersPage = () => {
     }
   }, [])
 
+  const groupedOrders = Object.values(
+    orders.reduce((acc, item) => {
+      if (!acc[item.order_id]) {
+        acc[item.order_id] = {
+          ...item,
+          product_names: [],
+          total_qty: 0,
+          total_price: 0,
+        }
+      }
+
+      acc[item.order_id].product_names.push(item.product_name)
+      acc[item.order_id].total_qty += Number(item.qty || 0)
+      acc[item.order_id].total_price +=
+        Number(item.sale_price || 0) * Number(item.qty || 0)
+
+      return acc
+    }, {}),
+  )
+
   const fetchOrders = async () => {
     try {
       setLoading(true)
@@ -43,8 +63,8 @@ const OrdersPage = () => {
 
   const indexOfLast = currentPage * recordPerPage
   const indexOfFirst = indexOfLast - recordPerPage
-  const currentRecords = orders.slice(indexOfFirst, indexOfLast)
-  const totalPages = Math.ceil(orders.length / recordPerPage)
+  const currentRecords = groupedOrders.slice(indexOfFirst, indexOfLast)
+  const totalPages = Math.ceil(groupedOrders.length / recordPerPage)
 
   const handlePageChange = (page) => {
     if (page < 1 || page > totalPages) return
@@ -86,12 +106,24 @@ const OrdersPage = () => {
                   <tr key={index}>
                     <td>{indexOfFirst + index + 1}</td>
                     <td>{item.order_id}</td>
-                    <td>{new Date(item.order_date).toLocaleDateString()}</td>
-                    <td>{item.product_name}</td>
                     <td>
-                      <b>₹{(item.sale_price * 1.18).toFixed(2)}</b>
+                      <td>
+                        {new Date(item.order_date).toLocaleDateString()} <br />
+                        <small style={{ color: 'gray' }}>
+                          {new Date(item.order_date).toLocaleTimeString()}
+                        </small>
+                      </td>
                     </td>
-                    <td>{item.qty}</td>
+                    <td>
+                      {' '}
+                      {item.product_names.map((name, i) => (
+                        <div key={i}>• {name}</div>
+                      ))}
+                    </td>
+                    <td>
+                      <b>₹{(item.total_price * 1.18).toFixed(2)}</b>
+                    </td>
+                    <td>{item.total_qty}</td>{' '}
                     <td>
                       <span className="badge bg-info text-dark">
                         {item.payment_mode}

@@ -1,27 +1,49 @@
-import React from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import Slider from 'react-slick'
 import 'slick-carousel/slick/slick.css'
 import 'slick-carousel/slick/slick-theme.css'
+import { useLocation } from 'react-router-dom'
 
 const Blog = () => {
-  const settings = {
-    dots: false,
-    infinite: true,
-    speed: 500,
-    slidesToShow: 3,
-    slidesToScroll: 1,
-    arrows: true,
-    responsive: [
-      {
-        breakpoint: 992,
-        settings: { slidesToShow: 2 },
-      },
-      {
-        breakpoint: 576,
-        settings: { slidesToShow: 1 },
-      },
-    ],
+  const [sliderKey, setSliderKey] = useState(0)
+  const [slidesToShow, setSlidesToShow] = useState(4)
+
+  const location = useLocation()
+  const sliderRef = useRef(null)
+
+  // ✅ width-based slides fix
+  const getSlides = () => {
+    const width = window.innerWidth
+
+    if (width < 576) return 1
+    if (width < 768) return 1
+    if (width < 992) return 2
+    return 3
   }
+
+  useEffect(() => {
+    const handleResize = () => {
+      setSlidesToShow(getSlides())
+    }
+
+    handleResize() // initial
+    window.addEventListener('resize', handleResize)
+
+    return () => window.removeEventListener('resize', handleResize)
+  }, [])
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setSlidesToShow(getSlides()) // 🔥 FORCE CORRECT VALUE
+      setSliderKey((prev) => prev + 1)
+
+      if (sliderRef.current) {
+        sliderRef.current.slickGoTo(0, true)
+      }
+    }, 300)
+
+    return () => clearTimeout(timer)
+  }, [location.pathname])
 
   const blogs = [
     {
@@ -38,6 +60,15 @@ const Blog = () => {
     },
   ]
 
+  const settings = {
+    dots: false,
+    infinite: blogs.length > slidesToShow,
+    speed: 500,
+    slidesToShow: slidesToShow,
+    slidesToScroll: 1,
+    arrows: false,
+  }
+
   return (
     <section className="blog">
       <div className="title3">
@@ -49,7 +80,7 @@ const Blog = () => {
           <div className="col pr-0">
             <div className="blog-slide no-arrow">
               {/* ✅ REAL SLIDER */}
-              <Slider {...settings}>
+              <Slider key={sliderKey} ref={sliderRef} {...settings}>
                 {blogs.map((blog, index) => (
                   <div key={index}>
                     <div style={{ width: '100%', display: 'inline-block' }}>

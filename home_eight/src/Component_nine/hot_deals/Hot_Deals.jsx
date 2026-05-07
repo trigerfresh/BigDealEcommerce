@@ -11,6 +11,22 @@ const Hot_Deals = () => {
   const [slide1, setSlide1] = useState(null)
   const [hoveredBanner, setHoveredBanner] = useState(null)
 
+  const [isMobile, setIsMobile] = useState(window.innerWidth <= 768)
+  const [isTablet, setIsTablet] = useState(
+    window.innerWidth > 768 && window.innerWidth <= 1024,
+  )
+
+  useEffect(() => {
+    const handleResize = () => {
+      setIsMobile(window.innerWidth <= 768)
+      setIsTablet(window.innerWidth > 768 && window.innerWidth <= 1024)
+    }
+
+    window.addEventListener('resize', handleResize)
+
+    return () => window.removeEventListener('resize', handleResize)
+  }, [])
+
   useEffect(() => {
     const fetchProducts = async () => {
       try {
@@ -98,7 +114,7 @@ const Hot_Deals = () => {
     visibility: isHovered ? 'visible' : 'hidden',
     transition: 'all 0.4s ease-in-out',
     backgroundColor: 'rgba(0, 0, 0, 0.6)',
-    zIndex: 2,
+    zIndex: 1,
     cursor: 'pointer',
   })
 
@@ -135,11 +151,27 @@ const Hot_Deals = () => {
                 />
               </div>
 
-              <div className="col-lg-4 d-flex align-items-center">
-                <div className="w-100 text-start">
+              <div
+                className="col-lg-4 d-flex align-items-center "
+                style={{
+                  textAlign: isMobile ? 'center' : 'left',
+                }}
+              >
+                <div
+                  className="w-100 text-start"
+                  style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: isMobile ? 'center' : 'flex-start',
+                  }}
+                >
                   <h2
                     className="mb-3"
-                    style={{ color: '#444', fontWeight: '700' }}
+                    style={{
+                      color: '#444',
+                      fontWeight: '700',
+                      position: 'relative',
+                    }}
                   >
                     {selectedProduct.item_name}
                   </h2>
@@ -158,6 +190,9 @@ const Hot_Deals = () => {
                   </ul>
                   <div
                     className="mb-1"
+                    style={{
+                      textAlign: isMobile ? 'center' : 'left',
+                    }}
                     dangerouslySetInnerHTML={{
                       __html: selectedProduct.product_description,
                     }}
@@ -191,9 +226,9 @@ const Hot_Deals = () => {
                   </div>
                   {/* <button className="btn btn-normal btn-md mt-3"> */}
                   <Link
-                    className="btn btn-normal btn-md mt-3"
+                    className="btn btn-normal btn-md mt-3 p-2"
                     to={`/deals/${selectedProduct.productid}`}
-                    className="btn btn-solid btn-sm"
+                    className="btn btn-solid btn-sm "
                   >
                     Shop Now
                   </Link>
@@ -273,7 +308,9 @@ const Hot_Deals = () => {
                 className="collection-img bg-size"
                 style={{
                   backgroundImage: `url(${slide1?.image})`,
-                  backgroundSize: 'cover',
+                  backgroundSize: 'contain',
+                  backgroundRepeat: 'no-repeat',
+                  backgroundColor: '#ffff',
                   backgroundPosition: 'center center',
                   position: 'absolute',
                   top: 0,

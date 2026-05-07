@@ -1,26 +1,47 @@
 import { useEffect, useState } from 'react'
-import { Outlet } from 'react-router-dom'
+import { Outlet, useLocation } from 'react-router-dom'
 
 import NewsLetter_Popup from './newsletter_popup/NewsLetter_Popup.jsx'
 import MainHeader from './HeaderCompnents/MainHeader'
 import TopHeader from './HeaderCompnents/TopHeader'
 import ShopBy from './HeaderCompnents/ShopBy'
 import Footer_1 from './Footer/Footer_1.jsx'
+import ScrollOnTop from './ScrollOnTop.jsx'
 
 const Header = () => {
   const [loading, setLoading] = useState(true)
   const [showPopup, setShowPopup] = useState(false)
-  const [categoryOpen, setCategoryOpen] = useState(() => {
-    return location.pathname === '/'
-  })
+  const [categoryOpen, setCategoryOpen] = useState(false)
+  const location = useLocation()
+
+  const [isMobile, setIsMobile] = useState(window.innerWidth < 768)
 
   useEffect(() => {
-    if (location.pathname === '/') {
-      setCategoryOpen(true)
-    } else {
-      setCategoryOpen(false)
+    const handleResize = () => {
+      setIsMobile(window.innerWidth < 768)
     }
-  }, [location.pathname])
+
+    window.addEventListener('resize', handleResize)
+    return () => window.removeEventListener('resize', handleResize)
+  }, [])
+
+  useEffect(() => {
+    if (!isMobile) {
+      // ✅ Desktop pe hi auto open logic chalega
+      if (location.pathname === '/') {
+        setCategoryOpen(true)
+      } else {
+        setCategoryOpen(false)
+      }
+    }
+    // ❌ Mobile pe kuch bhi auto mat karo
+  }, [location.pathname, isMobile])
+
+  useEffect(() => {
+    if (isMobile) {
+      setCategoryOpen(false) // ✅ mobile me always closed by default
+    }
+  }, [isMobile])
 
   const toggleSidebar = () => {
     setCategoryOpen((prev) => !prev)
@@ -56,7 +77,7 @@ const Header = () => {
     <div id="home">
       {/* ✅ Popup */}
       <NewsLetter_Popup show={showPopup} onClose={() => setShowPopup(false)} />
-
+      <ScrollOnTop />
       {/* Header */}
       <header id="stickyheader" className="header-style2">
         <TopHeader style={{ fontFamily: "'PT Sans', sans-serif" }} />

@@ -1,8 +1,7 @@
-import React, { useEffect, useState } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import Slider from 'react-slick'
 import 'slick-carousel/slick/slick.css'
 import 'slick-carousel/slick/slick-theme.css'
-import { Link } from 'react-router-dom'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import {
   faShoppingCart,
@@ -10,23 +9,69 @@ import {
   faEye,
   faSyncAlt,
 } from '@fortawesome/free-solid-svg-icons'
-import defaultImg from './3.jpg'
+import { Link } from 'react-router-dom'
 
-const MediaBannerTab = () => {
-  const [hovered, setHovered] = useState(false)
-  const [activeCategory, setActiveCategory] = useState(null)
+const CategoryProduct = () => {
   const [categories, setCategories] = useState([])
+  const [activeCategory, setActiveCategory] = useState(null)
+  const [hovered, setHovered] = useState(false)
+
+  const [sliderKey, setSliderKey] = useState(0)
+  const [slidesToShow, setSlidesToShow] = useState(4)
+  const sliderRef = useRef(null)
+
+  const getSlides = () => {
+    const width = window.innerWidth
+
+    if (width < 576) return 2
+    if (width < 768) return 2
+    if (width < 992) return 3
+    return 4
+  }
+
+  useEffect(() => {
+    const handleResize = () => {
+      setSlidesToShow(getSlides())
+    }
+
+    handleResize() // initial
+    window.addEventListener('resize', handleResize)
+
+    return () => window.removeEventListener('resize', handleResize)
+  }, [])
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setSlidesToShow(getSlides()) // 🔥 FORCE CORRECT VALUE
+      setSliderKey((prev) => prev + 1)
+
+      if (sliderRef.current) {
+        sliderRef.current.slickGoTo(0, true)
+      }
+    }, 300)
+
+    return () => clearTimeout(timer)
+  }, [location.pathname])
+
+  const categorySliderSettings = {
+    dots: false,
+    infinite: categories.length > slidesToShow,
+    speed: 500,
+    slidesToShow: slidesToShow,
+    slidesToScroll: 1,
+    arrows: false,
+    // Agar categories ke naam bade hain toh variableWidth true kar sakte hain
+    variableWidth: false,
+  }
 
   useEffect(() => {
     const fetchCategories = async () => {
       try {
         const res = await fetch('http://localhost:2600/api/categories')
-
-        const result = await res.json()
-
-        if (result.success && result.data.length > 0) {
-          setCategories(result.data)
-          setActiveCategory(result.data[0])
+        const data = await res.json()
+        if (data && data.data.length > 0) {
+          setCategories(data.data)
+          setActiveCategory(data.data[0])
         }
       } catch (err) {
         console.error('Error fetching categories:', err)
@@ -35,40 +80,17 @@ const MediaBannerTab = () => {
     fetchCategories()
   }, [])
 
-  const categorySliderSettings = {
-    dots: false,
-    infinite: false,
-    speed: 500,
-    slidesToShow: 4,
-    slidesToScroll: 1,
-    arrows: false,
-
-    variableWidth: false,
-    responsive: [
-      { breakpoint: 1024, settings: { slidesToShow: 3 } },
-      { breakpoint: 768, settings: { slidesToShow: 2 } },
-      { breakpoint: 480, settings: { slidesToShow: 1 } },
-    ],
-  }
-
   return (
     <section style={{ background: '#fff', padding: '30px 0' }}>
       {/* 1. CATEGORY NAME SLIDER */}
-      <div
-        style={{
-          marginBottom: '40px',
-          padding: '30px 40px',
-        }}
-      >
+      <div style={{ marginBottom: '40px', padding: '0 20px' }}>
         {categories.length > 0 ? (
-          <Slider {...categorySliderSettings}>
+          <Slider key={sliderKey} ref={sliderRef} {...categorySliderSettings}>
             {categories.map((cat) => (
+              /* ZAROORI: Is outer div mein padding hone se buttons kabhi nahi chipkenge */
               <div
                 key={cat.id}
-                style={{
-                  padding: '0 15px',
-                  boxSizing: 'border-box',
-                }}
+                style={{ padding: '0 15px', boxSizing: 'border-box' }}
               >
                 <div
                   onClick={() => setActiveCategory(cat)}
@@ -77,7 +99,7 @@ const MediaBannerTab = () => {
                     textAlign: 'center',
                     paddingTop: '10px',
                     textTransform: 'uppercase',
-                    fontWeight: 'bold',
+                    // fontWeight: 'bold',
                     fontSize: '15px',
                     color: '#333',
                     // Agar ye category active hai, toh 4px black line dikhegi
@@ -119,30 +141,28 @@ const MediaBannerTab = () => {
             {/* White box for Image */}
             <div
               style={{
-                width: '50px',
-                height: '50px',
+                width: '85px',
+                height: '85px',
                 background: '#fff',
-                padding: '5px',
+                padding: '10px',
                 borderRadius: '4px',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                border: '1px solid gray ',
               }}
             >
               <Link
-                to={`/category/${encodeURIComponent(activeCategory?.primary_categories_name)}`}
+                to={`/category/${encodeURIComponent(
+                  activeCategory.primary_categories_name,
+                )}`}
               >
                 <img
-                  src={activeCategory.image || defaultImg}
+                  src={activeCategory.image}
                   alt={activeCategory.name}
                   style={{
                     width: '100%',
                     height: '100%',
                     objectFit: 'contain',
-                  }}
-                  onError={(e) => {
-                    e.currentTarget.src = defaultImg // fallback if image fails to load
                   }}
                 />
               </Link>
@@ -161,40 +181,75 @@ const MediaBannerTab = () => {
                   >
                     ★★★★★
                   </div>
-                  <p
-                    style={{
-                      margin: '0',
-                      fontSize: '15px',
-                      fontWeight: 'bold',
-                      color: '#333',
-                    }}
+                  <Link
+                    to={`/category/${encodeURIComponent(
+                      activeCategory.primary_categories_name,
+                    )}`}
                   >
-                    {activeCategory.primary_categories_name}
-                  </p>
+                    <p
+                      style={{
+                        margin: '0',
+                        fontSize: '14px',
+                        marginBottom: '0',
+                        color: '#444444',
+                        textTransform: 'capitalize',
+                      }}
+                    >
+                      {activeCategory.primary_categories_name}
+                    </p>
+                  </Link>
                 </>
               ) : (
-                <div
-                  style={{
-                    display: 'flex',
-                    gap: '15px',
-                    fontSize: '18px',
-                    color: '#444',
-                  }}
-                >
-                  <FontAwesomeIcon
-                    icon={faShoppingCart}
-                    style={{ cursor: 'pointer' }}
-                  />
-                  <FontAwesomeIcon
-                    icon={faHeart}
-                    style={{ cursor: 'pointer' }}
-                  />
-                  <FontAwesomeIcon icon={faEye} style={{ cursor: 'pointer' }} />
-                  <FontAwesomeIcon
-                    icon={faSyncAlt}
-                    style={{ cursor: 'pointer' }}
-                  />
-                </div>
+                <>
+                  <div
+                    style={{
+                      color: '#ffc107',
+                      fontSize: '12px',
+                      marginBottom: '4px',
+                    }}
+                  >
+                    ★★★★★
+                  </div>
+                  <Link
+                    to={`/category/${encodeURIComponent(
+                      activeCategory.primary_categories_name,
+                    )}`}
+                  >
+                    <p
+                      style={{
+                        margin: '0',
+                        fontSize: '14px',
+                        marginBottom: '0',
+                        color: '#444444',
+                        textTransform: 'capitalize',
+                      }}
+                    >
+                      {activeCategory.primary_categories_name}
+                    </p>
+                  </Link>
+                </>
+                // <div
+                //   style={{
+                //     display: 'flex',
+                //     gap: '15px',
+                //     fontSize: '18px',
+                //     color: '#444',
+                //   }}
+                // >
+                //   <FontAwesomeIcon
+                //     icon={faShoppingCart}
+                //     style={{ cursor: 'pointer' }}
+                //   />
+                //   <FontAwesomeIcon
+                //     icon={faHeart}
+                //     style={{ cursor: 'pointer' }}
+                //   />
+                //   <FontAwesomeIcon icon={faEye} style={{ cursor: 'pointer' }} />
+                //   <FontAwesomeIcon
+                //     icon={faSyncAlt}
+                //     style={{ cursor: 'pointer' }}
+                //   />
+                // </div>
               )}
             </div>
           </div>
@@ -204,12 +259,4 @@ const MediaBannerTab = () => {
   )
 }
 
-const iconStyle = {
-  background: '#fff',
-  padding: '6px',
-  borderRadius: '50%',
-  cursor: 'pointer',
-  fontSize: '13px',
-}
-
-export default MediaBannerTab
+export default CategoryProduct
