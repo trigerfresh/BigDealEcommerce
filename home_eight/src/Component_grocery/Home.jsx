@@ -48,29 +48,36 @@ const Home_grocery = () => {
   }
 
   return (
-    <>
-      <NewsLetter show={showPopup} onClose={() => setShowPopup(false)} />
+    <div>
+      <div
+        style={{
+          width: '100%',
+          overflowX: 'hidden',
+        }}
+      >
+        <NewsLetter show={showPopup} onClose={() => setShowPopup(false)} />
 
-      <header id="stickyheader" className="header-style2">
-        <TopHeader />
-        <MainHeader />
-        <Navbar />
-      </header>
-      <Home_slider />
-      <Services />
-      <Tending_Products />
-      <Product_Banner />
-      <Category_Products />
-      <Testinmonials />
-      <Team />
-      <Product_Banner1 />
-      <Blog />
-      <Banner />
-      <Footer />
-      <div className="mobile-fix-option">
-        <Icons />
+        <header id="stickyheader" className="header-style2">
+          <TopHeader />
+          <MainHeader />
+          <Navbar />
+        </header>
+        <Home_slider />
+        <Services />
+        <Tending_Products />
+        <Product_Banner />
+        <Category_Products />
+        <Testinmonials />
+        <Team />
+        <Product_Banner1 />
+        <Blog />
+        <Banner />
+        <Footer />
+        <div className="mobile-fix-option">
+          <Icons />
+        </div>
       </div>
-    </>
+    </div>
   )
 }
 

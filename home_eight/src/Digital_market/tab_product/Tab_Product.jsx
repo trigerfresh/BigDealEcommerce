@@ -1,5 +1,5 @@
 import axios from 'axios'
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import Slider from 'react-slick'
 import 'slick-carousel/slick/slick.css'
 import 'slick-carousel/slick/slick-theme.css'
@@ -10,42 +10,62 @@ const Tab_Product = () => {
   const [categories, setCategories] = useState([])
   const [activeCategoryId, setActiveCategoryId] = useState(null)
 
+  const [sliderKey, setSliderKey] = useState(0)
+  const [slidesToShow, setSlidesToShow] = useState(4)
+  const sliderRef = useRef(null)
+
+  const getSlides = () => {
+    const width = window.innerWidth
+
+    if (width < 576) return 2
+    if (width < 768) return 2
+    if (width < 992) return 3
+    return 5
+  }
+
+  useEffect(() => {
+    const handleResize = () => {
+      setSlidesToShow(getSlides())
+    }
+
+    handleResize() // initial
+    window.addEventListener('resize', handleResize)
+
+    return () => window.removeEventListener('resize', handleResize)
+  }, [])
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setSlidesToShow(getSlides()) // 🔥 FORCE CORRECT VALUE
+      setSliderKey((prev) => prev + 1)
+
+      if (sliderRef.current) {
+        sliderRef.current.slickGoTo(0, true)
+      }
+    }, 300)
+
+    return () => clearTimeout(timer)
+  }, [location.pathname])
+
   const tabSliderSettings = {
     dots: false,
-    infinite: false,
-    speed: 500,
-    slidesToShow: 4,
-    slidesToScroll: 2,
     arrows: false,
-    responsive: [
-      {
-        breakpoint: 1200,
-        settings: {
-          slidesToShow: 3,
-        },
-      },
-      {
-        breakpoint: 992,
-        settings: {
-          slidesToShow: 2,
-        },
-      },
-      {
-        breakpoint: 576,
-        settings: {
-          slidesToShow: 1,
-        },
-      },
-    ],
+    infinite: categories.length > slidesToShow,
+    speed: 500,
+    slidesToShow: slidesToShow, // 🔥 FIXED
+    slidesToScroll: 1,
   }
 
   const categoryDisplaySettings = {
     dots: false,
     infinite: false,
     speed: 500,
-    slidesToShow: 1,
+    slidesToShow: 4,
     slidesToScroll: 1,
     arrows: false,
+    adaptiveHeight: true,
+    swipeToSlide: true,
+
     responsive: [
       {
         breakpoint: 1200,
@@ -63,6 +83,7 @@ const Tab_Product = () => {
         breakpoint: 576,
         settings: {
           slidesToShow: 1,
+          centerMode: false,
         },
       },
     ],
@@ -122,7 +143,7 @@ const Tab_Product = () => {
                 className="tabs tab-title"
                 style={{ boxShadow: '0px 10px 20px rgba(0, 0, 0, 0.2)' }}
               >
-                <Slider {...tabSliderSettings}>
+                <Slider key={sliderKey} ref={sliderRef} {...tabSliderSettings}>
                   {categories.map((cat) => {
                     const catId = cat.id?.toString()
 
@@ -152,18 +173,20 @@ const Tab_Product = () => {
       </section>
 
       {/* IMAGE DISPLAY */}
-      <section className="our-gallery b-g-white section-big-pb-space">
+      <section className="our-gallery b-g-white section-big-pb-space pb-3">
         <div className="custom-container text-center">
           {selectedCategory ? (
-            <Slider
-              key={activeCategoryId}
-              {...categoryDisplaySettings}
-              slidesToShow={4} // 👈 important
-            >
+            <Slider key={activeCategoryId} {...categoryDisplaySettings}>
               <div>
                 <div
                   className="digipro-box"
-                  style={{ boxShadow: '0px 10px 20px rgba(0, 0, 0, 0.2)' }}
+                  style={{
+                    boxShadow: '0px 10px 20px rgba(0, 0, 0, 0.2)',
+                    width: '150%',
+                    maxWidth: window.innerWidth < 576 ? '220px' : '200px',
+                    margin: '0 auto',
+                    overflow: 'hidden',
+                  }}
                 >
                   <div className="img-wrraper">
                     <Link
@@ -174,8 +197,10 @@ const Tab_Product = () => {
                         alt={selectedCategory.primary_categories_name}
                         className="img-fluid"
                         style={{
-                          maxHeight: '300px',
-                          objectFit: 'contain',
+                          width: '100%',
+                          maxHeight:
+                            window.innerWidth < 576 ? '220px' : '300px',
+                          objectFit: 'cover',
                         }}
                         onError={(e) => {
                           e.target.src = defaultImg
@@ -191,42 +216,6 @@ const Tab_Product = () => {
                       <h4>{selectedCategory.primary_categories_name}</h4>
                     </Link>
                     {/* <h5>by PixelStrap in Shopping</h5> */}
-
-                    <div className="sale-box">
-                      <div className="rating-box">
-                        <ul>
-                          <li>
-                            <i className="fa fa-star"></i>
-                          </li>
-                          <li>
-                            <i className="fa fa-star"></i>
-                          </li>
-                          <li>
-                            <i className="fa fa-star"></i>
-                          </li>
-                          <li>
-                            <i className="fa fa-star"></i>
-                          </li>
-                          <li>
-                            <i className="fa fa-star-o"></i>
-                          </li>
-                        </ul>
-                        <h4 className="price">$17</h4>
-                      </div>
-
-                      <div className="pro-sale">
-                        <h4>426 sale</h4>
-                      </div>
-                    </div>
-
-                    <div className="pro-btn">
-                      <button className="btn btn-normal btn-sm">
-                        Live Demo
-                      </button>
-                      <button className="btn btn-normal btn-sm">
-                        Add to Cart
-                      </button>
-                    </div>
                   </div>
                 </div>
               </div>

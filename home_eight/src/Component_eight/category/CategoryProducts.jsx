@@ -60,7 +60,7 @@ const CategoryProducts = () => {
 
   const settings = {
     dots: false,
-    arrows: true,
+    arrows: false,
     infinite: categories.length > slidesToShow,
     speed: 500,
     slidesToShow: slidesToShow,

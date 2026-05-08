@@ -41,7 +41,7 @@ const Home_Slider = () => {
   const overlayStyle = (isHovered) => ({
     position: 'absolute',
     top: 0,
-    left: isMobile ? 0 : '60px',
+    left: isMobile ? 0 : '30px',
     width: '100%',
     height: '100%',
 
@@ -94,7 +94,7 @@ const Home_Slider = () => {
                           backgroundPosition: '0% center', // center
                           backgroundRepeat: 'no-repeat',
                           width: '100%',
-                          height: isMobile ? '250px' : '450px',
+                          height: isMobile ? '250px' : '400px',
                         }}
                       >
                         <ul className={`layout4-slide-${index + 1}`}>

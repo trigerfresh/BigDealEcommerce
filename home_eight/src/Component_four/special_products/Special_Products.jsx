@@ -1,9 +1,9 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import Slider from 'react-slick'
 import 'slick-carousel/slick/slick.css'
 import 'slick-carousel/slick/slick-theme.css'
 import download from './download.jfif'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useCart } from '../../context/CartContext'
 
 const Special_Products = () => {
@@ -12,6 +12,45 @@ const Special_Products = () => {
 
   const navigate = useNavigate()
   const { fetchCart } = useCart()
+
+  const [sliderKey, setSliderKey] = useState(0)
+  const [slidesToShow, setSlidesToShow] = useState(5)
+
+  const location = useLocation()
+  const sliderRef = useRef(null)
+
+  const getSlides = () => {
+    const width = window.innerWidth
+
+    if (width < 576) return 2
+    if (width < 768) return 2
+    if (width < 992) return 3
+    return 5
+  }
+
+  useEffect(() => {
+    const handleResize = () => {
+      setSlidesToShow(getSlides())
+    }
+
+    handleResize() // initial
+    window.addEventListener('resize', handleResize)
+
+    return () => window.removeEventListener('resize', handleResize)
+  }, [])
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setSlidesToShow(getSlides()) // 🔥 FORCE CORRECT VALUE
+      setSliderKey((prev) => prev + 1)
+
+      if (sliderRef.current) {
+        sliderRef.current.slickGoTo(0, true)
+      }
+    }, 300)
+
+    return () => clearTimeout(timer)
+  }, [location.pathname])
 
   useEffect(() => {
     const fetchProducts = async () => {
@@ -122,26 +161,11 @@ const Special_Products = () => {
 
   const settings = {
     dots: false,
-    infinite: true,
-    speed: 500,
-    slidesToShow: 5,
-    slidesToScroll: 1,
-    autoplay: true,
     arrows: false,
-    responsive: [
-      {
-        breakpoint: 1200,
-        settings: { slidesToShow: 4 },
-      },
-      {
-        breakpoint: 992,
-        settings: { slidesToShow: 3 },
-      },
-      {
-        breakpoint: 576,
-        settings: { slidesToShow: 2 },
-      },
-    ],
+    infinite: products.length > slidesToShow,
+    speed: 500,
+    slidesToShow: slidesToShow, // 🔥 FIXED
+    slidesToScroll: 1,
   }
 
   return (
@@ -155,7 +179,7 @@ const Special_Products = () => {
           <div className="row">
             <div className="col pr-0 ">
               <div className="product-slide-6 no-arrow">
-                <Slider {...settings}>
+                <Slider key={sliderKey} ref={sliderRef} {...settings}>
                   {products.map((product, index) => {
                     const title = getTitle(
                       (product.description || ' ')

@@ -46,6 +46,12 @@ const HotDealSection = () => {
     fetchSpecialProducts()
   }, [])
 
+  useEffect(() => {
+    if (products.length > 0 && !selectedProduct) {
+      setSelectedProduct(products[0])
+    }
+  }, [products, selectedProduct])
+
   const handleAddToCart = async (product) => {
     try {
       const token = localStorage.getItem('token')

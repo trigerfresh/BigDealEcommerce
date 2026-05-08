@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import Slider from 'react-slick'
 import 'slick-carousel/slick/slick.css'
 import 'slick-carousel/slick/slick-theme.css'
@@ -9,6 +9,43 @@ const Categoryu_Products = () => {
   const [categories, setCategories] = useState([])
   const [activeCategory, setActiveCategory] = useState(null)
   const [loading, setLoading] = useState(true)
+
+  const [sliderKey, setSliderKey] = useState(0)
+  const [slidesToShow, setSlidesToShow] = useState(4)
+  const sliderRef = useRef(null)
+
+  const getSlides = () => {
+    const width = window.innerWidth
+
+    if (width < 576) return 2
+    if (width < 768) return 2
+    if (width < 992) return 3
+    return 4
+  }
+
+  useEffect(() => {
+    const handleResize = () => {
+      setSlidesToShow(getSlides())
+    }
+
+    handleResize() // initial
+    window.addEventListener('resize', handleResize)
+
+    return () => window.removeEventListener('resize', handleResize)
+  }, [])
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setSlidesToShow(getSlides()) // 🔥 FORCE CORRECT VALUE
+      setSliderKey((prev) => prev + 1)
+
+      if (sliderRef.current) {
+        sliderRef.current.slickGoTo(0, true)
+      }
+    }, 300)
+
+    return () => clearTimeout(timer)
+  }, [location.pathname])
 
   useEffect(() => {
     const fetchCategories = async () => {
@@ -31,25 +68,11 @@ const Categoryu_Products = () => {
   // --- Responsive Slider Settings ---
   const categorySettings = {
     dots: false,
-    infinite: false,
+    arrows: false,
+    infinite: categories.length > slidesToShow,
     speed: 500,
-    slidesToShow: Math.min(Math.max(categories.length, 1), 6),
+    slidesToShow: slidesToShow, // 🔥 FIXED
     slidesToScroll: 1,
-    arrows: categories.length > 6,
-    responsive: [
-      {
-        breakpoint: 1024,
-        settings: { slidesToShow: 4 },
-      },
-      {
-        breakpoint: 768,
-        settings: { slidesToShow: 3 },
-      },
-      {
-        breakpoint: 480,
-        settings: { slidesToShow: 2 },
-      },
-    ],
   }
 
   const displaySlots = categories.filter((cat) => activeCategory?.id === cat.id)
@@ -112,7 +135,7 @@ const Categoryu_Products = () => {
           borderBottom: '1px solid #eee',
         }}
       >
-        <Slider {...categorySettings}>
+        <Slider key={sliderKey} ref={sliderRef} {...categorySettings}>
           {categories.map((cat) => (
             <div
               key={cat.id || cat._id}

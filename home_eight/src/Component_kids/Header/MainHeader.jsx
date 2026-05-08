@@ -371,7 +371,7 @@ const MainHeader = () => {
                 </ul>
               </div>
               <div className="brand-logo logo-sm-center">
-                <a href="index.html">
+                <a href="#">
                   <img
                     src="../assets/images/kids/logo.png"
                     className="img-fluid  "

@@ -1,11 +1,15 @@
-import React, { useEffect, useState } from 'react'
+import React, { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { getUser } from '../../utils/auth'
+import { useCart } from '../../context/CartContext'
 
 const Icons = () => {
   const [user, setUserState] = useState(null)
   const navigate = useNavigate()
   const [isMobile, setIsMobile] = useState(window.innerWidth <= 768)
+  const [wishlist, setWishlist] = useState([])
+
+  const { cartItems, setCartItems, fetchCart } = useCart()
 
   useEffect(() => {
     const handleResize = () => {
@@ -16,10 +20,49 @@ const Icons = () => {
 
     return () => window.removeEventListener('resize', handleResize)
   }, [])
+
   useEffect(() => {
     const u = getUser()
     setUserState(u)
   }, [])
+
+  //wishlist
+  const fetchWishlist = useCallback(async () => {
+    try {
+      const token = localStorage.getItem('token')
+      if (!token) {
+        setWishlist([])
+        return
+      }
+      const res = await fetch('http://localhost:2600/api/wishlist', {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      })
+      const data = await res.json()
+      if (data.success) {
+        setWishlist(data.data)
+      }
+    } catch (err) {
+      console.error(err)
+    }
+  }, [])
+
+  useEffect(() => {
+    fetchWishlist()
+  }, [fetchWishlist])
+
+  useEffect(() => {
+    const handleWishlistUpdate = () => {
+      fetchWishlist()
+    }
+
+    window.addEventListener('wishlistUpdated', handleWishlistUpdate)
+
+    return () => {
+      window.removeEventListener('wishlistUpdated', handleWishlistUpdate)
+    }
+  }, [fetchWishlist])
 
   return (
     <div className="icon-block">
@@ -99,37 +142,49 @@ const Icons = () => {
           </div>
         </div>
         {/* Open Setting end*/}
-        <li
-          className="mobile-wishlist item-count icon-desk-none"
-          onClick={(e) => {
-            e.preventDefault()
-            openWishlist()
-          }}
-        >
-          <svg
-            version="1.1"
-            xmlns="http://www.w3.org/2000/svg"
-            xmlnsXlink="http://www.w3.org/1999/xlink"
-            x="0px"
-            y="0px"
-            viewBox="0 0 512 512"
-            style={{ enableBackground: 'new 0 0 512 512' }}
-            xmlSpace="preserve"
+        {isMobile && (
+          <li
+            className="mobile-wishlist item-count icon-desk-none"
+            onClick={(e) => {
+              e.preventDefault()
+              openWishlist()
+            }}
           >
-            <g>
+            <div
+              className="item-count-contain inverce"
+              style={{
+                position: 'relative',
+                top: '8px',
+                left: '8px',
+              }}
+            >
+              {wishlist.length}
+            </div>
+
+            <svg
+              version="1.1"
+              xmlns="http://www.w3.org/2000/svg"
+              xmlnsXlink="http://www.w3.org/1999/xlink"
+              x="0px"
+              y="0px"
+              viewBox="0 0 512 512"
+              style={{ enableBackground: 'new 0 0 512 512' }}
+              xmlSpace="preserve"
+            >
               <g>
-                <path
-                  d="M376,30c-27.783,0-53.255,8.804-75.707,26.168c-21.525,16.647-35.856,37.85-44.293,53.268
+                <g>
+                  <path
+                    d="M376,30c-27.783,0-53.255,8.804-75.707,26.168c-21.525,16.647-35.856,37.85-44.293,53.268
                                 c-8.437-15.419-22.768-36.621-44.293-53.268C189.255,38.804,163.783,30,136,30C58.468,30,0,93.417,0,177.514
                                 c0,90.854,72.943,153.015,183.369,247.118c18.752,15.981,40.007,34.095,62.099,53.414C248.38,480.596,252.12,482,256,482
                                 s7.62-1.404,10.532-3.953c22.094-19.322,43.348-37.435,62.111-53.425C439.057,330.529,512,268.368,512,177.514
                                 C512,93.417,453.532,30,376,30z"
-                ></path>
+                  ></path>
+                </g>
               </g>
-            </g>
-          </svg>
-          {/* <div className="item-count-contain inverce">1</div> */}
-        </li>
+            </svg>
+          </li>
+        )}
 
         {isMobile &&
           (!user ? (
@@ -358,31 +413,43 @@ const Icons = () => {
           </div>
         </div>
         {/* Close Wishlist */}
-        <li className="mobile-cart item-count" onClick={() => openCart()}>
-          <svg
-            version="1.1"
-            xmlns="http://www.w3.org/2000/svg"
-            xmlnsXlink="http://www.w3.org/1999/xlink"
-            x="0px"
-            y="0px"
-            viewBox="0 0 512 512"
-            style={{ enableBackground: 'new 0 0 512 512' }}
-            xmlSpace="preserve"
-          >
-            <g>
+        {isMobile && (
+          <li className="mobile-cart item-count" onClick={() => openCart()}>
+            <div
+              className="item-count-contain inverce"
+              style={{
+                position: 'relative',
+                top: '8px',
+                left: '8px',
+              }}
+            >
+              {cartItems.length}
+            </div>
+
+            <svg
+              version="1.1"
+              xmlns="http://www.w3.org/2000/svg"
+              xmlnsXlink="http://www.w3.org/1999/xlink"
+              x="0px"
+              y="0px"
+              viewBox="0 0 512 512"
+              style={{ enableBackground: 'new 0 0 512 512' }}
+              xmlSpace="preserve"
+            >
               <g>
-                <path
-                  d="M443.209,442.24l-27.296-299.68c-0.736-8.256-7.648-14.56-15.936-14.56h-48V96c0-25.728-9.984-49.856-28.064-67.936
+                <g>
+                  <path
+                    d="M443.209,442.24l-27.296-299.68c-0.736-8.256-7.648-14.56-15.936-14.56h-48V96c0-25.728-9.984-49.856-28.064-67.936
                                   C306.121,10.24,281.353,0,255.977,0c-52.928,0-96,43.072-96,96v32h-48c-8.288,0-15.2,6.304-15.936,14.56L68.809,442.208
                                   c-1.632,17.888,4.384,35.712,16.48,48.96S114.601,512,132.553,512h246.88c17.92,0,35.136-7.584,47.232-20.8
                                   C438.793,477.952,444.777,460.096,443.209,442.24z M319.977,128h-128V96c0-35.296,28.704-64,64-64
                                   c16.96,0,33.472,6.784,45.312,18.656C313.353,62.72,319.977,78.816,319.977,96V128z"
-                ></path>
+                  ></path>
+                </g>
               </g>
-            </g>
-          </svg>
-          {/* <div className="item-count-contain inverce">1</div> */}
-        </li>
+            </svg>
+          </li>
+        )}
       </ul>
     </div>
   )

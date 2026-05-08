@@ -99,7 +99,7 @@ const Kids_slide = () => {
     position: 'relative',
 
     top: 0,
-    left: '520px',
+    left: '600px',
     zIndex: 2,
     paddingLeft: isDesktop ? '100px' : '0px',
     textAlign: isDesktop ? 'right' : 'center',

@@ -127,7 +127,9 @@ const Product_Banner = () => {
                         className="collection-img bg-size"
                         style={{
                           backgroundImage: `url(${banner.image})`,
-                          backgroundSize: 'cover',
+                          backgroundSize: 'contain',
+                          backgroundRepeat: 'no-repeat',
+                          backgroundColor: '#ffff',
                           backgroundPosition: 'center center',
                           display: 'block',
                         }}
@@ -150,7 +152,7 @@ const Product_Banner = () => {
                           </h3>
                           {/* <h4>best offer</h4> */}
                           <a
-                            href="product-page(left-sidebar).html"
+                            href={banner.url}
                             className="btn btn-rounded btn-xs"
                           >
                             shop now

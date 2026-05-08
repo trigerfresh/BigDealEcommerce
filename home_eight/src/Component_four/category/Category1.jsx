@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import axios from 'axios'
 import Slider from 'react-slick'
 import 'slick-carousel/slick/slick.css'
@@ -7,6 +7,43 @@ import { Link } from 'react-router-dom'
 
 const Category1 = () => {
   const [categories, setCategories] = useState([])
+
+  const [sliderKey, setSliderKey] = useState(0)
+  const [slidesToShow, setSlidesToShow] = useState(4)
+  const sliderRef = useRef(null)
+
+  const getSlides = () => {
+    const width = window.innerWidth
+
+    if (width < 576) return 2
+    if (width < 768) return 2
+    if (width < 992) return 3
+    return 5
+  }
+
+  useEffect(() => {
+    const handleResize = () => {
+      setSlidesToShow(getSlides())
+    }
+
+    handleResize() // initial
+    window.addEventListener('resize', handleResize)
+
+    return () => window.removeEventListener('resize', handleResize)
+  }, [])
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setSlidesToShow(getSlides()) // 🔥 FORCE CORRECT VALUE
+      setSliderKey((prev) => prev + 1)
+
+      if (sliderRef.current) {
+        sliderRef.current.slickGoTo(0, true)
+      }
+    }, 300)
+
+    return () => clearTimeout(timer)
+  }, [location.pathname])
 
   useEffect(() => {
     const fetchCategories = async () => {
@@ -23,25 +60,11 @@ const Category1 = () => {
 
   const settings = {
     dots: false,
-    infinite: true,
-    speed: 500,
-    slidesToShow: 5,
-    slidesToScroll: 1,
     arrows: false,
-    responsive: [
-      {
-        breakpoint: 1200,
-        settings: { slidesToShow: 5 },
-      },
-      {
-        breakpoint: 768,
-        settings: { slidesToShow: 3 },
-      },
-      {
-        breakpoint: 480,
-        settings: { slidesToShow: 2 },
-      },
-    ],
+    infinite: categories.length > slidesToShow,
+    speed: 500,
+    slidesToShow: slidesToShow, // 🔥 FIXED
+    slidesToScroll: 1,
   }
 
   return (
@@ -69,7 +92,7 @@ const Category1 = () => {
                         />
                       </Link>
                     </div>
-                    <a href="#" className="btn-rounded">
+                    <a href={cat.url} className="btn-rounded">
                       {cat.primary_categories_name}
                     </a>
                   </div>

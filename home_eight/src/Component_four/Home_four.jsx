@@ -54,7 +54,7 @@ const Home_four = () => {
     <>
       <NewsletterPopup show={showPopup} onClose={() => setShowPopup(false)} />
 
-      <header id="stickyheader" className="sticky">
+      <header id="stickyheader">
         <TopHeader />
         <MainHeader />
         <Navbar />

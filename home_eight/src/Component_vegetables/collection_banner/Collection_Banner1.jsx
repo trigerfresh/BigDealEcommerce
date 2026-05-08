@@ -65,7 +65,9 @@ const Collection_Banner1 = () => {
                           className="masonory-banner-img bg-size"
                           style={{
                             backgroundImage: `url(${banner1.image})`,
-                            backgroundSize: 'cover',
+                            backgroundSize: 'contain',
+                            backgroundColor: '#ffff',
+                            backgroundRepeat: 'no-repeat',
                             backgroundPosition: 'center center',
                             display: 'block',
                           }}
@@ -155,7 +157,9 @@ const Collection_Banner1 = () => {
                       className="masonory-banner-img masonory-img1 bg-size"
                       style={{
                         backgroundImage: `url(${banner3.image})`,
-                        backgroundSize: 'cover',
+                        backgroundSize: 'contain',
+                        backgroundRepeat: 'no-repeat',
+                        backgroundColor: '#ffff',
                         backgroundPosition: 'center center',
                         display: 'block',
                       }}
@@ -251,7 +255,9 @@ const Collection_Banner1 = () => {
                           className="masonory-banner-img bg-size"
                           style={{
                             backgroundImage: `url(${banner5.image})`,
-                            backgroundSize: 'cover',
+                            backgroundSize: 'contain',
+                            backgroundRepeat: 'no-repeat',
+                            backgroundColor: '#ffff',
                             backgroundPosition: 'center center',
                             display: 'block',
                           }}

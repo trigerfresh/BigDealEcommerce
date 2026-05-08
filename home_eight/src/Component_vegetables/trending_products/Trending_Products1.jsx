@@ -1,9 +1,9 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import Slider from 'react-slick'
 import 'slick-carousel/slick/slick.css'
 import 'slick-carousel/slick/slick-theme.css'
 import defaultImg from './download.jfif'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { useCart } from '../../context/CartContext'
 import { Link } from 'react-router-dom'
 import axios from 'axios'
@@ -14,6 +14,45 @@ const Trending_Products1 = () => {
 
   const navigate = useNavigate()
   const { fetchCart } = useCart()
+
+  const [sliderKey, setSliderKey] = useState(0)
+  const [slidesToShow, setSlidesToShow] = useState(5)
+
+  const location = useLocation()
+  const sliderRef = useRef(null)
+
+  const getSlides = () => {
+    const width = window.innerWidth
+
+    if (width < 576) return 2
+    if (width < 768) return 2
+    if (width < 992) return 3
+    return 5
+  }
+
+  useEffect(() => {
+    const handleResize = () => {
+      setSlidesToShow(getSlides())
+    }
+
+    handleResize() // initial
+    window.addEventListener('resize', handleResize)
+
+    return () => window.removeEventListener('resize', handleResize)
+  }, [])
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setSlidesToShow(getSlides()) // 🔥 FORCE CORRECT VALUE
+      setSliderKey((prev) => prev + 1)
+
+      if (sliderRef.current) {
+        sliderRef.current.slickGoTo(0, true)
+      }
+    }, 300)
+
+    return () => clearTimeout(timer)
+  }, [location.pathname])
 
   const handleAddToWishlist = async (product) => {
     try {
@@ -117,16 +156,11 @@ const Trending_Products1 = () => {
 
   const settings = {
     dots: false,
-    infinite: true,
+    infinite: products.length > slidesToShow,
     speed: 500,
-    slidesToShow: 5,
+    slidesToShow: slidesToShow,
     slidesToScroll: 1,
     arrows: false,
-    responsive: [
-      { breakpoint: 1200, settings: { slidesToShow: 4 } },
-      { breakpoint: 992, settings: { slidesToShow: 3 } },
-      { breakpoint: 576, settings: { slidesToShow: 2 } },
-    ],
   }
 
   return (
@@ -141,7 +175,12 @@ const Trending_Products1 = () => {
         <div className="custom-container">
           <div className="row">
             <div className="col pr-0">
-              <Slider {...settings} className="product-slide-5 no-arrow">
+              <Slider
+                key={sliderKey}
+                ref={sliderRef}
+                {...settings}
+                className="product-slide-5 no-arrow"
+              >
                 {products.map((product, index) => (
                   <div key={index}>
                     <div className="product-box">

@@ -1626,7 +1626,7 @@ const Navbar = () => {
                                       <a href="#">
                                         <img
                                           alt="product"
-                                          className="me-3"
+                                          className="me-3 border"
                                           src={item.image1 || defaultImg}
                                           style={{
                                             width: '70px',

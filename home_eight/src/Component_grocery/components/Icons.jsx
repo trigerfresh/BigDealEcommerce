@@ -1,11 +1,13 @@
-import React, { useEffect, useState } from 'react'
+import React, { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { getUser, setUser, logout } from '../../utils/auth'
 import axios from 'axios'
+import { useCart } from '../../context/CartContext'
 
 const Icons = () => {
   const [user, setUserState] = useState(null)
   const [isMobile, setIsMobile] = useState(window.innerWidth <= 768)
+  const [wishlist, setWishlist] = useState([])
 
   useEffect(() => {
     const handleResize = () => {
@@ -38,6 +40,106 @@ const Icons = () => {
 
     fetchUser()
   }, [])
+
+  //wishlist
+  const { cartItems, setCartItems, fetchCart } = useCart()
+
+  const fetchWishlist = useCallback(async () => {
+    try {
+      const token = localStorage.getItem('token')
+      if (!token) {
+        setWishlist([])
+        return
+      }
+      const res = await fetch('http://localhost:2600/api/wishlist', {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      })
+      const data = await res.json()
+      if (data.success) {
+        setWishlist(data.data)
+      }
+    } catch (err) {
+      console.error(err)
+    }
+  }, [])
+
+  useEffect(() => {
+    const handleWishlistUpdate = () => {
+      fetchWishlist()
+    }
+
+    window.addEventListener('wishlistUpdated', handleWishlistUpdate)
+
+    return () => {
+      window.removeEventListener('wishlistUpdated', handleWishlistUpdate)
+    }
+  }, [fetchWishlist])
+
+  useEffect(() => {
+    fetchWishlist()
+  }, [fetchWishlist])
+
+  const total = wishlist.reduce(
+    (sum, item) =>
+      sum + Number(item.mrp_price || 0) * Number(item.wishlist_qty || 1),
+    0,
+  )
+
+  const taxAmount = total * 0.18
+  const finalAmount = total + taxAmount
+
+  // Cart
+
+  const updateQty = async (item, change) => {
+    const stock = Number(item.qty || 0)
+    const currentQty = Number(item.quantity || 0)
+
+    if (stock <= 0) {
+      alert('Out of stock')
+      return
+    }
+
+    const newQty = currentQty + change
+
+    if (newQty < 1) return
+    if (newQty > stock) {
+      alert(`Only ${stock} items available`)
+      return
+    }
+
+    const token = localStorage.getItem('token')
+    const res = await fetch('http://localhost:2600/api/cart/update', {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        cart_id: item.cart_id,
+        quantity: newQty,
+        unit_price: item.mrp_price,
+      }),
+    })
+
+    if (res.ok) {
+      setCartItems((prev) =>
+        prev.map((i) =>
+          i.cart_id === item.cart_id ? { ...i, quantity: newQty } : i,
+        ),
+      )
+    }
+  }
+
+  const cartTotal = (cartItems || []).reduce((sum, item) => {
+    const price = Number(item.mrp_price) || 0
+    const qty = Number(item.quantity) || 0
+    return sum + price * qty
+  }, 0)
+
+  const tax = cartTotal * 0.18
+  const finalTotal = tax + cartTotal
 
   return (
     <div className="icon-block">
@@ -158,27 +260,39 @@ const Icons = () => {
         </div>
 
         {/* Open setting close */}
-        <li
-          className="mobile-wishlist item-count icon-desk-none"
-          onClick={(e) => {
-            e.preventDefault() // Page jump rokne ke liye
-            openWishlist()
-          }}
-        >
-          <svg
-            version="1.1"
-            xmlns="http://www.w3.org/2000/svg"
-            xmlnsXlink="http://www.w3.org/1999/xlink"
-            x="0px"
-            y="0px"
-            viewBox="0 0 512 512"
-            style={{ enableBackground: 'new 0 0 512 512' }}
-            xmlSpace="preserve"
+        {isMobile && (
+          <li
+            className="mobile-wishlist item-count icon-desk-none"
+            onClick={(e) => {
+              e.preventDefault() // Page jump rokne ke liye
+              openWishlist()
+            }}
           >
-            <g>
+            <div
+              className="item-count-contain inverce"
+              style={{
+                position: 'relative',
+                top: '8px',
+                left: '10px',
+              }}
+            >
+              {' '}
+              {wishlist.length}{' '}
+            </div>
+            <svg
+              version="1.1"
+              xmlns="http://www.w3.org/2000/svg"
+              xmlnsXlink="http://www.w3.org/1999/xlink"
+              x="0px"
+              y="0px"
+              viewBox="0 0 512 512"
+              style={{ enableBackground: 'new 0 0 512 512' }}
+              xmlSpace="preserve"
+            >
               <g>
-                <path
-                  d="M474.644,74.27C449.391,45.616,414.358,29.836,376,29.836c-53.948,0-88.103,32.22-107.255,59.25
+                <g>
+                  <path
+                    d="M474.644,74.27C449.391,45.616,414.358,29.836,376,29.836c-53.948,0-88.103,32.22-107.255,59.25
                                 c-4.969,7.014-9.196,14.047-12.745,20.665c-3.549-6.618-7.775-13.651-12.745-20.665c-19.152-27.03-53.307-59.25-107.255-59.25
                                 c-38.358,0-73.391,15.781-98.645,44.435C13.267,101.605,0,138.213,0,177.351c0,42.603,16.633,82.228,52.345,124.7
                                 c31.917,37.96,77.834,77.088,131.005,122.397c19.813,16.884,40.302,34.344,62.115,53.429l0.655,0.574
@@ -190,12 +304,12 @@ const Icons = () => {
                                 c2.011,6.175,7.768,10.354,14.262,10.354c6.494,0,12.251-4.179,14.262-10.354c2.404-7.377,9.453-26.595,22.962-45.66
                                 c15.06-21.255,41.647-46.593,82.776-46.593c29.621,0,56.66,12.171,76.137,34.27C471.395,115.957,482,145.521,482,177.351
                                 C482,254.358,413.255,312.939,309.193,401.614z"
-                />
+                  />
+                </g>
               </g>
-            </g>
-          </svg>
-          {/* <div className="item-count-contain inverce"> 1 </div> */}
-        </li>
+            </svg>
+          </li>
+        )}
 
         {/* Wishlist started */}
         <div id="wishlist_side" className="add_to_cart right ">
@@ -379,45 +493,72 @@ const Icons = () => {
         </div>
 
         {/* Open cart started */}
-        <li className="mobile-cart item-count" onClick={() => openCart()}>
-          <svg
-            version="1.1"
-            xmlns="http://www.w3.org/2000/svg"
-            xmlnsXlink="http://www.w3.org/1999/xlink"
-            x="0px"
-            y="0px"
-            viewBox="0 0 511.999 511.999"
-            style={{ enableBackground: 'new 0 0 511.999 511.999' }}
-            xmlSpace="preserve"
-          >
-            <g>
+        {isMobile && (
+          <li className="mobile-cart item-count" onClick={() => openCart()}>
+            <div
+              className="item-count-contain inverce"
+              style={{
+                position: 'relative',
+                top: '8px',
+                left: '10px',
+              }}
+            >
+              {' '}
+              {cartItems?.length || 0}{' '}
+            </div>
+            <svg
+              version="1.1"
+              xmlns="http://www.w3.org/2000/svg"
+              xmlnsXlink="http://www.w3.org/1999/xlink"
+              x="0px"
+              y="0px"
+              viewBox="0 0 511.999 511.999"
+              style={{ enableBackground: 'new 0 0 511.999 511.999' }}
+              xmlSpace="preserve"
+            >
               <g>
-                <path
-                  d="M435.099,29.815h-71.361V0H148.262v29.814H76.901L40.464,181.549H0.008v103.359h30.969l34.508,227.091h381.029
+                <g>
+                  <path
+                    d="M435.099,29.815h-71.361V0H148.262v29.814H76.901L40.464,181.549H0.008v103.359h30.969l34.508,227.091h381.029
                                     l34.509-227.091h30.968V181.55h-40.456L435.099,29.815z M178.261,29.999h155.477v29.629H178.261V29.999z M100.549,59.813h47.714
                                     v29.814h215.475V59.813h47.714l29.233,121.736H71.316L100.549,59.813z M420.73,482.001H91.27L61.32,284.909h389.36L420.73,482.001
                                     z M481.993,254.91H30.007v-43.361h451.986V254.91z"
-                />
+                  />
+                </g>
               </g>
-            </g>
-            <g>
               <g>
-                <rect x="241.002" y="326.38" width="29.999" height="114.156" />
+                <g>
+                  <rect
+                    x="241.002"
+                    y="326.38"
+                    width="29.999"
+                    height="114.156"
+                  />
+                </g>
               </g>
-            </g>
-            <g>
               <g>
-                <rect x="143.436" y="326.38" width="29.999" height="114.156" />
+                <g>
+                  <rect
+                    x="143.436"
+                    y="326.38"
+                    width="29.999"
+                    height="114.156"
+                  />
+                </g>
               </g>
-            </g>
-            <g>
               <g>
-                <rect x="338.559" y="326.38" width="29.999" height="114.156" />
+                <g>
+                  <rect
+                    x="338.559"
+                    y="326.38"
+                    width="29.999"
+                    height="114.156"
+                  />
+                </g>
               </g>
-            </g>
-          </svg>
-          {/* <div className="item-count-contain inverce"> 3 </div> */}
-        </li>
+            </svg>
+          </li>
+        )}
       </ul>
     </div>
   )

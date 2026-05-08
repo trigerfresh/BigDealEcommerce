@@ -1662,7 +1662,7 @@ const Navbar = () => {
                                         <a href="#">
                                           <img
                                             alt="product"
-                                            className="me-3"
+                                            className="me-3 border"
                                             src={item.image1 || downloadImg}
                                             style={{
                                               width: '70px',
@@ -1809,7 +1809,7 @@ const Navbar = () => {
                                           <a href="#">
                                             <img
                                               alt="megastore1"
-                                              className="me-3"
+                                              className="me-3 border"
                                               src={
                                                 item.image1 ||
                                                 '../assets/images/layout-5/product/1.jpg'

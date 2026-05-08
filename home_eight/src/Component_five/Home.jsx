@@ -53,32 +53,42 @@ const Home_five = () => {
 
   return (
     <>
-      {/* Newsletter Popup */}
-      <Newsletter_Popup show={showPopup} onClose={() => setShowPopup(false)} />
+      <div
+        style={{
+          width: '100%',
+          overflowX: 'hidden',
+        }}
+      >
+        {/* Newsletter Popup */}
+        <Newsletter_Popup
+          show={showPopup}
+          onClose={() => setShowPopup(false)}
+        />
 
-      <header id="stickyheader">
-        <TopHeader />
-        <Navbar />
-        <MainHeader style={{ fontFamily: "'PT Sans', sans-serif" }} />
-        <div className="mobile-fix-option">{/* <Icons /> */}</div>
-      </header>
+        <header id="stickyheader">
+          <TopHeader />
+          <Navbar />
+          <MainHeader style={{ fontFamily: "'PT Sans', sans-serif" }} />
+          <div className="mobile-fix-option">{/* <Icons /> */}</div>
+        </header>
 
-      <Appliance_Slider />
-      <Special_Products />
-      <Collection_Banner />
-      <TopBrandPanel />
+        <Appliance_Slider />
+        <Special_Products />
+        <Collection_Banner />
+        <TopBrandPanel />
 
-      <Services />
-      <MediaBannerTab />
-      <Collection_Banner1 />
-      <CategoryProductTab />
-      <CategoryProductTab1 />
-      <Testimonials />
-      <Hot_Deals />
-      <Blog />
-      <Insta />
-      <NewsletterBanner />
-      <Footer />
+        <Services />
+        <MediaBannerTab />
+        <Collection_Banner1 />
+        <CategoryProductTab />
+        <CategoryProductTab1 />
+        <Testimonials />
+        <Hot_Deals />
+        <Blog />
+        <Insta />
+        <NewsletterBanner />
+        <Footer />
+      </div>
     </>
   )
 }

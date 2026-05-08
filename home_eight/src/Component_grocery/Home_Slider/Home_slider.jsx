@@ -3,32 +3,28 @@ import Slider from 'react-slick'
 import 'slick-carousel/slick/slick.css'
 import 'slick-carousel/slick/slick-theme.css'
 
-const Home_slider = () => {
-  const [slide1, setSlide1] = useState(null)
-  const [slide2, setSlide2] = useState(null)
-  const [hoveredBanner, setHoveredBanner] = useState(null)
-
+const Home_Slider = () => {
+  const [slides, setSlides] = useState([])
+  const [hovered, setHovered] = useState(null)
   const [isMobile, setIsMobile] = useState(window.innerWidth < 768)
-
-  useEffect(() => {
-    const handleResize = () => {
-      setIsMobile(window.innerWidth < 768)
-    }
-
-    window.addEventListener('resize', handleResize)
-    return () => window.removeEventListener('resize', handleResize)
-  }, [])
 
   useEffect(() => {
     fetch('http://localhost:2600/api/banners')
       .then((res) => res.json())
       .then((data) => {
-        if (data.success && data.data.length >= 2) {
-          setSlide1(data.data[0])
-          setSlide2(data.data[1])
+        if (data.success) {
+          setSlides(data.data)
         }
       })
-      .catch((err) => console.error('Error fetching banners: ', err))
+      .catch((err) => console.log('Error fetching banners: ', err))
+  }, [])
+
+  useEffect(() => {
+    const handleResize = () => {
+      setIsMobile(window.innerWidth < 768)
+    }
+    window.addEventListener('resize', handleResize)
+    return () => window.removeEventListener('resize', handleResize)
   }, [])
 
   const settings = {
@@ -38,7 +34,7 @@ const Home_slider = () => {
     slidesToShow: 1,
     slidesToScroll: 1,
     autoplay: true,
-    autoplaySpeed: 2000,
+    autoplaySpeed: 3000,
     arrows: false,
   }
 
@@ -48,121 +44,119 @@ const Home_slider = () => {
     left: 0,
     width: '100%',
     height: '100%',
-    display: isMobile ? 'flex' : 'none', // 👈 IMPORTANT
-    alignItems: 'center',
-    justifyContent: 'center',
+
+    background: isMobile ? 'rgba(0,0,0,0.5)' : 'transparent',
+
+    display: 'flex',
+    alignItems: isMobile ? 'center' : 'flex-end',
+    justifyContent: isMobile ? 'center' : 'flex-end',
     flexDirection: 'column',
-    opacity: isMobile ? 1 : isHovered ? 1 : 0,
-    visibility: isMobile ? 'visible' : isHovered ? 'visible' : 'hidden',
-    transition: 'all 0.4s ease-in-out',
-    backgroundColor: 'rgba(0, 0, 0, 0.4)',
-    zIndex: 2,
-  })
 
-  const slideMainStyle = (imageUrl) => ({
-    backgroundImage: `url("${imageUrl}")`,
-    backgroundSize: 'cover',
-    backgroundPosition: '15% center',
-    backgroundRepeat: 'no-repeat', // Image repeat nahi hogi
-    display: 'block',
-    position: 'relative',
-    height: isMobile ? '250px' : '450px',
-
-    overflow: 'hidden', // Extra image bahar nahi dikhegi
-  })
-
-  const centerContentStyle = (isHovered) => ({
-    position: 'absolute',
-    top: '50%',
-    left: isMobile ? '50%' : '550px', // 👈 mobile center, desktop left
-    transform: isMobile ? 'translate(-50%, -50%)' : 'translateY(-50%)',
-    textAlign: isMobile ? 'center' : 'left',
-    zIndex: 3,
-    width: isMobile ? '100%' : 'auto',
-
-    // 👇 visibility logic
-    opacity: isMobile ? 1 : 1,
-    visibility: 'visible',
-
-    transition: 'all 0.4s ease-in-out',
+    opacity: isMobile ? (isHovered ? 1 : 0) : 1,
+    visibility: isMobile ? (isHovered ? 'visible' : 'hidden') : 'visible',
+    transition: '0.3s ease',
+    paddingBottom: isMobile ? '0' : '180px',
+    paddingRight: isMobile ? '0' : '50px',
   })
 
   return (
-    <section className="section-pb-space grocery-slide bg-white home-slide m-3">
-      <div className="custom-container" style={{ marginTop: '-10px' }}>
-        <div className="row grocery-slide-block">
-          <div className="col-md-12">
-            <Slider {...settings} className="slide-1 no-arrow">
-              {/* Slide 1 */}
-              {slide1 && (
-                <div
-                  onMouseEnter={() => !isMobile && setHoveredBanner('slide1')}
-                  onMouseLeave={() => !isMobile && setHoveredBanner(null)}
-                >
-                  <div
-                    className="slide-main bg-size border"
-                    style={slideMainStyle(slide1.image)}
-                  >
-                    <div style={overlayStyle(hoveredBanner === 'slide1')}></div>
+    <section
+      className="theme-slider section-py-space home-slide"
+      style={{ paddingTop: isMobile ? '40px' : '18px' }}
+    >
+      <div className="custom-container">
+        <div className="row slider-layout-4">
+          <div className="col-xl-10 slider-slide">
+            <div className="slide-1 no-arrow">
+              <Slider {...settings}>
+                {slides.map((item, index) => {
+                  const color = item.title_color || '#000'
 
-                    <div
-                      className="slide-contain"
-                      style={centerContentStyle(hoveredBanner === 'slide1')}
-                    >
-                      <div>
-                        <h3 style={{ color: slide1.title_color }}>
-                          {slide1.title.split(' ').slice(0, 2).join(' ')}
-                        </h3>
-                        <h2 style={{ color: slide1.title_color }}>
-                          {slide1.title.split(' ').slice(2, 4).join(' & ')}
-                        </h2>
-                        <h4 style={{ color: slide1.title_color }}>
-                          {slide1.title.split(' ').slice(4).join(' ')}
-                        </h4>
-                        <a href={slide1.url} className="btn btn-md btn-rounded">
-                          Shop Now
-                        </a>
+                  return (
+                    <div key={index}>
+                      <div
+                        className="slider-banner slide-banner-3 border"
+                        style={{ position: 'relative' }}
+                        onMouseEnter={() => setHovered(index)}
+                        onMouseLeave={() => setHovered(null)}
+                      >
+                        <div
+                          className="slider-img"
+                          style={{
+                            backgroundImage: `url(${item.image})`,
+                            backgroundSize: 'cover', // full cover
+                            backgroundPosition: '0% center', // center
+                            backgroundRepeat: 'no-repeat',
+                            width: '100%',
+                            height: isMobile ? '250px' : '450px',
+                          }}
+                        >
+                          <ul className={`layout4-slide-${index + 1}`}>
+                            {/* <li>
+                              <img
+                                src={item.image}
+                                className="img-fluid"
+                                alt={item.title}
+                              /> 
+                            </li>*/}
+                          </ul>
+                        </div>
+
+                        <div
+                          className="slider-banner-contain"
+                          style={overlayStyle(hovered === index)}
+                        >
+                          <div
+                            style={{
+                              textAlign: isMobile ? 'center' : 'left',
+                            }}
+                          >
+                            <h5
+                              style={{
+                                color,
+                                fontFamily: "'PT Sans', sans-serif",
+                                fontWeight: 'bold',
+                                fontSize: isMobile ? '15px' : '15px',
+                              }}
+                            >
+                              {item.title.split(' ').slice(0, 2).join(' ')}
+                            </h5>
+
+                            <h3
+                              style={{
+                                color,
+                                fontWeight: 'bold',
+                                fontFamily: "'PT Sans', sans-serif",
+                                fontSize: isMobile ? '30px' : '40px',
+                              }}
+                            >
+                              {item.title.split(' ').slice(2, 5).join(' ')}
+                            </h3>
+
+                            {/* <h1 style={{ color }}>
+                              {item.title.split(' ').slice(2, 5).join(' ')}
+                            </h1>
+
+                            <h2 style={{ color }}>
+                              {item.title.split(' ').slice(2, 5).join(' ')}
+                            </h2> */}
+
+                            <a
+                              href={item.url}
+                              className="btn btn-normal"
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              shop now
+                            </a>
+                          </div>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                </div>
-              )}
-
-              {/* Slide 2 */}
-              {slide2 && (
-                <div
-                  onMouseEnter={() => !isMobile && setHoveredBanner('slide2')}
-                  onMouseLeave={() => !isMobile && setHoveredBanner(null)}
-                >
-                  <div
-                    className="slide-main bg-size"
-                    style={slideMainStyle(slide2.image)}
-                  >
-                    <div style={overlayStyle(hoveredBanner === 'slide2')}></div>
-
-                    <div
-                      className="slide-contain"
-                      style={centerContentStyle(hoveredBanner === 'slide2')}
-                    >
-                      <div>
-                        <h3 style={{ color: slide2.title_color }}>
-                          {slide2.title.split(' ').slice(0, 2).join(' ')}
-                        </h3>
-                        <h2 style={{ color: slide2.title_color }}>
-                          {slide2.title.split(' ').slice(2, 4).join(' & ')}
-                        </h2>
-                        <h4 style={{ color: slide2.title_color }}>
-                          {slide2.title.split(' ').slice(4).join(' ')}
-                        </h4>
-                        <a href={slide2.url} className="btn btn-md btn-rounded">
-                          Shop Now
-                        </a>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              )}
-            </Slider>
+                  )
+                })}
+              </Slider>
+            </div>
           </div>
         </div>
       </div>
@@ -170,4 +164,4 @@ const Home_slider = () => {
   )
 }
 
-export default Home_slider
+export default Home_Slider

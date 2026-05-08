@@ -20,9 +20,7 @@ import Icons from './components/Icons'
 const Home_kids = () => {
   const [loading, setLoading] = useState(true)
 
-  // Simulate loading for demonstration; replace with real data loading if needed
   useEffect(() => {
-    // You can also tie this to actual data fetching completion if needed
     const timer = setTimeout(() => setLoading(false), 1500) // 1.5 seconds loader
 
     return () => clearTimeout(timer)

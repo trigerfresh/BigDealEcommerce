@@ -1,9 +1,9 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import Slider from 'react-slick'
 import 'slick-carousel/slick/slick.css'
 import 'slick-carousel/slick/slick-theme.css'
 import fallbackImg from './download.jfif'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate, Link } from 'react-router-dom'
 import { useCart } from '../../context/CartContext'
 
 const Special_Products = () => {
@@ -14,6 +14,45 @@ const Special_Products = () => {
   const { fetchCart } = useCart()
 
   const navigate = useNavigate()
+
+  const [sliderKey, setSliderKey] = useState(0)
+  const [slidesToShow, setSlidesToShow] = useState(5)
+
+  const location = useLocation()
+  const sliderRef = useRef(null)
+
+  const getSlides = () => {
+    const width = window.innerWidth
+
+    if (width < 576) return 2
+    if (width < 768) return 2
+    if (width < 992) return 3
+    return 4
+  }
+
+  useEffect(() => {
+    const handleResize = () => {
+      setSlidesToShow(getSlides())
+    }
+
+    handleResize() // initial
+    window.addEventListener('resize', handleResize)
+
+    return () => window.removeEventListener('resize', handleResize)
+  }, [])
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setSlidesToShow(getSlides()) // 🔥 FORCE CORRECT VALUE
+      setSliderKey((prev) => prev + 1)
+
+      if (sliderRef.current) {
+        sliderRef.current.slickGoTo(0, true)
+      }
+    }, 300)
+
+    return () => clearTimeout(timer)
+  }, [location.pathname])
 
   useEffect(() => {
     fetch('http://localhost:2600/api/newProduct')
@@ -111,19 +150,12 @@ const Special_Products = () => {
   }
 
   const settings = {
-    arrows: false,
     dots: false,
-    infinite: true,
+    arrows: false,
+    infinite: products.length > slidesToShow,
     speed: 500,
-    slidesToShow: 4,
+    slidesToShow: slidesToShow, // 🔥 FIXED
     slidesToScroll: 1,
-    autoplay: true,
-    autoplaySpeed: 2500,
-    responsive: [
-      { breakpoint: 1200, settings: { slidesToShow: 4 } },
-      { breakpoint: 992, settings: { slidesToShow: 2 } },
-      { breakpoint: 576, settings: { slidesToShow: 2 } },
-    ],
   }
 
   const getImage = (img) => {
@@ -150,7 +182,7 @@ const Special_Products = () => {
             padding: '0 10px',
           }}
         >
-          <Slider {...settings}>
+          <Slider key={sliderKey} ref={sliderRef} {...settings}>
             {products.map((item, index) => (
               <div
                 key={index}
@@ -171,22 +203,23 @@ const Special_Products = () => {
                     onMouseEnter={() => setHoveredCard(index)}
                     onMouseLeave={() => setHoveredCard(null)}
                   >
-                    <img
-                      src={getImage(activeImage[index])}
-                      alt={item.item_name}
-                      onError={(e) => {
-                        e.target.src = fallbackImg
-                      }}
-                      style={{
-                        width: '100%',
-                        height: '250px', // ✅ fixed height
-                        objectFit: 'cover', // or 'cover'
-                        display: 'block',
-                        boxShadow: '0px 10px 20px rgba(0, 0, 0, 0.2)',
-                      }}
-                      className="border"
-                    />
-
+                    <Link to={`/newProduct/${item.productid}`}>
+                      <img
+                        src={getImage(activeImage[index])}
+                        alt={item.item_name}
+                        onError={(e) => {
+                          e.target.src = fallbackImg
+                        }}
+                        style={{
+                          width: '100%',
+                          height: '250px', // ✅ fixed height
+                          objectFit: 'cover', // or 'cover'
+                          display: 'block',
+                          boxShadow: '0px 10px 20px rgba(0, 0, 0, 0.2)',
+                        }}
+                        className="border"
+                      />
+                    </Link>
                     <div
                       style={{
                         position: 'absolute',

@@ -116,7 +116,9 @@ const Product_Banner1 = () => {
                       className="masonory-banner-img bg-size"
                       style={{
                         backgroundImage: `url(${banner2.image})`,
-                        backgroundSize: 'cover',
+                        backgroundSize: 'contain',
+                        backgroundRepeat: 'no-repeat',
+                        backgroundColor: '#ffff',
                         backgroundPosition: 'center',
                       }}
                     >
@@ -194,7 +196,7 @@ const Product_Banner1 = () => {
           {/* Banner 4 */}
           {banner4 && (
             <div
-              className="col-xl-6 col-sm-12 border"
+              className="col-xl-6 col-sm-12"
               style={{
                 position: 'relative',
                 overflow: 'hidden',
@@ -206,10 +208,12 @@ const Product_Banner1 = () => {
                 <div className="col-12">
                   <div className="masonary-banner-main banner-style1">
                     <div
-                      className="masonory-banner-img bg-size"
+                      className="masonory-banner-img bg-size border"
                       style={{
                         backgroundImage: `url(${banner4.image})`,
-                        backgroundSize: 'cover',
+                        backgroundSize: 'contain',
+                        backgroundRepeat: 'no-repeat',
+                        backgroundColor: '#ffff',
                         backgroundPosition: 'center',
                       }}
                     >
@@ -260,7 +264,9 @@ const Product_Banner1 = () => {
                         className="masonory-banner-img bg-size"
                         style={{
                           backgroundImage: `url(${banner5.image})`,
-                          backgroundSize: 'cover',
+                          backgroundSize: 'contain',
+                          backgroundRepeat: 'no-repeat',
+                          backgroundColor: '#ffff',
                           backgroundPosition: 'center',
                         }}
                       >
@@ -310,7 +316,9 @@ const Product_Banner1 = () => {
                         className="masonory-banner-img bg-size"
                         style={{
                           backgroundImage: `url(${banner6.image})`,
-                          backgroundSize: 'cover',
+                          backgroundSize: 'contain',
+                          backgroundRepeat: 'no-repeat',
+                          backgroundColor: '#ffff',
                           backgroundPosition: 'center',
                         }}
                       >

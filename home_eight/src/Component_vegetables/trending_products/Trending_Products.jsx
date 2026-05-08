@@ -1,28 +1,63 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import Slider from 'react-slick'
 import 'slick-carousel/slick/slick.css'
 import 'slick-carousel/slick/slick-theme.css'
 import axios from 'axios'
 import defaultImg from './cat_1.jpg'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 
 const Category_Products = () => {
   const [categories, setCategories] = useState([])
   const [activeCategoryId, setActiveCategoryId] = useState(null)
   const [activeCategoryImage, setActiveCategoryImage] = useState(defaultImg)
+  const [activeCategory, setActiveCategory] = useState(null)
+
+  const [sliderKey, setSliderKey] = useState(0)
+  const [slidesToShow, setSlidesToShow] = useState(4)
+  const sliderRef = useRef(null)
+
+  const location = useLocation()
+
+  const getSlides = () => {
+    const width = window.innerWidth
+
+    if (width < 576) return 2
+    if (width < 768) return 2
+    if (width < 992) return 3
+    return 4
+  }
+
+  useEffect(() => {
+    const handleResize = () => {
+      setSlidesToShow(getSlides())
+    }
+
+    handleResize() // initial
+    window.addEventListener('resize', handleResize)
+
+    return () => window.removeEventListener('resize', handleResize)
+  }, [])
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setSlidesToShow(getSlides()) // 🔥 FORCE CORRECT VALUE
+      setSliderKey((prev) => prev + 1)
+
+      if (sliderRef.current) {
+        sliderRef.current.slickGoTo(0, true)
+      }
+    }, 300)
+
+    return () => clearTimeout(timer)
+  }, [location.pathname])
 
   const tabSliderSettings = {
     dots: false,
-    infinite: false,
+    infinite: categories.length > slidesToShow,
     speed: 500,
-    slidesToShow: 4,
-    slidesToScroll: 2,
+    slidesToShow: slidesToShow,
+    slidesToScroll: 1,
     arrows: false,
-    responsive: [
-      { breakpoint: 1200, settings: { slidesToShow: 3 } },
-      { breakpoint: 992, settings: { slidesToShow: 2 } },
-      { breakpoint: 576, settings: { slidesToShow: 2 } },
-    ],
   }
 
   const settings = {
@@ -45,7 +80,7 @@ const Category_Products = () => {
         if (apiData.length > 0) {
           const firstCat = apiData[0]
           setActiveCategoryId(firstCat.id)
-          setActiveCategoryImage(firstCat.image || defaultImg)
+          setActiveCategory(firstCat)
         }
       } catch (err) {
         console.error('Error fetching categories : ', err)
@@ -56,7 +91,7 @@ const Category_Products = () => {
 
   const handleCategoryClick = (cat) => {
     setActiveCategoryId(cat.id)
-    setActiveCategoryImage(cat.image || defaultImg)
+    setActiveCategory(cat)
   }
 
   return (
@@ -65,7 +100,7 @@ const Category_Products = () => {
         <div className="tab-product-main">
           <div className="tab-prod  cut-contain">
             <ul className="tabs tab-title">
-              <Slider {...tabSliderSettings}>
+              <Slider key={sliderKey} ref={sliderRef} {...tabSliderSettings}>
                 {categories.map((cat) => (
                   <li
                     key={cat.id}
@@ -142,11 +177,11 @@ const Category_Products = () => {
                                   <div className="product-imgbox">
                                     <div className="product-front">
                                       <Link
-                                        to={`/category/${encodeURIComponent(activeCategoryImage.primary_categories_name)}`}
+                                        to={`/category/${encodeURIComponent(activeCategory?.primary_categories_name || '')}`}
                                       >
                                         <img
                                           src={
-                                            activeCategoryImage || defaultImg
+                                            activeCategory?.image || defaultImg
                                           }
                                           className="img-fluid border p-2"
                                           alt="category"

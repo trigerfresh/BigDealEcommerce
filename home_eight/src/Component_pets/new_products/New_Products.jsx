@@ -1,10 +1,10 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import Slider from 'react-slick'
 import 'slick-carousel/slick/slick.css'
 import 'slick-carousel/slick/slick-theme.css'
 import defaultImg from './download.jfif'
 import { useCart } from '../../context/CartContext'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import axios from 'axios'
 
 const New_Products = () => {
@@ -14,6 +14,45 @@ const New_Products = () => {
   const { fetchCart } = useCart()
 
   const navigate = useNavigate()
+
+  const [sliderKey, setSliderKey] = useState(0)
+  const [slidesToShow, setSlidesToShow] = useState(5)
+
+  const location = useLocation()
+  const sliderRef = useRef(null)
+
+  const getSlides = () => {
+    const width = window.innerWidth
+
+    if (width < 576) return 2
+    if (width < 768) return 2
+    if (width < 992) return 3
+    return 5
+  }
+
+  useEffect(() => {
+    const handleResize = () => {
+      setSlidesToShow(getSlides())
+    }
+
+    handleResize() // initial
+    window.addEventListener('resize', handleResize)
+
+    return () => window.removeEventListener('resize', handleResize)
+  }, [])
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setSlidesToShow(getSlides()) // 🔥 FORCE CORRECT VALUE
+      setSliderKey((prev) => prev + 1)
+
+      if (sliderRef.current) {
+        sliderRef.current.slickGoTo(0, true)
+      }
+    }, 300)
+
+    return () => clearTimeout(timer)
+  }, [location.pathname])
 
   // 🔥 FETCH PRODUCTS (IMPORTANT: reusable for refresh)
   const fetchProducts = async () => {
@@ -142,27 +181,11 @@ const New_Products = () => {
   // Slider configuration jo aapki CSS layout (product-slide-5) se match karti hai
   const settings = {
     dots: false,
-    infinite: true,
+    arrows: false,
+    infinite: products.length > slidesToShow,
     speed: 500,
-    slidesToShow: 5,
+    slidesToShow: slidesToShow, // 🔥 FIXED
     slidesToScroll: 1,
-    autoplay: true,
-    autoplaySpeed: 3000,
-    arrows: false, // Yeh automatic slick-prev/next classes use karega
-    responsive: [
-      {
-        breakpoint: 1200,
-        settings: { slidesToShow: 4 },
-      },
-      {
-        breakpoint: 991,
-        settings: { slidesToShow: 3 },
-      },
-      {
-        breakpoint: 576,
-        settings: { slidesToShow: 2 },
-      },
-    ],
   }
 
   if (loading) {
@@ -183,6 +206,8 @@ const New_Products = () => {
             <div className="col pr-0">
               {/* React Slider component with your original classes */}
               <Slider
+                key={sliderKey}
+                ref={sliderRef}
                 {...settings}
                 className="product-slide-5 product-m no-arrow"
               >

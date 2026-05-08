@@ -1,10 +1,49 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import Slider from 'react-slick'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 // import defaultImg from './2.jpg'
 
 const Category = () => {
   const [categories, setCategories] = useState([])
+
+  const [sliderKey, setSliderKey] = useState(0)
+  const [slidesToShow, setSlidesToShow] = useState(4)
+
+  const location = useLocation()
+  const sliderRef = useRef(null)
+
+  const getSlides = () => {
+    const width = window.innerWidth
+
+    if (width < 576) return 2
+    if (width < 768) return 2
+    if (width < 992) return 3
+    return 4
+  }
+
+  useEffect(() => {
+    const handleResize = () => {
+      setSlidesToShow(getSlides())
+    }
+
+    handleResize() // initial
+    window.addEventListener('resize', handleResize)
+
+    return () => window.removeEventListener('resize', handleResize)
+  }, [])
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setSlidesToShow(getSlides()) // 🔥 FORCE CORRECT VALUE
+      setSliderKey((prev) => prev + 1)
+
+      if (sliderRef.current) {
+        sliderRef.current.slickGoTo(0, true)
+      }
+    }, 300)
+
+    return () => clearTimeout(timer)
+  }, [location.pathname])
 
   useEffect(() => {
     const fetchCategories = async () => {
@@ -20,24 +59,12 @@ const Category = () => {
   }, [])
 
   const settings = {
-    arrows: false,
     dots: false,
-    infinite: true,
+    arrows: false,
+    infinite: categories.length > slidesToShow,
     speed: 500,
-    slidesToShow: 4,
+    slidesToShow: slidesToShow, // 🔥 FIXED
     slidesToScroll: 1,
-    autoplay: true,
-    autoplaySpeed: 3000,
-    responsive: [
-      {
-        breakpoint: 1200,
-        settings: { slidesToShow: 4 },
-      },
-      {
-        breakpoint: 768,
-        settings: { slidesToShow: 2 },
-      },
-    ],
   }
 
   return (
@@ -46,7 +73,7 @@ const Category = () => {
         <div className="row">
           <div className="col-12 pr-0">
             <div className="category-slide6 no-arrow">
-              <Slider {...settings}>
+              <Slider key={sliderKey} ref={sliderRef} {...settings}>
                 {categories.map((cat) => (
                   <div className="px-2" key={cat.id}>
                     <a href="#">

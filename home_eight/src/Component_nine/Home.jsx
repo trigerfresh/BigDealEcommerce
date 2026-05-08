@@ -58,7 +58,7 @@ const Home_nine = () => {
   return (
     <>
       {showModal && <NewsLetter1 closeModal={() => setShowModal(false)} />}
-      <header id="stickyheader" className="sticky">
+      <header id="stickyheader">
         <TopHeader style={{ fontFamily: "'PT Sans', sans-serif" }} />
         <Navbar />
       </header>

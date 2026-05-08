@@ -73,7 +73,9 @@ const Banner1 = () => {
                         className="collection-img bg-size"
                         style={{
                           backgroundImage: `url(${banner.image})`,
-                          backgroundSize: 'cover',
+                          backgroundSize: 'contain',
+                          backgroundRepeat: 'no-repeat',
+                          backgroundColor: '#ffff',
                           backgroundPosition: 'center center',
                           display: 'block',
                         }}
@@ -137,7 +139,9 @@ const Banner1 = () => {
                         className="collection-img bg-size"
                         style={{
                           backgroundImage: `url(${banner.image})`,
-                          backgroundSize: 'cover',
+                          backgroundSize: 'contain',
+                          backgroundRepeat: 'no-repeat',
+                          backgroundColor: '#ffff',
                           backgroundPosition: 'center center',
                           display: 'block',
                         }}
@@ -190,7 +194,9 @@ const Banner1 = () => {
                         className="collection-img bg-size"
                         style={{
                           backgroundImage: `url(${banner.image})`,
-                          backgroundSize: 'cover',
+                          backgroundSize: 'contain',
+                          backgroundRepeat: 'no-repeat',
+                          backgroundColor: '#ffff',
                           backgroundPosition: 'center center',
                           display: 'block',
                         }}

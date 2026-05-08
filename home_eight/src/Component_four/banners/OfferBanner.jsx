@@ -15,10 +15,7 @@ const OfferBanner = () => {
             <div className="deal-banner-containe">
               <div className="deal-btn">
                 {' '}
-                <a
-                  href="category-page(left-sidebar).html"
-                  className="btn-white"
-                >
+                <a href="#" className="btn-white">
                   View more
                 </a>{' '}
               </div>

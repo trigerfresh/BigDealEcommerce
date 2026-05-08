@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import Slider from 'react-slick'
 import defaultImg from './cat_1.jpg'
 import 'slick-carousel/slick/slick.css'
@@ -8,32 +8,50 @@ import { Link } from 'react-router-dom'
 const Category = () => {
   const [categories, setCategories] = useState([])
 
+  const [sliderKey, setSliderKey] = useState(0)
+  const [slidesToShow, setSlidesToShow] = useState(4)
+  const sliderRef = useRef(null)
+
+  const getSlides = () => {
+    const width = window.innerWidth
+
+    if (width < 576) return 2
+    if (width < 768) return 2
+    if (width < 992) return 3
+    return 4
+  }
+
+  useEffect(() => {
+    const handleResize = () => {
+      setSlidesToShow(getSlides())
+    }
+
+    handleResize() // initial
+    window.addEventListener('resize', handleResize)
+
+    return () => window.removeEventListener('resize', handleResize)
+  }, [])
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setSlidesToShow(getSlides()) // 🔥 FORCE CORRECT VALUE
+      setSliderKey((prev) => prev + 1)
+
+      if (sliderRef.current) {
+        sliderRef.current.slickGoTo(0, true)
+      }
+    }, 300)
+
+    return () => clearTimeout(timer)
+  }, [location.pathname])
+
   const settings = {
     dots: false,
-    infinite: true,
-    speed: 500,
-    slidesToShow: 5,
-    slidesToScroll: 1,
-    autoplay: true,
     arrows: false,
-    responsive: [
-      {
-        breakpoint: 1200, // Large screens
-        settings: { slidesToShow: 4 },
-      },
-      {
-        breakpoint: 992, // Tablets
-        settings: { slidesToShow: 3 },
-      },
-      {
-        breakpoint: 576, // Mobile phones
-        settings: {
-          slidesToShow: 2,
-          centerMode: true, // Mobile par visual depth ke liye
-          centerPadding: '20px',
-        },
-      },
-    ],
+    infinite: categories.length > slidesToShow,
+    speed: 500,
+    slidesToShow: slidesToShow, // 🔥 FIXED
+    slidesToScroll: 1,
   }
 
   useEffect(() => {
@@ -111,7 +129,9 @@ const Category = () => {
           <div className="row">
             {/* First Slider Row */}
             <div className="col-12 mb-3">
-              <Slider {...settings}>{renderSlides(categoriesRow1)}</Slider>
+              <Slider key={sliderKey} ref={sliderRef} {...settings}>
+                {renderSlides(categoriesRow1)}
+              </Slider>
             </div>
 
             {/* Second Slider Row */}

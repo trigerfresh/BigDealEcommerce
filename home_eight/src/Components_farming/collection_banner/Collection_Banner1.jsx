@@ -21,7 +21,9 @@ const Collection_Banner1 = () => {
 
   const sectionStyle = {
     backgroundImage: `url(${banner.image})`,
-    backgroundSize: 'cover',
+    backgroundSize: 'contain',
+    backgroundRepeat: 'no-repeat',
+    backgroundColor: '#ffff',
     backgroundPosition: 'center center',
     position: 'relative',
     height: '450px', // Banner ki height

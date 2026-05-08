@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import Slider from 'react-slick'
 import 'slick-carousel/slick/slick.css'
 import 'slick-carousel/slick/slick-theme.css'
@@ -12,18 +12,50 @@ const Tab_Products1 = () => {
   const [activeCategoryImage, setActiveCategoryImage] = useState(defaultImg)
   const [activeCategory, setActiveCategory] = useState(null)
 
+  const [sliderKey, setSliderKey] = useState(0)
+  const [slidesToShow, setSlidesToShow] = useState(4)
+  const sliderRef = useRef(null)
+
+  const getSlides = () => {
+    const width = window.innerWidth
+
+    if (width < 576) return 2
+    if (width < 768) return 2
+    if (width < 992) return 3
+    return 5
+  }
+
+  useEffect(() => {
+    const handleResize = () => {
+      setSlidesToShow(getSlides())
+    }
+
+    handleResize() // initial
+    window.addEventListener('resize', handleResize)
+
+    return () => window.removeEventListener('resize', handleResize)
+  }, [])
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setSlidesToShow(getSlides()) // 🔥 FORCE CORRECT VALUE
+      setSliderKey((prev) => prev + 1)
+
+      if (sliderRef.current) {
+        sliderRef.current.slickGoTo(0, true)
+      }
+    }, 300)
+
+    return () => clearTimeout(timer)
+  }, [location.pathname])
+
   const tabSliderSettings = {
     dots: false,
-    infinite: false,
-    speed: 500,
-    slidesToShow: 4,
-    slidesToScroll: 1,
     arrows: false,
-    responsive: [
-      { breakpoint: 1200, settings: { slidesToShow: 3 } },
-      { breakpoint: 992, settings: { slidesToShow: 2 } },
-      { breakpoint: 576, settings: { slidesToShow: 2 } },
-    ],
+    infinite: categories.length > slidesToShow,
+    speed: 500,
+    slidesToShow: slidesToShow, // 🔥 FIXED
+    slidesToScroll: 1,
   }
 
   const productSliderSettings = {
@@ -33,10 +65,30 @@ const Tab_Products1 = () => {
     slidesToShow: 4,
     slidesToScroll: 1,
     arrows: false,
+
+    adaptiveHeight: false,
+    swipeToSlide: true,
+
     responsive: [
-      { breakpoint: 1200, settings: { slidesToShow: 3 } },
-      { breakpoint: 992, settings: { slidesToShow: 2 } },
-      { breakpoint: 576, settings: { slidesToShow: 1 } },
+      {
+        breakpoint: 1200,
+        settings: {
+          slidesToShow: 3,
+        },
+      },
+      {
+        breakpoint: 992,
+        settings: {
+          slidesToShow: 2,
+        },
+      },
+      {
+        breakpoint: 576,
+        settings: {
+          slidesToShow: 1,
+          centerMode: false,
+        },
+      },
     ],
   }
 
@@ -112,25 +164,53 @@ const Tab_Products1 = () => {
                       className="slide-5 no-arrow"
                     >
                       {/* 🔁 SAME ITEM REPEATED (no structure change) */}
-
-                      <Link
-                        to={`/category/${encodeURIComponent(activeCategory?.primary_categories_name)}`}
-                      >
-                        <div>
+                      <div>
+                        <Link
+                          to={`/category/${encodeURIComponent(activeCategory?.primary_categories_name)}`}
+                        >
                           <div
-                            style={{ width: '100%', display: 'inline-block' }}
+                            style={{
+                              width: '100%',
+                              paddingTop:
+                                window.innerWidth < 576 ? '10px' : '0px',
+                            }}
                           >
-                            <div className="media-banner b-g-white1 ">
+                            <div
+                              className="media-banner b-g-white1 "
+                              style={{
+                                position: 'relative',
+                                width:
+                                  window.innerWidth < 576 ? '200px' : '300px',
+                                left: window.innerWidth < 576 ? '-50%' : '0',
+                              }}
+                            >
                               <div className="media-banner-box">
-                                <div className="media">
-                                  <a href="product-page(left-sidebar).html">
+                                <div
+                                  className="media"
+                                  style={{
+                                    display: 'flex',
+                                    flexDirection:
+                                      window.innerWidth < 576
+                                        ? 'column'
+                                        : 'row',
+                                    alignItems: 'center',
+                                    textAlign: 'center',
+                                    padding: '10px',
+                                  }}
+                                >
+                                  <a href="#">
                                     <img
                                       src={activeCategoryImage || defaultImg}
                                       className="img-fluid m-1"
-                                      style={{ width: '100px' }}
-                                      alt="banner"
-                                      onError={(e) => {
-                                        e.currentTarget.src = defaultImg
+                                      style={{
+                                        width:
+                                          window.innerWidth < 576
+                                            ? '80px'
+                                            : '100px',
+                                        maxWidth: '100%',
+                                        height: 'auto',
+                                        margin: '0 auto',
+                                        display: 'block',
                                       }}
                                     />
                                   </a>
@@ -163,7 +243,7 @@ const Tab_Products1 = () => {
                                               }
                                             </p>
                                           </a>
-                                          <h6>₹80.00</h6>
+                                          {/* <h6>₹80.00</h6> */}
                                         </div>
                                         <div className="cart-info">
                                           <button
@@ -278,8 +358,8 @@ const Tab_Products1 = () => {
                               </div>
                             </div>
                           </div>
-                        </div>
-                      </Link>
+                        </Link>
+                      </div>
                     </Slider>
                   </div>
                 </div>

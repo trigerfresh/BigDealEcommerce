@@ -40,7 +40,7 @@ const NewsLetter = () => {
                         <div style={{ width: '100%', display: 'inline-block' }}>
                           <div className="blog-contain">
                             <div className="blog-img">
-                              <a href="blog-details.html" tabIndex="-1">
+                              <a href="#" tabIndex="-1">
                                 <img
                                   src="../assets/images/cosmetic/blog/3.jpg"
                                   alt="blog"
@@ -88,7 +88,7 @@ const NewsLetter = () => {
                         <div style={{ width: '100%', display: 'inline-block' }}>
                           <div className="blog-contain">
                             <div className="blog-img">
-                              <a href="blog-details.html" tabIndex="-1">
+                              <a href="#" tabIndex="-1">
                                 <img
                                   src="../assets/images/cosmetic/blog/4.jpg"
                                   alt="blog"
@@ -136,7 +136,7 @@ const NewsLetter = () => {
                         <div style={{ width: '100%', display: 'inline-block' }}>
                           <div className="blog-contain">
                             <div className="blog-img">
-                              <a href="blog-details.html" tabIndex="-1">
+                              <a href="#" tabIndex="-1">
                                 <img
                                   src="../assets/images/cosmetic/blog/5.jpg"
                                   alt="blog"
@@ -183,7 +183,7 @@ const NewsLetter = () => {
                         <div style={{ width: '100%', display: 'inline-block' }}>
                           <div className="blog-contain">
                             <div className="blog-img">
-                              <a href="blog-details.html" tabIndex="0">
+                              <a href="#" tabIndex="0">
                                 <img
                                   src="../assets/images/cosmetic/blog/1.jpg"
                                   alt="blog"
@@ -230,7 +230,7 @@ const NewsLetter = () => {
                         <div style={{ width: '100%', display: 'inline-block' }}>
                           <div className="blog-contain">
                             <div className="blog-img">
-                              <a href="blog-details.html" tabIndex="0">
+                              <a href="#" tabIndex="0">
                                 <img
                                   src="../assets/images/cosmetic/blog/2.jpg"
                                   alt="blog"
@@ -277,7 +277,7 @@ const NewsLetter = () => {
                         <div style={{ width: '100%', display: 'inline-block' }}>
                           <div className="blog-contain">
                             <div className="blog-img">
-                              <a href="blog-details.html" tabIndex="0">
+                              <a href="#" tabIndex="0">
                                 <img
                                   src="../assets/images/cosmetic/blog/3.jpg"
                                   alt="blog"
@@ -325,7 +325,7 @@ const NewsLetter = () => {
                         <div style={{ width: '100%', display: 'inline-block' }}>
                           <div className="blog-contain">
                             <div className="blog-img">
-                              <a href="blog-details.html" tabIndex="-1">
+                              <a href="#" tabIndex="-1">
                                 <img
                                   src="../assets/images/cosmetic/blog/4.jpg"
                                   alt="blog"
@@ -373,7 +373,7 @@ const NewsLetter = () => {
                         <div style={{ width: '100%', display: 'inline-block' }}>
                           <div className="blog-contain">
                             <div className="blog-img">
-                              <a href="blog-details.html" tabIndex="-1">
+                              <a href="#" tabIndex="-1">
                                 <img
                                   src="../assets/images/cosmetic/blog/5.jpg"
                                   alt="blog"
@@ -421,7 +421,7 @@ const NewsLetter = () => {
                         <div style={{ width: '100%', display: 'inline-block' }}>
                           <div className="blog-contain">
                             <div className="blog-img">
-                              <a href="blog-details.html" tabIndex="-1">
+                              <a href="#" tabIndex="-1">
                                 <img
                                   src="../assets/images/cosmetic/blog/1.jpg"
                                   alt="blog"
@@ -469,7 +469,7 @@ const NewsLetter = () => {
                         <div style={{ width: '100%', display: 'inline-block' }}>
                           <div className="blog-contain">
                             <div className="blog-img">
-                              <a href="blog-details.html" tabIndex="-1">
+                              <a href="#" tabIndex="-1">
                                 <img
                                   src="../assets/images/cosmetic/blog/2.jpg"
                                   alt="blog"
@@ -517,7 +517,7 @@ const NewsLetter = () => {
                         <div style={{ width: '100%', display: 'inline-block' }}>
                           <div className="blog-contain">
                             <div className="blog-img">
-                              <a href="blog-details.html" tabIndex="-1">
+                              <a href="#" tabIndex="-1">
                                 <img
                                   src="../assets/images/cosmetic/blog/3.jpg"
                                   alt="blog"
@@ -565,7 +565,7 @@ const NewsLetter = () => {
                         <div style={{ width: '100%', display: 'inline-block' }}>
                           <div className="blog-contain">
                             <div className="blog-img">
-                              <a href="blog-details.html" tabIndex="-1">
+                              <a href="#" tabIndex="-1">
                                 <img
                                   src="../assets/images/cosmetic/blog/4.jpg"
                                   alt="blog"
@@ -613,7 +613,7 @@ const NewsLetter = () => {
                         <div style={{ width: '100%', display: 'inline-block' }}>
                           <div className="blog-contain">
                             <div className="blog-img">
-                              <a href="blog-details.html" tabIndex="-1">
+                              <a href="#" tabIndex="-1">
                                 <img
                                   src="../assets/images/cosmetic/blog/5.jpg"
                                   alt="blog"

@@ -1631,7 +1631,7 @@ const Main_Header = () => {
                                         <a href="#">
                                           <img
                                             alt="product"
-                                            className="me-3"
+                                            className="me-3 border"
                                             src={item.image1 || defaultImg}
                                             style={{
                                               width: '70px',
@@ -1779,7 +1779,7 @@ const Main_Header = () => {
                                           <a href="#">
                                             <img
                                               alt="megastore1"
-                                              className="me-3"
+                                              className="me-3 border"
                                               src={item.image1 || defaultImg}
                                               onError={(e) => {
                                                 e.currentTarget.src = defaultImg // fallback if image fails to load
