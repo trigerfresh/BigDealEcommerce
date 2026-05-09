@@ -33,10 +33,7 @@ const Category = () => {
                   >
                     <div>
                       <div style={{ width: '100%', display: 'inline-block' }}>
-                        <a
-                          href="category-page(left-sidebar).html"
-                          tabIndex="-1"
-                        >
+                        <a href="#" tabIndex="-1">
                           <div className="box-category-contain">
                             <h4>80% off</h4>{' '}
                           </div>
@@ -53,10 +50,7 @@ const Category = () => {
                   >
                     <div>
                       <div style={{ width: '100%', display: 'inline-block' }}>
-                        <a
-                          href="category-page(left-sidebar).html"
-                          tabIndex="-1"
-                        >
+                        <a href="#" tabIndex="-1">
                           <div className="box-category-contain">
                             <h4>on sale</h4>{' '}
                           </div>
@@ -73,10 +67,7 @@ const Category = () => {
                   >
                     <div>
                       <div style={{ width: '100%', display: 'inline-block' }}>
-                        <a
-                          href="category-page(left-sidebar).html"
-                          tabIndex="-1"
-                        >
+                        <a href="#" tabIndex="-1">
                           <div className="box-category-contain">
                             <h4>only $49</h4>{' '}
                           </div>
@@ -93,10 +84,7 @@ const Category = () => {
                   >
                     <div>
                       <div style={{ width: '100%', display: 'inline-block' }}>
-                        <a
-                          href="category-page(left-sidebar).html"
-                          tabIndex="-1"
-                        >
+                        <a href="#" tabIndex="-1">
                           <div className="box-category-contain">
                             <h4>under @150</h4>{' '}
                           </div>
@@ -113,10 +101,7 @@ const Category = () => {
                   >
                     <div>
                       <div style={{ width: '100%', display: 'inline-block' }}>
-                        <a
-                          href="category-page(left-sidebar).html"
-                          tabIndex="-1"
-                        >
+                        <a href="#" tabIndex="-1">
                           <div className="box-category-contain">
                             <h4>save money</h4>{' '}
                           </div>
@@ -133,10 +118,7 @@ const Category = () => {
                   >
                     <div>
                       <div style={{ width: '100%', display: 'inline-block' }}>
-                        <a
-                          href="category-page(left-sidebar).html"
-                          tabIndex="-1"
-                        >
+                        <a href="#" tabIndex="-1">
                           <div className="box-category-contain">
                             <h4>80% off</h4>{' '}
                           </div>
@@ -152,7 +134,7 @@ const Category = () => {
                   >
                     <div>
                       <div style={{ width: '100%', display: 'inline-block' }}>
-                        <a href="category-page(left-sidebar).html" tabIndex="0">
+                        <a href="#" tabIndex="0">
                           <div className="box-category-contain">
                             <h4>10% off</h4>{' '}
                           </div>
@@ -168,7 +150,7 @@ const Category = () => {
                   >
                     <div>
                       <div style={{ width: '100%', display: 'inline-block' }}>
-                        <a href="category-page(left-sidebar).html" tabIndex="0">
+                        <a href="#" tabIndex="0">
                           <div className="box-category-contain">
                             <h4>under @99</h4>{' '}
                           </div>
@@ -184,7 +166,7 @@ const Category = () => {
                   >
                     <div>
                       <div style={{ width: '100%', display: 'inline-block' }}>
-                        <a href="category-page(left-sidebar).html" tabIndex="0">
+                        <a href="#" tabIndex="0">
                           <div className="box-category-contain">
                             <h4>free shipping</h4>{' '}
                           </div>
@@ -200,7 +182,7 @@ const Category = () => {
                   >
                     <div>
                       <div style={{ width: '100%', display: 'inline-block' }}>
-                        <a href="category-page(left-sidebar).html" tabIndex="0">
+                        <a href="#" tabIndex="0">
                           <div className="box-category-contain">
                             <h4>extra 10% off</h4>{' '}
                           </div>
@@ -216,7 +198,7 @@ const Category = () => {
                   >
                     <div>
                       <div style={{ width: '100%', display: 'inline-block' }}>
-                        <a href="category-page(left-sidebar).html" tabIndex="0">
+                        <a href="#" tabIndex="0">
                           <div className="box-category-contain">
                             <h4>$79 cashback</h4>{' '}
                           </div>
@@ -232,7 +214,7 @@ const Category = () => {
                   >
                     <div>
                       <div style={{ width: '100%', display: 'inline-block' }}>
-                        <a href="category-page(left-sidebar).html" tabIndex="0">
+                        <a href="#" tabIndex="0">
                           <div className="box-category-contain">
                             <h4>80% off</h4>{' '}
                           </div>
@@ -249,10 +231,7 @@ const Category = () => {
                   >
                     <div>
                       <div style={{ width: '100%', display: 'inline-block' }}>
-                        <a
-                          href="category-page(left-sidebar).html"
-                          tabIndex="-1"
-                        >
+                        <a href="#" tabIndex="-1">
                           <div className="box-category-contain">
                             <h4>on sale</h4>{' '}
                           </div>
@@ -269,10 +248,7 @@ const Category = () => {
                   >
                     <div>
                       <div style={{ width: '100%', display: 'inline-block' }}>
-                        <a
-                          href="category-page(left-sidebar).html"
-                          tabIndex="-1"
-                        >
+                        <a href="#" tabIndex="-1">
                           <div className="box-category-contain">
                             <h4>only $49</h4>{' '}
                           </div>
@@ -289,10 +265,7 @@ const Category = () => {
                   >
                     <div>
                       <div style={{ width: '100%', display: 'inline-block' }}>
-                        <a
-                          href="category-page(left-sidebar).html"
-                          tabIndex="-1"
-                        >
+                        <a href="#" tabIndex="-1">
                           <div className="box-category-contain">
                             <h4>under @150</h4>{' '}
                           </div>
@@ -309,10 +282,7 @@ const Category = () => {
                   >
                     <div>
                       <div style={{ width: '100%', display: 'inline-block' }}>
-                        <a
-                          href="category-page(left-sidebar).html"
-                          tabIndex="-1"
-                        >
+                        <a href="#" tabIndex="-1">
                           <div className="box-category-contain">
                             <h4>save money</h4>{' '}
                           </div>
@@ -329,10 +299,7 @@ const Category = () => {
                   >
                     <div>
                       <div style={{ width: '100%', display: 'inline-block' }}>
-                        <a
-                          href="category-page(left-sidebar).html"
-                          tabIndex="-1"
-                        >
+                        <a href="#" tabIndex="-1">
                           <div className="box-category-contain">
                             <h4>80% off</h4>{' '}
                           </div>
@@ -349,10 +316,7 @@ const Category = () => {
                   >
                     <div>
                       <div style={{ width: '100%', display: 'inline-block' }}>
-                        <a
-                          href="category-page(left-sidebar).html"
-                          tabIndex="-1"
-                        >
+                        <a href="#" tabIndex="-1">
                           <div className="box-category-contain">
                             <h4>10% off</h4>{' '}
                           </div>
@@ -369,10 +333,7 @@ const Category = () => {
                   >
                     <div>
                       <div style={{ width: '100%', display: 'inline-block' }}>
-                        <a
-                          href="category-page(left-sidebar).html"
-                          tabIndex="-1"
-                        >
+                        <a href="#" tabIndex="-1">
                           <div className="box-category-contain">
                             <h4>under @99</h4>{' '}
                           </div>
@@ -389,10 +350,7 @@ const Category = () => {
                   >
                     <div>
                       <div style={{ width: '100%', display: 'inline-block' }}>
-                        <a
-                          href="category-page(left-sidebar).html"
-                          tabIndex="-1"
-                        >
+                        <a href="#" tabIndex="-1">
                           <div className="box-category-contain">
                             <h4>free shipping</h4>{' '}
                           </div>
@@ -409,10 +367,7 @@ const Category = () => {
                   >
                     <div>
                       <div style={{ width: '100%', display: 'inline-block' }}>
-                        <a
-                          href="category-page(left-sidebar).html"
-                          tabIndex="-1"
-                        >
+                        <a href="#" tabIndex="-1">
                           <div className="box-category-contain">
                             <h4>extra 10% off</h4>{' '}
                           </div>
@@ -429,10 +384,7 @@ const Category = () => {
                   >
                     <div>
                       <div style={{ width: '100%', display: 'inline-block' }}>
-                        <a
-                          href="category-page(left-sidebar).html"
-                          tabIndex="-1"
-                        >
+                        <a href="#" tabIndex="-1">
                           <div className="box-category-contain">
                             <h4>$79 cashback</h4>{' '}
                           </div>
@@ -449,10 +401,7 @@ const Category = () => {
                   >
                     <div>
                       <div style={{ width: '100%', display: 'inline-block' }}>
-                        <a
-                          href="category-page(left-sidebar).html"
-                          tabIndex="-1"
-                        >
+                        <a href="#" tabIndex="-1">
                           <div className="box-category-contain">
                             <h4>80% off</h4>{' '}
                           </div>
@@ -469,10 +418,7 @@ const Category = () => {
                   >
                     <div>
                       <div style={{ width: '100%', display: 'inline-block' }}>
-                        <a
-                          href="category-page(left-sidebar).html"
-                          tabIndex="-1"
-                        >
+                        <a href="#" tabIndex="-1">
                           <div className="box-category-contain">
                             <h4>on sale</h4>{' '}
                           </div>
@@ -489,10 +435,7 @@ const Category = () => {
                   >
                     <div>
                       <div style={{ width: '100%', display: 'inline-block' }}>
-                        <a
-                          href="category-page(left-sidebar).html"
-                          tabIndex="-1"
-                        >
+                        <a href="#" tabIndex="-1">
                           <div className="box-category-contain">
                             <h4>only $49</h4>{' '}
                           </div>
@@ -509,10 +452,7 @@ const Category = () => {
                   >
                     <div>
                       <div style={{ width: '100%', display: 'inline-block' }}>
-                        <a
-                          href="category-page(left-sidebar).html"
-                          tabIndex="-1"
-                        >
+                        <a href="#" tabIndex="-1">
                           <div className="box-category-contain">
                             <h4>under @150</h4>{' '}
                           </div>
@@ -529,10 +469,7 @@ const Category = () => {
                   >
                     <div>
                       <div style={{ width: '100%', display: 'inline-block' }}>
-                        <a
-                          href="category-page(left-sidebar).html"
-                          tabIndex="-1"
-                        >
+                        <a href="#" tabIndex="-1">
                           <div className="box-category-contain">
                             <h4>save money</h4>{' '}
                           </div>
@@ -549,10 +486,7 @@ const Category = () => {
                   >
                     <div>
                       <div style={{ width: '100%', display: 'inline-block' }}>
-                        <a
-                          href="category-page(left-sidebar).html"
-                          tabIndex="-1"
-                        >
+                        <a href="#" tabIndex="-1">
                           <div className="box-category-contain">
                             <h4>80% off</h4>{' '}
                           </div>

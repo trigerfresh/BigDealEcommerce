@@ -690,9 +690,9 @@ const HotDealSection = () => {
                                       >
                                         ₹{selectedProduct?.mrp_price}{' '}
                                       </span>
-                                      <span>
-                                        ₹{selectedProduct?.sale_price}
-                                      </span>
+                                      {/* <span> */}₹
+                                      {selectedProduct?.sale_price}
+                                      {/* </span> */}
                                     </h6>
 
                                     {/* <div className="timer">

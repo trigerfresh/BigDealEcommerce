@@ -1,24 +1,23 @@
+// mobile products are here
 import axios from 'axios'
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import defaultImg from './download.jfif'
-import { getUser } from '../../utils/auth'
+import { getUser, setUser } from '../../utils/auth'
 import { useCart } from '../../context/CartContext'
+import defaultImg1 from './download.jfif'
 
+import defaultImg from './2.jpg'
 const Navbar = () => {
   const [user, setUserState] = useState(null)
-  const [categories, setCategories] = useState([])
-  const [categoryOpen, setCategoryOpen] = useState(false)
+  const [wishlist, setWishlist] = useState([])
+  const [isCategoryOpen, setIsCategoryOpen] = useState(false)
   const [suggestions, setSuggestions] = useState([])
   const [search, setSearch] = useState('')
-  const [wishlist, setWishlist] = useState([])
-
   const navigate = useNavigate()
 
-  const { cartItems, setCartItems, fetchCart } = useCart()
-
-  //Navbar code
   const menuRef = useRef()
+
+  const { cartItems, setCartItems, fetchCart } = useCart()
 
   useEffect(() => {
     const u = getUser()
@@ -44,10 +43,9 @@ const Navbar = () => {
           `http://localhost:2600/api/search?q=${search}`,
         )
         const data = res.data.data || []
-
         const uniqueSuggestions = Array.from(
           new Map(
-            data.map((item) => [item.item_name.toLowerCase(), item]),
+            data.mep((item) => [item.item_name.toLowerCase(), item]),
           ).values(),
         )
         setSuggestions(uniqueSuggestions || [])
@@ -129,6 +127,14 @@ const Navbar = () => {
   const taxAmount = total * 0.18
   const finalAmount = total + taxAmount
 
+  const [form, setForm] = useState({
+    email: '',
+    password: '',
+  })
+
+  // const [user, setUserState] = useState(null)
+  const [loading, setLoading] = useState(false)
+
   useEffect(() => {
     const updateUser = () => {
       const u = JSON.parse(localStorage.getItem('user'))
@@ -173,8 +179,91 @@ const Navbar = () => {
       $('.sidebar-bar').off('click')
     }
   }, [])
-  //Navbar code end
 
+  useEffect(() => {
+    const $ = window.$
+    if (!$) return
+
+    // // Hide initially
+    // $('.searchbar-input').hide()
+
+    // // Open search
+    $('.mobile-search').on('click', function () {
+      // $('.searchbar-input').fadeIn()
+      $('.searchbar-input').addClass('open')
+    })
+
+    // // Close search
+    $('.close-searchbar').on('click', function () {
+      // $('.searchbar-input').fadeOut()
+      $('.searchbar-input').removeClass('open')
+    })
+
+    // // Cleanup (VERY IMPORTANT)
+    return () => {
+      $('.mobile-search').off('click')
+      $('.close-searchbar').off('click')
+    }
+  }, [])
+
+  useEffect(() => {
+    const $ = window.$
+
+    if (!$) return
+
+    $('.language-dropdown-open').slideUp()
+    $('.curroncy-dropdown-open').slideUp()
+
+    const handleLanguage = () => {
+      $('.language-dropdown-open').slideToggle()
+    }
+    const handleCurroncy = () => {
+      $('.curroncy-dropdown-open').slideToggle()
+    }
+
+    $('.language-dropdown-click').on('click', handleLanguage)
+    $('.curroncy-dropdown-click').on('click', handleCurroncy)
+
+    // cleanup
+    return () => {
+      $('.language-dropdown-click').off('click', handleLanguage)
+      $('.curroncy-dropdown-click').off('click', handleCurroncy)
+    }
+  }, [])
+
+  //
+  const openAccount = () => setIsOpen(true)
+  const closeAccount = () => setIsOpen(false)
+
+  const [isOpen, setIsOpen] = useState(false)
+  const [isWishlistOpen, setIsWishListOpen] = useState(false)
+  const [isFeatureOpen, setIsFeatureOpen] = useState(false)
+
+  const [categories, setCategories] = useState([])
+
+  useEffect(() => {
+    const fetchCategories = async () => {
+      try {
+        const response = await axios.get('http://localhost:2600/api/categories')
+        setCategories(response.data.data)
+      } catch (err) {
+        console.error('Error fetching categories:', err)
+      }
+    }
+    fetchCategories()
+  }, [])
+
+  const openWishlist = (e) => {
+    e.preventDefault()
+    setIsWishListOpen(true)
+  }
+
+  const closeWishlist = (e) => {
+    e.preventDefault()
+    setIsWishListOpen(false)
+  }
+
+  //Hamburger menu
   useEffect(() => {
     const $ = window.$
     if (!$) return
@@ -212,57 +301,12 @@ const Navbar = () => {
     })
 
     return () => {
-      // $('.mobile-search').off('click')
-      // $('.close-searchbar').off('click')
       // $('.toggle-nav').off('click')
       // $('.mobile-back').off('click')
       // $('.mobilecat-toggle').off('click')
       // $('.back-btn').off('click')
       // $('.category-toggle').off('click')
     }
-  }, [])
-
-  useEffect(() => {
-    const $ = window.$
-    if (!$) return
-
-    $('.search-overlay').hide()
-    $('.close-mobile-search').on('click', function () {
-      $('.search-overlay').fadeOut()
-    })
-    $('.mobile-search').on('click', function () {
-      $('.search-overlay').show()
-    })
-
-    $('.mobile-search').on('click', function () {
-      $('.searchbar-input').addClass('open')
-    })
-
-    $('.close-searchbar').on('click', function () {
-      $('.searchbar-input').removeClass('open')
-    })
-
-    // Cleanup
-    return () => {
-      $('.mobile-search').off('click')
-      $('.close-searchbar').off('click')
-      // $('.close-mobile-search').off('click')
-    }
-  }, [])
-
-  //Navbar working
-
-  //Categories fetch
-  useEffect(() => {
-    const fetchCategories = async () => {
-      try {
-        const response = await axios.get('http://localhost:2600/api/categories')
-        setCategories(response.data.data)
-      } catch (err) {
-        console.error('Error fetching categories : ', err)
-      }
-    }
-    fetchCategories()
   }, [])
 
   return (
@@ -273,9 +317,9 @@ const Navbar = () => {
             <div className="navbar-menu">
               <div className="logo-block">
                 <div className="brand-logo logo-sm-center">
-                  <a href="index.html">
+                  <a href="#">
                     <img
-                      src="../assets/images/layout-2/logo/logo.png"
+                      src="../assets/images/furniture1/logo.png"
                       className="img-fluid  "
                       alt="logo"
                     />
@@ -285,15 +329,15 @@ const Navbar = () => {
               <div className="nav-block">
                 <div className="nav-left">
                   <nav
-                    className="navbar collapsed"
-                    data-bs-toggle="collapse"
-                    data-bs-target="#navbarToggleExternalContent"
-                    aria-expanded="false"
+                    className="navbar"
+                    // data-bs-toggle="collapse"
+                    // data-bs-target="#navbarToggleExternalContent"
+                    // aria-expanded="false"
                   >
                     <button
                       className="navbar-toggler"
                       type="button"
-                      onClick={() => setCategoryOpen(!categoryOpen)}
+                      onClick={() => setIsCategoryOpen(!isCategoryOpen)}
                     >
                       <span className="navbar-icon">
                         <i className="fa fa-arrow-down"></i>
@@ -301,53 +345,66 @@ const Navbar = () => {
                     </button>
                     <h5
                       className="mb-0  text-white title-font"
-                      onClick={() => setCategoryOpen(!categoryOpen)}
+                      style={{
+                        textTransform: 'uppercase',
+                        fontSize: '14px',
+                        letterSpacing: '1px',
+                        marginLeft: '16px',
+                        fontFamily: '"PT Sans", sans-serif',
+                      }}
                     >
                       Shop by category
                     </h5>
                   </nav>
                   <div
-                    className="nav-desk border"
-                    style={{
-                      display: categoryOpen ? 'block' : 'none', // React controls display
-                    }}
+                    className={`nav-desk collapse ${isCategoryOpen ? 'show' : ''}`}
+                    id="navbarToggleExternalContent"
                   >
                     <ul className="nav-cat title-font">
-                      {categories.map((cat) => (
-                        <li
-                          key={cat.id}
-                          style={{ listStyle: 'none', marginBottom: '5px' }}
-                        >
-                          <a href={cat.url}>
-                            <img
-                              src={cat.image}
-                              alt={cat.primary_categories_name}
-                              style={{
-                                width: '40px',
-                                height: '30px',
-                                objectFit: 'cover',
-                                flexShrink: 0,
-                              }}
-                              onError={(e) => {
-                                e.currentTarget.src = defaultImg
-                              }}
-                            />
-                            <span
-                              style={{
-                                fontSize: '13px',
-                                whiteSpace: 'nowrap',
-                                overflow: 'hidden',
-                                textOverflow: 'ellipsis',
-                                fontFamily: "'PT Sans', sans-serif",
-                                color: '#444444',
-                                letterSpacing: '0.5px',
-                              }}
+                      {categories.length > 0 &&
+                        categories.map((cat) => (
+                          <li key={cat.id}>
+                            <Link
+                              to={`/category/${encodeURIComponent(cat.primary_categories_name)}`}
                             >
-                              {cat.primary_categories_name}
-                            </span>
-                          </a>
-                        </li>
-                      ))}
+                              <img
+                                src={cat.image}
+                                alt={cat.primary_categories_name}
+                                style={{
+                                  width: '40px',
+                                  height: '30px',
+                                  objectFit: 'cover',
+                                  marginRight: '10px',
+                                  border: '2px solid #f0f0f0',
+                                  borderRadius: '50%',
+                                  padding: '3px',
+                                  WebkitTransition: 'all 0.5s ease',
+                                  transition: 'all 0.5s ease',
+                                }}
+                                onError={(e) => {
+                                  e.currentTarget.src = defaultImg
+                                }}
+                              />
+
+                              <span
+                                style={{
+                                  fontSize: '13px',
+                                  whiteSpace: 'nowrap',
+                                  overflow: 'hidden',
+                                  textOverflow: 'ellipsis',
+                                  listStyle: 'none',
+                                  marginBottom: '5px',
+                                  color: '#444444',
+                                  textTransform: 'capitalize',
+                                  letterSpacing: '0.03em',
+                                  fontFamily: '"PT Sans", sans-serif',
+                                }}
+                              >
+                                {cat.primary_categories_name}
+                              </span>
+                            </Link>
+                          </li>
+                        ))}
                     </ul>
                   </div>
                 </div>
@@ -361,14 +418,14 @@ const Navbar = () => {
                     id="main-menu"
                     ref={menuRef}
                     className="sm pixelstrap sm-horizontal"
-                    data-smartmenus-id="17734805134376514"
+                    data-smartmenus-id="17720764964479949"
                   >
                     <li>
                       <div className="mobile-back text-right">
                         Back
                         <i
                           className="fa fa-angle-right ps-2"
-                          aria-hidden="true"
+                          aria-hidden="false"
                         ></i>
                       </div>
                     </li>
@@ -377,27 +434,27 @@ const Navbar = () => {
                       <a
                         className="dark-menu-item has-submenu"
                         href="#"
-                        id="sm-17734805134376514-1"
+                        id="sm-17720764964479949-1"
                         aria-haspopup="true"
-                        aria-controls="sm-17734805134376514-2"
+                        aria-controls="sm-17720764964479949-2"
                         aria-expanded="false"
                       >
                         Home<span className="sub-arrow"></span>
                       </a>
                       <ul
-                        id="sm-17734805134376514-2"
+                        id="sm-17720764964479949-2"
                         role="group"
                         aria-hidden="true"
-                        aria-labelledby="sm-17734805134376514-1"
+                        aria-labelledby="sm-17720764964479949-1"
                         aria-expanded="false"
                         className="sm-nowrap"
-                        stystyle={{
+                        style={{
                           width: 'auto',
                           display: 'none',
                           top: 'auto',
-                          left: '0px',
-                          marginLeft: '0px',
-                          marginTop: '0px',
+                          left: 0,
+                          marginLeft: 0,
+                          marginTop: 0,
                           minWidth: '10em',
                           maxWidth: '20em',
                         }}
@@ -415,8 +472,8 @@ const Navbar = () => {
                           <a href="/home_four">mega store 4</a>
                         </li>
                         {/* <li>
-                            <a href="megastore.html">mega store 5</a>
-                          </li> */}
+                          <a href="megastore.html">mega store 5</a>
+                        </li> */}
                         <li>
                           <a href="/home_five">electronics</a>
                         </li>
@@ -452,11 +509,13 @@ const Navbar = () => {
                         className="scroll-up"
                         style={{
                           top: 'auto',
-                          left: '0px',
+                          left: 0,
                           marginLeft: '4px',
                           width: '188px',
                           zIndex: 2,
+                          marginTop: '-124px',
                           display: 'none',
+                          visibility: 'hidden',
                         }}
                       >
                         <span className="scroll-up-arrow"></span>
@@ -466,45 +525,36 @@ const Navbar = () => {
                         style={{
                           display: 'none',
                           top: 'auto',
-                          left: '0px',
+                          left: 0,
                           marginLeft: '4px',
                           width: '188px',
                           zIndex: 2,
+                          marginTop: '407px',
+                          visibility: 'hidden',
                         }}
                       >
                         <span className="scroll-down-arrow"></span>
                       </span>
                     </li>
                     {/* <!--HOME-END-->
-                  <!--SHOP--> */}
+                                 <!--SHOP--> */}
                     <li>
                       <a
                         className="dark-menu-item has-submenu"
                         href="#"
-                        id="sm-17734805134376514-3"
+                        id="sm-17720764964479949-3"
                         aria-haspopup="true"
-                        aria-controls="sm-17734805134376514-4"
+                        aria-controls="sm-17720764964479949-4"
                         aria-expanded="false"
                       >
                         shop<span className="sub-arrow"></span>
                       </a>
                       <ul
-                        id="sm-17734805134376514-4"
+                        id="sm-17720764964479949-4"
                         role="group"
                         aria-hidden="true"
-                        aria-labelledby="sm-17734805134376514-3"
+                        aria-labelledby="sm-17720764964479949-3"
                         aria-expanded="false"
-                        className="sm-nowrap"
-                        style={{
-                          width: 'auto',
-                          minWidth: '10em',
-                          display: 'none',
-                          maxWidth: '20em',
-                          top: 'auto',
-                          left: '0px',
-                          marginLeft: '0px',
-                          marginTop: '0px',
-                        }}
                       >
                         <li>
                           <a href="category-page(left-sidebar).html">
@@ -549,42 +599,16 @@ const Navbar = () => {
                           <a href="category-page(list-view).html">list view</a>
                         </li>
                       </ul>
-                      <span
-                        className="scroll-up"
-                        style={{
-                          top: 'auto',
-                          left: '0px',
-                          marginLeft: '4px',
-                          width: '188px',
-                          zIndex: 3,
-                          display: 'none',
-                        }}
-                      >
-                        <span className="scroll-up-arrow"></span>
-                      </span>
-                      <span
-                        className="scroll-down"
-                        style={{
-                          display: 'none',
-                          top: 'auto',
-                          left: '0px',
-                          marginLeft: '4px',
-                          width: '188px',
-                          zIndex: 3,
-                        }}
-                      >
-                        <span className="scroll-down-arrow"></span>
-                      </span>
                     </li>
                     {/* <!--SHOP-END-->
-                  <!--product-meu start--> */}
+                                 <!--product-meu start--> */}
                     <li className="mega">
                       <a
                         className="dark-menu-item has-submenu"
                         href="#"
-                        id="sm-17734805134376514-5"
+                        id="sm-17720764964479949-5"
                         aria-haspopup="true"
-                        aria-controls="sm-17734805134376514-6"
+                        aria-controls="sm-17720764964479949-6"
                         aria-expanded="false"
                       >
                         product
@@ -592,20 +616,20 @@ const Navbar = () => {
                       </a>
                       <ul
                         className="mega-menu full-mega-menu  sm-nowrap"
-                        id="sm-17734805134376514-6"
+                        id="sm-17720764964479949-6"
                         role="group"
                         aria-hidden="true"
-                        aria-labelledby="sm-17734805134376514-5"
+                        aria-labelledby="sm-17720764964479949-5"
                         aria-expanded="false"
                         style={{
                           width: 'auto',
-                          display: 'none',
-                          top: 'auto',
-                          left: '0px',
-                          marginLeft: '-319.062px',
-                          marginTop: '0px',
                           minWidth: '10em',
+                          display: 'none',
                           maxWidth: '20em',
+                          top: 'auto',
+                          left: 0,
+                          marginLeft: '-345.562px',
+                          marginTop: 0,
                         }}
                       >
                         <li>
@@ -782,7 +806,7 @@ const Navbar = () => {
                               <div className="col-lg-6">
                                 <div>
                                   <img
-                                    src="../assets/images/marketplace/menu-banner/1.jpg"
+                                    src="../assets/images/furniture1/menu-banner/1.jpg"
                                     alt="menu-banner"
                                     className="img-fluid"
                                   />
@@ -791,7 +815,7 @@ const Navbar = () => {
                               <div className="col-lg-6">
                                 <div>
                                   <img
-                                    src="../assets/images/marketplace/menu-banner/2.jpg"
+                                    src="../assets/images/furniture1/menu-banner/2.jpg"
                                     alt="menu-banner"
                                     className="img-fluid"
                                   />
@@ -802,36 +826,36 @@ const Navbar = () => {
                         </li>
                       </ul>
                     </li>
-                    {/* <!--product-meu end--> */}
+                    {/* <!--product-meu end-->
 
-                    {/* <!--mega-meu start--> */}
+                                 <!--mega-meu start--> */}
                     <li className="mega">
                       <a
                         className="dark-menu-item has-submenu"
                         href="#"
-                        id="sm-17734805134376514-7"
+                        id="sm-17720764964479949-7"
                         aria-haspopup="true"
-                        aria-controls="sm-17734805134376514-8"
+                        aria-controls="sm-17720764964479949-8"
                         aria-expanded="false"
                       >
                         features<span className="sub-arrow"></span>
                       </a>
                       <ul
                         className="mega-menu full-mega-menu ratio_landscape sm-nowrap"
-                        id="sm-17734805134376514-8"
+                        id="sm-17720764964479949-8"
                         role="group"
                         aria-hidden="true"
-                        aria-labelledby="sm-17734805134376514-7"
+                        aria-labelledby="sm-17720764964479949-7"
                         aria-expanded="false"
                         style={{
                           width: 'auto',
-                          display: 'none',
-                          top: 'auto',
-                          left: '0px',
-                          marginLeft: '-419.281px',
-                          marginTop: '0px',
                           minWidth: '10em',
+                          display: 'none',
                           maxWidth: '20em',
+                          top: 'auto',
+                          left: 0,
+                          marginLeft: '-445.781px',
+                          marginTop: '0px',
                         }}
                       >
                         <li>
@@ -1026,7 +1050,7 @@ const Navbar = () => {
                               <div className="col mega-box product ">
                                 <div className="mega-img">
                                   <img
-                                    src="../assets/images/marketplace/menu-banner/3.jpg"
+                                    src="../assets/images/furniture1/menu-banner/3.jpg"
                                     alt="menu-banner"
                                     className="img-fluid"
                                   />
@@ -1036,82 +1060,45 @@ const Navbar = () => {
                           </div>
                         </li>
                       </ul>
-                      <span
-                        className="scroll-up"
-                        style={{
-                          top: 'auto',
-                          left: '0px',
-                          marginLeft: '-415.281px',
-                          width: '1102px',
-                          zIndex: 2,
-                          display: 'none',
-                        }}
-                      >
-                        <span className="scroll-up-arrow"></span>
-                      </span>
-                      <span
-                        className="scroll-down"
-                        style={{
-                          display: 'none',
-                          top: 'auto',
-                          left: '0px',
-                          marginLeft: '-415.281px',
-                          width: '1102px',
-                          zIndex: 2,
-                        }}
-                      >
-                        <span className="scroll-down-arrow"></span>
-                      </span>
                     </li>
-                    {/* <!--mega-meu end--> */}
+                    {/* <!--mega-meu end-->
 
-                    {/* <!--pages meu start--> */}
+                                 <!--pages meu start--> */}
                     <li>
                       <a
                         className="dark-menu-item has-submenu"
                         href="#"
-                        id="sm-17734805134376514-9"
+                        id="sm-17720764964479949-9"
                         aria-haspopup="true"
-                        aria-controls="sm-17734805134376514-10"
+                        aria-controls="sm-17720764964479949-10"
                         aria-expanded="false"
                       >
                         pages<span className="sub-arrow"></span>
                       </a>
                       <ul
-                        id="sm-17734805134376514-10"
+                        id="sm-17720764964479949-10"
                         role="group"
                         aria-hidden="true"
-                        aria-labelledby="sm-17734805134376514-9"
+                        aria-labelledby="sm-17720764964479949-9"
                         aria-expanded="false"
-                        className="sm-nowrap"
-                        stystyle={{
-                          width: 'auto',
-                          display: 'none',
-                          top: 'auto',
-                          left: '0px',
-                          marginLeft: '0px',
-                          marginTop: '0px',
-                          minWidth: '10em',
-                          maxWidth: '20em',
-                        }}
                       >
                         <li>
                           <a
                             href="#"
                             className="has-submenu"
-                            id="sm-17734805134376514-11"
+                            id="sm-17720764964479949-11"
                             aria-haspopup="true"
-                            aria-controls="sm-17734805134376514-12"
+                            aria-controls="sm-17720764964479949-12"
                             aria-expanded="false"
                           >
                             invoice<span className="new-tag">new</span>
                             <span className="sub-arrow"></span>
                           </a>
                           <ul
-                            id="sm-17734805134376514-12"
+                            id="sm-17720764964479949-12"
                             role="group"
                             aria-hidden="true"
-                            aria-labelledby="sm-17734805134376514-11"
+                            aria-labelledby="sm-17720764964479949-11"
                             aria-expanded="false"
                           >
                             <li>
@@ -1145,18 +1132,18 @@ const Navbar = () => {
                           <a
                             href="#"
                             className="has-submenu"
-                            id="sm-17734805134376514-13"
+                            id="sm-17720764964479949-13"
                             aria-haspopup="true"
-                            aria-controls="sm-17734805134376514-14"
+                            aria-controls="sm-17720764964479949-14"
                             aria-expanded="false"
                           >
                             account<span className="sub-arrow"></span>
                           </a>
                           <ul
-                            id="sm-17734805134376514-14"
+                            id="sm-17720764964479949-14"
                             role="group"
                             aria-hidden="true"
-                            aria-labelledby="sm-17734805134376514-13"
+                            aria-labelledby="sm-17720764964479949-13"
                             aria-expanded="false"
                           >
                             <li>
@@ -1187,18 +1174,18 @@ const Navbar = () => {
                               <a
                                 href="#"
                                 className="has-submenu"
-                                id="sm-17734805134376514-15"
+                                id="sm-17720764964479949-15"
                                 aria-haspopup="true"
-                                aria-controls="sm-17734805134376514-16"
+                                aria-controls="sm-17720764964479949-16"
                                 aria-expanded="false"
                               >
                                 checkout<span className="sub-arrow"></span>
                               </a>
                               <ul
-                                id="sm-17734805134376514-16"
+                                id="sm-17720764964479949-16"
                                 role="group"
                                 aria-hidden="true"
-                                aria-labelledby="sm-17734805134376514-15"
+                                aria-labelledby="sm-17720764964479949-15"
                                 aria-expanded="false"
                               >
                                 <li>
@@ -1239,18 +1226,18 @@ const Navbar = () => {
                           <a
                             href="#"
                             className="has-submenu"
-                            id="sm-17734805134376514-17"
+                            id="sm-17720764964479949-17"
                             aria-haspopup="true"
-                            aria-controls="sm-17734805134376514-18"
+                            aria-controls="sm-17720764964479949-18"
                             aria-expanded="false"
                           >
                             compare<span className="sub-arrow"></span>
                           </a>
                           <ul
-                            id="sm-17734805134376514-18"
+                            id="sm-17720764964479949-18"
                             role="group"
                             aria-hidden="true"
-                            aria-labelledby="sm-17734805134376514-17"
+                            aria-labelledby="sm-17720764964479949-17"
                             aria-expanded="false"
                           >
                             <li>
@@ -1277,63 +1264,37 @@ const Navbar = () => {
                           <a href="faq.html">FAQ</a>
                         </li>
                       </ul>
-                      <span
-                        className="scroll-up"
-                        style={{
-                          top: 'auto',
-                          left: '0px',
-                          marginLeft: '4px',
-                          width: '188px',
-                          zIndex: 2,
-                          display: 'none',
-                        }}
-                      >
-                        <span className="scroll-up-arrow"></span>
-                      </span>
-                      <span
-                        className="scroll-down"
-                        style={{
-                          display: 'none',
-                          top: 'auto',
-                          left: '0px',
-                          marginLeft: '4px',
-                          width: '188px',
-                          zIndex: 2,
-                        }}
-                      >
-                        <span className="scroll-down-arrow"></span>
-                      </span>
                     </li>
-                    {/* <!--product-end end--> */}
+                    {/* <!--product-end end-->
 
-                    {/* <!--blog-meu start--> */}
+                                 <!--blog-meu start--> */}
                     <li>
                       <a
                         className="dark-menu-item has-submenu"
                         href="#"
-                        id="sm-17734805134376514-19"
+                        id="sm-17720764964479949-19"
                         aria-haspopup="true"
-                        aria-controls="sm-17734805134376514-20"
+                        aria-controls="sm-17720764964479949-20"
                         aria-expanded="false"
                       >
                         blog<span className="sub-arrow"></span>
                       </a>
                       <ul
-                        id="sm-17734805134376514-20"
+                        id="sm-17720764964479949-20"
                         role="group"
                         aria-hidden="true"
-                        aria-labelledby="sm-17734805134376514-19"
+                        aria-labelledby="sm-17720764964479949-19"
                         aria-expanded="false"
                         className="sm-nowrap"
-                        stystyle={{
+                        style={{
                           width: 'auto',
-                          display: 'none',
-                          top: 'auto',
-                          left: '0px',
-                          marginLeft: '0px',
-                          marginTop: '0px',
                           minWidth: '10em',
+                          display: 'none',
                           maxWidth: '20em',
+                          top: 'auto',
+                          left: 0,
+                          marginLeft: 0,
+                          marginTop: 0,
                         }}
                       >
                         <li>
@@ -1361,8 +1322,12 @@ const Navbar = () => {
               </div>
               <div className="icon-block">
                 <ul>
-                  <li className="mobile-search m-1">
-                    <Link>
+                  <li
+                    className="mobile-search"
+                    onClick={handleSearch}
+                    style={{ cursor: 'pointer' }}
+                  >
+                    <Link href="#">
                       <svg
                         version="1.1"
                         xmlns="http://www.w3.org/2000/svg"
@@ -1390,33 +1355,30 @@ const Navbar = () => {
                     </Link>
                   </li>
 
+                  {/* Open Account Start */}
                   {/* {!user ? (
-                    <li className="mobile-user onhover-dropdown m-1">
+                    <li className="mobile-user onhover-dropdown">
                       <Link to="/login">
                         <svg
                           version="1.1"
                           xmlns="http://www.w3.org/2000/svg"
-                          xmlnsXlink="http://www.w3.org/1999/xlink"
-                          x="0px"
-                          y="0px"
                           viewBox="0 0 512 512"
                           style={{ enableBackground: 'new 0 0 512 512' }}
-                          xmlSpace="preserve"
                         >
                           <g>
                             <g>
                               <path
                                 d="M256,0c-74.439,0-135,60.561-135,135s60.561,135,135,135s135-60.561,135-135S330.439,0,256,0z M256,240
-                            c-57.897,0-105-47.103-105-105c0-57.897,47.103-105,105-105c57.897,0,105,47.103,105,105C361,192.897,313.897,240,256,240z"
-                              ></path>
+            c-57.897,0-105-47.103-105-105c0-57.897,47.103-105,105-105c57.897,0,105,47.103,105,105C361,192.897,313.897,240,256,240z"
+                              />
                             </g>
                           </g>
                           <g>
                             <g>
                               <path
                                 d="M297.833,301h-83.667C144.964,301,76.669,332.951,31,401.458V512h450V401.458C435.397,333.05,367.121,301,297.833,301z
-                             M451.001,482H451H61v-71.363C96.031,360.683,152.952,331,214.167,331h83.667c61.215,0,118.135,29.683,153.167,79.637V482z"
-                              ></path>
+            M451.001,482H451H61v-71.363C96.031,360.683,152.952,331,214.167,331h83.667c61.215,0,118.135,29.683,153.167,79.637V482z"
+                              />
                             </g>
                           </g>
                         </svg>
@@ -1438,23 +1400,36 @@ const Navbar = () => {
                           objectFit: 'cover',
                           cursor: 'pointer',
                           position: 'relative',
-                          top: '-10px',
+                          top: '-5px',
                         }}
                       />
                     </Link>
                   )} */}
 
-                  {/* Open Account */}
                   <div id="myAccount" className="add_to_cart right account-bar">
                     <Link
+                      href="#"
                       className="overlay"
-                      onClick={() => closeAccount()}
+                      onClick={(e) => {
+                        e.preventDefault()
+                        if (typeof window.closeAccount === 'function') {
+                          window.closeAccount()
+                        }
+                      }}
                     ></Link>
                     <div className="cart-inner">
                       <div className="cart_top">
                         <h3>my account</h3>
                         <div className="close-cart">
-                          <Link onClick={() => closeAccount()}>
+                          <Link
+                            href="#"
+                            onClick={(e) => {
+                              e.preventDefault()
+                              if (typeof window.closeAccount === 'function') {
+                                window.closeAccount()
+                              }
+                            }}
+                          >
                             <i className="fa fa-times" aria-hidden="true"></i>
                           </Link>
                         </div>
@@ -1501,12 +1476,14 @@ const Navbar = () => {
                       </form>
                     </div>
                   </div>
-                  {/* Open Account */}
 
-                  <li className="mobile-setting m-1">
-                    <Link onClick={() => openSetting()}>
+                  {/* Open Account End */}
+
+                  {/* My Account start */}
+                  <li className="mobile-setting" onClick={() => openSetting()}>
+                    <Link href="#">
                       <svg
-                        enableBackground="new 0 0 512 512"
+                        style={{ enableBackground: 'new 0 0 512 512' }}
                         viewBox="0 0 512 512"
                         xmlns="http://www.w3.org/2000/svg"
                       >
@@ -1516,9 +1493,9 @@ const Navbar = () => {
                     </Link>
                   </li>
 
-                  {/* Open setting sidebar */}
                   <div id="mySetting" className="add_to_cart right">
                     <Link
+                      href="#"
                       className="overlay"
                       onClick={() => closeSetting()}
                     ></Link>
@@ -1526,7 +1503,7 @@ const Navbar = () => {
                       <div className="cart_top">
                         <h3>my setting</h3>
                         <div className="close-cart">
-                          <Link onClick={() => closeSetting()}>
+                          <Link href="#" onClick={() => closeSetting()}>
                             <i className="fa fa-times" aria-hidden="true"></i>
                           </Link>
                         </div>
@@ -1553,16 +1530,19 @@ const Navbar = () => {
                     </div>
                   </div>
 
-                  {/* close setting sidebar */}
+                  {/* My Account end */}
 
+                  {/* Wish List Started */}
                   <li
-                    className="mobile-wishlist item-count m-1"
-                    onClick={() => openWishlist()}
+                    className="mobile-wishlist item-count"
+                    onClick={openWishlist}
+                    style={{ cursor: 'pointer' }}
                   >
-                    <Link>
+                    <a href="#" onClick={(e) => e.preventDefault()}>
                       <svg
                         viewBox="0 -28 512.001 512"
                         xmlns="http://www.w3.org/2000/svg"
+                        style={{ position: 'relative', top: '2px' }}
                       >
                         <path d="m256 455.515625c-7.289062 0-14.316406-2.640625-19.792969-7.4375-20.683593-18.085937-40.625-35.082031-58.21875-50.074219l-.089843-.078125c-51.582032-43.957031-96.125-81.917969-127.117188-119.3125-34.644531-41.804687-50.78125-81.441406-50.78125-124.742187 0-42.070313 14.425781-80.882813 40.617188-109.292969 26.503906-28.746094 62.871093-44.578125 102.414062-44.578125 29.554688 0 56.621094 9.34375 80.445312 27.769531 12.023438 9.300781 22.921876 20.683594 32.523438 33.960938 9.605469-13.277344 20.5-24.660157 32.527344-33.960938 23.824218-18.425781 50.890625-27.769531 80.445312-27.769531 39.539063 0 75.910156 15.832031 102.414063 44.578125 26.191406 28.410156 40.613281 67.222656 40.613281 109.292969 0 43.300781-16.132812 82.9375-50.777344 124.738281-30.992187 37.398437-75.53125 75.355469-127.105468 119.308594-17.625 15.015625-37.597657 32.039062-58.328126 50.167969-5.472656 4.789062-12.503906 7.429687-19.789062 7.429687zm-112.96875-425.523437c-31.066406 0-59.605469 12.398437-80.367188 34.914062-21.070312 22.855469-32.675781 54.449219-32.675781 88.964844 0 36.417968 13.535157 68.988281 43.882813 105.605468 29.332031 35.394532 72.960937 72.574219 123.476562 115.625l.09375.078126c17.660156 15.050781 37.679688 32.113281 58.515625 50.332031 20.960938-18.253907 41.011719-35.34375 58.707031-50.417969 50.511719-43.050781 94.136719-80.222656 123.46875-115.617188 30.34375-36.617187 43.878907-69.1875 43.878907-105.605468 0-34.515625-11.605469-66.109375-32.675781-88.964844-20.757813-22.515625-49.300782-34.914062-80.363282-34.914062-22.757812 0-43.652344 7.234374-62.101562 21.5-16.441406 12.71875-27.894532 28.796874-34.609375 40.046874-3.453125 5.785157-9.53125 9.238282-16.261719 9.238282s-12.808594-3.453125-16.261719-9.238282c-6.710937-11.25-18.164062-27.328124-34.609375-40.046874-18.449218-14.265626-39.34375-21.5-62.097656-21.5zm0 0"></path>
                       </svg>
@@ -1574,126 +1554,146 @@ const Navbar = () => {
                       <div className="item-count-contain">
                         {wishlist.length}
                       </div>
-                    </Link>
+                    </a>
                   </li>
 
-                  {/* Wishlist start */}
-                  <div id="wishlist_side" className="add_to_cart right ">
-                    <Link
-                      className="overlay"
-                      onClick={() => closeWishlist()}
-                    ></Link>
+                  {/* Wishlist Sidebar*/}
+
+                  <div
+                    id="wishlist_side"
+                    className={`add_to_cart right ${isWishlistOpen ? 'open' : ''}`}
+                    style={{
+                      position: 'fixed',
+                      top: 0,
+                      right: isWishlistOpen ? '0' : '-100%', // CSS Logic to slide in/out
+                      width: '300px',
+                      height: '100vh',
+                      backgroundColor: '#fff',
+                      zIndex: 1050,
+                      transition: 'all 0.4s ease',
+                      boxShadow: isWishlistOpen
+                        ? '-5px 0 15px rgba(0,0,0,0.1)'
+                        : 'none',
+                    }}
+                  >
+                    {/* Overlay to close when clicking outside */}
+                    {isWishlistOpen && (
+                      <div
+                        onClick={closeWishlist}
+                        style={{
+                          position: 'fixed',
+                          top: 0,
+                          left: 0,
+                          width: '100%',
+                          height: '100%',
+                          backgroundColor: 'rgba(0,0,0,0.5)',
+                          zIndex: -1,
+                        }}
+                      />
+                    )}
+
                     <div className="cart-inner">
                       <div className="cart_top">
-                        <h3 style={{ fontFamily: "'PT Sans', sans-serif" }}>
-                          my wishlist
-                        </h3>
+                        <h3>my wishlist</h3>
                         <div className="close-cart">
-                          <Link onClick={() => closeWishlist()}>
+                          <a href="#" onClick={closeWishlist}>
                             <i className="fa fa-times" aria-hidden="true"></i>
-                          </Link>
+                          </a>
                         </div>
                       </div>
+
                       <div className="cart_media">
                         {!user ? (
-                          // ❌ NOT LOGGED IN
                           <div style={{ padding: '20px', textAlign: 'center' }}>
                             <p>You need to login first 🔒</p>
-                            <button
-                              className="btn btn-solid btn-sm"
-                              onClick={openAccount}
-                            >
+                            <Link className="btn btn-solid btn-sm" to="/login">
                               Login
-                            </button>
+                            </Link>
                           </div>
                         ) : (
-                          // ✅ LOGGED IN
                           <>
                             <ul className="cart_product">
-                              {wishlist.length === 0 ? (
-                                <li
-                                  style={{
-                                    padding: '20px',
-                                    textAlign: 'center',
-                                  }}
-                                >
-                                  Wishlist empty 😢
-                                </li>
-                              ) : (
-                                wishlist.map((item) => (
-                                  <li key={item.id}>
-                                    <div className="media">
-                                      <a href="#">
-                                        <img
-                                          alt="product"
-                                          className="me-3 border"
-                                          src={item.image1 || defaultImg}
-                                          style={{
-                                            width: '70px',
-                                            height: '70px',
-                                            objectFit: 'cover',
-                                          }}
-                                        />
-                                      </a>
-
-                                      <div className="media-body">
-                                        <h4>
-                                          {item.item_name
-                                            .split(' ')
-                                            .slice(0, 2)
-                                            .join(' ')}
-                                        </h4>
-                                        <h6>₹{item.mrp_price}</h6>
-
-                                        <div className="addit-box">
-                                          <div className="pro-add">
-                                            <button
-                                              onClick={() =>
-                                                removeWishlist(item.id)
-                                              }
-                                              style={{
-                                                background: 'none',
-                                                border: 'none',
-                                              }}
-                                            >
-                                              <i className="fa fa-trash"></i>
-                                            </button>
+                              {/* Hardcoded Product 1 */}
+                              <li>
+                                {wishlist.length === 0 ? (
+                                  <p>Wishlist is empty 😢</p>
+                                ) : (
+                                  wishlist.map((item) => (
+                                    <li key={item.id}>
+                                      <div className="media">
+                                        <a href="#">
+                                          <img
+                                            alt="product"
+                                            className="me-3 border"
+                                            src={item.image1 || defaultImg1}
+                                            onError={(e) => {
+                                              e.currentTarget.src = defaultImg1
+                                            }}
+                                            style={{ objectFit: 'cover' }}
+                                          />
+                                        </a>
+                                        <div className="media-body">
+                                          <a href="#">
+                                            <h4>
+                                              {item.item_name
+                                                .split(' ')
+                                                .slice(0, 2)
+                                                .join(' ')}
+                                            </h4>
+                                          </a>
+                                          <h6>
+                                            ₹{item.mrp_price}{' '}
+                                            <span>₹{item.sale_price}</span>
+                                          </h6>
+                                          <div className="addit-box">
+                                            <div className="pro-add">
+                                              {/* <a href="#">
+                                              <i className="fa fa-edit"></i>
+                                            </a> */}
+                                              <a
+                                                onClick={() =>
+                                                  removeWishlist(item.id)
+                                                }
+                                                style={{
+                                                  background: 'none',
+                                                  border: 'none',
+                                                }}
+                                              >
+                                                <i className="fa fa-trash"></i>
+                                              </a>
+                                            </div>
                                           </div>
                                         </div>
                                       </div>
-                                    </div>
-                                  </li>
-                                ))
-                              )}
+                                    </li>
+                                  ))
+                                )}
+                              </li>
                             </ul>
 
-                            {/* ✅ TOTALS */}
                             <ul className="cart_total">
-                              <li style={{ paddingLeft: '5px' }}>
+                              <li
+                                style={{
+                                  padding: '25px',
+                                }}
+                              >
                                 subtotal : <span>₹{total}</span>
                               </li>
                               <li>
-                                shipping <span>free</span>
-                              </li>
-                              <li>
-                                taxes <span>₹{taxAmount.toFixed(2)}</span>
+                                Tax : <span>{taxAmount}</span>
                               </li>
                               <li>
                                 <div className="total">
                                   total <span>₹{finalAmount}</span>
                                 </div>
                               </li>
-
                               <li>
                                 <div className="buttons">
                                   <Link
-                                    to="/wishlistPage"
+                                    href="/wishlistPage"
                                     className="btn btn-solid btn-block btn-md"
-                                    style={{
-                                      paddingLeft: '60px',
-                                    }}
                                   >
-                                    view Wishlist
+                                    view wishlist
                                   </Link>
                                 </div>
                               </li>
@@ -1703,15 +1703,24 @@ const Navbar = () => {
                       </div>
                     </div>
                   </div>
-                  {/* Wishlist end */}
 
+                  {/* WishList Sidebar */}
+
+                  {/* Wish List Ended */}
+
+                  {/* Cart Start */}
                   <li
                     className="mobile-cart item-count"
-                    onClick={() => openCart()}
+                    onClick={(e) => {
+                      e.preventDefault()
+                      if (typeof window.openCart === 'function') {
+                        window.openCart()
+                      }
+                    }}
                   >
-                    <Link>
+                    <Link href="#">
                       <svg
-                        enableBackground="new 0 0 512 512"
+                        style={{ enableBackground: 'new 0 0 512 512' }}
                         viewBox="0 0 512 512"
                         xmlns="http://www.w3.org/2000/svg"
                       >
@@ -1722,10 +1731,9 @@ const Navbar = () => {
                     </Link>
                     <div className="item-count-contain">{cartItems.length}</div>
                   </li>
-
-                  {/* Cart sidebar */}
                   <div id="cart_side" className="add_to_cart right ">
                     <Link
+                      href="#"
                       className="overlay"
                       onClick={() => closeCart()}
                     ></Link>
@@ -1733,7 +1741,7 @@ const Navbar = () => {
                       <div className="cart_top">
                         <h3>my cart</h3>
                         <div className="close-cart">
-                          <Link onClick={() => closeCart()}>
+                          <Link href="#" onClick={() => closeCart()}>
                             <i className="fa fa-times" aria-hidden="true"></i>
                           </Link>
                         </div>
@@ -1746,12 +1754,56 @@ const Navbar = () => {
                                 <img
                                   alt="megastore1"
                                   className="me-3"
-                                  src="../assets/images/marketplace/product/1.jpg"
+                                  src="../assets/images/layout-5/product/1.jpg"
                                 />
                               </a>
                               <div className="media-body">
                                 <a href="product-page(left-sidebar).html">
-                                  <h4>redmi not 3</h4>
+                                  <h4>Vacuum Cleaner</h4>
+                                </a>
+                                <h6>
+                                  $80.00 <span>$120.00</span>
+                                </h6>
+                                <div className="addit-box">
+                                  <div className="qty-box">
+                                    <div className="input-group">
+                                      <button className="qty-minus"></button>
+                                      <input
+                                        className="qty-adj form-control"
+                                        type="number"
+                                        defaultValue="1"
+                                      />
+                                      <button className="qty-plus"></button>
+                                    </div>
+                                  </div>
+                                  <div className="pro-add">
+                                    <a
+                                      href="#"
+                                      data-bs-toggle="modal"
+                                      data-bs-target="#edit-product"
+                                    >
+                                      <i data-feather="edit"></i>
+                                    </a>
+                                    <a href="#">
+                                      <i data-feather="trash-2"></i>
+                                    </a>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          </li>
+                          <li>
+                            <div className="media">
+                              <a href="#">
+                                <img
+                                  alt="megastore1"
+                                  className="me-3"
+                                  src="../assets/images/layout-5/product/2.jpg"
+                                />
+                              </a>
+                              <div className="media-body">
+                                <a href="#">
+                                  <h4>electronic shaver</h4>
                                 </a>
                                 <h6>
                                   $80.00 <span>$120.00</span>
@@ -1790,57 +1842,14 @@ const Navbar = () => {
                                 <img
                                   alt="megastore1"
                                   className="me-3"
-                                  src="../assets/images/marketplace/product/2.jpg"
+                                  src="../assets/images/layout-5/product/3.jpg"
                                 />
                               </a>
                               <div className="media-body">
                                 <a href="product-page(left-sidebar).html">
-                                  <h4>Double Door </h4>
+                                  <h4>vivo y30</h4>
                                 </a>
-                                <h6>
-                                  $80.00 <span>$120.00</span>
-                                </h6>
-                                <div className="addit-box">
-                                  <div className="qty-box">
-                                    <div className="input-group">
-                                      <button className="qty-minus"></button>
-                                      <input
-                                        className="qty-adj form-control"
-                                        type="number"
-                                        defaultValue="1"
-                                      />
-                                      <button className="qty-plus"></button>
-                                    </div>
-                                  </div>
-                                  <div className="pro-add">
-                                    <a
-                                      href="#"
-                                      data-bs-toggle="modal"
-                                      data-bs-target="#edit-product"
-                                    >
-                                      <i data-feather="edit"></i>
-                                    </a>
-                                    <a href="#">
-                                      <i data-feather="trash-2"></i>
-                                    </a>
-                                  </div>
-                                </div>
-                              </div>
-                            </div>
-                          </li>
-                          <li>
-                            <div className="media">
-                              <a href="product-page(left-sidebar).html">
-                                <img
-                                  alt="megastore1"
-                                  className="me-3"
-                                  src="../assets/images/marketplace/product/3.jpg"
-                                />
-                              </a>
-                              <div className="media-body">
-                                <a href="product-page(left-sidebar).html">
-                                  <h4>woman hande bag</h4>
-                                </a>
+
                                 <h6>
                                   $80.00 <span>$120.00</span>
                                 </h6>
@@ -1908,8 +1917,9 @@ const Navbar = () => {
                       </div>
                     </div>
                   </div>
-                  {/* Cart Sidebar */}
                 </ul>
+
+                {/* Cart end */}
               </div>
               <div className="category-right">
                 <div className="contact-block">
@@ -2027,8 +2037,7 @@ const Navbar = () => {
           </div>
         </div>
       </div>
-
-      {/* <div className="searchbar-input">
+      <div className="searchbar-input">
         <div className="input-group">
           <span className="input-group-text">
             <svg
@@ -2052,6 +2061,13 @@ const Navbar = () => {
             type="text"
             className="form-control"
             placeholder="search your product"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                handleSearch()
+              }
+            }}
           />
           <span className="input-group-text close-searchbar">
             <svg viewBox="0 0 329.26933 329" xmlns="http://www.w3.org/2000/svg">
@@ -2059,7 +2075,38 @@ const Navbar = () => {
             </svg>
           </span>
         </div>
-      </div> */}
+      </div>
+
+      {suggestions.length > 0 && (
+        <div
+          className="suggestion-box"
+          style={{
+            position: 'absolute',
+            background: 'white',
+            width: '100%',
+            alignItems: 'center',
+            justifyContent: 'center',
+            left: '0%',
+            border: '1px solid #ddd',
+            // zIndex: 999,
+            marginTop: '5px',
+          }}
+        >
+          {suggestions.map((item) => (
+            <div
+              key={item.productid}
+              onClick={() => {
+                setSearch('')
+                setSuggestions([])
+                navigate(`/search?q=${encodeURIComponent(item.item_name)}`)
+              }}
+              style={{ cursor: 'pointer', padding: '5px' }}
+            >
+              {item.item_name}
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   )
 }

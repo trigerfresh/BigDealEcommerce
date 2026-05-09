@@ -96,7 +96,7 @@ const New_Letter = () => {
                     <div style={{ width: '100%', display: 'inline-block' }}>
                       <div className="blog-contain">
                         <div className="blog-img">
-                          <a href="blog-details.html">
+                          <a href="#">
                             <img
                               src={blog.img}
                               alt="blog"
@@ -106,7 +106,7 @@ const New_Letter = () => {
                         </div>
 
                         <div className="blog-details-2 text-center">
-                          <a href="blog-details.html">
+                          <a href="#">
                             <h4>{blog.title}</h4>
                           </a>
 
@@ -116,7 +116,7 @@ const New_Letter = () => {
                           </p>
 
                           <a
-                            href="blog-details.html"
+                            href="#"
                             className="btn btn-normal btn-xs btn-outline"
                           >
                             read more

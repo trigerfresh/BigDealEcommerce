@@ -305,10 +305,12 @@ const Media_Banner = () => {
       >
         <div
           className="row hot-1"
-          style={{
-            marginLeft: '0px',
-            marginRight: '0px',
-          }}
+          style={
+            {
+              // margin: '10px',
+              // marginRight: '12px',
+            }
+          }
         >
           <div
             className="col-lg-3 col-sm-6 col-12"
@@ -320,7 +322,7 @@ const Media_Banner = () => {
                   <div key={index}>
                     <div
                       style={{
-                        width: '',
+                        width: '100%',
                         display: 'inline-block',
                         minHeight: '300px',
                       }}
@@ -524,9 +526,25 @@ const Media_Banner = () => {
                         ))}
 
                         <div className="media-banner-box">
-                          <div className="media-view">
+                          <div
+                            className="media-view"
+                            style={{
+                              display: 'flex',
+                              // justifyContent: 'center',
+                              // alignItems: 'center',
+                              // padding: isMobile ? '12px 0' : '',
+                              // marginTop: isMobile ? '10px' : '',
+                            }}
+                          >
                             <Link to={'/deals'}>
-                              <h5>View More</h5>
+                              <h5
+                                style={{
+                                  fontSize: isMobile ? '16px' : '',
+                                  margin: 0,
+                                }}
+                              >
+                                View More
+                              </h5>
                             </Link>
                           </div>
                         </div>
@@ -540,48 +558,44 @@ const Media_Banner = () => {
 
           {banner1 && (
             <div
-              className="col-lg-2 col-md-2  col-12 border "
+              className="col-lg-2 col-md-4 col-sm-12 col-12 border "
               style={{
                 position: 'relative',
                 overflow: 'hidden',
-                padding: '0px',
+                // marginTop: isMobile ? '15px' : '0px',
+                // padding: '0px',
               }}
-              onMouseEnter={() => setHoveredBanner(1)} // Jab mouse aaye
+              onMouseEnter={() => setHoveredBanner(1)}
               onMouseLeave={() => setHoveredBanner(null)}
             >
-              <a href="#">
+              <Link to={banner1.url || '#'}>
                 <div
                   className="Jewellery-banner bg-size"
                   style={{
                     backgroundImage: `url(${banner1.image || defaultImg})`,
                     backgroundSize: 'contain',
                     backgroundRepeat: 'no-repeat',
-                    backgroundPosition: 'center center',
-                    display: 'block',
+                    backgroundPosition: 'center',
+                    width: '100%',
+                    height: isMobile ? '150px' : '420px',
+                    minHeight: '150px',
+                    borderRadius: '10px',
                   }}
-                >
-                  <img
-                    src={banner1.image || defaultImg}
-                    alt={banner1.title}
-                    className="img-fluid bg-img"
-                    style={{ display: 'none' }}
-                    onError={(e) => {
-                      e.currentTarget.src = defaultImg // fallback if image fails to load
-                    }}
-                  />
-                </div>
-              </a>
-              {/* Overlay div inside the same relative parent */}
+                ></div>
+              </Link>
+
               <div
                 className="Jewellery-banner-contian"
                 style={overlayStyle(hoveredBanner === 1)}
               >
                 <h5 style={{ color: banner1.title_color }}>{banner1.title}</h5>
+
                 <h6 style={{ color: banner1.title_color }}>Jewellery</h6>
+
                 <div className="shop">
-                  <a href={banner1.url}>
+                  <Link to={banner1.url || '#'}>
                     shop now <i className="fa fa-arrow-circle-right"></i>
-                  </a>
+                  </Link>
                 </div>
               </div>
             </div>

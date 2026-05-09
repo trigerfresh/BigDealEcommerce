@@ -57,13 +57,13 @@ const NewsLetter = () => {
                               </p>
                               <ul>
                                 <li>
-                                  <a href="jav#" tabIndex="-1">
+                                  <a href="#" tabIndex="-1">
                                     <i className="fa fa-user-md"></i>Donec
                                     lacinia
                                   </a>
                                 </li>
                                 <li>
-                                  <a href="jav#" tabIndex="-1">
+                                  <a href="#" tabIndex="-1">
                                     <i className="fa fa-comments"></i>comants
                                   </a>
                                 </li>
@@ -105,13 +105,13 @@ const NewsLetter = () => {
                               </p>
                               <ul>
                                 <li>
-                                  <a href="jav#" tabIndex="-1">
+                                  <a href="#" tabIndex="-1">
                                     <i className="fa fa-user-md"></i>Donec
                                     lacinia
                                   </a>
                                 </li>
                                 <li>
-                                  <a href="jav#" tabIndex="-1">
+                                  <a href="#" tabIndex="-1">
                                     <i className="fa fa-comments"></i>comants
                                   </a>
                                 </li>
@@ -153,13 +153,13 @@ const NewsLetter = () => {
                               </p>
                               <ul>
                                 <li>
-                                  <a href="jav#" tabIndex="-1">
+                                  <a href="#" tabIndex="-1">
                                     <i className="fa fa-user-md"></i>Donec
                                     lacinia
                                   </a>
                                 </li>
                                 <li>
-                                  <a href="jav#" tabIndex="-1">
+                                  <a href="#" tabIndex="-1">
                                     <i className="fa fa-comments"></i>comants
                                   </a>
                                 </li>
@@ -200,13 +200,13 @@ const NewsLetter = () => {
                               </p>
                               <ul>
                                 <li>
-                                  <a href="jav#" tabIndex="0">
+                                  <a href="#" tabIndex="0">
                                     <i className="fa fa-user-md"></i>Donec
                                     lacinia
                                   </a>
                                 </li>
                                 <li>
-                                  <a href="jav#" tabIndex="0">
+                                  <a href="#" tabIndex="0">
                                     <i className="fa fa-comments"></i>comants
                                   </a>
                                 </li>
@@ -247,13 +247,13 @@ const NewsLetter = () => {
                               </p>
                               <ul>
                                 <li>
-                                  <a href="jav#" tabIndex="0">
+                                  <a href="#" tabIndex="0">
                                     <i className="fa fa-user-md"></i>Donec
                                     lacinia
                                   </a>
                                 </li>
                                 <li>
-                                  <a href="jav#" tabIndex="0">
+                                  <a href="#" tabIndex="0">
                                     <i className="fa fa-comments"></i>comants
                                   </a>
                                 </li>
@@ -294,13 +294,13 @@ const NewsLetter = () => {
                               </p>
                               <ul>
                                 <li>
-                                  <a href="jav#" tabIndex="0">
+                                  <a href="#" tabIndex="0">
                                     <i className="fa fa-user-md"></i>Donec
                                     lacinia
                                   </a>
                                 </li>
                                 <li>
-                                  <a href="jav#" tabIndex="0">
+                                  <a href="#" tabIndex="0">
                                     <i className="fa fa-comments"></i>comants
                                   </a>
                                 </li>
@@ -342,13 +342,13 @@ const NewsLetter = () => {
                               </p>
                               <ul>
                                 <li>
-                                  <a href="jav#" tabIndex="-1">
+                                  <a href="#" tabIndex="-1">
                                     <i className="fa fa-user-md"></i>Donec
                                     lacinia
                                   </a>
                                 </li>
                                 <li>
-                                  <a href="jav#" tabIndex="-1">
+                                  <a href="#" tabIndex="-1">
                                     <i className="fa fa-comments"></i>comants
                                   </a>
                                 </li>
@@ -390,13 +390,13 @@ const NewsLetter = () => {
                               </p>
                               <ul>
                                 <li>
-                                  <a href="jav#" tabIndex="-1">
+                                  <a href="#" tabIndex="-1">
                                     <i className="fa fa-user-md"></i>Donec
                                     lacinia
                                   </a>
                                 </li>
                                 <li>
-                                  <a href="jav#" tabIndex="-1">
+                                  <a href="#" tabIndex="-1">
                                     <i className="fa fa-comments"></i>comants
                                   </a>
                                 </li>
@@ -438,13 +438,13 @@ const NewsLetter = () => {
                               </p>
                               <ul>
                                 <li>
-                                  <a href="jav#" tabIndex="-1">
+                                  <a href="#" tabIndex="-1">
                                     <i className="fa fa-user-md"></i>Donec
                                     lacinia
                                   </a>
                                 </li>
                                 <li>
-                                  <a href="jav#" tabIndex="-1">
+                                  <a href="#" tabIndex="-1">
                                     <i className="fa fa-comments"></i>comants
                                   </a>
                                 </li>
@@ -486,13 +486,13 @@ const NewsLetter = () => {
                               </p>
                               <ul>
                                 <li>
-                                  <a href="jav#" tabIndex="-1">
+                                  <a href="#" tabIndex="-1">
                                     <i className="fa fa-user-md"></i>Donec
                                     lacinia
                                   </a>
                                 </li>
                                 <li>
-                                  <a href="jav#" tabIndex="-1">
+                                  <a href="#" tabIndex="-1">
                                     <i className="fa fa-comments"></i>comants
                                   </a>
                                 </li>
@@ -534,13 +534,13 @@ const NewsLetter = () => {
                               </p>
                               <ul>
                                 <li>
-                                  <a href="jav#" tabIndex="-1">
+                                  <a href="#" tabIndex="-1">
                                     <i className="fa fa-user-md"></i>Donec
                                     lacinia
                                   </a>
                                 </li>
                                 <li>
-                                  <a href="jav#" tabIndex="-1">
+                                  <a href="#" tabIndex="-1">
                                     <i className="fa fa-comments"></i>comants
                                   </a>
                                 </li>
@@ -582,13 +582,13 @@ const NewsLetter = () => {
                               </p>
                               <ul>
                                 <li>
-                                  <a href="jav#" tabIndex="-1">
+                                  <a href="#" tabIndex="-1">
                                     <i className="fa fa-user-md"></i>Donec
                                     lacinia
                                   </a>
                                 </li>
                                 <li>
-                                  <a href="jav#" tabIndex="-1">
+                                  <a href="#" tabIndex="-1">
                                     <i className="fa fa-comments"></i>comants
                                   </a>
                                 </li>
@@ -630,13 +630,13 @@ const NewsLetter = () => {
                               </p>
                               <ul>
                                 <li>
-                                  <a href="jav#" tabIndex="-1">
+                                  <a href="#" tabIndex="-1">
                                     <i className="fa fa-user-md"></i>Donec
                                     lacinia
                                   </a>
                                 </li>
                                 <li>
-                                  <a href="jav#" tabIndex="-1">
+                                  <a href="#" tabIndex="-1">
                                     <i className="fa fa-comments"></i>comants
                                   </a>
                                 </li>

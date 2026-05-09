@@ -1,6 +1,19 @@
-import React from 'react'
+import axios from 'axios'
+import React, { useEffect, useState } from 'react'
 
 const Footer = () => {
+  const [contactData, setContactData] = useState([])
+
+  useEffect(() => {
+    axios
+      .get('http://localhost:2600/api/footer')
+      .then((res) => {
+        setContactData(res.data?.data || [])
+      })
+      .catch((err) => {
+        console.error('Error fetching data : ', err)
+      })
+  })
   return (
     <footer>
       <div className="footer1">
@@ -86,19 +99,20 @@ const Footer = () => {
                   <div className="footer-contant">
                     <ul className="contact-list">
                       <li>
-                        <i className="fa fa-map-marker"></i>big deal store demo
-                        store <br /> india-<span>3654123</span>
+                        <i className="fa fa-map-marker"></i>
+                        {contactData[0]?.site_name}
                       </li>
                       <li>
                         <i className="fa fa-phone"></i>call us:{' '}
-                        <span>123-456-7898</span>
+                        <span>{contactData[0]?.contact_phone}</span>
                       </li>
                       <li>
                         <i className="fa fa-envelope-o"></i>email us:
-                        support@bigdeal.com
+                        {contactData[0]?.contact_email}
                       </li>
                       <li>
-                        <i className="fa fa-fax"></i>fax <span>123456</span>
+                        <i className="fa fa-fax"></i>fax{' '}
+                        <span>{contactData[0]?.fax}</span>
                       </li>
                     </ul>
                   </div>

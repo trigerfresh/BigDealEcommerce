@@ -1,25 +1,51 @@
-import React, { useCallback, useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
-import { getUser } from '../../utils/auth'
+import React, { useCallback } from 'react'
+import { useEffect, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { getUser, setUser } from '../../utils/auth'
 import { useCart } from '../../context/CartContext'
-const Icons = () => {
-  const [user, setUserState] = useState(null)
+import './suggetions.css'
 
-  const [isMobile, setIsMobile] = useState(window.innerWidth <= 768)
+function Icons() {
+  const openAccount = () => setIsOpen(true)
+  const closeAccount = () => setIsOpen(false)
 
+  const [isOpen, setIsOpen] = useState(false)
+  const [isWishlistOpen, setIsWishListOpen] = useState(false)
+  const [isFeatureOpen, setIsFeatureOpen] = useState(false)
   const [wishlist, setWishlist] = useState([])
+
+  const [search, setSearch] = useState('')
+  const [suggestions, setSuggestions] = useState([])
+  const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false)
+  const [isMobile, setIsMobile] = useState(false)
+
+  const navigate = useNavigate()
+
+  useEffect(() => {
+    const checkScreen = () => {
+      setIsMobile(window.innerWidth <= 768)
+    }
+
+    checkScreen()
+    window.addEventListener('resize', checkScreen)
+
+    return () => window.removeEventListener('resize', checkScreen)
+  }, [])
+
+  const handleSearch1 = () => {
+    setIsMobileSearchOpen(true)
+  }
+
+  const closeSearch = () => {
+    setSearch('')
+    setSuggestions([])
+    setIsMobileSearchOpen(false)
+  }
 
   const { cartItems, setCartItems, fetchCart } = useCart()
 
-  useEffect(() => {
-    const handleResize = () => {
-      setIsMobile(window.innerWidth < 768)
-    }
-    window.addEventListener('resize', handleResize)
-    return () => window.removeEventListener('resize', handleResize)
-  }, [])
+  const [user, setUserState] = useState(null)
 
-  //wishlist
   const fetchWishlist = useCallback(async () => {
     try {
       const token = localStorage.getItem('token')
@@ -42,10 +68,6 @@ const Icons = () => {
   }, [])
 
   useEffect(() => {
-    fetchWishlist()
-  }, [fetchWishlist])
-
-  useEffect(() => {
     const handleWishlistUpdate = () => {
       fetchWishlist()
     }
@@ -58,51 +80,74 @@ const Icons = () => {
   }, [fetchWishlist])
 
   useEffect(() => {
-    const handleResize = () => {
-      setIsMobile(window.innerWidth <= 768)
-    }
+    fetchWishlist()
+  }, [fetchWishlist])
 
-    window.addEventListener('resize', handleResize)
-    return () => window.removeEventListener('resize', handleResize)
-  }, [])
+  const removeWishlist = async (id) => {
+    try {
+      const token = localStorage.getItem('token')
+      const res = await fetch(`http://localhost:2600/api/wishlist/${id}`, {
+        method: 'DELETE',
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      })
+      const data = await res.json()
+      if (res.ok) {
+        setWishlist((prev) => prev.filter((item) => item.id !== id))
+        window.dispatchEvent(new Event('wishlistUpdated'))
+      } else {
+        console.error('Delete failed: ', data)
+      }
+    } catch (err) {
+      console.error(err)
+    }
+  }
+
+  const total = wishlist.reduce(
+    (sum, item) =>
+      sum + Number(item.mrp_price || 0) * Number(item.wishlist_qty || 1),
+    0,
+  )
+
+  const taxAmount = total * 0.18
+  const finalAmount = total + taxAmount
+
+  const [form, setForm] = useState({
+    email: '',
+    password: '',
+  })
 
   useEffect(() => {
     const u = getUser()
     setUserState(u)
   }, [])
 
-  useEffect(() => {
-    const $ = window.$
-    if (!$) return
+  const openWishlist = (e) => {
+    e.preventDefault()
+    setIsWishListOpen(true)
+  }
 
-    // Hide initially
-    $('.searchbar-input').hide()
-
-    // Open search
-    $('.mobile-search').on('click', function () {
-      $('.searchbar-input').fadeIn()
-      $('.searchbar-input').addClass('open')
-    })
-
-    // Close search
-    $('.close-searchbar').on('click', function () {
-      $('.searchbar-input').fadeOut()
-      $('.searchbar-input').removeClass('open')
-    })
-
-    // Cleanup (VERY IMPORTANT)
-    return () => {
-      $('.mobile-search-icon').off('click')
-      $('.close-searchbar').off('click')
-    }
-  }, [])
+  const closeWishlist = (e) => {
+    e.preventDefault()
+    setIsWishListOpen(false)
+  }
 
   return (
     <>
       <div className="icon-block">
         <ul>
-          <li className="mobile-search m-1">
-            <Link>
+          <li
+            className="mobile-search m-1"
+            onClick={handleSearch1}
+            style={{ cursor: 'pointer' }}
+          >
+            <Link
+              style={{
+                position: 'relative',
+                top: '5px',
+              }}
+            >
               <svg
                 version="1.1"
                 xmlns="http://www.w3.org/2000/svg"
@@ -118,10 +163,10 @@ const Icons = () => {
                     <g>
                       <path
                         d="M606.209,578.714L448.198,423.228C489.576,378.272,515,318.817,515,253.393C514.98,113.439,399.704,0,257.493,0
-                            C115.282,0,0.006,113.439,0.006,253.393s115.276,253.393,257.487,253.393c61.445,0,117.801-21.253,162.068-56.586
-                            l158.624,156.099c7.729,7.614,20.277,7.614,28.006,0C613.938,598.686,613.938,586.328,606.209,578.714z M257.493,467.8
-                            c-120.326,0-217.869-95.993-217.869-214.407S137.167,38.986,257.493,38.986c120.327,0,217.869,95.993,217.869,214.407
-                            S377.82,467.8,257.493,467.8z"
+                                                C115.282,0,0.006,113.439,0.006,253.393s115.276,253.393,257.487,253.393c61.445,0,117.801-21.253,162.068-56.586
+                                                l158.624,156.099c7.729,7.614,20.277,7.614,28.006,0C613.938,598.686,613.938,586.328,606.209,578.714z M257.493,467.8
+                                                c-120.326,0-217.869-95.993-217.869-214.407S137.167,38.986,257.493,38.986c120.327,0,217.869,95.993,217.869,214.407
+                                                S377.82,467.8,257.493,467.8z"
                       ></path>
                     </g>
                   </g>
@@ -130,34 +175,32 @@ const Icons = () => {
             </Link>
           </li>
 
+          {/* Open Account Start */}
+
           {isMobile &&
             (!user ? (
-              <li className="mobile-user onhover-dropdown m-1">
+              <li className="mobile-user onhover-dropdown">
                 <Link to="/login">
                   <svg
                     version="1.1"
                     xmlns="http://www.w3.org/2000/svg"
-                    xmlnsXlink="http://www.w3.org/1999/xlink"
-                    x="0px"
-                    y="0px"
                     viewBox="0 0 512 512"
                     style={{ enableBackground: 'new 0 0 512 512' }}
-                    xmlSpace="preserve"
                   >
                     <g>
                       <g>
                         <path
                           d="M256,0c-74.439,0-135,60.561-135,135s60.561,135,135,135s135-60.561,135-135S330.439,0,256,0z M256,240
-                                      c-57.897,0-105-47.103-105-105c0-57.897,47.103-105,105-105c57.897,0,105,47.103,105,105C361,192.897,313.897,240,256,240z"
-                        ></path>
+                      c-57.897,0-105-47.103-105-105c0-57.897,47.103-105,105-105c57.897,0,105,47.103,105,105C361,192.897,313.897,240,256,240z"
+                        />
                       </g>
                     </g>
                     <g>
                       <g>
                         <path
                           d="M297.833,301h-83.667C144.964,301,76.669,332.951,31,401.458V512h450V401.458C435.397,333.05,367.121,301,297.833,301z
-                                       M451.001,482H451H61v-71.363C96.031,360.683,152.952,331,214.167,331h83.667c61.215,0,118.135,29.683,153.167,79.637V482z"
-                        ></path>
+                      M451.001,482H451H61v-71.363C96.031,360.683,152.952,331,214.167,331h83.667c61.215,0,118.135,29.683,153.167,79.637V482z"
+                        />
                       </g>
                     </g>
                   </svg>
@@ -179,21 +222,36 @@ const Icons = () => {
                     objectFit: 'cover',
                     cursor: 'pointer',
                     position: 'relative',
-                    top: '0px',
                     left: '300px',
                   }}
                 />
               </Link>
             ))}
 
-          {/* Open Account */}
           <div id="myAccount" className="add_to_cart right account-bar">
-            <Link className="overlay" onClick={() => closeAccount()}></Link>
+            <Link
+              href="#"
+              className="overlay"
+              onClick={(e) => {
+                e.preventDefault()
+                if (typeof window.closeAccount === 'function') {
+                  window.closeAccount()
+                }
+              }}
+            ></Link>
             <div className="cart-inner">
               <div className="cart_top">
                 <h3>my account</h3>
                 <div className="close-cart">
-                  <Link onClick={() => closeAccount()}>
+                  <Link
+                    href="#"
+                    onClick={(e) => {
+                      e.preventDefault()
+                      if (typeof window.closeAccount === 'function') {
+                        window.closeAccount()
+                      }
+                    }}
+                  >
                     <i className="fa fa-times" aria-hidden="true"></i>
                   </Link>
                 </div>
@@ -237,12 +295,14 @@ const Icons = () => {
               </form>
             </div>
           </div>
-          {/* Open Account */}
 
-          <li className="mobile-setting m-1">
-            <Link onClick={() => openSetting()}>
+          {/* Open Account End */}
+
+          {/* My Account start */}
+          <li className="mobile-setting" onClick={() => openSetting()}>
+            <Link href="#">
               <svg
-                enableBackground="new 0 0 512 512"
+                style={{ enableBackground: 'new 0 0 512 512' }}
                 viewBox="0 0 512 512"
                 xmlns="http://www.w3.org/2000/svg"
               >
@@ -252,14 +312,17 @@ const Icons = () => {
             </Link>
           </li>
 
-          {/* Open setting sidebar */}
           <div id="mySetting" className="add_to_cart right">
-            <Link className="overlay" onClick={() => closeSetting()}></Link>
+            <Link
+              href="#"
+              className="overlay"
+              onClick={() => closeSetting()}
+            ></Link>
             <div className="cart-inner">
               <div className="cart_top">
                 <h3>my setting</h3>
                 <div className="close-cart">
-                  <Link onClick={() => closeSetting()}>
+                  <Link href="#" onClick={() => closeSetting()}>
                     <i className="fa fa-times" aria-hidden="true"></i>
                   </Link>
                 </div>
@@ -286,52 +349,199 @@ const Icons = () => {
             </div>
           </div>
 
-          {/* close setting sidebar */}
+          {/* My Account end */}
 
+          {/* Wish List Started */}
           {isMobile && (
             <li
-              className="mobile-wishlist item-count m-1"
-              onClick={() => openWishlist()}
+              className="mobile-wishlist item-count"
+              onClick={openWishlist}
+              style={{ cursor: 'pointer' }}
             >
-              <div
-                className="item-count-contain inverce"
-                style={{
-                  position: 'relative',
-                  left: '10px',
-                  top: '8px',
-                }}
-              >
-                {' '}
-                {wishlist.length}{' '}
-              </div>
-              <Link>
+              <a href="#" onClick={(e) => e.preventDefault()}>
                 <svg
                   viewBox="0 -28 512.001 512"
                   xmlns="http://www.w3.org/2000/svg"
+                  style={{ position: 'relative', top: '14px' }}
                 >
                   <path d="m256 455.515625c-7.289062 0-14.316406-2.640625-19.792969-7.4375-20.683593-18.085937-40.625-35.082031-58.21875-50.074219l-.089843-.078125c-51.582032-43.957031-96.125-81.917969-127.117188-119.3125-34.644531-41.804687-50.78125-81.441406-50.78125-124.742187 0-42.070313 14.425781-80.882813 40.617188-109.292969 26.503906-28.746094 62.871093-44.578125 102.414062-44.578125 29.554688 0 56.621094 9.34375 80.445312 27.769531 12.023438 9.300781 22.921876 20.683594 32.523438 33.960938 9.605469-13.277344 20.5-24.660157 32.527344-33.960938 23.824218-18.425781 50.890625-27.769531 80.445312-27.769531 39.539063 0 75.910156 15.832031 102.414063 44.578125 26.191406 28.410156 40.613281 67.222656 40.613281 109.292969 0 43.300781-16.132812 82.9375-50.777344 124.738281-30.992187 37.398437-75.53125 75.355469-127.105468 119.308594-17.625 15.015625-37.597657 32.039062-58.328126 50.167969-5.472656 4.789062-12.503906 7.429687-19.789062 7.429687zm-112.96875-425.523437c-31.066406 0-59.605469 12.398437-80.367188 34.914062-21.070312 22.855469-32.675781 54.449219-32.675781 88.964844 0 36.417968 13.535157 68.988281 43.882813 105.605468 29.332031 35.394532 72.960937 72.574219 123.476562 115.625l.09375.078126c17.660156 15.050781 37.679688 32.113281 58.515625 50.332031 20.960938-18.253907 41.011719-35.34375 58.707031-50.417969 50.511719-43.050781 94.136719-80.222656 123.46875-115.617188 30.34375-36.617187 43.878907-69.1875 43.878907-105.605468 0-34.515625-11.605469-66.109375-32.675781-88.964844-20.757813-22.515625-49.300782-34.914062-80.363282-34.914062-22.757812 0-43.652344 7.234374-62.101562 21.5-16.441406 12.71875-27.894532 28.796874-34.609375 40.046874-3.453125 5.785157-9.53125 9.238282-16.261719 9.238282s-12.808594-3.453125-16.261719-9.238282c-6.710937-11.25-18.164062-27.328124-34.609375-40.046874-18.449218-14.265626-39.34375-21.5-62.097656-21.5zm0 0"></path>
                 </svg>
-                {/* <div className="item-count-contain">2</div> */}
-              </Link>
+                <div
+                  className="item-count-contain"
+                  style={{
+                    position: 'relative',
+                    top: '-10px',
+                    left: '10px',
+                  }}
+                >
+                  {wishlist.length}
+                </div>
+              </a>
             </li>
           )}
+          {/* Wishlist Sidebar*/}
+
+          <div
+            id="wishlist_side"
+            className={`add_to_cart right ${isWishlistOpen ? 'open' : ''}`}
+            style={{
+              position: 'fixed',
+              top: 0,
+              right: isWishlistOpen ? '0' : '-100%', // CSS Logic to slide in/out
+              width: '300px',
+              height: '100vh',
+              backgroundColor: '#fff',
+              zIndex: 1050,
+              transition: 'all 0.4s ease',
+              boxShadow: isWishlistOpen
+                ? '-5px 0 15px rgba(0,0,0,0.1)'
+                : 'none',
+            }}
+          >
+            {/* Overlay to close when clicking outside */}
+            {isWishlistOpen && (
+              <div
+                onClick={closeWishlist}
+                style={{
+                  position: 'fixed',
+                  top: 0,
+                  left: 0,
+                  width: '100%',
+                  height: '100%',
+                  backgroundColor: 'rgba(0,0,0,0.5)',
+                  zIndex: -1,
+                }}
+              />
+            )}
+
+            <div className="cart-inner">
+              <div className="cart_top">
+                <h3>my wishlist</h3>
+                <div className="close-cart">
+                  <a href="#" onClick={closeWishlist}>
+                    <i className="fa fa-times" aria-hidden="true"></i>
+                  </a>
+                </div>
+              </div>
+
+              <div className="cart_media">
+                {!user ? (
+                  <div style={{ padding: '20px', textAlign: 'center' }}>
+                    <p>You need to login first 🔒</p>
+                    <Link className="btn btn-solid btn-sm" to="/login">
+                      Login
+                    </Link>
+                  </div>
+                ) : (
+                  <>
+                    <ul className="cart_product">
+                      {/* Hardcoded Product 1 */}
+                      <li>
+                        {wishlist.length === 0 ? (
+                          <p>Wishlist is empty 😢</p>
+                        ) : (
+                          wishlist.map((item) => (
+                            <li key={item.id}>
+                              <div className="media">
+                                <a href="#">
+                                  <img
+                                    alt="product"
+                                    className="me-3"
+                                    src={
+                                      item.image1 ||
+                                      '../assets/images/furniture1/product/7.jpg'
+                                    }
+                                    style={{ objectFit: 'cover' }}
+                                  />
+                                </a>
+                                <div className="media-body">
+                                  <a href="#">
+                                    <h4>{item.item_name}</h4>
+                                  </a>
+                                  <h6>
+                                    ₹{item.mrp_price}{' '}
+                                    <span>₹{item.sale_price}</span>
+                                  </h6>
+                                  <div className="addit-box">
+                                    <div className="pro-add">
+                                      {/* <a href="#">
+                                                        <i className="fa fa-edit"></i>
+                                                      </a> */}
+                                      <a
+                                        onClick={() => removeWishlist(item.id)}
+                                        style={{
+                                          background: 'none',
+                                          border: 'none',
+                                        }}
+                                      >
+                                        <i className="fa fa-trash"></i>
+                                      </a>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                            </li>
+                          ))
+                        )}
+                      </li>
+                    </ul>
+
+                    <ul className="cart_total">
+                      <li>
+                        subtotal : <span>₹{total}</span>
+                      </li>
+                      <li>
+                        shipping : <span>free</span>
+                      </li>
+                      <li>
+                        <div className="total">
+                          total <span>₹{taxAmount}</span>
+                        </div>
+                      </li>
+                      <li>
+                        <div className="buttons">
+                          <Link
+                            href="/wishlistPage"
+                            className="btn btn-solid btn-block btn-md"
+                          >
+                            view wishlist
+                          </Link>
+                        </div>
+                      </li>
+                    </ul>
+                  </>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* WishList Sidebar */}
+
+          {/* WishList Sidebar */}
+
+          {/* Wish List Ended */}
+
+          {/* Cart Start */}
 
           {isMobile && (
-            <li className="mobile-cart item-count" onClick={() => openCart()}>
-              <div
-                className="item-count-contain inverce"
+            <li
+              className="mobile-cart item-count"
+              onClick={(e) => {
+                e.preventDefault()
+                if (typeof window.openCart === 'function') {
+                  window.openCart()
+                }
+              }}
+            >
+              <Link
+                href="#"
                 style={{
                   position: 'relative',
-                  left: '10px',
-                  top: '8px',
+                  top: '14px',
                 }}
               >
-                {' '}
-                {cartItems.length}{' '}
-              </div>
-              <Link>
                 <svg
-                  enableBackground="new 0 0 512 512"
+                  style={{ enableBackground: 'new 0 0 512 512' }}
                   viewBox="0 0 512 512"
                   xmlns="http://www.w3.org/2000/svg"
                 >
@@ -340,18 +550,30 @@ const Icons = () => {
                   </g>
                 </svg>
               </Link>
-              {/* <div className="item-count-contain">3</div> */}
+              <div
+                className="item-count-contain"
+                style={{
+                  position: 'relative',
+                  top: '-10px',
+                  left: '10px',
+                }}
+              >
+                3
+              </div>
             </li>
           )}
 
-          {/* Cart sidebar */}
           <div id="cart_side" className="add_to_cart right ">
-            <Link className="overlay" onClick={() => closeCart()}></Link>
+            <Link
+              href="#"
+              className="overlay"
+              onClick={() => closeCart()}
+            ></Link>
             <div className="cart-inner">
               <div className="cart_top">
                 <h3>my cart</h3>
                 <div className="close-cart">
-                  <Link onClick={() => closeCart()}>
+                  <Link href="#" onClick={() => closeCart()}>
                     <i className="fa fa-times" aria-hidden="true"></i>
                   </Link>
                 </div>
@@ -360,16 +582,16 @@ const Icons = () => {
                 <ul className="cart_product">
                   <li>
                     <div className="media">
-                      <a href="#">
+                      <a href="product-page(left-sidebar).html">
                         <img
                           alt="megastore1"
                           className="me-3"
-                          src="../assets/images/marketplace/product/1.jpg"
+                          src="../assets/images/layout-5/product/1.jpg"
                         />
                       </a>
                       <div className="media-body">
-                        <a href="#">
-                          <h4>redmi not 3</h4>
+                        <a href="product-page(left-sidebar).html">
+                          <h4>Vacuum Cleaner</h4>
                         </a>
                         <h6>
                           $80.00 <span>$120.00</span>
@@ -404,16 +626,16 @@ const Icons = () => {
                   </li>
                   <li>
                     <div className="media">
-                      <a href="#">
+                      <a href="product-page(left-sidebar).html">
                         <img
                           alt="megastore1"
                           className="me-3"
-                          src="../assets/images/marketplace/product/2.jpg"
+                          src="../assets/images/layout-5/product/2.jpg"
                         />
                       </a>
                       <div className="media-body">
-                        <a href="#">
-                          <h4>Double Door </h4>
+                        <a href="product-page(left-sidebar).html">
+                          <h4>electronic shaver</h4>
                         </a>
                         <h6>
                           $80.00 <span>$120.00</span>
@@ -448,17 +670,18 @@ const Icons = () => {
                   </li>
                   <li>
                     <div className="media">
-                      <a href="#">
+                      <a href="product-page(left-sidebar).html">
                         <img
                           alt="megastore1"
                           className="me-3"
-                          src="../assets/images/marketplace/product/3.jpg"
+                          src="../assets/images/layout-5/product/3.jpg"
                         />
                       </a>
                       <div className="media-body">
-                        <a href="#">
-                          <h4>woman hande bag</h4>
+                        <a href="product-page(left-sidebar).html">
+                          <h4>vivo y30</h4>
                         </a>
+
                         <h6>
                           $80.00 <span>$120.00</span>
                         </h6>
@@ -508,10 +731,10 @@ const Icons = () => {
                   </li>
                   <li>
                     <div className="buttons">
-                      <a href="#" className="btn btn-solid btn-sm">
+                      <a href="cart.html" className="btn btn-solid btn-sm">
                         view cart
                       </a>
-                      <a href="#" className="btn btn-solid btn-sm ">
+                      <a href="checkout.html" className="btn btn-solid btn-sm ">
                         checkout
                       </a>
                     </div>
@@ -520,8 +743,32 @@ const Icons = () => {
               </div>
             </div>
           </div>
-          {/* Cart Sidebar */}
         </ul>
+
+        {/* Cart end */}
+        {suggestions.length > 0 && (
+          <div
+            className={
+              isMobileSearchOpen
+                ? 'suggestion-box mobile-suggestion'
+                : 'suggestion-box'
+            }
+          >
+            {suggestions.map((item) => (
+              <div
+                key={item.productid}
+                onClick={() => {
+                  setSearch('')
+                  setSuggestions([])
+                  navigate(`/search?q=${encodeURIComponent(item.item_name)}`)
+                }}
+                style={{ cursor: 'pointer', padding: '5px' }}
+              >
+                {item.item_name}
+              </div>
+            ))}
+          </div>
+        )}
       </div>
     </>
   )

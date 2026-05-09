@@ -115,7 +115,10 @@ const MegaStore = () => {
         <div className="container-fluid">
           <div className="row mega-slide-block">
             <div className="col-xl-9 col-lg-12">
-              <div className="row" style={{ marginLeft: '10px' }}>
+              <div
+                className="row"
+                style={{ marginLeft: isMobile ? 'none' : '10px' }}
+              >
                 {loading ? (
                   <div style={{ padding: '20px', fontSize: '18px' }}>
                     Loading banners...

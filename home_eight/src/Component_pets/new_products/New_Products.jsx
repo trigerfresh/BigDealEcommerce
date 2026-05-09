@@ -232,10 +232,7 @@ const New_Products = () => {
                               </a>
                             </div>
                             <div className="product-back">
-                              <a
-                                href="product-page(left-sidebar).html"
-                                tabIndex="-1"
-                              >
+                              <a href="#" tabIndex="-1">
                                 <img
                                   src={product.image1 || defaultImg}
                                   className="img-fluid  "

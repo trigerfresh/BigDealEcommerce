@@ -10,7 +10,7 @@ const Footer = () => {
 
   useEffect(() => {
     axios
-      .get(`${BASE_URL}/admin/get-contact-us-data`)
+      .get('http://localhost:2600/api/footer')
       .then((res) => {
         setContactData(res.data?.data || [])
       })
@@ -136,10 +136,10 @@ const Footer = () => {
                         <ul className="contact-list">
                           <li>
                             <i
-                              className="fa fa-user"
+                              className="fa fa-location"
                               style={{ marginRight: '8px' }}
                             ></i>
-                            {contactData[0].customerName}
+                            {contactData[0].site_name}
                           </li>
 
                           <li>
@@ -148,8 +148,8 @@ const Footer = () => {
                               style={{ marginRight: '8px' }}
                             ></i>{' '}
                             <strong>Email Us: </strong>
-                            <a href={`mailto:${contactData[0].customerEmail}`}>
-                              {contactData[0].customerEmail}
+                            <a href={`mailto:${contactData[0].contact_email}`}>
+                              {contactData[0].contact_email}
                             </a>
                           </li>
 
@@ -159,8 +159,19 @@ const Footer = () => {
                               style={{ marginRight: '8px' }}
                             ></i>
                             <strong>Call Us: </strong>
-                            <a href={`tel:${contactData[0].customerPhoneNo}`}>
-                              {contactData[0].customerPhoneNo}
+                            <a href={`tel:${contactData[0].contact_phone}`}>
+                              {contactData[0].contact_phone}
+                            </a>
+                          </li>
+
+                          <li>
+                            <i
+                              className="fa fa-fax"
+                              style={{ marginRight: '8px' }}
+                            ></i>{' '}
+                            <strong>Fax: </strong>
+                            <a href={`mailto:${contactData[0].fax}`}>
+                              {contactData[0].fax}
                             </a>
                           </li>
                         </ul>

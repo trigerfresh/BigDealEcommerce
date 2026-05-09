@@ -21,6 +21,22 @@ const Products = () => {
 
   const navigate = useNavigate()
 
+  const [isMobile, setIsMobile] = useState(window.innerWidth <= 768)
+  const [isTablet, setIsTablet] = useState(
+    window.innerWidth > 768 && window.innerWidth <= 1024,
+  )
+
+  useEffect(() => {
+    const handleResize = () => {
+      setIsMobile(window.innerWidth <= 768)
+      setIsTablet(window.innerWidth > 768 && window.innerWidth <= 1024)
+    }
+
+    window.addEventListener('resize', handleResize)
+
+    return () => window.removeEventListener('resize', handleResize)
+  }, [])
+
   const getSlides = () => {
     const width = window.innerWidth
 
@@ -405,13 +421,21 @@ const Products = () => {
           <div
             className="media-view"
             style={{
+              display: 'flex',
               textAlign: 'start',
               marginTop: '10px',
               paddingBottom: '10px', // ✅ extra space
             }}
           >
             <Link to={`/${type}`}>
-              <h5>View More</h5>
+              <h5
+                style={{
+                  fontSize: isMobile ? '16px' : '',
+                  margin: 0,
+                }}
+              >
+                View More
+              </h5>
             </Link>
           </div>
         </div>

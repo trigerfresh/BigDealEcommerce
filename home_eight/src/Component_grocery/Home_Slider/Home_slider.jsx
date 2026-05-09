@@ -62,7 +62,7 @@ const Home_Slider = () => {
   return (
     <section
       className="theme-slider section-py-space home-slide"
-      style={{ paddingTop: isMobile ? '40px' : '18px' }}
+      style={{ paddingTop: isMobile ? '4px' : '4px' }}
     >
       <div className="custom-container">
         <div className="row slider-layout-4">

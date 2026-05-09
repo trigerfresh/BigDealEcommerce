@@ -100,7 +100,7 @@ const Blog = () => {
                       >
                         <div className="blog-contain blog-border">
                           <div className="blog-img">
-                            <a href="blog-details.html">
+                            <a href="#">
                               <img
                                 src={blog.image}
                                 alt="blog"
@@ -110,7 +110,7 @@ const Blog = () => {
                           </div>
 
                           <div className="blog-details-2">
-                            <a href="blog-details.html">
+                            <a href="#">
                               <h4>{blog.title}</h4>
                             </a>
 
@@ -119,10 +119,7 @@ const Blog = () => {
                               elit. Curabitur eleifend a massa rhoncus gravida.
                             </p>
 
-                            <a
-                              href="blog-details.html"
-                              className="btn btn-rounded btn-xs"
-                            >
+                            <a href="#" className="btn btn-rounded btn-xs">
                               read more
                             </a>
                           </div>

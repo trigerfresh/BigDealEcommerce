@@ -17,7 +17,7 @@ import Special_Products from './Special_Products/Special_Products'
 import Icons from './components/Icons'
 // import '../../../home_eight/public/assets/css/color9.css'
 
-const Home_kids = () => {
+const Home_kids = ({ showMobileSearch, setShowMobileSearch }) => {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
@@ -46,8 +46,12 @@ const Home_kids = () => {
     <>
       <header id="stickyheader" className="">
         <TopHeader />
-        <MainHeader />
-        <Navbar />
+        <MainHeader style={{ fontFamily: '"Balsamiq Sans", cursive' }} />
+        <Navbar
+          style={{ fontFamily: '"Balsamiq Sans", cursive' }}
+          showMobileSearch={showMobileSearch}
+          setShowMobileSearch={setShowMobileSearch}
+        />
       </header>
       <Kids_slide />
       <Services />
@@ -62,7 +66,10 @@ const Home_kids = () => {
       <Instagram />
       <Footer />
       <div className="mobile-fix-option">
-        <Icons />
+        <Icons
+          showMobileSearch={showMobileSearch}
+          setShowMobileSearch={setShowMobileSearch}
+        />
       </div>
     </>
   )
