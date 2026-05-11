@@ -393,9 +393,21 @@ const HotDealSection = () => {
                 </div>
               ))}
               <div className="media-banner-box">
-                <div className="media-view">
+                <div
+                  className="media-view"
+                  style={{
+                    display: 'flex',
+                  }}
+                >
                   <Link to={'/deals'}>
-                    <h5>View More</h5>
+                    <h5
+                      style={{
+                        fontSize: isMobile ? '16px' : '',
+                        margin: 0,
+                      }}
+                    >
+                      View More
+                    </h5>
                   </Link>
                 </div>
               </div>
@@ -571,9 +583,21 @@ const HotDealSection = () => {
                 </div>
               ))}
               <div className="media-banner-box">
-                <div className="media-view">
+                <div
+                  className="media-view"
+                  style={{
+                    display: 'flex',
+                  }}
+                >
                   <Link to={'/deals'}>
-                    <h5>View More</h5>
+                    <h5
+                      style={{
+                        fontSize: isMobile ? '16px' : '',
+                        margin: 0,
+                      }}
+                    >
+                      View More
+                    </h5>
                   </Link>
                 </div>
               </div>
@@ -946,9 +970,21 @@ const HotDealSection = () => {
                 </div>
               ))}
               <div className="media-banner-box">
-                <div className="media-view">
+                <div
+                  className="media-view"
+                  style={{
+                    display: 'flex',
+                  }}
+                >
                   <Link to={'/deals'}>
-                    <h5>View More</h5>
+                    <h5
+                      style={{
+                        fontSize: isMobile ? '16px' : '',
+                        margin: 0,
+                      }}
+                    >
+                      View More
+                    </h5>
                   </Link>
                 </div>
               </div>

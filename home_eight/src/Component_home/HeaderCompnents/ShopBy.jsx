@@ -10,9 +10,6 @@ const ShopBy = ({ categoryOpen, toggleMenu }) => {
   const [categories, setCategories] = useState([])
   const location = useLocation()
 
-  // const [categoryOpen, setCategoryOpen] = useState(() => {
-  //   return location.pathname === '/'
-  // })
   const [wishlist, setWishlist] = useState([])
 
   const [search, setSearch] = useState('')
@@ -25,6 +22,8 @@ const ShopBy = ({ categoryOpen, toggleMenu }) => {
   const [user, setUserState] = useState(null)
 
   const [isMobile, setIsMobile] = useState(window.innerWidth < 768)
+
+  const [showSearchBar, setShowSearchBar] = useState(false)
 
   useEffect(() => {
     const handleResize = () => {
@@ -73,6 +72,12 @@ const ShopBy = ({ categoryOpen, toggleMenu }) => {
     return () => clearTimeout(delay)
   }, [search])
 
+  useEffect(() => {
+    setShowSearchBar(false)
+    setSearch('')
+    setSuggestions([])
+  }, [location.pathname])
+
   // const handleCategoryToggle = () => {
   //   setCategoryOpen((prev) => !prev)
   // }
@@ -104,22 +109,22 @@ const ShopBy = ({ categoryOpen, toggleMenu }) => {
     setCartItems([]) // ✅ cart clear (IMPORTANT)
   }
 
-  useEffect(() => {
-    const $ = window.$
-    if (!$) return
+  // useEffect(() => {
+  //   const $ = window.$
+  //   if (!$) return
 
-    $('.mobile-search').on('click', function () {
-      $('.searchbar-input').addClass('open')
-    })
-    $('.close-searchbar').on('click', function () {
-      $('.searchbar-input').removeClass('open')
-    })
+  //   $('.mobile-search').on('click', function () {
+  //     $('.searchbar-input').addClass('open')
+  //   })
+  //   $('.close-searchbar').on('click', function () {
+  //     $('.searchbar-input').removeClass('open')
+  //   })
 
-    return () => {
-      $('.mobile-search').off('click')
-      $('.close-searchbar').off('click')
-    }
-  }, [])
+  //   return () => {
+  //     $('.mobile-search').off('click')
+  //     $('.close-searchbar').off('click')
+  //   }
+  // }, [])
 
   useEffect(() => {
     const fetchCategories = async () => {
@@ -300,7 +305,9 @@ const ShopBy = ({ categoryOpen, toggleMenu }) => {
                 <ul className="theme-color">
                   <li
                     className="mobile-search icon-md-block"
-                    onClick={handleSearch}
+                    style={{ cursor: 'pointer' }}
+                    // onClick={handleSearch}
+                    onClick={() => setShowSearchBar((prev) => !prev)}
                   >
                     <svg
                       version="1.1"
@@ -599,7 +606,12 @@ const ShopBy = ({ categoryOpen, toggleMenu }) => {
         </div>
       </div>
 
-      <div className="searchbar-input ajax-search the-basics">
+      <div
+        className="searchbar-input ajax-search the-basics"
+        style={{
+          display: showSearchBar ? 'block' : 'none',
+        }}
+      >
         <div className="input-group" style={{ position: 'relative' }}>
           <span className="input-group-text">
             <svg
@@ -632,9 +644,11 @@ const ShopBy = ({ categoryOpen, toggleMenu }) => {
           <span
             className="input-group-text close-searchbar"
             onClick={() => {
+              setShowSearchBar(false)
               setSearch('')
               setSuggestions([])
             }}
+            style={{ cursor: 'pointer' }}
             style={{ cursor: 'pointer' }}
           >
             <svg viewBox="0 0 329.26933 329" xmlns="http://www.w3.org/2000/svg">

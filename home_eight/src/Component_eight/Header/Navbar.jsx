@@ -1674,10 +1674,13 @@ const Navbar = () => {
                             <ul className="cart_total">
                               <li
                                 style={{
-                                  padding: '25px',
+                                  paddingLeft: '5px',
                                 }}
                               >
                                 subtotal : <span>₹{total}</span>
+                              </li>
+                              <li>
+                                Shipping : <span>Free</span>
                               </li>
                               <li>
                                 Tax : <span>{taxAmount}</span>
@@ -1692,6 +1695,10 @@ const Navbar = () => {
                                   <Link
                                     href="/wishlistPage"
                                     className="btn btn-solid btn-block btn-md"
+                                    style={{
+                                      textAlign: 'center',
+                                      alignItems: 'center',
+                                    }}
                                   >
                                     view wishlist
                                   </Link>

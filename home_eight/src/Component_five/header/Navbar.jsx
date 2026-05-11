@@ -430,8 +430,11 @@ const Navbar = () => {
                             style={{
                               width: '40px',
                               height: '30px',
+                              padding: '2px',
                               objectFit: 'cover',
                               flexShrink: 0,
+                              border: '1px solid #444444',
+                              borderRadius: '50%',
                             }}
                           />
                           <span

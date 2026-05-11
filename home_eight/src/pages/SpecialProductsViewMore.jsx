@@ -5,15 +5,23 @@ import defaultImg from './download.jfif'
 const SpecialProductsViewMore = () => {
   const [subCategories, setSubCategories] = useState([])
   const [activeCategory, setActiveCategory] = useState('')
+  const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     fetch(`http://localhost:2600/api/special`)
       .then((res) => res.json())
       .then((data) => {
         setSubCategories(data.data)
+        setLoading(false)
       })
       .catch((err) => console.error(err))
   }, [])
+
+  if (loading) {
+    return (
+      <p style={{ textAlign: 'center', padding: '5px' }}>Loading products...</p>
+    )
+  }
 
   return (
     <div className="container mt-2">

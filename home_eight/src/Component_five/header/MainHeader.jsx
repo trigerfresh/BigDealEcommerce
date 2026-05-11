@@ -129,6 +129,7 @@ const MainHeader = () => {
                                     height: '30px',
                                     objectFit: 'cover',
                                     flexShrink: 0,
+                                    border: '1px solid gray',
                                   }}
                                   onError={(e) => {
                                     e.currentTarget.src = defaultImg
@@ -308,7 +309,7 @@ const MainHeader = () => {
                 : 'suggestion-box'
             }
             style={{
-              top: '202px' /* input ke niche */,
+              top: '200px' /* input ke niche */,
               left: '27.3%',
               width: '19%',
               background: '#fff',

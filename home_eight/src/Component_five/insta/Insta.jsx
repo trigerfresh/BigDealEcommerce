@@ -1,739 +1,99 @@
 import React from 'react'
+import Slider from 'react-slick'
+
+import 'slick-carousel/slick/slick.css'
+import 'slick-carousel/slick/slick-theme.css'
 
 const Insta = () => {
+  const instaData = [
+    ['1.jpg', '2.jpg'],
+    ['3.jpg', '4.jpg'],
+    ['5.jpg', '6.jpg'],
+    ['7.jpg', '8.jpg'],
+    ['9.jpg', '10.jpg'],
+    ['11.jpg', '12.jpg'],
+    ['13.jpg', '14.jpg'],
+    ['2.jpg', '6.jpg'],
+  ]
+
+  const settings = {
+    dots: false,
+    infinite: true,
+    speed: 500,
+    slidesToShow: 6,
+    slidesToScroll: 1,
+    arrows: true,
+    autoplay: true,
+    autoplaySpeed: 2000,
+    responsive: [
+      {
+        breakpoint: 1200,
+        settings: {
+          slidesToShow: 5,
+        },
+      },
+      {
+        breakpoint: 992,
+        settings: {
+          slidesToShow: 4,
+        },
+      },
+      {
+        breakpoint: 768,
+        settings: {
+          slidesToShow: 3,
+        },
+      },
+      {
+        breakpoint: 576,
+        settings: {
+          slidesToShow: 2,
+        },
+      },
+    ],
+  }
+
   return (
-    <section className="instagram section-big-mt-space  section-big-py-space b-g-white">
+    <section className="instagram section-big-mt-space section-big-py-space b-g-white">
       <div className="container">
         <div className="row">
           <div className="col">
             <div className="insta-contant insta-contant-inverse">
-              <div className="slide-7 no-arrow slick-initialized slick-slider">
-                <button
-                  className="slick-prev slick-arrow"
-                  aria-label="Previous"
-                  type="button"
-                  style={{ display: 'inline-block' }}
-                >
-                  Previous
-                </button>
-                <div className="slick-list draggable">
-                  <div
-                    className="slick-track"
-                    style={{
-                      opacity: 1,
-                      width: '4004px',
-                      transform: 'translate3d(-1092px, 0px, 0px)',
-                    }}
-                  >
+              <Slider {...settings} className="slide-7 no-arrow">
+                {instaData.map((item, index) => (
+                  <div key={index}>
                     <div
-                      className="slick-slide slick-cloned"
-                      data-slick-index="-6"
-                      aria-hidden="true"
-                      tabIndex="-1"
-                      style={{ width: '182px' }}
+                      style={{
+                        width: '100%',
+                        display: 'inline-block',
+                      }}
                     >
-                      <div>
-                        <div style={{ width: '100%', display: 'inline-block' }}>
-                          <div className="instagram-box">
-                            <img
-                              src="../assets/images/insta/5.jpg"
-                              className="img-fluid  "
-                              alt="insta"
-                            />
-                            <div className="insta-cover">
-                              <i className="fa fa-instagram"></i>
-                            </div>
-                          </div>
-                          <div className="instagram-box">
-                            <img
-                              src="../assets/images/insta/6.jpg"
-                              className="img-fluid  "
-                              alt="insta"
-                            />
-                            <div className="insta-cover">
-                              <i className="fa fa-instagram"></i>
-                            </div>
-                          </div>
+                      <div className="instagram-box">
+                        <img
+                          src={`../assets/images/insta/${item[0]}`}
+                          className="img-fluid"
+                          alt="insta"
+                        />
+                        <div className="insta-cover">
+                          <i className="fa fa-instagram"></i>
                         </div>
                       </div>
-                    </div>
-                    <div
-                      className="slick-slide slick-cloned"
-                      data-slick-index="-5"
-                      aria-hidden="true"
-                      tabIndex="-1"
-                      style={{ width: '182px' }}
-                    >
-                      <div>
-                        <div style={{ width: '100%', display: 'inline-block' }}>
-                          <div className="instagram-box">
-                            <img
-                              src="../assets/images/insta/7.jpg"
-                              className="img-fluid  "
-                              alt="insta"
-                            />
-                            <div className="insta-cover">
-                              <i className="fa fa-instagram"></i>
-                            </div>
-                          </div>
-                          <div className="instagram-box">
-                            <img
-                              src="../assets/images/insta/8.jpg"
-                              className="img-fluid  "
-                              alt="insta"
-                            />
-                            <div className="insta-cover">
-                              <i className="fa fa-instagram"></i>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    <div
-                      className="slick-slide slick-cloned"
-                      data-slick-index="-4"
-                      aria-hidden="true"
-                      tabIndex="-1"
-                      style={{ width: '182px' }}
-                    >
-                      <div>
-                        <div style={{ width: '100%', display: 'inline-block' }}>
-                          <div className="instagram-box">
-                            <img
-                              src="../assets/images/insta/9.jpg"
-                              className="img-fluid  "
-                              alt="insta"
-                            />
-                            <div className="insta-cover">
-                              <i className="fa fa-instagram"></i>
-                            </div>
-                          </div>
-                          <div className="instagram-box">
-                            <img
-                              src="../assets/images/insta/10.jpg"
-                              className="img-fluid  "
-                              alt="insta"
-                            />
-                            <div className="insta-cover">
-                              <i className="fa fa-instagram"></i>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    <div
-                      className="slick-slide slick-cloned"
-                      data-slick-index="-3"
-                      aria-hidden="true"
-                      tabIndex="-1"
-                      style={{ width: '182px' }}
-                    >
-                      <div>
-                        <div style={{ width: '100%', display: 'inline-block' }}>
-                          <div className="instagram-box">
-                            <img
-                              src="../assets/images/insta/11.jpg"
-                              className="img-fluid  "
-                              alt="insta"
-                            />
-                            <div className="insta-cover">
-                              <i className="fa fa-instagram"></i>
-                            </div>
-                          </div>
-                          <div className="instagram-box">
-                            <img
-                              src="../assets/images/insta/12.jpg"
-                              className="img-fluid  "
-                              alt="insta"
-                            />
-                            <div className="insta-cover">
-                              <i className="fa fa-instagram"></i>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    <div
-                      className="slick-slide slick-cloned"
-                      data-slick-index="-2"
-                      aria-hidden="true"
-                      tabIndex="-1"
-                      style={{ width: '182px' }}
-                    >
-                      <div>
-                        <div style={{ width: '100%', display: 'inline-block' }}>
-                          <div className="instagram-box">
-                            <img
-                              src="../assets/images/insta/13.jpg"
-                              className="img-fluid  "
-                              alt="insta"
-                            />
-                            <div className="insta-cover">
-                              <i className="fa fa-instagram"></i>
-                            </div>
-                          </div>
-                          <div className="instagram-box">
-                            <img
-                              src="../assets/images/insta/14.jpg"
-                              className="img-fluid  "
-                              alt="insta"
-                            />
-                            <div className="insta-cover">
-                              <i className="fa fa-instagram"></i>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    <div
-                      className="slick-slide slick-cloned"
-                      data-slick-index="-1"
-                      aria-hidden="true"
-                      tabIndex="-1"
-                      style={{ width: '182px' }}
-                    >
-                      <div>
-                        <div style={{ width: '100%', display: 'inline-block' }}>
-                          <div className="instagram-box">
-                            <img
-                              src="../assets/images/insta/2.jpg"
-                              className="img-fluid  "
-                              alt="insta"
-                            />
-                            <div className="insta-cover">
-                              <i className="fa fa-instagram"></i>
-                            </div>
-                          </div>
-                          <div className="instagram-box">
-                            <img
-                              src="../assets/images/insta/6.jpg"
-                              className="img-fluid  "
-                              alt="insta"
-                            />
-                            <div className="insta-cover">
-                              <i className="fa fa-instagram"></i>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    <div
-                      className="slick-slide slick-current slick-active"
-                      data-slick-index="0"
-                      aria-hidden="false"
-                      style={{ width: '182px' }}
-                    >
-                      <div>
-                        <div style={{ width: '100%', display: 'inline-block' }}>
-                          <div className="instagram-box">
-                            <img
-                              src="../assets/images/insta/1.jpg"
-                              className="img-fluid  "
-                              alt="insta"
-                            />
-                            <div className="insta-cover">
-                              <i className="fa fa-instagram"></i>
-                            </div>
-                          </div>
-                          <div className="instagram-box">
-                            <img
-                              src="../assets/images/insta/2.jpg"
-                              className="img-fluid  "
-                              alt="insta"
-                            />
-                            <div className="insta-cover">
-                              <i className="fa fa-instagram"></i>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    <div
-                      className="slick-slide slick-active"
-                      data-slick-index="1"
-                      aria-hidden="false"
-                      style={{ width: '182px' }}
-                    >
-                      <div>
-                        <div style={{ width: '100%', display: 'inline-block' }}>
-                          <div className="instagram-box">
-                            <img
-                              src="../assets/images/insta/3.jpg"
-                              className="img-fluid  "
-                              alt="insta"
-                            />
-                            <div className="insta-cover">
-                              <i className="fa fa-instagram"></i>
-                            </div>
-                          </div>
-                          <div className="instagram-box">
-                            <img
-                              src="../assets/images/insta/4.jpg"
-                              className="img-fluid  "
-                              alt="insta"
-                            />
-                            <div className="insta-cover">
-                              <i className="fa fa-instagram"></i>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    <div
-                      className="slick-slide slick-active"
-                      data-slick-index="2"
-                      aria-hidden="false"
-                      style={{ width: '182px' }}
-                    >
-                      <div>
-                        <div style={{ width: '100%', display: 'inline-block' }}>
-                          <div className="instagram-box">
-                            <img
-                              src="../assets/images/insta/5.jpg"
-                              className="img-fluid  "
-                              alt="insta"
-                            />
-                            <div className="insta-cover">
-                              <i className="fa fa-instagram"></i>
-                            </div>
-                          </div>
-                          <div className="instagram-box">
-                            <img
-                              src="../assets/images/insta/6.jpg"
-                              className="img-fluid  "
-                              alt="insta"
-                            />
-                            <div className="insta-cover">
-                              <i className="fa fa-instagram"></i>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    <div
-                      className="slick-slide slick-active"
-                      data-slick-index="3"
-                      aria-hidden="false"
-                      style={{ width: '182px' }}
-                    >
-                      <div>
-                        <div style={{ width: '100%', display: 'inline-block' }}>
-                          <div className="instagram-box">
-                            <img
-                              src="../assets/images/insta/7.jpg"
-                              className="img-fluid  "
-                              alt="insta"
-                            />
-                            <div className="insta-cover">
-                              <i className="fa fa-instagram"></i>
-                            </div>
-                          </div>
-                          <div className="instagram-box">
-                            <img
-                              src="../assets/images/insta/8.jpg"
-                              className="img-fluid  "
-                              alt="insta"
-                            />
-                            <div className="insta-cover">
-                              <i className="fa fa-instagram"></i>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    <div
-                      className="slick-slide slick-active"
-                      data-slick-index="4"
-                      aria-hidden="false"
-                      style={{ width: '182px' }}
-                    >
-                      <div>
-                        <div style={{ width: '100%', display: 'inline-block' }}>
-                          <div className="instagram-box">
-                            <img
-                              src="../assets/images/insta/9.jpg"
-                              className="img-fluid  "
-                              alt="insta"
-                            />
-                            <div className="insta-cover">
-                              <i className="fa fa-instagram"></i>
-                            </div>
-                          </div>
-                          <div className="instagram-box">
-                            <img
-                              src="../assets/images/insta/10.jpg"
-                              className="img-fluid  "
-                              alt="insta"
-                            />
-                            <div className="insta-cover">
-                              <i className="fa fa-instagram"></i>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    <div
-                      className="slick-slide slick-active"
-                      data-slick-index="5"
-                      aria-hidden="false"
-                      style={{ width: '182px' }}
-                    >
-                      <div>
-                        <div style={{ width: '100%', display: 'inline-block' }}>
-                          <div className="instagram-box">
-                            <img
-                              src="../assets/images/insta/11.jpg"
-                              className="img-fluid  "
-                              alt="insta"
-                            />
-                            <div className="insta-cover">
-                              <i className="fa fa-instagram"></i>
-                            </div>
-                          </div>
-                          <div className="instagram-box">
-                            <img
-                              src="../assets/images/insta/12.jpg"
-                              className="img-fluid  "
-                              alt="insta"
-                            />
-                            <div className="insta-cover">
-                              <i className="fa fa-instagram"></i>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    <div
-                      className="slick-slide"
-                      data-slick-index="6"
-                      aria-hidden="true"
-                      tabIndex="-1"
-                      style={{ width: '182px' }}
-                    >
-                      <div>
-                        <div style={{ width: '100%', display: 'inline-block' }}>
-                          <div className="instagram-box">
-                            <img
-                              src="../assets/images/insta/13.jpg"
-                              className="img-fluid  "
-                              alt="insta"
-                            />
-                            <div className="insta-cover">
-                              <i className="fa fa-instagram"></i>
-                            </div>
-                          </div>
-                          <div className="instagram-box">
-                            <img
-                              src="../assets/images/insta/14.jpg"
-                              className="img-fluid  "
-                              alt="insta"
-                            />
-                            <div className="insta-cover">
-                              <i className="fa fa-instagram"></i>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    <div
-                      className="slick-slide"
-                      data-slick-index="7"
-                      aria-hidden="true"
-                      tabIndex="-1"
-                      style={{ width: '182px' }}
-                    >
-                      <div>
-                        <div style={{ width: '100%', display: 'inline-block' }}>
-                          <div className="instagram-box">
-                            <img
-                              src="../assets/images/insta/2.jpg"
-                              className="img-fluid  "
-                              alt="insta"
-                            />
-                            <div className="insta-cover">
-                              <i className="fa fa-instagram"></i>
-                            </div>
-                          </div>
-                          <div className="instagram-box">
-                            <img
-                              src="../assets/images/insta/6.jpg"
-                              className="img-fluid  "
-                              alt="insta"
-                            />
-                            <div className="insta-cover">
-                              <i className="fa fa-instagram"></i>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    <div
-                      className="slick-slide slick-cloned"
-                      data-slick-index="8"
-                      aria-hidden="true"
-                      tabIndex="-1"
-                      style={{ width: '182px' }}
-                    >
-                      <div>
-                        <div style={{ width: '100%', display: 'inline-block' }}>
-                          <div className="instagram-box">
-                            <img
-                              src="../assets/images/insta/1.jpg"
-                              className="img-fluid  "
-                              alt="insta"
-                            />
-                            <div className="insta-cover">
-                              <i className="fa fa-instagram"></i>
-                            </div>
-                          </div>
-                          <div className="instagram-box">
-                            <img
-                              src="../assets/images/insta/2.jpg"
-                              className="img-fluid  "
-                              alt="insta"
-                            />
-                            <div className="insta-cover">
-                              <i className="fa fa-instagram"></i>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    <div
-                      className="slick-slide slick-cloned"
-                      data-slick-index="9"
-                      aria-hidden="true"
-                      tabIndex="-1"
-                      style={{ width: '182px' }}
-                    >
-                      <div>
-                        <div style={{ width: '100%', display: 'inline-block' }}>
-                          <div className="instagram-box">
-                            <img
-                              src="../assets/images/insta/3.jpg"
-                              className="img-fluid  "
-                              alt="insta"
-                            />
-                            <div className="insta-cover">
-                              <i className="fa fa-instagram"></i>
-                            </div>
-                          </div>
-                          <div className="instagram-box">
-                            <img
-                              src="../assets/images/insta/4.jpg"
-                              className="img-fluid  "
-                              alt="insta"
-                            />
-                            <div className="insta-cover">
-                              <i className="fa fa-instagram"></i>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    <div
-                      className="slick-slide slick-cloned"
-                      data-slick-index="10"
-                      aria-hidden="true"
-                      tabIndex="-1"
-                      style={{ width: '182px' }}
-                    >
-                      <div>
-                        <div style={{ width: '100%', display: 'inline-block' }}>
-                          <div className="instagram-box">
-                            <img
-                              src="../assets/images/insta/5.jpg"
-                              className="img-fluid  "
-                              alt="insta"
-                            />
-                            <div className="insta-cover">
-                              <i className="fa fa-instagram"></i>
-                            </div>
-                          </div>
-                          <div className="instagram-box">
-                            <img
-                              src="../assets/images/insta/6.jpg"
-                              className="img-fluid  "
-                              alt="insta"
-                            />
-                            <div className="insta-cover">
-                              <i className="fa fa-instagram"></i>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    <div
-                      className="slick-slide slick-cloned"
-                      data-slick-index="11"
-                      aria-hidden="true"
-                      tabIndex="-1"
-                      style={{ width: '182px' }}
-                    >
-                      <div>
-                        <div style={{ width: '100%', display: 'inline-block' }}>
-                          <div className="instagram-box">
-                            <img
-                              src="../assets/images/insta/7.jpg"
-                              className="img-fluid  "
-                              alt="insta"
-                            />
-                            <div className="insta-cover">
-                              <i className="fa fa-instagram"></i>
-                            </div>
-                          </div>
-                          <div className="instagram-box">
-                            <img
-                              src="../assets/images/insta/8.jpg"
-                              className="img-fluid  "
-                              alt="insta"
-                            />
-                            <div className="insta-cover">
-                              <i className="fa fa-instagram"></i>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    <div
-                      className="slick-slide slick-cloned"
-                      data-slick-index="12"
-                      aria-hidden="true"
-                      tabIndex="-1"
-                      style={{ width: '182px' }}
-                    >
-                      <div>
-                        <div style={{ width: '100%', display: 'inline-block' }}>
-                          <div className="instagram-box">
-                            <img
-                              src="../assets/images/insta/9.jpg"
-                              className="img-fluid  "
-                              alt="insta"
-                            />
-                            <div className="insta-cover">
-                              <i className="fa fa-instagram"></i>
-                            </div>
-                          </div>
-                          <div className="instagram-box">
-                            <img
-                              src="../assets/images/insta/10.jpg"
-                              className="img-fluid  "
-                              alt="insta"
-                            />
-                            <div className="insta-cover">
-                              <i className="fa fa-instagram"></i>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    <div
-                      className="slick-slide slick-cloned"
-                      data-slick-index="13"
-                      aria-hidden="true"
-                      tabIndex="-1"
-                      style={{ width: '182px' }}
-                    >
-                      <div>
-                        <div style={{ width: '100%', display: 'inline-block' }}>
-                          <div className="instagram-box">
-                            <img
-                              src="../assets/images/insta/11.jpg"
-                              className="img-fluid  "
-                              alt="insta"
-                            />
-                            <div className="insta-cover">
-                              <i className="fa fa-instagram"></i>
-                            </div>
-                          </div>
-                          <div className="instagram-box">
-                            <img
-                              src="../assets/images/insta/12.jpg"
-                              className="img-fluid  "
-                              alt="insta"
-                            />
-                            <div className="insta-cover">
-                              <i className="fa fa-instagram"></i>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    <div
-                      className="slick-slide slick-cloned"
-                      data-slick-index="14"
-                      aria-hidden="true"
-                      tabIndex="-1"
-                      style={{ width: '182px' }}
-                    >
-                      <div>
-                        <div style={{ width: '100%', display: 'inline-block' }}>
-                          <div className="instagram-box">
-                            <img
-                              src="../assets/images/insta/13.jpg"
-                              className="img-fluid  "
-                              alt="insta"
-                            />
-                            <div className="insta-cover">
-                              <i className="fa fa-instagram"></i>
-                            </div>
-                          </div>
-                          <div className="instagram-box">
-                            <img
-                              src="../assets/images/insta/14.jpg"
-                              className="img-fluid  "
-                              alt="insta"
-                            />
-                            <div className="insta-cover">
-                              <i className="fa fa-instagram"></i>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    <div
-                      className="slick-slide slick-cloned"
-                      data-slick-index="15"
-                      aria-hidden="true"
-                      tabIndex="-1"
-                      style={{ width: '182px' }}
-                    >
-                      <div>
-                        <div style={{ width: '100%', display: 'inline-block' }}>
-                          <div className="instagram-box">
-                            <img
-                              src="../assets/images/insta/2.jpg"
-                              className="img-fluid  "
-                              alt="insta"
-                            />
-                            <div className="insta-cover">
-                              <i className="fa fa-instagram"></i>
-                            </div>
-                          </div>
-                          <div className="instagram-box">
-                            <img
-                              src="../assets/images/insta/6.jpg"
-                              className="img-fluid  "
-                              alt="insta"
-                            />
-                            <div className="insta-cover">
-                              <i className="fa fa-instagram"></i>
-                            </div>
-                          </div>
+
+                      <div className="instagram-box">
+                        <img
+                          src={`../assets/images/insta/${item[1]}`}
+                          className="img-fluid"
+                          alt="insta"
+                        />
+                        <div className="insta-cover">
+                          <i className="fa fa-instagram"></i>
                         </div>
                       </div>
                     </div>
                   </div>
-                </div>
-                <button
-                  className="slick-next slick-arrow"
-                  aria-label="Next"
-                  type="button"
-                  style={{ display: 'inline-block' }}
-                >
-                  Next
-                </button>
-              </div>
+                ))}
+              </Slider>
+
               <div className="insta-sub-contant">
                 <div className="insta-title">
                   <h4>

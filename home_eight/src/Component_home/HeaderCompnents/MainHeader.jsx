@@ -9,6 +9,7 @@ const MainHeader = ({ toggleMenu }) => {
   const [user, setUserState] = useState(null)
   const [search, setSearch] = useState('')
   const [suggestions, setSuggestions] = useState([])
+  const [showSearchBar, setShowSearchBar] = useState(false)
   const navigate = useNavigate()
   const location = useLocation()
 
@@ -165,6 +166,18 @@ const MainHeader = ({ toggleMenu }) => {
   useEffect(() => {
     if (window.closeCart) {
       window.closeCart()
+    }
+  }, [location.pathname])
+
+  useEffect(() => {
+    if (window.closeSetting) {
+      window.closeSetting()
+    }
+  }, [location.pathname])
+
+  useEffect(() => {
+    if (window.closeSearch) {
+      window.closeSearch()
     }
   }, [location.pathname])
 
@@ -326,6 +339,7 @@ const MainHeader = ({ toggleMenu }) => {
                           if (e.key === 'Enter') handleSearch()
                         }}
                       />
+
                       <pre
                         aria-hidden="true"
                         style={{
@@ -363,6 +377,12 @@ const MainHeader = ({ toggleMenu }) => {
                       style={{ cursor: 'pointer' }}
                       onClick={handleSearch}
                     >
+                      <svg
+                        viewBox="0 0 329.26933 329"
+                        xmlns="http://www.w3.org/2000/svg"
+                      >
+                        <path d="m194.800781 164.769531 128.210938-128.214843c8.34375-8.339844 8.34375-21.824219 0-30.164063-8.339844-8.339844-21.824219-8.339844-30.164063 0l-128.214844 128.214844-128.210937-128.214844c-8.34375-8.339844-21.824219-8.339844-30.164063 0-8.34375 8.339844-8.34375 21.824219 0 30.164063l128.210938 128.214843-128.210938 128.214844c-8.34375 8.339844-8.34375 21.824219 0 30.164063 4.15625 4.160156 9.621094 6.25 15.082032 6.25 5.460937 0 10.921875-2.089844 15.082031-6.25l128.210937-128.214844 128.214844 128.214844c4.160156 4.160156 9.621094 6.25 15.082032 6.25 5.460937 0 10.921874-2.089844 15.082031-6.25 8.34375-8.339844 8.34375-21.824219 0-30.164063zm0 0" />
+                      </svg>
                       <i className="fa fa-search"></i>
                     </div>
                   </div>
@@ -372,7 +392,8 @@ const MainHeader = ({ toggleMenu }) => {
                   <ul className="theme-color">
                     <li
                       className="mobile-search icon-md-block"
-                      onClick={handleSearch}
+                      // onClick={handleSearch}
+                      onClick={() => setShowSearchBar((prev) => !prev)}
                       style={{ cursor: 'pointer' }}
                     >
                       <svg
@@ -969,7 +990,66 @@ c16.96,0,33.472,6.784,45.312,18.656C313.353,62.72,319.977,78.816,319.977,96V128z
             />
             <div className="input-group-append">
               {' '}
-              <span className="input-group-text close-searchbar"></span>
+              <span
+                className="input-group-text close-searchbar"
+                onClick={() => {
+                  setShowSearchBar(false)
+                  setSearch('')
+                  setSuggestions([])
+                }}
+                style={{ cursor: 'pointer' }}
+              >
+                <svg
+                  viewBox="0 0 329.26933 329"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path d="m194.800781 164.769531 128.210938-128.214843c8.34375-8.339844 8.34375-21.824219 0-30.164063-8.339844-8.339844-21.824219-8.339844-30.164063 0l-128.214844 128.214844-128.210937-128.214844c-8.34375-8.339844-21.824219-8.339844-30.164063 0-8.34375 8.339844-8.34375 21.824219 0 30.164063l128.210938 128.214843-128.210938 128.214844c-8.34375 8.339844-8.34375 21.824219 0 30.164063 4.15625 4.160156 9.621094 6.25 15.082032 6.25 5.460937 0 10.921875-2.089844 15.082031-6.25l128.210937-128.214844 128.214844 128.214844c4.160156 4.160156 9.621094 6.25 15.082032 6.25 5.460937 0 10.921874-2.089844 15.082031-6.25 8.34375-8.339844 8.34375-21.824219 0-30.164063zm0 0" />
+                </svg>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div
+          className={`searchbar-input ${showSearchBar ? 'open' : ''}`}
+          style={{
+            display: showSearchBar ? 'block' : 'none',
+          }}
+        >
+          <div className="input-group" style={{ position: 'relative' }}>
+            <div className="input-group-append">
+              <span className="input-group-text"></span>
+            </div>
+            <input
+              type="text"
+              className="form-control"
+              placeholder="search your product"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  handleSearch()
+                }
+              }}
+            />
+            <div className="input-group-append">
+              {' '}
+              <span
+                className="input-group-text close-searchbar"
+                onClick={() => {
+                  setShowSearchBar(false)
+                  setSearch('')
+                  setSuggestions([])
+                }}
+                style={{ cursor: 'pointer' }}
+              >
+                <svg
+                  viewBox="0 0 329.26933 329"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path d="m194.800781 164.769531 128.210938-128.214843c8.34375-8.339844 8.34375-21.824219 0-30.164063-8.339844-8.339844-21.824219-8.339844-30.164063 0l-128.214844 128.214844-128.210937-128.214844c-8.34375-8.339844-21.824219-8.339844-30.164063 0-8.34375 8.339844-8.34375 21.824219 0 30.164063l128.210938 128.214843-128.210938 128.214844c-8.34375 8.339844-8.34375 21.824219 0 30.164063 4.15625 4.160156 9.621094 6.25 15.082032 6.25 5.460937 0 10.921875-2.089844 15.082031-6.25l128.210937-128.214844 128.214844 128.214844c4.160156 4.160156 9.621094 6.25 15.082032 6.25 5.460937 0 10.921874-2.089844 15.082031-6.25 8.34375-8.339844 8.34375-21.824219 0-30.164063zm0 0" />
+                </svg>
+              </span>
             </div>
           </div>
         </div>

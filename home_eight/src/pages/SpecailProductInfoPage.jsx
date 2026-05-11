@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { useCart } from '../context/CartContext'
 import RelatedProducts from './RelatedProducts'
+import defaultImg from './download.jfif'
 
 const SpecailProductInfoPage = () => {
   const { id } = useParams()
@@ -148,12 +149,12 @@ const SpecailProductInfoPage = () => {
         {/* Product Image */}
         <div className="col-md-5 text-center">
           <img
-            src={encodeURI(product.image1) || '/assets/img/sof.png'}
+            src={encodeURI(product.image1) || defaultImg}
             alt={product.item_name}
             className="img-fluid border p-2"
             style={{ maxHeight: '400px', objectFit: 'contain' }}
             onError={(e) => {
-              e.currentTarget.src = '/assets/img/sof.png'
+              e.currentTarget.src = defaultImg
             }}
           />
         </div>

@@ -4,7 +4,7 @@ import Slider from 'react-slick'
 import 'slick-carousel/slick/slick.css'
 import 'slick-carousel/slick/slick-theme.css'
 import defaultImg from './download.jfif'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate, Link } from 'react-router-dom'
 import { useCart } from '../../context/CartContext'
 
 const SpecialProducts = () => {
@@ -187,23 +187,25 @@ const SpecialProducts = () => {
                     className="position-relative d-flex align-items-center justify-content-center mb-3 border"
                     style={{ height: '250px' }}
                   >
-                    <img
-                      src={
-                        hoveredId === index
-                          ? product.image1 || defaultImg
-                          : product.image1 || defaultImg
-                      }
-                      alt={product.title}
-                      className="img-fluid "
-                      style={{
-                        minHeight: '240px',
-                        objectFit: 'cover',
-                        transition: '0.3s ease',
-                      }}
-                      onError={(e) => {
-                        e.currentTarget.src = defaultImg
-                      }}
-                    />
+                    <Link to={`/special/${product.productid}`}>
+                      <img
+                        src={
+                          hoveredId === index
+                            ? product.image1 || defaultImg
+                            : product.image1 || defaultImg
+                        }
+                        alt={product.title}
+                        className="img-fluid "
+                        style={{
+                          minHeight: '240px',
+                          objectFit: 'cover',
+                          transition: '0.3s ease',
+                        }}
+                        onError={(e) => {
+                          e.currentTarget.src = defaultImg
+                        }}
+                      />
+                    </Link>
 
                     {/* Icons - Show only when hovered */}
                     {hoveredId === index && (

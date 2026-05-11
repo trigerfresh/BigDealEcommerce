@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import noImage from '/assets/img/sof.png'
+import noImage from './download.jfif'
 
 const RelatedProducts = ({ category }) => {
   const [products, setProducts] = useState([])

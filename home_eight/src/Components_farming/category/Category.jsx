@@ -33,10 +33,7 @@ const Category = () => {
                   >
                     <div>
                       <div style={{ width: '100%', display: 'inline-block' }}>
-                        <a
-                          href="category-page(left-sidebar).html"
-                          tabIndex="-1"
-                        >
+                        <a href="#" tabIndex="-1">
                           <div
                             className="category-box bg-size"
                             style={{
@@ -172,10 +169,7 @@ const Category = () => {
                   >
                     <div>
                       <div style={{ width: '100%', display: 'inline-block' }}>
-                        <a
-                          href="category-page(left-sidebar).html"
-                          tabIndex="-1"
-                        >
+                        <a href="#" tabIndex="-1">
                           <div
                             className="category-box bg-size"
                             style={{
@@ -276,10 +270,7 @@ const Category = () => {
                   >
                     <div>
                       <div style={{ width: '100%', display: 'inline-block' }}>
-                        <a
-                          href="category-page(left-sidebar).html"
-                          tabIndex="-1"
-                        >
+                        <a href="#" tabIndex="-1">
                           <div
                             className="category-box bg-size"
                             style={{
@@ -457,10 +448,7 @@ const Category = () => {
                   >
                     <div>
                       <div style={{ width: '100%', display: 'inline-block' }}>
-                        <a
-                          href="category-page(left-sidebar).html"
-                          tabIndex="-1"
-                        >
+                        <a href="#" tabIndex="-1">
                           <div
                             className="category-box bg-size"
                             style={{
@@ -595,7 +583,7 @@ const Category = () => {
                   >
                     <div>
                       <div style={{ width: '100%', display: 'inline-block' }}>
-                        <a href="category-page(left-sidebar).html" tabIndex="0">
+                        <a href="#" tabIndex="0">
                           <div
                             className="category-box bg-size"
                             style={{
@@ -698,7 +686,7 @@ const Category = () => {
                   >
                     <div>
                       <div style={{ width: '100%', display: 'inline-block' }}>
-                        <a href="category-page(left-sidebar).html" tabIndex="0">
+                        <a href="#" tabIndex="0">
                           <div
                             className="category-box bg-size"
                             style={{
@@ -822,7 +810,7 @@ const Category = () => {
                   >
                     <div>
                       <div style={{ width: '100%', display: 'inline-block' }}>
-                        <a href="category-page(left-sidebar).html" tabIndex="0">
+                        <a href="#" tabIndex="0">
                           <div
                             className="category-box bg-size"
                             style={{
@@ -957,7 +945,7 @@ const Category = () => {
                   >
                     <div>
                       <div style={{ width: '100%', display: 'inline-block' }}>
-                        <a href="category-page(left-sidebar).html" tabIndex="0">
+                        <a href="#" tabIndex="0">
                           <div
                             className="category-box bg-size"
                             style={{
@@ -1058,10 +1046,7 @@ const Category = () => {
                   >
                     <div>
                       <div style={{ width: '100%', display: 'inline-block' }}>
-                        <a
-                          href="category-page(left-sidebar).html"
-                          tabIndex="-1"
-                        >
+                        <a href="#" tabIndex="-1">
                           <div
                             className="category-box bg-size"
                             style={{
@@ -1239,10 +1224,7 @@ const Category = () => {
                   >
                     <div>
                       <div style={{ width: '100%', display: 'inline-block' }}>
-                        <a
-                          href="category-page(left-sidebar).html"
-                          tabIndex="-1"
-                        >
+                        <a href="#" tabIndex="-1">
                           <div
                             className="category-box bg-size"
                             style={{
@@ -1378,10 +1360,7 @@ const Category = () => {
                   >
                     <div>
                       <div style={{ width: '100%', display: 'inline-block' }}>
-                        <a
-                          href="category-page(left-sidebar).html"
-                          tabIndex="-1"
-                        >
+                        <a href="#" tabIndex="-1">
                           <div
                             className="category-box bg-size"
                             style={{
@@ -1485,10 +1464,7 @@ const Category = () => {
                   >
                     <div>
                       <div style={{ width: '100%', display: 'inline-block' }}>
-                        <a
-                          href="category-page(left-sidebar).html"
-                          tabIndex="-1"
-                        >
+                        <a href="#" tabIndex="-1">
                           <div
                             className="category-box bg-size"
                             style={{
@@ -1613,10 +1589,7 @@ const Category = () => {
                   >
                     <div>
                       <div style={{ width: '100%', display: 'inline-block' }}>
-                        <a
-                          href="category-page(left-sidebar).html"
-                          tabIndex="-1"
-                        >
+                        <a href="#" tabIndex="-1">
                           <div
                             className="category-box bg-size"
                             style={{
@@ -1752,10 +1725,7 @@ const Category = () => {
                   >
                     <div>
                       <div style={{ width: '100%', display: 'inline-block' }}>
-                        <a
-                          href="category-page(left-sidebar).html"
-                          tabIndex="-1"
-                        >
+                        <a href="#" tabIndex="-1">
                           <div
                             className="category-box bg-size"
                             style={{
@@ -1856,10 +1826,7 @@ const Category = () => {
                   >
                     <div>
                       <div style={{ width: '100%', display: 'inline-block' }}>
-                        <a
-                          href="category-page(left-sidebar).html"
-                          tabIndex="-1"
-                        >
+                        <a href="#" tabIndex="-1">
                           <div
                             className="category-box bg-size"
                             style={{
@@ -2037,10 +2004,7 @@ const Category = () => {
                   >
                     <div>
                       <div style={{ width: '100%', display: 'inline-block' }}>
-                        <a
-                          href="category-page(left-sidebar).html"
-                          tabIndex="-1"
-                        >
+                        <a href="#" tabIndex="-1">
                           <div
                             className="category-box bg-size"
                             style={{

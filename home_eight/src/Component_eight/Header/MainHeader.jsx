@@ -771,20 +771,20 @@ const MainHeader = () => {
                         <div className="buttons">
                           <Link
                             to="/cartPage"
-                            className="btn btn-solid btn-sm p-3"
+                            className="btn btn-solid btn-sm"
                             style={{
                               fontFamily: "'PT Sans', sans-serif",
-                              fontSize: '15px',
+                              fontSize: '16px',
                             }}
                           >
                             view cart
                           </Link>
                           <Link
                             to="/checkout"
-                            className="btn btn-solid btn-sm p-3"
+                            className="btn btn-solid btn-sm"
                             style={{
                               fontFamily: "'PT Sans', sans-serif",
-                              fontSize: '15px',
+                              fontSize: '16px',
                             }}
                           >
                             checkout

@@ -415,9 +415,21 @@ const HotDealSection = () => {
                 </div>
               ))}
               <div className="media-banner-box">
-                <div className="media-view">
+                <div
+                  className="media-view"
+                  style={{
+                    display: 'flex',
+                  }}
+                >
                   <Link to={'/deals'}>
-                    <h5>View More</h5>
+                    <h5
+                      style={{
+                        fontSize: isMobile ? '16px' : '',
+                        margin: 0,
+                      }}
+                    >
+                      View More
+                    </h5>
                   </Link>
                 </div>
               </div>
@@ -473,7 +485,7 @@ const HotDealSection = () => {
                         alignItems: isMobile ? 'center' : 'start',
                         textAlign: isMobile ? 'center' : 'start',
                         position: 'relative',
-                        left: isTablet ? '10%' : '35px',
+                        left: isTablet ? '10%' : isMobile ? '2%' : '35px',
                       }}
                     >
                       <div className="hotdeal-right-slick ">
@@ -578,7 +590,11 @@ const HotDealSection = () => {
                                       className="img-fluid"
                                       style={{
                                         height: '105px',
-                                        width: isTablet ? '10%' : '70%',
+                                        width: isTablet
+                                          ? '10%'
+                                          : isMobile
+                                            ? '80%'
+                                            : '70%',
                                         objectFit: 'cover',
                                         cursor: 'pointer',
                                         marginLeft: '2%',
@@ -787,9 +803,21 @@ const HotDealSection = () => {
                 </div>
               ))}
               <div className="media-banner-box">
-                <div className="media-view">
+                <div
+                  className="media-view"
+                  style={{
+                    display: 'flex',
+                  }}
+                >
                   <Link to={'/deals'}>
-                    <h5>View More</h5>
+                    <h5
+                      style={{
+                        fontSize: isMobile ? '16px' : '',
+                        margin: 0,
+                      }}
+                    >
+                      View More
+                    </h5>
                   </Link>
                 </div>
               </div>
