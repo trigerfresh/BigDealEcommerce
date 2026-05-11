@@ -408,7 +408,7 @@ const MainHeader = ({ toggleMenu }) => {
                       </svg>
                     </li>
 
-                    <li className="mobile-setting" onClick={openSetting}>
+                    {/* <li className="mobile-setting" onClick={openSetting}>
                       <svg
                         version="1.1"
                         xmlns="http://www.w3.org/2000/svg"
@@ -437,7 +437,7 @@ const MainHeader = ({ toggleMenu }) => {
                           </g>
                         </g>
                       </svg>
-                    </li>
+                    </li> */}
 
                     {/* settings modal */}
                     <div id="mySetting" className="add_to_cart right">

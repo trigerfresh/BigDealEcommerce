@@ -407,7 +407,7 @@ const ShopBy = ({ categoryOpen, toggleMenu }) => {
                       </li>
                     ))}
 
-                  <li className="mobile-setting ms-1">
+                  {/* <li className="mobile-setting ms-1">
                     <Link
                       onClick={(e) => {
                         e.preventDefault()
@@ -425,7 +425,7 @@ const ShopBy = ({ categoryOpen, toggleMenu }) => {
                         <path d="m256 367.4c-61.427 0-111.4-49.974-111.4-111.4s49.973-111.4 111.4-111.4 111.4 49.974 111.4 111.4-49.973 111.4-111.4 111.4zm0-192.8c-44.885 0-81.4 36.516-81.4 81.4s36.516 81.4 81.4 81.4 81.4-36.516 81.4-81.4-36.515-81.4-81.4-81.4z" />
                       </svg>
                     </Link>
-                  </li>
+                  </li> */}
 
                   <div id="mySetting" className="add_to_cart right">
                     <a
