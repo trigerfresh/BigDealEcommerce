@@ -337,7 +337,13 @@ const ShopBy = ({ categoryOpen, toggleMenu }) => {
 
                   {isMobile &&
                     (!user ? (
-                      <li className="mobile-user icon-desk-none  ms-1">
+                      <li
+                        className="mobile-user icon-desk-none  ms-1"
+                        style={{
+                          position: 'relative',
+                          right: '16%',
+                        }}
+                      >
                         <Link
                           onClick={(e) => {
                             e.preventDefault()
@@ -383,7 +389,13 @@ const ShopBy = ({ categoryOpen, toggleMenu }) => {
                         </Link>
                       </li>
                     ) : (
-                      <li className="mobile-user icon-desk-none  ms-1">
+                      <li
+                        className="mobile-user icon-desk-none  ms-1"
+                        style={{
+                          position: 'relative',
+                          right: '24%',
+                        }}
+                      >
                         <Link to="/profile">
                           <img
                             src={
@@ -590,7 +602,7 @@ const ShopBy = ({ categoryOpen, toggleMenu }) => {
                 </div>
               </div>
               <div className="store-locator">
-                <select>
+                {/* <select>
                   <option value="">store locations</option>
                   <option value="store1">new delhi</option>
                   <option value="store2">mumbai</option>
@@ -599,7 +611,7 @@ const ShopBy = ({ categoryOpen, toggleMenu }) => {
                   <option value="store5">pune</option>
                   <option value="store6">hariyana</option>
                   <option value="store7">pondicheri</option>
-                </select>
+                </select> */}
               </div>
             </div>
           </div>

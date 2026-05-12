@@ -29,7 +29,7 @@ const Footer_1 = () => {
                     <div className="footer-logo">
                       <a href="#">
                         <img
-                          src="../assets/images/mega-store/logo1.png"
+                          src={contactData[0]?.site_logo}
                           className="img-fluid"
                           alt="logo"
                         />

@@ -3,6 +3,7 @@ import Slider from 'react-slick'
 import 'slick-carousel/slick/slick.css'
 import 'slick-carousel/slick/slick-theme.css'
 import defaultImg from './cat_1.jpg'
+import { Link } from 'react-router-dom'
 
 const Category_Products = () => {
   const [hoveredId, setHoveredId] = useState(null)
@@ -187,93 +188,35 @@ const Category_Products = () => {
                     onMouseLeave={() => setHoveredId(null)}
                   >
                     <div style={imageWrapper}>
-                      <img
-                        src={item.image}
-                        alt={item.name}
-                        style={{
-                          ...imageStyle,
-                          opacity: hoveredId === item.id ? 0.7 : 1,
-                        }}
-                        onError={(e) => {
-                          e.currentTarget.src = defaultImg
-                        }}
-                      />
-                      {hoveredId === item.id && (
-                        <>
-                          <div
-                            style={{
-                              position: 'absolute',
-                              right: '10px',
-                              top: '15px',
-                              display: 'flex',
-                              flexDirection: 'column',
-                              gap: '5px',
-                            }}
-                          >
-                            <div
-                              style={{
-                                width: '35px',
-                                height: '35px',
-                                background: '#ffffff',
-                                // border: '1px solid #eee',
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                              }}
-                            >
-                              <i className="fa fa-heart"></i>
-                            </div>
-                            <div
-                              style={{
-                                width: '35px',
-                                height: '35px',
-                                background: '#fff',
-                                border: '1px solid #eee',
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                              }}
-                            >
-                              <i className="fa fa-eye"></i>
-                            </div>
-
-                            <div
-                              style={{
-                                width: '35px',
-                                height: '35px',
-                                background: '#fff',
-                                border: '1px solid #eee',
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                              }}
-                            >
-                              <i className="fa fa-shopping-cart"></i>
-                            </div>
-
-                            <div
-                              style={{
-                                width: '35px',
-                                height: '35px',
-                                background: '#fff',
-                                border: '1px solid #eee',
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                              }}
-                            >
-                              <i className="fa fa-retweet"></i>
-                            </div>
-                          </div>
-                          <button style={buttonStyle}>Add to Cart</button>
-                        </>
-                      )}
-                    </div>
-                    <div style={{ color: '#ffb400', fontSize: '18px' }}>
-                      ★ ★ ★ ★ ★
+                      <Link
+                        to={`/category/${encodeURIComponent(
+                          item.primary_categories_name,
+                        )}`}
+                      >
+                        <img
+                          src={item.image}
+                          alt={item.name}
+                          style={{
+                            ...imageStyle,
+                            opacity: hoveredId === item.id ? 0.7 : 1,
+                          }}
+                          onError={(e) => {
+                            e.currentTarget.src = defaultImg
+                          }}
+                        />
+                      </Link>
                     </div>
                     <div style={{ fontWeight: '600', marginTop: '10px' }}>
-                      {item.primary_categories_name}
+                      <Link
+                        to={`/category/${encodeURIComponent(
+                          item.primary_categories_name,
+                        )}`}
+                        style={{
+                          color: '#000',
+                        }}
+                      >
+                        {item.primary_categories_name}
+                      </Link>
                     </div>
                   </div>
                 )}

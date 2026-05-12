@@ -15,10 +15,22 @@ const MainHeader = () => {
   const [suggestions, setSuggestions] = useState([])
   const { cartItems, setCartItems, fetchCart } = useCart()
   const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false)
+  const [contactData, setContactData] = useState([])
 
   const navigate = useNavigate()
 
   const menuRef = useRef()
+
+  useEffect(() => {
+    axios
+      .get('http://localhost:2600/api/footer')
+      .then((res) => {
+        setContactData(res.data?.data || [])
+      })
+      .catch((err) => {
+        console.error('Error fetching data : ', err)
+      })
+  })
 
   const handleSearch1 = () => {
     setIsMobileSearchOpen(true)
@@ -404,7 +416,7 @@ const MainHeader = () => {
               <a href="#">
                 {' '}
                 <img
-                  src="../assets/images/layout-4/logo/logo.png"
+                  src={contactData[0]?.site_logo}
                   alt="logo"
                   className="img-fluid  "
                 />{' '}

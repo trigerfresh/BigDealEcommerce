@@ -10,10 +10,22 @@ const MainHeader = () => {
   const [search, setSearch] = useState('')
   const [suggestions, setSuggestions] = useState([])
   const [wishlist, setWishlist] = useState([])
+  const [contactData, setContactData] = useState([])
 
   const navigate = useNavigate()
 
   const { cartItems, setCartItems, fetchCart } = useCart()
+
+  useEffect(() => {
+    axios
+      .get('http://localhost:2600/api/footer')
+      .then((res) => {
+        setContactData(res.data?.data || [])
+      })
+      .catch((err) => {
+        console.error('Error fetching data : ', err)
+      })
+  })
 
   const handleSearch = () => {
     if (!search.trim()) return
@@ -149,7 +161,7 @@ const MainHeader = () => {
                   <a href="#">
                     {' '}
                     <img
-                      src="../assets/images/pets/logo.png"
+                      src={contactData[0]?.site_logo}
                       className="img-fluid  "
                       alt="logo"
                     />
@@ -286,7 +298,7 @@ const MainHeader = () => {
                       </g>
                     </svg>
                   </li>
-                  <li className="mobile-setting " onClick={() => openSetting()}>
+                  {/* <li className="mobile-setting " onClick={() => openSetting()}>
                     <svg
                       version="1.1"
                       xmlns="http://www.w3.org/2000/svg"
@@ -315,7 +327,7 @@ const MainHeader = () => {
                         </g>
                       </g>
                     </svg>
-                  </li>
+                  </li> */}
                   <li
                     className="mobile-wishlist item-count icon-desk-none"
                     onClick={() => openWishlist()}
@@ -642,7 +654,7 @@ const MainHeader = () => {
             width: '47%',
             alignItems: 'center',
             justifyContent: 'center',
-            left: '28.5%',
+            left: '30.5%',
             border: '1px solid #ddd',
             zIndex: 999,
             marginTop: '5px',

@@ -79,7 +79,7 @@ const Icons = () => {
             </g>
           </svg>
         </li>
-        <li className="mobile-setting " onClick={() => openSetting()}>
+        {/* <li className="mobile-setting " onClick={() => openSetting()}>
           <svg
             version="1.1"
             xmlns="http://www.w3.org/2000/svg"
@@ -107,7 +107,7 @@ const Icons = () => {
               </g>
             </g>
           </svg>
-        </li>
+        </li> */}
         {/* Open Setting start */}
         <div id="mySetting" className="add_to_cart right">
           <Link className="overlay" onClick={() => closeSetting()}></Link>
@@ -191,6 +191,10 @@ const Icons = () => {
             <li
               className="mobile-user icon-desk-none"
               onClick={() => navigate('/login')}
+              style={{
+                position: 'relative',
+                left: '6%',
+              }}
             >
               <svg
                 version="1.1"
@@ -215,7 +219,13 @@ const Icons = () => {
               </svg>
             </li>
           ) : (
-            <Link to="/profile">
+            <Link
+              to="/profile"
+              style={{
+                position: 'relative',
+                left: '6%',
+              }}
+            >
               <img
                 src={
                   user.picture

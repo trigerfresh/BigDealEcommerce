@@ -12,12 +12,24 @@ const Navbar = () => {
   const [search, setSearch] = useState('')
   const [suggestions, setSuggestions] = useState([])
   const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false)
+  const [contactData, setContactData] = useState([])
 
   const { cartItems, setCartItems, fetchCart } = useCart()
 
   const navigate = useNavigate()
 
   const [isMobile, setIsMobile] = useState(window.innerWidth < 768)
+
+  useEffect(() => {
+    axios
+      .get('http://localhost:2600/api/footer')
+      .then((res) => {
+        setContactData(res.data?.data || [])
+      })
+      .catch((err) => {
+        console.error('Error fetching data : ', err)
+      })
+  })
 
   useEffect(() => {
     const handleResize = () => {
@@ -456,7 +468,7 @@ const Navbar = () => {
                 <div className="brand-logo logo-sm-center">
                   <a href="index.html">
                     <img
-                      src="../assets/images/layout-5/logo/logo.png"
+                      src={contactData[0]?.site_logo}
                       className="img-fluid "
                       alt="logo-header"
                     />
@@ -595,780 +607,41 @@ const Navbar = () => {
                     <li>
                       <a
                         className="dark-menu-item has-submenu"
-                        href="#"
+                        href="/contact"
                         id="sm-17720764964479949-3"
                         aria-haspopup="true"
                         aria-controls="sm-17720764964479949-4"
                         aria-expanded="false"
                       >
-                        shop<span className="sub-arrow"></span>
+                        contact
                       </a>
-                      <ul
-                        id="sm-17720764964479949-4"
-                        role="group"
-                        aria-hidden="true"
-                        aria-labelledby="sm-17720764964479949-3"
-                        aria-expanded="false"
-                      >
-                        <li>
-                          <a href="category-page(left-sidebar).html">
-                            left sidebar
-                          </a>
-                        </li>
-                        <li>
-                          <a href="category-page(right-sidebar).html">
-                            right sidebar
-                          </a>
-                        </li>
-                        <li>
-                          <a href="category-page(no-sidebar).html">
-                            no sidebar
-                          </a>
-                        </li>
-                        <li>
-                          <a href="category-page(sidebar-popup).html">
-                            sidebar popup
-                          </a>
-                        </li>
-                        <li>
-                          <a href="category-page(metro).html">metro </a>
-                        </li>
-                        <li>
-                          <a href="category-page(full-width).html">
-                            full width{' '}
-                          </a>
-                        </li>
-                        <li>
-                          <a href="category-page(infinite-scroll).html">
-                            infinite scroll
-                          </a>
-                        </li>
-                        <li>
-                          <a href="category-page(3-grid).html">3 grid</a>
-                        </li>
-                        <li>
-                          <a href="category-page(6-grid).html">6 grid</a>
-                        </li>
-                        <li>
-                          <a href="category-page(list-view).html">list view</a>
-                        </li>
-                      </ul>
                     </li>
                     {/* <!--SHOP-END-->
                                  <!--product-meu start--> */}
                     <li className="mega">
                       <a
                         className="dark-menu-item has-submenu"
-                        href="#"
+                        href="/about"
                         id="sm-17720764964479949-5"
                         aria-haspopup="true"
                         aria-controls="sm-17720764964479949-6"
                         aria-expanded="false"
                       >
-                        product
-                        <span className="sub-arrow"></span>
+                        about
                       </a>
-                      <ul
-                        className="mega-menu full-mega-menu  sm-nowrap"
-                        id="sm-17720764964479949-6"
-                        role="group"
-                        aria-hidden="true"
-                        aria-labelledby="sm-17720764964479949-5"
-                        aria-expanded="false"
-                        style={{
-                          width: 'auto',
-                          minWidth: '10em',
-                          display: 'none',
-                          maxWidth: '20em',
-                          top: 'auto',
-                          left: 0,
-                          marginLeft: '-345.562px',
-                          marginTop: 0,
-                        }}
-                      >
-                        <li>
-                          <div className="container">
-                            <div className="row">
-                              <div className="col mega-box">
-                                <div className="link-section">
-                                  <div className="menu-title">
-                                    <h5>sidebar</h5>
-                                  </div>
-                                  <div className="menu-content">
-                                    <ul>
-                                      <li>
-                                        <a href="product-page(left-sidebar).html">
-                                          left sidebar
-                                        </a>
-                                      </li>
-                                      <li>
-                                        <a href="product-page(right-sidebar).html">
-                                          right sidebar
-                                        </a>
-                                      </li>
-                                      <li>
-                                        <a href="product-page(no-sidebar).html">
-                                          non sidebar
-                                        </a>
-                                      </li>
-                                    </ul>
-                                  </div>
-                                </div>
-                              </div>
-                              <div className="col mega-box">
-                                <div className="link-section">
-                                  <div className="menu-title">
-                                    <h5>bonus layout</h5>
-                                  </div>
-                                  <div className="menu-content">
-                                    <ul>
-                                      <li>
-                                        <a href="product-page(bundle).html">
-                                          bundle
-                                        </a>
-                                      </li>
-                                      <li>
-                                        <a href="product-page(image-swatch).html">
-                                          image swatch
-                                        </a>
-                                      </li>
-                                      <li>
-                                        <a href="product-page(vertical-tab).html">
-                                          vertical tab
-                                        </a>
-                                      </li>
-                                      <li>
-                                        <a href="product-page(video-thumbnail).html">
-                                          video thumbnail
-                                        </a>
-                                      </li>
-                                    </ul>
-                                  </div>
-                                </div>
-                              </div>
-                              <div className="col mega-box">
-                                <div className="link-section">
-                                  <div className="menu-title">
-                                    <h5>product layout </h5>
-                                  </div>
-                                  <div className="menu-content">
-                                    <ul>
-                                      <li>
-                                        <a href="product-page(4-image).html">
-                                          4 image{' '}
-                                        </a>
-                                      </li>
-                                      <li>
-                                        <a href="product-page(sticky).html">
-                                          sticky
-                                        </a>
-                                      </li>
-                                      <li>
-                                        <a href="product-page(accordian).html">
-                                          accordian
-                                        </a>
-                                      </li>
-                                      <li>
-                                        <a href="product-page(360-view).html">
-                                          360 view
-                                        </a>
-                                      </li>
-                                    </ul>
-                                  </div>
-                                </div>
-                              </div>
-                              <div className="col mega-box">
-                                <div className="link-section">
-                                  <div className="menu-title">
-                                    <h5>thumbnail image</h5>
-                                  </div>
-                                  <div className="menu-content">
-                                    <ul>
-                                      <li>
-                                        <a href="product-page(left-image).html">
-                                          left image
-                                        </a>
-                                      </li>
-                                      <li>
-                                        <a href="product-page(right-image).html">
-                                          right image
-                                        </a>
-                                      </li>
-                                      <li>
-                                        <a href="product-page(image-outside).html">
-                                          image outside
-                                        </a>
-                                      </li>
-                                    </ul>
-                                  </div>
-                                </div>
-                              </div>
-                              <div className="col mega-box">
-                                <div className="link-section">
-                                  <div className="menu-title">
-                                    <h5>3 column</h5>
-                                  </div>
-                                  <div className="menu-content">
-                                    <ul>
-                                      <li>
-                                        <a href="product-page(3-col-left).html">
-                                          thumbnail left
-                                        </a>
-                                      </li>
-                                      <li>
-                                        <a href="product-page(3-col-right).html">
-                                          thumbnail right
-                                        </a>
-                                      </li>
-                                      <li>
-                                        <a href="product-page(3-column).html">
-                                          thubnail bottom
-                                        </a>
-                                      </li>
-                                    </ul>
-                                  </div>
-                                </div>
-                              </div>
-                              <div className="col mega-box">
-                                <div className="link-section">
-                                  <div className="menu-title">
-                                    <h5>product element</h5>
-                                  </div>
-                                  <div className="menu-content">
-                                    <ul>
-                                      <li>
-                                        <a href="element-productbox.html">
-                                          product box
-                                        </a>
-                                      </li>
-                                      <li>
-                                        <a href="element-product-slider.html">
-                                          product slider
-                                        </a>
-                                      </li>
-                                      <li>
-                                        <a href="element-no_slider.html">
-                                          no slider
-                                        </a>
-                                      </li>
-                                    </ul>
-                                  </div>
-                                </div>
-                              </div>
-                            </div>
-                            <div className="row menu-banner">
-                              <div className="col-lg-6">
-                                <div>
-                                  <img
-                                    src="../assets/images/layout-5/menu-banner/1.jpg"
-                                    alt="menu-banner"
-                                    className="img-fluid"
-                                  />
-                                </div>
-                              </div>
-                              <div className="col-lg-6">
-                                <div>
-                                  <img
-                                    src="../assets/images/layout-5/menu-banner/2.jpg"
-                                    alt="menu-banner"
-                                    className="img-fluid"
-                                  />
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                        </li>
-                      </ul>
                     </li>
-                    {/* <!--product-meu end-->
 
-                                 <!--mega-meu start--> */}
-                    <li className="mega">
-                      <a
-                        className="dark-menu-item has-submenu"
-                        href="#"
-                        id="sm-17720764964479949-7"
-                        aria-haspopup="true"
-                        aria-controls="sm-17720764964479949-8"
-                        aria-expanded="false"
-                      >
-                        features<span className="sub-arrow"></span>
-                      </a>
-                      <ul
-                        className="mega-menu full-mega-menu ratio_landscape sm-nowrap"
-                        id="sm-17720764964479949-8"
-                        role="group"
-                        aria-hidden="true"
-                        aria-labelledby="sm-17720764964479949-7"
-                        aria-expanded="false"
-                        style={{
-                          width: 'auto',
-                          minWidth: '10em',
-                          display: 'none',
-                          maxWidth: '20em',
-                          top: 'auto',
-                          left: 0,
-                          marginLeft: '-445.781px',
-                          marginTop: '0px',
-                        }}
-                      >
-                        <li>
-                          <div className="container">
-                            <div className="row">
-                              <div className="col mega-box">
-                                <div className="link-section">
-                                  <div className="menu-title">
-                                    <h5>portfolio</h5>
-                                  </div>
-                                  <div className="menu-content">
-                                    <ul>
-                                      <li>
-                                        <a href="grid-2-col.html">
-                                          portfolio grid 2
-                                        </a>
-                                      </li>
-                                      <li>
-                                        <a href="grid-3-col.html">
-                                          portfolio grid 3
-                                        </a>
-                                      </li>
-                                      <li>
-                                        <a href="grid-4-col.html">
-                                          portfolio grid 4
-                                        </a>
-                                      </li>
-                                      <li>
-                                        <a href="grid-6-col.html">
-                                          portfolio grid 6
-                                        </a>
-                                      </li>
-                                      <li>
-                                        <a href="masonary-2-grid.html">
-                                          mesonary grid 2
-                                        </a>
-                                      </li>
-                                      <li>
-                                        <a href="masonary-3-grid.html">
-                                          mesonary grid 3
-                                        </a>
-                                      </li>
-                                      <li>
-                                        <a href="masonary-4-grid.html">
-                                          mesonary grid 4
-                                        </a>
-                                      </li>
-                                      <li>
-                                        <a href="masonary-fullwidth.html">
-                                          mesonary full width
-                                        </a>
-                                      </li>
-                                    </ul>
-                                  </div>
-                                </div>
-                              </div>
-                              <div className="col mega-box">
-                                <div className="link-section">
-                                  <div className="menu-title">
-                                    <h5>add to cart</h5>
-                                  </div>
-                                  <div className="menu-content">
-                                    <ul>
-                                      <li>
-                                        <a href="layout-5.html">
-                                          cart modal popup
-                                        </a>
-                                      </li>
-                                      <li>
-                                        <a href="layout-6.html">
-                                          qty. counter{' '}
-                                        </a>
-                                      </li>
-                                      <li>
-                                        <a href="index.html">cart top</a>
-                                      </li>
-                                      <li>
-                                        <a href="layout-2.html">cart bottom</a>
-                                      </li>
-                                      <li>
-                                        <a href="layout-3.html">cart left</a>
-                                      </li>
-                                      <li>
-                                        <a href="layout-4.html">cart right</a>
-                                      </li>
-                                    </ul>
-                                  </div>
-                                </div>
-                              </div>
-                              <div className="col mega-box">
-                                <div className="link-section">
-                                  <div className="menu-title">
-                                    <h5>shortcodes</h5>
-                                  </div>
-                                  <div className="menu-content">
-                                    <ul>
-                                      <li>
-                                        <a href="element-title.html">title</a>
-                                      </li>
-                                      <li>
-                                        <a href="element-banner.html">
-                                          collection banner
-                                        </a>
-                                      </li>
-                                      <li>
-                                        <a href="element-category.html">
-                                          category
-                                        </a>
-                                      </li>
-                                      <li>
-                                        <a href="element-service.html">
-                                          service
-                                        </a>
-                                      </li>
-                                      <li>
-                                        <a href="element-image-ratio.html">
-                                          image size ratio
-                                        </a>
-                                      </li>
-                                      <li>
-                                        <a href="element-tab.html">tab</a>
-                                      </li>
-                                      <li>
-                                        <a href="element-counter.html">
-                                          counter
-                                        </a>
-                                      </li>
-                                      <li>
-                                        <a href="element-pricingtable.html">
-                                          pricing table
-                                        </a>
-                                      </li>
-                                      <li>
-                                        <a href="element-team.html">team</a>
-                                      </li>
-                                      <li>
-                                        <a href="element-testimonial.html">
-                                          testimonial
-                                        </a>
-                                      </li>
-                                    </ul>
-                                  </div>
-                                </div>
-                              </div>
-                              <div className="col mega-box">
-                                <div className="link-section">
-                                  <div className="menu-title">
-                                    <h5>email template</h5>
-                                  </div>
-                                  <div className="menu-content">
-                                    <ul>
-                                      <li>
-                                        <a href="../email-template/email-order-success.html">
-                                          order success
-                                        </a>
-                                      </li>
-                                      <li>
-                                        <a href="../email-template/email-order-success-tow.html">
-                                          order success 2
-                                        </a>
-                                      </li>
-                                      <li>
-                                        <a href="../email-template/email-template.html">
-                                          email template
-                                        </a>
-                                      </li>
-                                      <li>
-                                        <a href="../email-template/email-template-tow.html">
-                                          email template 2
-                                        </a>
-                                      </li>
-                                    </ul>
-                                  </div>
-                                  <div className="menu-title menu-secon-title">
-                                    <h5>Easy to use</h5>
-                                  </div>
-                                  <div className="menu-content">
-                                    <ul>
-                                      <li>
-                                        <a href="button.html">element button</a>
-                                      </li>
-                                      <li>
-                                        <a href="instagram.html">
-                                          element instagram
-                                        </a>
-                                      </li>
-                                    </ul>
-                                  </div>
-                                </div>
-                              </div>
-
-                              <div className="col mega-box product ">
-                                <div className="mega-img">
-                                  <img
-                                    src="../assets/images/layout-5/menu-banner/3.jpg"
-                                    alt="menu-banner"
-                                    className="img-fluid"
-                                  />
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                        </li>
-                      </ul>
-                    </li>
-                    {/* <!--mega-meu end-->
-
-                                 <!--pages meu start--> */}
                     <li>
                       <a
                         className="dark-menu-item has-submenu"
-                        href="#"
-                        id="sm-17720764964479949-9"
-                        aria-haspopup="true"
-                        aria-controls="sm-17720764964479949-10"
-                        aria-expanded="false"
-                      >
-                        pages<span className="sub-arrow"></span>
-                      </a>
-                      <ul
-                        id="sm-17720764964479949-10"
-                        role="group"
-                        aria-hidden="true"
-                        aria-labelledby="sm-17720764964479949-9"
-                        aria-expanded="false"
-                      >
-                        <li>
-                          <a
-                            href="#"
-                            className="has-submenu"
-                            id="sm-17720764964479949-11"
-                            aria-haspopup="true"
-                            aria-controls="sm-17720764964479949-12"
-                            aria-expanded="false"
-                          >
-                            invoice<span className="new-tag">new</span>
-                            <span className="sub-arrow"></span>
-                          </a>
-                          <ul
-                            id="sm-17720764964479949-12"
-                            role="group"
-                            aria-hidden="true"
-                            aria-labelledby="sm-17720764964479949-11"
-                            aria-expanded="false"
-                          >
-                            <li>
-                              <a href="../invoice-template/element-invoice.html">
-                                invoice one
-                              </a>
-                            </li>
-                            <li>
-                              <a href="../invoice-template/element-invoice2.html">
-                                invoice two
-                              </a>
-                            </li>
-                            <li>
-                              <a href="../invoice-template/element-invoice3.html">
-                                invoice three
-                              </a>
-                            </li>
-                            <li>
-                              <a href="../invoice-template/element-invoice4.html">
-                                invoice four
-                              </a>
-                            </li>
-                            <li>
-                              <a href="../invoice-template/element-invoice5.html">
-                                invoice five
-                              </a>
-                            </li>
-                          </ul>
-                        </li>
-                        <li>
-                          <a
-                            href="#"
-                            className="has-submenu"
-                            id="sm-17720764964479949-13"
-                            aria-haspopup="true"
-                            aria-controls="sm-17720764964479949-14"
-                            aria-expanded="false"
-                          >
-                            account<span className="sub-arrow"></span>
-                          </a>
-                          <ul
-                            id="sm-17720764964479949-14"
-                            role="group"
-                            aria-hidden="true"
-                            aria-labelledby="sm-17720764964479949-13"
-                            aria-expanded="false"
-                          >
-                            <li>
-                              <a href="wishlist.html">wishlist</a>
-                            </li>
-                            <li>
-                              <a href="cart.html">cart</a>
-                            </li>
-                            <li>
-                              <a href="dashboard.html">Dashboard</a>
-                            </li>
-                            <li>
-                              <a href="login.html">login</a>
-                            </li>
-                            <li>
-                              <a href="register.html">register</a>
-                            </li>
-                            <li>
-                              <a href="contact.html">contact</a>
-                            </li>
-                            <li>
-                              <a href="forget-pwd.html">forget password</a>
-                            </li>
-                            <li>
-                              <a href="profile.html">profile </a>
-                            </li>
-                            <li>
-                              <a
-                                href="#"
-                                className="has-submenu"
-                                id="sm-17720764964479949-15"
-                                aria-haspopup="true"
-                                aria-controls="sm-17720764964479949-16"
-                                aria-expanded="false"
-                              >
-                                checkout<span className="sub-arrow"></span>
-                              </a>
-                              <ul
-                                id="sm-17720764964479949-16"
-                                role="group"
-                                aria-hidden="true"
-                                aria-labelledby="sm-17720764964479949-15"
-                                aria-expanded="false"
-                              >
-                                <li>
-                                  <a href="checkout.html">checkout 1</a>
-                                </li>
-                                <li>
-                                  <a href="checkout2.html">
-                                    checkout 2
-                                    <span className="new-tag">new</span>
-                                  </a>
-                                </li>
-                              </ul>
-                            </li>
-                          </ul>
-                        </li>
-                        <li>
-                          <a href="about-page.html">about us</a>
-                        </li>
-                        <li>
-                          <a href="search.html">search</a>
-                        </li>
-                        <li>
-                          <a href="typography.html">typography </a>
-                        </li>
-                        <li>
-                          <a href="review.html">review </a>
-                        </li>
-                        <li>
-                          <a href="order-success.html">order success</a>
-                        </li>
-                        <li>
-                          <a href="order-history.html">order history</a>
-                        </li>
-                        <li>
-                          <a href="order-tracking.html">order tracking</a>
-                        </li>
-                        <li>
-                          <a
-                            href="#"
-                            className="has-submenu"
-                            id="sm-17720764964479949-17"
-                            aria-haspopup="true"
-                            aria-controls="sm-17720764964479949-18"
-                            aria-expanded="false"
-                          >
-                            compare<span className="sub-arrow"></span>
-                          </a>
-                          <ul
-                            id="sm-17720764964479949-18"
-                            role="group"
-                            aria-hidden="true"
-                            aria-labelledby="sm-17720764964479949-17"
-                            aria-expanded="false"
-                          >
-                            <li>
-                              <a href="compare.html">compare</a>
-                            </li>
-                            <li>
-                              <a href="compare-2.html">compare-2</a>
-                            </li>
-                          </ul>
-                        </li>
-                        <li>
-                          <a href="collection.html">collection</a>
-                        </li>
-                        <li>
-                          <a href="look-book.html">lookbook</a>
-                        </li>
-                        <li>
-                          <a href="404.html">404</a>
-                        </li>
-                        <li>
-                          <a href="coming-soon.html">coming soon </a>
-                        </li>
-                        <li>
-                          <a href="faq.html">FAQ</a>
-                        </li>
-                      </ul>
-                    </li>
-                    {/* <!--product-end end-->
-
-                                 <!--blog-meu start--> */}
-                    <li>
-                      <a
-                        className="dark-menu-item has-submenu"
-                        href="#"
+                        href="/blogs"
                         id="sm-17720764964479949-19"
                         aria-haspopup="true"
                         aria-controls="sm-17720764964479949-20"
                         aria-expanded="false"
                       >
-                        blog<span className="sub-arrow"></span>
+                        blog
                       </a>
-                      <ul
-                        id="sm-17720764964479949-20"
-                        role="group"
-                        aria-hidden="true"
-                        aria-labelledby="sm-17720764964479949-19"
-                        aria-expanded="false"
-                        className="sm-nowrap"
-                        style={{
-                          width: 'auto',
-                          minWidth: '10em',
-                          display: 'none',
-                          maxWidth: '20em',
-                          top: 'auto',
-                          left: 0,
-                          marginLeft: 0,
-                          marginTop: 0,
-                        }}
-                      >
-                        <li>
-                          <a href="blog(left-sidebar).html">left sidebar</a>
-                        </li>
-                        <li>
-                          <a href="blog(right-sidebar).html">right sidebar</a>
-                        </li>
-                        <li>
-                          <a href="blog(no-sidebar).html">no sidebar</a>
-                        </li>
-                        <li>
-                          <a href="blog-details.html">blog details</a>
-                        </li>
-                        <li>
-                          <a href="blog-creative(left-sidebar).html">
-                            creative left sidebar
-                          </a>
-                        </li>
-                      </ul>
                     </li>
                     {/* <!--blog-meu end--> */}
                   </ul>
@@ -1382,7 +655,7 @@ const Navbar = () => {
                       onClick={handleSearch1}
                       style={{ cursor: 'pointer' }}
                     >
-                      <Link className="m-2">
+                      <Link className="ms-2">
                         <svg
                           version="1.1"
                           xmlns="http://www.w3.org/2000/svg"
@@ -1413,7 +686,13 @@ const Navbar = () => {
                     {/* Open Account */}
                     {isMobile &&
                       (!user ? (
-                        <li className="mobile-user m-1">
+                        <li
+                          className="mobile-user ms-1"
+                          style={{
+                            position: 'relative',
+                            left: '60%',
+                          }}
+                        >
                           <Link to="/login">
                             <svg
                               version="1.1"
@@ -1445,7 +724,13 @@ const Navbar = () => {
                           </Link>
                         </li>
                       ) : (
-                        <li className="mobile-user m-1">
+                        <li
+                          className="mobile-user ms-2"
+                          style={{
+                            position: 'relative',
+                            left: '65%',
+                          }}
+                        >
                           <Link to="/profile">
                             <img
                               src={
@@ -1533,7 +818,7 @@ const Navbar = () => {
                     {/* Open Account end */}
 
                     {/* Open settings */}
-                    <li
+                    {/* <li
                       className="mobile-setting"
                       onClick={() => openSetting()}
                     >
@@ -1547,7 +832,7 @@ const Navbar = () => {
                           <path d="m256 367.4c-61.427 0-111.4-49.974-111.4-111.4s49.973-111.4 111.4-111.4 111.4 49.974 111.4 111.4-49.973 111.4-111.4 111.4zm0-192.8c-44.885 0-81.4 36.516-81.4 81.4s36.516 81.4 81.4 81.4 81.4-36.516 81.4-81.4-36.515-81.4-81.4-81.4z"></path>
                         </svg>
                       </Link>
-                    </li>
+                    </li> */}
 
                     {/* Open settings bar starts */}
                     <div id="mySetting" className="add_to_cart right">
@@ -1593,7 +878,7 @@ const Navbar = () => {
 
                     {/* WishList Start */}
                     <li
-                      className="mobile-wishlist item-count m-1"
+                      className="mobile-wishlist item-count ms-1"
                       onClick={() => openWishlist()}
                     >
                       <Link href="#">
@@ -1751,9 +1036,8 @@ const Navbar = () => {
 
                     {/* Cart start */}
                     <li
-                      className="cart-block mobile-cart item-count m-2"
+                      className="cart-block mobile-cart item-count ms-2 "
                       onClick={() => openCart()}
-                      style={{ cursor: 'pointer', listStyle: 'none' }}
                     >
                       <Link href="#">
                         <svg
@@ -1764,7 +1048,10 @@ const Navbar = () => {
                             <path d="m497 401.667c-415.684 0-397.149.077-397.175-.139-4.556-36.483-4.373-34.149-4.076-34.193 199.47-1.037-277.492.065 368.071.065 26.896 0 47.18-20.377 47.18-47.4v-203.25c0-19.7-16.025-35.755-35.725-35.79l-124.179-.214v-31.746c0-17.645-14.355-32-32-32h-29.972c-17.64 0-31.99 14.351-31.99 31.99v31.594l-133.21-.232-9.985-54.992c-2.667-14.694-15.443-25.36-30.378-25.36h-68.561c-8.284 0-15 6.716-15 15s6.716 15 15 15c72.595 0 69.219-.399 69.422.719 16.275 89.632 5.917 26.988 49.58 306.416l-38.389.2c-18.027.069-32.06 15.893-29.81 33.899l4.252 34.016c1.883 15.06 14.748 26.417 29.925 26.417h26.62c-18.8 36.504 7.827 80.333 49.067 80.333 41.221 0 67.876-43.813 49.067-80.333h142.866c-18.801 36.504 7.827 80.333 49.067 80.333 41.22 0 67.875-43.811 49.066-80.333h31.267c8.284 0 15-6.716 15-15s-6.716-15-15-15zm-209.865-352.677c0-1.097.893-1.99 1.99-1.99h29.972c1.103 0 2 .897 2 2v111c0 8.284 6.716 15 15 15h22.276l-46.75 46.779c-4.149 4.151-10.866 4.151-15.015 0l-46.751-46.779h22.277c8.284 0 15-6.716 15-15v-111.01zm-30 61.594v34.416h-25.039c-20.126 0-30.252 24.394-16.014 38.644l59.308 59.342c15.874 15.883 41.576 15.885 57.452 0l59.307-59.342c14.229-14.237 4.13-38.644-16.013-38.644h-25.039v-34.254l124.127.214c3.186.005 5.776 2.603 5.776 5.79v203.25c0 10.407-6.904 17.4-17.18 17.4h-299.412l-35.477-227.039zm-56.302 346.249c0 13.877-11.29 25.167-25.167 25.167s-25.166-11.29-25.166-25.167 11.29-25.167 25.167-25.167 25.166 11.291 25.166 25.167zm241 0c0 13.877-11.289 25.167-25.166 25.167s-25.167-11.29-25.167-25.167 11.29-25.167 25.167-25.167 25.166 11.291 25.166 25.167z"></path>
                           </g>
                         </svg>
-                        <div className="item-count-contain item-white item-md">
+                        <div
+                          className="item-count-contain item-white item-md"
+                          // style={{ position: 'relative', left: '250px' }}
+                        >
                           {cartItems.length}
                         </div>
                       </Link>

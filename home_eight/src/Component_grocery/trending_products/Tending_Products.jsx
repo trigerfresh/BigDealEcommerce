@@ -249,10 +249,6 @@ const TendingProducts = () => {
                         <i className="fa fa-eye"></i>
                       </Link>
                     </div>
-                    {/* REFRESH ICON ADDED HERE */}
-                    <div style={iconStyle} title="Compare/Refresh">
-                      <i className="fa fa-retweet"></i>
-                    </div>
                   </div>
 
                   {/* ADD TO CART WITH ICON */}

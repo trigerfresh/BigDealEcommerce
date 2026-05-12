@@ -172,7 +172,7 @@ const CategoryProduct = () => {
             <div style={{ marginLeft: '20px', flex: 1 }}>
               {!hovered ? (
                 <>
-                  <div
+                  {/* <div
                     style={{
                       color: '#ffc107',
                       fontSize: '12px',
@@ -180,7 +180,7 @@ const CategoryProduct = () => {
                     }}
                   >
                     ★★★★★
-                  </div>
+                  </div> */}
                   <Link
                     to={`/category/${encodeURIComponent(
                       activeCategory.primary_categories_name,
@@ -201,7 +201,7 @@ const CategoryProduct = () => {
                 </>
               ) : (
                 <>
-                  <div
+                  {/* <div
                     style={{
                       color: '#ffc107',
                       fontSize: '12px',
@@ -209,7 +209,7 @@ const CategoryProduct = () => {
                     }}
                   >
                     ★★★★★
-                  </div>
+                  </div> */}
                   <Link
                     to={`/category/${encodeURIComponent(
                       activeCategory.primary_categories_name,

@@ -179,7 +179,13 @@ function Icons() {
 
           {isMobile &&
             (!user ? (
-              <li className="mobile-user onhover-dropdown">
+              <li
+                className="mobile-user onhover-dropdown"
+                style={{
+                  position: 'relative',
+                  left: '10%',
+                }}
+              >
                 <Link to="/login">
                   <svg
                     version="1.1"
@@ -207,7 +213,13 @@ function Icons() {
                 </Link>
               </li>
             ) : (
-              <Link to="/profile">
+              <Link
+                to="/profile"
+                style={{
+                  position: 'relative',
+                  left: '10%',
+                }}
+              >
                 <img
                   src={
                     user.picture
@@ -299,7 +311,7 @@ function Icons() {
           {/* Open Account End */}
 
           {/* My Account start */}
-          <li className="mobile-setting" onClick={() => openSetting()}>
+          {/* <li className="mobile-setting" onClick={() => openSetting()}>
             <Link href="#">
               <svg
                 style={{ enableBackground: 'new 0 0 512 512' }}
@@ -310,7 +322,7 @@ function Icons() {
                 <path d="m256 367.4c-61.427 0-111.4-49.974-111.4-111.4s49.973-111.4 111.4-111.4 111.4 49.974 111.4 111.4-49.973 111.4-111.4 111.4zm0-192.8c-44.885 0-81.4 36.516-81.4 81.4s36.516 81.4 81.4 81.4 81.4-36.516 81.4-81.4-36.515-81.4-81.4-81.4z"></path>
               </svg>
             </Link>
-          </li>
+          </li> */}
 
           <div id="mySetting" className="add_to_cart right">
             <Link
@@ -531,6 +543,10 @@ function Icons() {
                 if (typeof window.openCart === 'function') {
                   window.openCart()
                 }
+              }}
+              style={{
+                position: 'relative',
+                right: '43%',
               }}
             >
               <Link

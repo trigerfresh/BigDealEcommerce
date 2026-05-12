@@ -106,7 +106,12 @@ const Icons = () => {
   }, [])
 
   return (
-    <div className="icon-block">
+    <div
+      className="icon-block"
+      style={{
+        paddingLeft: '30px',
+      }}
+    >
       <ul>
         <li
           className="mobile-search"
@@ -142,7 +147,7 @@ const Icons = () => {
         </li>
 
         {/* Open setting */}
-        <li className="mobile-setting" onClick={() => openSetting()}>
+        {/* <li className="mobile-setting" onClick={() => openSetting()}>
           <a href="#">
             <svg
               enableBackground="new 0 0 512 512"
@@ -153,9 +158,9 @@ const Icons = () => {
               <path d="m256 367.4c-61.427 0-111.4-49.974-111.4-111.4s49.973-111.4 111.4-111.4 111.4 49.974 111.4 111.4-49.973 111.4-111.4 111.4zm0-192.8c-44.885 0-81.4 36.516-81.4 81.4s36.516 81.4 81.4 81.4 81.4-36.516 81.4-81.4-36.515-81.4-81.4-81.4z"></path>
             </svg>
           </a>
-        </li>
+        </li> */}
 
-        <div id="mySetting" className="add_to_cart right">
+        {/* <div id="mySetting" className="add_to_cart right">
           <a className="overlay" onClick={() => closeSetting()}></a>
           <div className="cart-inner">
             <div className="cart_top">
@@ -186,7 +191,7 @@ const Icons = () => {
               </div>
             </div>
           </div>
-        </div>
+        </div> */}
         {/* Open Setting */}
 
         {isMobile &&
@@ -194,6 +199,10 @@ const Icons = () => {
             <li
               className="mobile-user icon-desk-none  m-1"
               onClick={() => openAccount()}
+              style={{
+                position: 'relative',
+                left: '3%',
+              }}
             >
               <svg
                 version="1.1"
@@ -231,7 +240,13 @@ const Icons = () => {
               </svg>
             </li>
           ) : (
-            <Link to="/profile">
+            <Link
+              to="/profile"
+              style={{
+                position: 'relative',
+                left: '3%',
+              }}
+            >
               <img
                 src={
                   user.picture
@@ -332,7 +347,14 @@ const Icons = () => {
         )}
 
         {isMobile && (
-          <li className="mobile-cart item-count" onClick={() => openCart()}>
+          <li
+            className="mobile-cart item-count"
+            onClick={() => openCart()}
+            style={{
+              position: 'relative',
+              right: '43%',
+            }}
+          >
             <div
               className="item-count-contain inverce"
               style={{

@@ -110,7 +110,7 @@ const Home_Slider = () => {
                             style={{
                               textAlign: isMobile ? 'center' : 'center',
                               position: isMobile ? '' : 'relative',
-                              left: isMobile ? '' : '-10%',
+                              left: isMobile ? '' : '-20%',
                               top: isMobile ? '' : '100px',
                             }}
                           >
@@ -140,7 +140,7 @@ const Home_Slider = () => {
                               {item.title.split(' ').slice(4).join(' ')}
                             </h2> */}
 
-                            <div
+                            {/* <div
                               style={{
                                 maxWidth: '420px',
                                 margin: '20px auto',
@@ -157,7 +157,7 @@ const Home_Slider = () => {
                                   width: '400px',
                                 }}
                               />
-                            </div>
+                            </div> */}
                             <a
                               href={item.url}
                               className="btn btn-rounded"
@@ -165,7 +165,7 @@ const Home_Slider = () => {
                                 fontSize: '14px',
                               }}
                             >
-                              SEARCH
+                              SHOP NOW
                             </a>
                           </div>
                         </div>

@@ -9,9 +9,21 @@ const Category_Header = () => {
   const [search, setSearch] = useState('')
   const [suggestions, setSuggestions] = useState([])
   const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false)
+  const [contactData, setContactData] = useState([])
 
   const [categoryOpen, setCategoryOpen] = useState(() => {
     return location.pathname === '/home_vegetables'
+  })
+
+  useEffect(() => {
+    axios
+      .get('http://localhost:2600/api/footer')
+      .then((res) => {
+        setContactData(res.data?.data || [])
+      })
+      .catch((err) => {
+        console.error('Error fetching data : ', err)
+      })
   })
 
   const menuRef = useRef()
@@ -106,7 +118,7 @@ const Category_Header = () => {
   }, [])
 
   return (
-    <div className="category-header">
+    <div className="category-header pb-2">
       <div className="custom-container">
         <div className="row">
           <div className="col-12">
@@ -206,7 +218,7 @@ const Category_Header = () => {
                     </div>
                   </div>
                 </div>
-                <div className="input-block">
+                <div className="input-block pt-1">
                   <div className="input-box">
                     <form className="big-deal-form">
                       <div className="input-group ">
@@ -236,13 +248,13 @@ const Category_Header = () => {
               <div className="category-right">
                 <div className="contact-block">
                   <div>
-                    <i className="fa fa-volume-control-phone"></i>
+                    <i className="fa fa-volume-control-phone  pt-1"></i>
                     <span>
-                      call us<span>123-456-76890</span>
+                      call us<span>{contactData[0]?.contact_phone}</span>
                     </span>
                   </div>
                 </div>
-                <div className="btn-group">
+                {/* <div className="btn-group">
                   <div className="gift-block" data-bs-toggle="dropdown">
                     <div className="grif-icon">
                       <i className="icon-gift"></i>
@@ -335,7 +347,7 @@ const Category_Header = () => {
                       </div>
                     </div>
                   </div>
-                </div>
+                </div> */}
               </div>
             </div>
           </div>

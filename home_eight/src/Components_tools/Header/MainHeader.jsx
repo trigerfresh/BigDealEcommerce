@@ -20,8 +20,20 @@ const MainHeader = ({ toggleCategory }) => {
   const [isCategoryOpen, setIsCategoryOpen] = useState(false)
   const [categories, setCategories] = useState([])
   const [loading, setLoading] = useState(true)
+  const [contactData, setContactData] = useState([])
 
   const { cartItems, setCartItems, fetchCart } = useCart()
+
+  useEffect(() => {
+    axios
+      .get('http://localhost:2600/api/footer')
+      .then((res) => {
+        setContactData(res.data?.data || [])
+      })
+      .catch((err) => {
+        console.error('Error fetching data : ', err)
+      })
+  })
 
   useEffect(() => {
     const fetchCategories = async () => {
@@ -338,7 +350,7 @@ const MainHeader = ({ toggleCategory }) => {
                     <a href="#">
                       {' '}
                       <img
-                        src="../assets/images/mega-store/logo1.png"
+                        src={contactData[0]?.site_logo}
                         className="img-fluid  "
                         alt="logo"
                       />

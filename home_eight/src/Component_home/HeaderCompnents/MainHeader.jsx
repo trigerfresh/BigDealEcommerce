@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useCart } from '../../context/CartContext'
 import { getUser, setUser, logout } from '../../utils/auth'
@@ -10,10 +10,25 @@ const MainHeader = ({ toggleMenu }) => {
   const [search, setSearch] = useState('')
   const [suggestions, setSuggestions] = useState([])
   const [showSearchBar, setShowSearchBar] = useState(false)
+  const [wishlist, setWishlist] = useState([])
+  const [isMobile, setIsMobile] = useState(window.innerWidth < 768)
+  const [contactData, setContactData] = useState([])
+
   const navigate = useNavigate()
   const location = useLocation()
 
   const { cartItems, setCartItems, fetchCart } = useCart()
+
+  useEffect(() => {
+    axios
+      .get('http://localhost:2600/api/footer')
+      .then((res) => {
+        setContactData(res.data?.data || [])
+      })
+      .catch((err) => {
+        console.error('Error fetching data : ', err)
+      })
+  })
 
   const handleSearch = () => {
     if (!search.trim()) return
@@ -134,6 +149,77 @@ const MainHeader = ({ toggleMenu }) => {
 
   const tax = total * 0.18
   const finalTotal = tax + total
+
+  const fetchWishlist = useCallback(async () => {
+    try {
+      const token = localStorage.getItem('token')
+
+      if (!token) {
+        setWishlist([])
+        return
+      }
+
+      const res = await fetch('http://localhost:2600/api/wishlist', {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      })
+
+      const data = await res.json()
+
+      if (data.success) {
+        setWishlist(data.data)
+      }
+    } catch (err) {
+      console.error(err)
+    }
+  }, [])
+
+  useEffect(() => {
+    const handleWishlistUpdate = (e) => {
+      console.log('wishlistUpdated fired', e.detail) // debug
+      fetchWishlist()
+    }
+
+    window.addEventListener('wishlistUpdated', handleWishlistUpdate)
+
+    return () => {
+      window.removeEventListener('wishlistUpdated', handleWishlistUpdate)
+    }
+  }, [fetchWishlist])
+
+  const removeWishlist = async (id) => {
+    try {
+      const token = localStorage.getItem('token')
+
+      const res = await fetch(`http://localhost:2600/api/wishlist/${id}`, {
+        method: 'DELETE',
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      })
+
+      const data = await res.json()
+
+      if (res.ok) {
+        setWishlist((prev) => prev.filter((item) => item.id !== id))
+        window.dispatchEvent(new Event('wishlistUpdated'))
+      } else {
+        console.error('Delete failed:', data)
+      }
+    } catch (err) {
+      console.error(err)
+    }
+  }
+
+  const totalWishlist = wishlist.reduce(
+    (sum, item) =>
+      sum + Number(item.mrp_price || 0) * Number(item.wishlist_qty || 1), // ✅ FIX
+    0,
+  )
+
+  const taxAmount = totalWishlist * 0.18
+  const finalAmount = totalWishlist + taxAmount
 
   const openSetting = (e) => {
     e.preventDefault()
@@ -271,7 +357,7 @@ const MainHeader = ({ toggleMenu }) => {
                     <a href="#">
                       {' '}
                       <img
-                        src="../assets/images/mega-store/logo1.png"
+                        src={contactData[0]?.site_logo}
                         className="img-fluid  "
                         alt="logo"
                       />
@@ -753,7 +839,12 @@ const MainHeader = ({ toggleMenu }) => {
                     <li
                       className="mobile-cart item-count"
                       onClick={openCart}
-                      style={{ cursor: 'pointer', listStyle: 'none' }}
+                      style={{
+                        cursor: 'pointer',
+                        listStyle: 'none',
+                        position: 'relative',
+                        right: '40%',
+                      }}
                     >
                       <svg
                         version="1.1"
@@ -781,6 +872,134 @@ c16.96,0,33.472,6.784,45.312,18.656C313.353,62.72,319.977,78.816,319.977,96V128z
                         {(cartItems || []).length}
                       </div>
                     </li>
+
+                    <li
+                      className="mobile-wishlist item-count icon-desk-none ms-1"
+                      onClick={(e) => {
+                        e.preventDefault()
+                        if (typeof window.openWishlist === 'function') {
+                          window.openWishlist()
+                        }
+                      }}
+                    >
+                      <svg
+                        version="1.1"
+                        xmlns="http://www.w3.org/2000/svg"
+                        xmlnsXlink="http://www.w3.org/1999/xlink"
+                        x="0px"
+                        y="0px"
+                        viewBox="0 0 512 512"
+                        style={{ enableBackground: 'new 0 0 512 512' }}
+                        xmlSpace="preserve"
+                      >
+                        <g>
+                          <g>
+                            <path
+                              d="M474.644,74.27C449.391,45.616,414.358,29.836,376,29.836c-53.948,0-88.103,32.22-107.255,59.25
+                                c-4.969,7.014-9.196,14.047-12.745,20.665c-3.549-6.618-7.775-13.651-12.745-20.665c-19.152-27.03-53.307-59.25-107.255-59.25
+                                c-38.358,0-73.391,15.781-98.645,44.435C13.267,101.605,0,138.213,0,177.351c0,42.603,16.633,82.228,52.345,124.7
+                                c31.917,37.96,77.834,77.088,131.005,122.397c19.813,16.884,40.302,34.344,62.115,53.429l0.655,0.574
+                                c2.828,2.476,6.354,3.713,9.88,3.713s7.052-1.238,9.88-3.713l0.655-0.574c21.813-19.085,42.302-36.544,62.118-53.431
+                                c53.168-45.306,99.085-84.434,131.002-122.395C495.367,259.578,512,219.954,512,177.351
+                                C512,138.213,498.733,101.605,474.644,74.27z M309.193,401.614c-17.08,14.554-34.658,29.533-53.193,45.646
+                                c-18.534-16.111-36.113-31.091-53.196-45.648C98.745,312.939,30,254.358,30,177.351c0-31.83,10.605-61.394,29.862-83.245
+                                C79.34,72.007,106.379,59.836,136,59.836c41.129,0,67.716,25.338,82.776,46.594c13.509,19.064,20.558,38.282,22.962,45.659
+                                c2.011,6.175,7.768,10.354,14.262,10.354c6.494,0,12.251-4.179,14.262-10.354c2.404-7.377,9.453-26.595,22.962-45.66
+                                c15.06-21.255,41.647-46.593,82.776-46.593c29.621,0,56.66,12.171,76.137,34.27C471.395,115.957,482,145.521,482,177.351
+                                C482,254.358,413.255,312.939,309.193,401.614z"
+                            />
+                          </g>
+                        </g>
+                      </svg>
+                      <div className="item-count-contain inverce">
+                        {' '}
+                        {wishlist.length}{' '}
+                      </div>
+                    </li>
+
+                    {isMobile &&
+                      (!user ? (
+                        <li
+                          className="mobile-user icon-desk-none  ms-1"
+                          style={{
+                            position: 'relative',
+                            right: '16%',
+                          }}
+                        >
+                          <Link
+                            onClick={(e) => {
+                              e.preventDefault()
+                              if (typeof window.openAccount === 'function') {
+                                window.openAccount()
+                              }
+                            }}
+                          >
+                            <svg
+                              version="1.1"
+                              xmlns="http://www.w3.org/2000/svg"
+                              xmlnsXlink="http://www.w3.org/1999/xlink"
+                              x="0px"
+                              y="0px"
+                              viewBox="0 0 480 480"
+                              style={{ enableBackground: 'new 0 0 480 480' }}
+                              xmlSpace="preserve"
+                            >
+                              <g>
+                                <g>
+                                  <path
+                                    d="M386.816,323.456l-69.984-14.016c-7.424-1.472-12.832-8.064-12.832-15.68v-16.064c4.608-6.4,8.928-14.944,13.408-23.872
+                                c3.424-6.752,8.576-16.928,10.88-19.328c13.568-13.28,28.032-29.76,32.448-51.232c4-19.456,0-29.568-4.64-37.568
+                                c0-15.648,0-44.288-5.44-64.928c-0.544-24.928-5.12-39.008-16.608-51.552c-8.128-8.768-20.096-10.816-29.696-12.448
+                                c-3.808-0.64-9.024-1.536-10.848-2.528C276.896,5.056,260.032,0.512,239.392,0c-42.24,1.6-94.08,28.384-111.424,76.544
+                                c-5.28,14.624-4.768,38.624-4.384,57.92l-0.448,11.232c-4.064,8-8.064,18.112-4.032,37.536
+                                c4.416,21.568,18.88,38.016,32.384,51.232c2.336,2.432,7.552,12.672,11.008,19.424c4.544,8.896,8.896,17.44,13.504,23.84v16.032
+                                c0,7.616-5.408,14.208-12.864,15.68l-69.984,14.016C48.448,332.384,16,371.968,16,417.568V448c0,17.632,14.368,32,32,32h384
+                                c17.632,0,32-14.368,32-32v-30.432C464,371.968,431.552,332.384,386.816,323.456z M432,448H48v-30.432
+                                c0-30.4,21.632-56.8,51.456-62.752l69.952-14.016C191.776,336.384,208,316.576,208,293.76V272c0-4.288-1.728-8.416-4.768-11.392
+                                c-2.752-2.688-8.672-14.336-12.224-21.28c-6.016-11.776-11.2-21.952-17.12-27.712c-10.624-10.368-20.768-21.76-23.456-34.816
+                                c-2.08-10.112-0.64-12.96,1.216-16.576c1.632-3.2,4.064-8,4.064-14.528l-0.16-11.872c-0.288-13.984-0.768-37.408,2.496-46.432
+                                C170.464,52.96,209.856,33.152,239.584,32c14.656,0.384,26.176,3.424,38.4,10.24c6.592,3.648,14.272,4.928,21.024,6.08
+                                c3.808,0.64,10.176,1.728,11.488,2.56c4.32,4.704,7.904,10.368,8.16,32.384c0,1.44,0.224,2.88,0.64,4.288
+                                c4.768,16.352,4.768,44.576,4.768,58.144c0,6.528,2.464,11.328,4.064,14.528c1.856,3.616,3.296,6.464,1.216,16.608
+                                c-2.656,12.992-12.864,24.416-23.456,34.784c-5.952,5.824-11.104,16-17.056,27.808c-3.456,6.912-9.312,18.496-12.032,21.152
+                                c-3.072,3.008-4.8,7.136-4.8,11.424v21.76c0,22.816,16.224,42.624,38.592,47.072l69.984,14.016
+                                c29.792,5.92,51.424,32.32,51.424,62.72V448z"
+                                  />
+                                </g>
+                              </g>
+                            </svg>
+                          </Link>
+                        </li>
+                      ) : (
+                        <li
+                          className="mobile-user icon-desk-none  ms-1"
+                          style={{
+                            position: 'relative',
+                            right: '16%',
+                          }}
+                        >
+                          <Link to="/profile">
+                            <img
+                              src={
+                                user.picture
+                                  ? `http://localhost:2600/uploads/${user.picture}`
+                                  : '/assets/img/download.png'
+                              }
+                              alt="user"
+                              style={{
+                                width: '40px',
+                                height: '30px',
+                                borderRadius: '50%',
+                                objectFit: 'cover',
+                                cursor: 'pointer',
+                                position: 'relative',
+                                top: '5px',
+                                left: '13px',
+                              }}
+                            />
+                          </Link>
+                        </li>
+                      ))}
                   </ul>
                   <div className="toggle-nav">
                     <i className="fa fa-bars sidebar-bar"></i>
@@ -1060,7 +1279,7 @@ c16.96,0,33.472,6.784,45.312,18.656C313.353,62.72,319.977,78.816,319.977,96V128z
             style={{
               position: 'absolute',
               top: window.innerWidth <= 768 ? '60px' : '65px',
-              left: window.innerWidth <= 768 ? '0' : '28.5%',
+              left: window.innerWidth <= 768 ? '0' : '30.5%',
               width: window.innerWidth <= 768 ? '100%' : '47%',
 
               background: 'white',

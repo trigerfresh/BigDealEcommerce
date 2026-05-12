@@ -63,7 +63,7 @@ const Home_Slider = () => {
   const overlayStyle = (isHovered) => ({
     position: 'absolute',
     top: isMobile ? 0 : '50px',
-    left: isMobile ? '0' : '-10%',
+    left: isMobile ? '0' : '-15%',
     width: '100%',
     height: '100%',
 
@@ -119,7 +119,7 @@ const Home_Slider = () => {
                         {slide1?.title?.split(' ').slice(2, 4).join(' & ')}
                       </h3>
                       <p>{slide1?.title?.split(' ').slice(4, 9).join(' ')}</p>{' '}
-                      <div className="input-group">
+                      {/* <div className="input-group">
                         <input
                           type="text"
                           className="form-control"
@@ -133,7 +133,19 @@ const Home_Slider = () => {
                           }}
                         />
                         <a href="#" className="btn btn-rounded">
-                          search
+                          shop now
+                        </a>
+                      </div> */}
+                      <div>
+                        <a
+                          href={slide1?.url}
+                          className="btn btn-rounded p-3"
+                          style={{
+                            position: 'relative',
+                            right: '100%',
+                          }}
+                        >
+                          shop now
                         </a>
                       </div>
                       <a

@@ -217,7 +217,7 @@ const Category_Products = () => {
                                         />
                                       </Link>
                                     </div>
-                                    <div className="product-icon">
+                                    {/* <div className="product-icon">
                                       <a
                                         href="#"
                                         className="add-to-wish tooltip-left"
@@ -290,12 +290,12 @@ const Category_Products = () => {
                                           <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
                                         </svg>
                                       </a>
-                                    </div>
-                                    <div className="on-sale4">on sale</div>
-                                    <div className="new-label1">50%</div>
+                                    </div> */}
+                                    {/* <div className="on-sale4">on sale</div>
+                                    <div className="new-label1">50%</div> */}
                                   </div>
                                   <div className="product-detail detail-center1">
-                                    <ul className="rating-star">
+                                    {/* <ul className="rating-star">
                                       <li>
                                         <i className="fa fa-star"></i>
                                       </li>
@@ -311,7 +311,7 @@ const Category_Products = () => {
                                       <li>
                                         <i className="fa fa-star"></i>
                                       </li>
-                                    </ul>
+                                    </ul> */}
                                     <Link
                                       to={`/category/${encodeURIComponent(activeCategory?.primary_categories_name)}`}
                                     >
@@ -325,7 +325,7 @@ const Category_Products = () => {
                                       $60.21<span>$55.00</span>
                                     </span> */}
                                   </div>
-                                  <div className="addtocart_btn">
+                                  {/* <div className="addtocart_btn">
                                     <button
                                       className="add-button add_cart tooltip-top"
                                       data-tippy-content="Add to cart"
@@ -369,7 +369,7 @@ const Category_Products = () => {
                                         </button>
                                       </div>
                                     </div>
-                                  </div>
+                                  </div> */}
                                 </div>
                               </div>
                             </div>

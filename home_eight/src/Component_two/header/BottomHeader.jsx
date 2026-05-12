@@ -12,8 +12,20 @@ const BottomHeader = () => {
   const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false)
 
   const [user, setUserState] = useState(null)
+  const [contactData, setContactData] = useState([])
 
   const navigate = useNavigate()
+
+  useEffect(() => {
+    axios
+      .get('http://localhost:2600/api/footer')
+      .then((res) => {
+        setContactData(res.data?.data || [])
+      })
+      .catch((err) => {
+        console.error('Error fetching data : ', err)
+      })
+  })
 
   const handleSearch1 = () => {
     setIsMobileSearchOpen(true)
@@ -74,7 +86,7 @@ const BottomHeader = () => {
 
   return (
     <>
-      <div className="category-header">
+      <div className="category-header pb-2">
         <div className="custom-container">
           <div className="row">
             <div className="col-12">
@@ -148,7 +160,7 @@ const BottomHeader = () => {
                       </div>
                     </div>
                   </div>
-                  <div className="input-block">
+                  <div className="input-block pt-1">
                     <div className="input-box">
                       <form className="big-deal-form">
                         <div className="input-group ">
@@ -175,17 +187,17 @@ const BottomHeader = () => {
                     </div>
                   </div>
                 </div>
-                <div className="category-right">
+                <div className="category-right ">
                   <div className="contact-block">
                     <div>
                       <i className="fa fa-volume-control-phone"></i>
                       <span>
-                        call us<span>123-456-76890</span>
+                        <span>call us : {contactData[0]?.contact_phone}</span>
                       </span>
                     </div>
                   </div>
                   <div className="btn-group">
-                    <div className="gift-block" data-bs-toggle="dropdown">
+                    {/* <div className="gift-block" data-bs-toggle="dropdown">
                       <div className="grif-icon">
                         <i className="icon-gift"></i>
                       </div>
@@ -193,7 +205,7 @@ const BottomHeader = () => {
                         <p>gift box</p>
                         <span>Festivel Offer</span>
                       </div>
-                    </div>
+                    </div> */}
                     <div className="dropdown-menu gift-dropdown">
                       <div className="media">
                         <div className="me-3">

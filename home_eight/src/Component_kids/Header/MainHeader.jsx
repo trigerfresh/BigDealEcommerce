@@ -15,6 +15,7 @@ const MainHeader = () => {
   const [isOpen, setIsOpen] = useState(false)
   const [isWishlistOpen, setIsWishListOpen] = useState(false)
   const [isFeatureOpen, setIsFeatureOpen] = useState(false)
+  const [contactData, setContactData] = useState([])
 
   const navigate = useNavigate()
 
@@ -24,6 +25,17 @@ const MainHeader = () => {
   const [isTablet, setIsTablet] = useState(
     window.innerWidth > 768 && window.innerWidth <= 1024,
   )
+
+  useEffect(() => {
+    axios
+      .get('http://localhost:2600/api/footer')
+      .then((res) => {
+        setContactData(res.data?.data || [])
+      })
+      .catch((err) => {
+        console.error('Error fetching data : ', err)
+      })
+  })
 
   useEffect(() => {
     const handleResize = () => {
@@ -387,7 +399,7 @@ const MainHeader = () => {
               <div className="brand-logo logo-sm-center">
                 <a href="#">
                   <img
-                    src="../assets/images/kids/logo.png"
+                    src={contactData[0]?.site_logo}
                     className="img-fluid  "
                     alt="logo"
                   />

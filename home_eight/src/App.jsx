@@ -83,7 +83,8 @@ const ThemeHandler = ({ children }) => {
       path.startsWith('/special') ||
       path.startsWith('/about') ||
       path.startsWith('/blogs') ||
-      path.startsWith('/blog/:id')
+      path.startsWith('/blog/:id') ||
+      path.startsWith('/contact')
     ) {
       themeHref = '/assets/css/color11.css'
     } else if (path === '/home_five') themeHref = '/assets/css/color5.css'

@@ -9,7 +9,21 @@ import download from './download.jfif'
 const TopHeader = () => {
   const [wishlist, setWishlist] = useState([])
   const { fetchCart, setCartItems } = useCart()
+  const [contactData, setContactData] = useState([])
+  const [openDropdown, setOpenDropdown] = useState(false)
+
   const location = useLocation()
+
+  useEffect(() => {
+    axios
+      .get('http://localhost:2600/api/footer')
+      .then((res) => {
+        setContactData(res.data?.data || [])
+      })
+      .catch((err) => {
+        console.error('Error fetching data : ', err)
+      })
+  })
 
   useEffect(() => {
     if (window.closeWishlist) {
@@ -235,6 +249,31 @@ const TopHeader = () => {
     fetchUser()
   }, [])
 
+  useEffect(() => {
+    const $ = window.$
+
+    if (!$) return
+
+    $('.language-dropdown-open').slideUp()
+    $('.curroncy-dropdown-open').slideUp()
+
+    const handleLanguage = () => {
+      $('.language-dropdown-open').slideToggle()
+    }
+    const handleCurroncy = () => {
+      $('.curroncy-dropdown-open').slideToggle()
+    }
+
+    $('.language-dropdown-click').on('click', handleLanguage)
+    $('.curroncy-dropdown-click').on('click', handleCurroncy)
+
+    // cleanup
+    return () => {
+      $('.language-dropdown-click').off('click', handleLanguage)
+      $('.curroncy-dropdown-click').off('click', handleCurroncy)
+    }
+  }, [])
+
   return (
     <>
       <div className="mobile-fix-option"></div>
@@ -253,7 +292,8 @@ const TopHeader = () => {
                   </li>
                   <li>
                     <a href="tel:1234567890">
-                      <i className="fa fa-phone"></i> Call Us: 123 - 456 - 7890
+                      <i className="fa fa-phone"></i> Call Us:{' '}
+                      {contactData[0]?.contact_phone}
                     </a>
                   </li>
                 </ul>
@@ -289,28 +329,101 @@ const TopHeader = () => {
                   </li>
 
                   {/* LOGIN / USER */}
-                  <li>
+                  <li style={{ listStyle: 'none', position: 'relative' }}>
+                    {' '}
                     {user ? (
-                      <Link to="/profile">
-                        <img
-                          src={
-                            user.picture
-                              ? `http://localhost:2600/uploads/${user.picture}`
-                              : '/assets/img/download.png'
-                          }
-                          alt="user"
+                      <>
+                        {' '}
+                        <div
+                          onClick={() => setOpenDropdown(!openDropdown)}
                           style={{
-                            width: '30px',
-                            height: '20px',
-                            borderRadius: '50%',
-                            objectFit: 'cover',
                             cursor: 'pointer',
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '5px',
+                            color: '#ffff',
+                            fontWeight: 'bold',
                           }}
-                        />
-                      </Link>
+                        >
+                          {' '}
+                          My Account <i className="fa fa-angle-down"></i>{' '}
+                        </div>{' '}
+                        {openDropdown && (
+                          <ul
+                            style={{
+                              position: 'absolute',
+                              top: '35px',
+                              right: 0,
+                              background: '#fff',
+                              minWidth: '100px',
+                              padding: '8px 0',
+                              margin: 0,
+                              listStyle: 'none',
+                              borderRadius: '6px',
+                              boxShadow: '0 2px 10px rgba(0,0,0,0.15)',
+                              zIndex: 99999,
+                              display: 'block',
+                            }}
+                          >
+                            {' '}
+                            <li style={{ display: 'block', width: '100%' }}>
+                              {' '}
+                              <Link
+                                to="/profile"
+                                style={{
+                                  display: 'block',
+                                  width: '100%',
+                                  padding: '10px 15px',
+                                  color: '#000',
+                                  textDecoration: 'none',
+                                  textAlign: 'start',
+                                }}
+                              >
+                                {' '}
+                                Profile{' '}
+                              </Link>{' '}
+                            </li>{' '}
+                            <li style={{ display: 'block', width: '100%' }}>
+                              {' '}
+                              <Link
+                                to="/wishlistPage"
+                                style={{
+                                  display: 'block',
+                                  width: '100%',
+                                  // padding: '10px 15px',
+                                  color: '#000',
+                                  textDecoration: 'none',
+                                  textAlign: 'start',
+                                }}
+                              >
+                                {' '}
+                                Wishlist{' '}
+                              </Link>{' '}
+                            </li>{' '}
+                            <li style={{ display: 'block', width: '100%' }}>
+                              {' '}
+                              <Link
+                                to="/cartPage"
+                                style={{
+                                  display: 'block',
+                                  width: '100%',
+                                  paddingTop: '10px ',
+                                  color: '#000',
+                                  textDecoration: 'none',
+                                  textAlign: 'start',
+                                }}
+                              >
+                                {' '}
+                                Cart{' '}
+                              </Link>{' '}
+                            </li>{' '}
+                          </ul>
+                        )}{' '}
+                      </>
                     ) : (
                       <Link to="/login">
-                        <i className="fa fa-user"></i> Login
+                        {' '}
+                        <i className="fa fa-user"></i> Login{' '}
                       </Link>
                     )}
                   </li>

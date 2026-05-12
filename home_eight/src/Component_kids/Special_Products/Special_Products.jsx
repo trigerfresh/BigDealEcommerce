@@ -231,7 +231,7 @@ const Special_Products = () => {
                         transition: '0.3s',
                       }}
                     >
-                      {['eye', 'heart', 'retweet'].map((icon, i) => (
+                      {['eye', 'heart'].map((icon, i) => (
                         <button
                           key={i}
                           onClick={() => {

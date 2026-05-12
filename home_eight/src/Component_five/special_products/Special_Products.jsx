@@ -256,12 +256,12 @@ const SpecialProducts = () => {
                           <i className="fa fa-heart"></i>
                         </div>
 
-                        <div
+                        {/* <div
                           className="bg-white shadow d-flex align-items-center justify-content-center"
                           style={{ width: '40px', height: '40px' }}
                         >
                           <i className="fa fa-retweet"></i>
-                        </div>
+                        </div> */}
                       </div>
                     )}
                   </div>

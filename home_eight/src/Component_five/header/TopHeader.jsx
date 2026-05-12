@@ -7,6 +7,8 @@ const TopHeader = () => {
   const [langOpen, setLangOpen] = useState(false)
   const [currOpen, setCurrOpen] = useState(false)
   const [user, setUserState] = useState(null)
+  const [openDropdown, setOpenDropdown] = useState(false)
+
   useEffect(() => {
     const u = getUser()
     setUserState(u)
@@ -85,141 +87,96 @@ const TopHeader = () => {
                   </ul>
                 </div>
 
-                <div className="language-block" style={{ cursor: 'pointer' }}>
-                  {/* 2. Language Dropdown */}
-                  <div
-                    className={`language-dropdown ${langOpen ? 'open' : ''}`}
-                  >
-                    <span
-                      className="language-dropdown-click"
-                      onClick={() => setLangOpen(!langOpen)}
-                      style={{
-                        color: '#ffffff',
-                        fontFamily:
-                          '"Raleway", sans-serif, "PT Sans", sans-serif',
-                        fontSize: '13px',
-                        fontWeight: '100',
-                        textTransform: 'capitalize',
-                      }}
-                    >
-                      english{' '}
-                      <i className="fa fa-angle-down" aria-hidden="true"></i>
-                    </span>
-                    <ul
-                      className={`language-dropdown-open ${langOpen ? 'show' : ''}`}
-                      style={{ display: langOpen ? 'block' : 'none' }}
-                    >
-                      <li>
-                        <a href="#" onClick={() => setLangOpen(false)}>
-                          hindi
-                        </a>
-                      </li>
-                      <li>
-                        <a href="#" onClick={() => setLangOpen(false)}>
-                          english
-                        </a>
-                      </li>
-                      <li>
-                        <a href="#" onClick={() => setLangOpen(false)}>
-                          marathi
-                        </a>
-                      </li>
-                    </ul>
-                  </div>
-
-                  {/* 3. Currency Dropdown */}
-                  <div
-                    className={`curroncy-dropdown ${currOpen ? 'open' : ''}`}
-                  >
-                    <span
-                      className="curroncy-dropdown-click"
-                      onClick={() => setCurrOpen(!currOpen)}
-                      style={{
-                        color: '#ffffff',
-                        fontFamily:
-                          '"Raleway", sans-serif, "PT Sans", sans-serif',
-                        fontSize: '13px',
-                        fontWeight: '100',
-                        textTransform: 'capitalize',
-                      }}
-                    >
-                      usd{' '}
-                      <i className="fa fa-angle-down" aria-hidden="true"></i>
-                    </span>
-                    <ul
-                      className={`curroncy-dropdown-open ${currOpen ? 'show' : ''}`}
-                      style={{ display: currOpen ? 'block' : 'none' }}
-                    >
-                      <li>
-                        <a href="#" onClick={() => setCurrOpen(false)}>
-                          <i className="fa fa-inr"></i> inr
-                        </a>
-                      </li>
-                      <li>
-                        <a href="#" onClick={() => setCurrOpen(false)}>
-                          <i className="fa fa-usd"></i> usd
-                        </a>
-                      </li>
-                      <li>
-                        <a href="#" onClick={() => setCurrOpen(false)}>
-                          <i className="fa fa-eur"></i> eur
-                        </a>
-                      </li>
-                    </ul>
-                  </div>
+                <div className="language-block">
                   {!user ? (
                     <li className="mobile-user m-1">
-                      <Link to="/login">
-                        <svg
-                          version="1.1"
-                          xmlns="http://www.w3.org/2000/svg"
-                          xmlnsXlink="http://www.w3.org/1999/xlink"
-                          x="0px"
-                          y="0px"
-                          viewBox="0 0 512 512"
-                          style={{ enableBackground: 'new 0 0 512 512' }}
-                          xmlSpace="preserve"
-                        >
-                          <g>
-                            <g>
-                              <path
-                                d="M256,0c-74.439,0-135,60.561-135,135s60.561,135,135,135s135-60.561,135-135S330.439,0,256,0z M256,240
-                                                                                         c-57.897,0-105-47.103-105-105c0-57.897,47.103-105,105-105c57.897,0,105,47.103,105,105C361,192.897,313.897,240,256,240z"
-                              ></path>
-                            </g>
-                          </g>
-                          <g>
-                            <g>
-                              <path
-                                d="M297.833,301h-83.667C144.964,301,76.669,332.951,31,401.458V512h450V401.458C435.397,333.05,367.121,301,297.833,301z
-                                                                                         M451.001,482H451H61v-71.363C96.031,360.683,152.952,331,214.167,331h83.667c61.215,0,118.135,29.683,153.167,79.637V482z"
-                              ></path>
-                            </g>
-                          </g>
-                        </svg>
-                      </Link>
+                      <Link to="/login">Login</Link>
                     </li>
                   ) : (
-                    <Link to="/profile">
-                      <img
-                        src={
-                          user.picture
-                            ? `http://localhost:2600/uploads/${user.picture}`
-                            : '/assets/img/download.png'
-                        }
-                        alt="user"
+                    <li
+                      className="mobile-user"
+                      style={{
+                        listStyle: 'none',
+                        position: 'relative',
+                      }}
+                    >
+                      <div
+                        onClick={() => setOpenDropdown(!openDropdown)}
                         style={{
-                          width: '40px',
-                          height: '15px',
-                          borderRadius: '50%',
-                          objectFit: 'cover',
+                          color: '#fff',
                           cursor: 'pointer',
-                          position: 'relative',
-                          top: '0px',
-                          left: '5px',
+                          fontSize: '14px',
+                          fontWeight: '600',
+                          userSelect: 'none',
                         }}
-                      />
-                    </Link>
+                      >
+                        My Account <i className="fa fa-angle-down"></i>
+                      </div>
+
+                      {openDropdown && (
+                        <ul
+                          style={{
+                            position: 'absolute',
+                            top: '35px',
+                            right: 0,
+                            background: '#fff',
+                            minWidth: '100px',
+                            padding: '8px 0',
+                            margin: 0,
+                            listStyle: 'none',
+                            borderRadius: '6px',
+                            boxShadow: '0 2px 10px rgba(0,0,0,0.15)',
+                            zIndex: 99999,
+                            display: 'block',
+                          }}
+                        >
+                          <li style={{ display: 'block' }}>
+                            <Link
+                              to="/profile"
+                              style={{
+                                display: 'block',
+                                // width: '100%',
+                                padding: '10px 15px',
+                                color: '#000',
+                                textDecoration: 'none',
+                              }}
+                            >
+                              My Profile
+                            </Link>
+                          </li>
+
+                          <li style={{ display: 'block' }}>
+                            <Link
+                              to="/wishlistPage"
+                              style={{
+                                display: 'block',
+                                // width: '100%',
+                                padding: '10px 15px',
+                                color: '#000',
+                                textDecoration: 'none',
+                              }}
+                            >
+                              Wishlist
+                            </Link>
+                          </li>
+
+                          <li style={{ display: 'block' }}>
+                            <Link
+                              to="/cartPage"
+                              style={{
+                                display: 'block',
+                                // width: '100%',
+                                padding: '10px 15px',
+                                color: '#000',
+                                textDecoration: 'none',
+                              }}
+                            >
+                              Cart
+                            </Link>
+                          </li>
+                        </ul>
+                      )}
+                    </li>
                   )}
                 </div>
               </div>

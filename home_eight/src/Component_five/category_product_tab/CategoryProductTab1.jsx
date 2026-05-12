@@ -159,7 +159,7 @@ const CategoryProductTab1 = () => {
                       />
                     </Link>
 
-                    {hoveredId === activeCategoryData.id && (
+                    {/* {hoveredId === activeCategoryData.id && (
                       <div className="position-absolute bottom-0 start-50 translate-middle-x mb-2 d-flex gap-2">
                         <div
                           className="bg-white shadow d-flex align-items-center justify-content-center"
@@ -180,31 +180,37 @@ const CategoryProductTab1 = () => {
                           <i className="fa fa-heart"></i>
                         </div>
                       </div>
-                    )}
+                    )} */}
                   </div>
 
                   <div className="d-flex justify-content-between align-items-start p-2">
                     <div>
-                      <div className="text-warning small">
+                      {/* <div className="text-warning small">
                         {[...Array(4)].map((_, i) => (
                           <i key={i} className="fa fa-star me-1"></i>
                         ))}
                         <i className="fa fa-star-o"></i>
-                      </div>
-                      <h6
-                        className="fw-semibold mb-1"
-                        style={{
-                          fontWeight: '700',
-                          color: '#444444',
-                          fontSize: '15px ',
-                        }}
+                      </div> */}
+                      <Link
+                        to={`/category/${encodeURIComponent(
+                          activeCategoryData.primary_categories_name,
+                        )}`}
                       >
-                        {activeCategoryData.primary_categories_name}
-                      </h6>
+                        <h6
+                          className="fw-semibold mb-1"
+                          style={{
+                            fontWeight: '700',
+                            color: '#444444',
+                            fontSize: '15px ',
+                          }}
+                        >
+                          {activeCategoryData.primary_categories_name}
+                        </h6>
+                      </Link>
                     </div>
                     <div className="text-end">
                       <div className="text-muted text-decoration-line-through small">
-                        {activeCategoryData.price || '$120.00'}
+                        {/* {activeCategoryData.price || '$120.00'} */}
                       </div>
                       <div className="text-danger fw-bold fs-5">
                         <p
@@ -212,7 +218,7 @@ const CategoryProductTab1 = () => {
                             color: '#2690e4',
                           }}
                         >
-                          {activeCategoryData.price || '$90.00'}
+                          {/* {activeCategoryData.price || '$90.00'} */}
                         </p>
                       </div>
                     </div>

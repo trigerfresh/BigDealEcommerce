@@ -15,6 +15,16 @@ const Tab_Products = () => {
   const [sliderKey, setSliderKey] = useState(0)
   const [slidesToShow, setSlidesToShow] = useState(4)
   const sliderRef = useRef(null)
+  const [isMobile, setIsMobile] = useState(window.innerWidth < 768)
+
+  useEffect(() => {
+    const handleResize = () => {
+      setIsMobile(window.innerWidth < 768)
+    }
+
+    window.addEventListener('resize', handleResize)
+    return () => window.removeEventListener('resize', handleResize)
+  }, [])
 
   const getSlides = () => {
     const width = window.innerWidth
@@ -178,32 +188,32 @@ const Tab_Products = () => {
                             <div className="product-detail detail-center detail-inverse">
                               <div className="detail-title">
                                 <div className="detail-left">
-                                  <div className="rating-star">
+                                  {/* <div className="rating-star">
                                     <i className="fa fa-star"></i>{' '}
                                     <i className="fa fa-star"></i>{' '}
                                     <i className="fa fa-star"></i>{' '}
                                     <i className="fa fa-star"></i>{' '}
                                     <i className="fa fa-star"></i>
-                                  </div>
+                                  </div> */}
                                   <a href="#">
                                     <h6 className="price-title">
                                       {activeCategory?.primary_categories_name}
                                     </h6>
                                   </a>
                                 </div>
-                                <div className="detail-right">
+                                {/* <div className="detail-right">
                                   <div className="check-price">
                                     ₹{activeCategoryImage.oldPrice || 90}
-                                  </div>
-                                  <div className="price">
+                                  </div> */}
+                                {/* <div className="price">
                                     <div className="price">
                                       ₹{activeCategoryImage.price || 100}
                                     </div>
-                                  </div>
-                                </div>
+                                  </div> */}
+                                {/* </div> */}
                               </div>
                               <div className="icon-detail">
-                                <button
+                                {/* <button
                                   className="tooltip-top"
                                   data-tippy-content="Add to cart"
                                 >
@@ -288,7 +298,18 @@ const Tab_Products = () => {
                                     <polyline points="1 20 1 14 7 14"></polyline>
                                     <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
                                   </svg>
-                                </a>
+                                </a> */}
+
+                                <h6
+                                  style={{
+                                    position: 'relative',
+                                    top: '0px',
+                                    display: isMobile ? 'none' : 'block',
+                                    fontWeight: 'bold',
+                                  }}
+                                >
+                                  Shop Now
+                                </h6>
                               </div>
                             </div>
                           </div>

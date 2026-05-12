@@ -30,7 +30,7 @@ const Footer = () => {
                     <div className="footer-logo">
                       <a href="#">
                         <img
-                          src="../assets/images/layout-1/logo/logo.png"
+                          src={contactData[0]?.site_logo}
                           className="img-fluid"
                           alt="logo"
                         />

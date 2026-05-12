@@ -45,7 +45,7 @@ const Login = () => {
 
         localStorage.setItem('user', JSON.stringify(profileRes.data.user))
         window.dispatchEvent(new Event('authChange'))
-        navigate('/home_four')
+        navigate('/')
         alert('Login successful')
       } else {
         alert(data.error || data.message || 'Login failed')

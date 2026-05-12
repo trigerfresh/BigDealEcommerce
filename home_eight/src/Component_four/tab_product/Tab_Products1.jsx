@@ -15,6 +15,7 @@ const Tab_Products1 = () => {
   const [sliderKey, setSliderKey] = useState(0)
   const [slidesToShow, setSlidesToShow] = useState(4)
   const sliderRef = useRef(null)
+  const [isMobile, setIsMobile] = useState(window.innerWidth < 576)
 
   const getSlides = () => {
     const width = window.innerWidth
@@ -28,9 +29,11 @@ const Tab_Products1 = () => {
   useEffect(() => {
     const handleResize = () => {
       setSlidesToShow(getSlides())
+      setIsMobile(isMobile)
     }
 
-    handleResize() // initial
+    handleResize()
+
     window.addEventListener('resize', handleResize)
 
     return () => window.removeEventListener('resize', handleResize)
@@ -171,17 +174,15 @@ const Tab_Products1 = () => {
                           <div
                             style={{
                               width: '100%',
-                              paddingTop:
-                                window.innerWidth < 576 ? '10px' : '0px',
+                              paddingTop: isMobile ? '10px' : '0px',
                             }}
                           >
                             <div
                               className="media-banner b-g-white1 "
                               style={{
                                 position: 'relative',
-                                width:
-                                  window.innerWidth < 576 ? '200px' : '300px',
-                                left: window.innerWidth < 576 ? '-50%' : '0',
+                                width: isMobile ? '200px' : '300px',
+                                left: isMobile ? '-50%' : '0',
                               }}
                             >
                               <div className="media-banner-box">
@@ -189,10 +190,7 @@ const Tab_Products1 = () => {
                                   className="media"
                                   style={{
                                     display: 'flex',
-                                    flexDirection:
-                                      window.innerWidth < 576
-                                        ? 'column'
-                                        : 'row',
+                                    flexDirection: isMobile ? 'column' : 'row',
                                     alignItems: 'center',
                                     textAlign: 'center',
                                     padding: '10px',
@@ -203,10 +201,7 @@ const Tab_Products1 = () => {
                                       src={activeCategoryImage || defaultImg}
                                       className="img-fluid m-1"
                                       style={{
-                                        width:
-                                          window.innerWidth < 576
-                                            ? '80px'
-                                            : '100px',
+                                        width: isMobile ? '80px' : '100px',
                                         maxWidth: '100%',
                                         height: 'auto',
                                         margin: '0 auto',
@@ -218,7 +213,7 @@ const Tab_Products1 = () => {
                                     <div className="media-contant">
                                       <div>
                                         <div className="product-detail">
-                                          <ul className="rating">
+                                          {/* <ul className="rating">
                                             <li>
                                               <i className="fa fa-star"></i>
                                             </li>
@@ -234,7 +229,7 @@ const Tab_Products1 = () => {
                                             <li>
                                               <i className="fa fa-star-o"></i>
                                             </li>
-                                          </ul>
+                                          </ul> */}
                                           <a href="#">
                                             <p>
                                               {' '}
@@ -246,7 +241,7 @@ const Tab_Products1 = () => {
                                           {/* <h6>₹80.00</h6> */}
                                         </div>
                                         <div className="cart-info">
-                                          <button
+                                          {/* <button
                                             className="tooltip-top"
                                             data-tippy-content="Add to cart"
                                             // onclick="openCart()"
@@ -349,7 +344,8 @@ const Tab_Products1 = () => {
                                               <polyline points="1 20 1 14 7 14"></polyline>
                                               <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
                                             </svg>
-                                          </a>{' '}
+                                          </a>{' '} */}
+                                          <h6>Shop Now</h6>
                                         </div>
                                       </div>
                                     </div>

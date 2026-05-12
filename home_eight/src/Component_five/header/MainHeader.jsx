@@ -10,8 +10,20 @@ const MainHeader = () => {
   const [search, setSearch] = useState('')
   const [suggestions, setSuggestions] = useState([])
   const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false)
+  const [contactData, setContactData] = useState([])
 
   const navigate = useNavigate()
+
+  useEffect(() => {
+    axios
+      .get('http://localhost:2600/api/footer')
+      .then((res) => {
+        setContactData(res.data?.data || [])
+      })
+      .catch((err) => {
+        console.error('Error fetching data : ', err)
+      })
+  })
 
   const handleSearch1 = () => {
     setIsMobileSearchOpen(true)
@@ -67,7 +79,7 @@ const MainHeader = () => {
 
   return (
     <>
-      <div className="category-header">
+      <div className="category-header pb-2">
         <div className="custom-container">
           <div className="row">
             <div className="col-12">
@@ -152,7 +164,7 @@ const MainHeader = () => {
                       </div>
                     </div>
                   </div>
-                  <div className="input-block">
+                  <div className="input-block  pt-1">
                     <div className="input-box">
                       <form className="big-deal-form">
                         <div className="input-group ">
@@ -184,18 +196,17 @@ const MainHeader = () => {
                 <div className="category-right">
                   <div className="contact-block">
                     <div>
-                      <i className="fa fa-volume-control-phone"></i>
+                      <i className="fa fa-volume-control-phone  pt-1"></i>
                       <span>
-                        call us
                         <span
                           style={{ fontFamily: "'Montserrat', sans-serif" }}
                         >
-                          123-456-76890
+                          {contactData[0]?.contact_phone}
                         </span>
                       </span>
                     </div>
                   </div>
-                  <div className="btn-group">
+                  {/* <div className="btn-group">
                     <div
                       className="gift-block"
                       data-bs-toggle="dropdown"
@@ -295,7 +306,7 @@ const MainHeader = () => {
                         </div>
                       </div>
                     </div>
-                  </div>
+                  </div> */}
                 </div>
               </div>
             </div>

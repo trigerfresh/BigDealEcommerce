@@ -224,7 +224,7 @@ const Icons = () => {
         </li>
 
         {/* Open setting start */}
-        <li className="mobile-setting " onClick={() => openSetting()}>
+        {/* <li className="mobile-setting " onClick={() => openSetting()}>
           <svg
             version="1.1"
             xmlns="http://www.w3.org/2000/svg"
@@ -252,7 +252,7 @@ const Icons = () => {
               </g>
             </g>
           </svg>
-        </li>
+        </li> */}
 
         {/* Modal for settings icon */}
         <div id="mySetting" className="add_to_cart right">
@@ -295,6 +295,10 @@ const Icons = () => {
             <li
               className="mobile-user icon-desk-none"
               onClick={() => navigate('/login')}
+              style={{
+                position: 'relative',
+                left: '10%',
+              }}
             >
               <svg
                 version="1.1"
@@ -319,7 +323,13 @@ const Icons = () => {
               </svg>
             </li>
           ) : (
-            <Link to="/profile">
+            <Link
+              to="/profile"
+              style={{
+                position: 'relative',
+                left: '10%',
+              }}
+            >
               <img
                 src={
                   user.picture
@@ -384,7 +394,14 @@ const Icons = () => {
 
         {/* Cart start*/}
         {isMobile && (
-          <li className="mobile-cart item-count" onClick={() => openCart()}>
+          <li
+            className="mobile-cart item-count"
+            onClick={() => openCart()}
+            style={{
+              position: 'relative',
+              right: '40%',
+            }}
+          >
             <div
               className="item-count-contain inverce"
               style={{
