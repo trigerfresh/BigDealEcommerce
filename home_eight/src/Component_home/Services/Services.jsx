@@ -36,11 +36,13 @@ const CategoryItem = ({ cat }) => {
           src={cat.image || defaultImg}
           alt={cat.primary_categories_name}
           style={{
-            width: '40px',
+            width: window.innerWidth < 992 ? '80px' : '40px',
             height: '25px',
             objectFit: 'cover',
             flexShrink: 0,
-            borderRadius: '4px',
+            borderRadius: '50%',
+            border: '1px solid #444444',
+            padding: '3px',
           }}
           onError={(e) => {
             e.currentTarget.src = defaultImg
@@ -48,7 +50,7 @@ const CategoryItem = ({ cat }) => {
         />
         <span
           style={{
-            fontSize: '12px',
+            fontSize: '15px',
             whiteSpace: 'nowrap',
             overflow: 'hidden',
             textOverflow: 'ellipsis',
@@ -74,9 +76,9 @@ const Services = () => {
   const getSlides = () => {
     const width = window.innerWidth
 
-    if (width < 576) return 2
-    if (width < 768) return 2
-    if (width < 992) return 3
+    if (width < 576) return 1
+    if (width < 768) return 1
+    if (width < 992) return 2
     return 4
   }
 

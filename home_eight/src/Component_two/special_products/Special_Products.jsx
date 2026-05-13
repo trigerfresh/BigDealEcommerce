@@ -22,7 +22,7 @@ const Special_Products = () => {
   const getSlides = () => {
     const width = window.innerWidth
 
-    if (width < 576) return 2
+    if (width < 576) return 1
     if (width < 768) return 2
     if (width < 992) return 3
     return 5
@@ -359,15 +359,63 @@ const Special_Products = () => {
                               <div className="product-detail">
                                 <div className="detail-title">
                                   <div className="detail-left">
-                                    <div className="rating-star">
-                                      <i className="fa fa-star"></i>
-                                      <i className="fa fa-star"></i>
-                                      <i className="fa fa-star"></i>
-                                      <i className="fa fa-star"></i>
-                                      <i className="fa fa-star"></i>
+                                    <div className="rating-star pt-1">
+                                      <i
+                                        className="fa fa-star"
+                                        style={{
+                                          fontSize:
+                                            window.innerWidth < 992
+                                              ? '20px'
+                                              : '',
+                                        }}
+                                      ></i>
+                                      <i
+                                        className="fa fa-star"
+                                        style={{
+                                          fontSize:
+                                            window.innerWidth < 992
+                                              ? '20px'
+                                              : '',
+                                        }}
+                                      ></i>
+                                      <i
+                                        className="fa fa-star"
+                                        style={{
+                                          fontSize:
+                                            window.innerWidth < 992
+                                              ? '20px'
+                                              : '',
+                                        }}
+                                      ></i>
+                                      <i
+                                        className="fa fa-star"
+                                        style={{
+                                          fontSize:
+                                            window.innerWidth < 992
+                                              ? '20px'
+                                              : '',
+                                        }}
+                                      ></i>
+                                      <i
+                                        className="fa fa-star"
+                                        style={{
+                                          fontSize:
+                                            window.innerWidth < 992
+                                              ? '20px'
+                                              : '',
+                                        }}
+                                      ></i>
                                     </div>
                                     <a href="#" tabIndex="-1">
-                                      <h6 className="price-title">
+                                      <h6
+                                        className="price-title"
+                                        style={{
+                                          fontSize:
+                                            window.innerWidth < 992
+                                              ? '20px'
+                                              : '',
+                                        }}
+                                      >
                                         {product.item_name
                                           .split(' ')
                                           .slice(0, 2)
@@ -376,11 +424,25 @@ const Special_Products = () => {
                                     </a>
                                   </div>
                                   <div className="detail-right">
-                                    <div className="check-price">
+                                    <div
+                                      className="check-price"
+                                      style={{
+                                        fontSize:
+                                          window.innerWidth < 992 ? '20px' : '',
+                                      }}
+                                    >
                                       ₹ {product.sale_price}
                                     </div>
                                     <div className="price">
-                                      <div className="price">
+                                      <div
+                                        className="price"
+                                        style={{
+                                          fontSize:
+                                            window.innerWidth < 992
+                                              ? '20px'
+                                              : '',
+                                        }}
+                                      >
                                         ₹{product.mrp_price}
                                       </div>
                                     </div>

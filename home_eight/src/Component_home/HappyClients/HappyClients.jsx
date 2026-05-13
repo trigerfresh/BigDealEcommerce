@@ -100,13 +100,16 @@ const HappyClients = () => {
                     <div key={item.id}>
                       <div
                         className="testimonial-box"
-                        style={{ height: '300px' }}
+                        style={{
+                          height: window.innerWidth < 992 ? '360px' : '300px',
+                        }}
                       >
                         <div className="testimonial-detail">
                           <h3>{item.name}</h3>
                           <p
                             style={{
-                              fontSize: '14px',
+                              fontSize:
+                                window.innerWidth < 992 ? '18px' : '14px',
                               color: '#555',
                               lineHeight: '1.5',
                               margin: '5px 0',

@@ -30,7 +30,7 @@ const CategoryProducts = () => {
   const getSlides = () => {
     const width = window.innerWidth
 
-    if (width < 576) return 2
+    if (width < 576) return 1
     if (width < 768) return 2
     if (width < 992) return 3
     return 7
@@ -334,7 +334,12 @@ const CategoryProducts = () => {
                                       to={`/category/${encodeURIComponent(activeCategory?.primary_categories_name)}`}
                                       tabIndex="-1"
                                     >
-                                      <h6 className="price-title">
+                                      <h6
+                                        className="price-title"
+                                        style={{
+                                          fontSize: isMobile ? '20px' : ' ',
+                                        }}
+                                      >
                                         {
                                           activeCategory?.primary_categories_name
                                         }

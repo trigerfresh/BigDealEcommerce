@@ -80,6 +80,7 @@ const Header = () => {
       <ScrollOnTop />
       {/* Header */}
       <header id="stickyheader" className="header-style2">
+        {/* <div class="mobile-fix-option"></div> */}
         <TopHeader style={{ fontFamily: "'PT Sans', sans-serif" }} />
         <MainHeader
           toggleMenu={toggleSidebar}

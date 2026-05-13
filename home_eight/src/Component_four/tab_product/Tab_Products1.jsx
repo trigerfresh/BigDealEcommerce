@@ -29,7 +29,7 @@ const Tab_Products1 = () => {
   useEffect(() => {
     const handleResize = () => {
       setSlidesToShow(getSlides())
-      setIsMobile(isMobile)
+      setIsMobile(window.innerWidth < 576)
     }
 
     handleResize()

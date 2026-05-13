@@ -85,7 +85,7 @@ const Home_Slider = () => {
                       style={{
                         position: 'absolute',
                         top: '50%',
-                        right: isSmallScreen ? '50px' : '150px', // ✅ responsive
+                        right: isSmallScreen ? '20px' : '150px', // ✅ responsive
                         transform: 'translateY(-50%)',
                         textAlign: 'left', // 👉 important for right alignment
                         zIndex: 999,
@@ -94,7 +94,13 @@ const Home_Slider = () => {
                         fontFamily: "'PT Sans', sans-serif",
                       }}
                     >
-                      <h5>{item.title?.split(' ').slice(0, 2).join(' ')}</h5>
+                      <h5
+                        style={{
+                          fontSize: isSmallScreen ? '20px' : ' ',
+                        }}
+                      >
+                        {item.title?.split(' ').slice(0, 2).join(' ')}
+                      </h5>
                       <h3>{item.title?.split(' ').slice(2, 9).join(' ')}</h3>
                       {/* <h1>{item.title?.split(' ').slice(4, 9).join(' ')}</h1> */}
 

@@ -19,7 +19,7 @@ const CategoryProducts = () => {
 
     if (width < 576) return 2
     if (width < 768) return 2
-    if (width < 992) return 3
+    if (width < 992) return 2
     return 4
   }
 
@@ -126,7 +126,10 @@ const CategoryProducts = () => {
                           e.preventDefault()
                           setActiveTab(category.primary_categories_name)
                         }}
-                        style={{ fontFamily: "'PT Sans', sans-serif" }}
+                        style={{
+                          fontFamily: "'PT Sans', sans-serif",
+                          // fontSize: window.innerWidth < 992 ? '30px' : '',
+                        }}
                       >
                         {category.primary_categories_name}
                       </a>
@@ -177,12 +180,20 @@ const CategoryProducts = () => {
                           <div className="product-detail">
                             <div
                               className="product-category"
-                              style={{ fontFamily: "'PT Sans', sans-serif" }}
+                              style={{
+                                fontFamily: "'PT Sans', sans-serif",
+                                // fontSize: window.innerWidth < 992 ? '30px' : '',
+                              }}
                             >
                               {selectedCategory.primary_categories_name}
                             </div>
 
-                            <h3 style={{ fontFamily: "'PT Sans', sans-serif" }}>
+                            <h3
+                              style={{
+                                fontFamily: "'PT Sans', sans-serif",
+                                // fontSize: window.innerWidth < 992 ? '30px' : '',
+                              }}
+                            >
                               {selectedCategory.primary_categories_name}
                             </h3>
 
@@ -195,7 +206,10 @@ const CategoryProducts = () => {
                                 selectedCategory.primary_categories_name,
                               )}`}
                               className="btn btn-rounded btn-sm"
-                              style={{ fontFamily: "'PT Sans', sans-serif" }}
+                              style={{
+                                fontFamily: "'PT Sans', sans-serif",
+                                // fontSize: window.innerWidth < 992 ? '30px' : '',
+                              }}
                             >
                               Shop Now
                             </Link>

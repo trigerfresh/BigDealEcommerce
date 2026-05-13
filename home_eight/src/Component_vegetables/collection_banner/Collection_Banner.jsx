@@ -77,13 +77,28 @@ const Collection_Banner = () => {
                   style={overlayStyle(hoveredBanner === 1)}
                 >
                   <div>
-                    <h3 style={{ color: banner1.title_color }}>
+                    <h3
+                      style={{
+                        color: banner1.title_color,
+                        fontSize: window.innerWidth ? '30px' : ' ',
+                      }}
+                    >
                       {banner1.title.split(' ').slice(0, 1).join(' ')}
                     </h3>
-                    <h4 style={{ color: banner1.title_color }}>
+                    <h4
+                      style={{
+                        color: banner1.title_color,
+                        fontSize: window.innerWidth ? '30px' : ' ',
+                      }}
+                    >
                       {banner1.title.split(' ').slice(1, 3).join(' ')}
                     </h4>
-                    <div className="shop">
+                    <div
+                      className="shop"
+                      style={{
+                        fontSize: window.innerWidth ? '20px' : ' ',
+                      }}
+                    >
                       <a href={banner1.url}>
                         shop now
                         <i className="fa fa-arrow-circle-right"></i>
@@ -129,13 +144,28 @@ const Collection_Banner = () => {
                   style={overlayStyle(hoveredBanner === 2)}
                 >
                   <div>
-                    <h3 style={{ color: banner2.title_color }}>
+                    <h3
+                      style={{
+                        color: banner2.title_color,
+                        fontSize: window.innerWidth ? '30px' : ' ',
+                      }}
+                    >
                       {banner2.title.split(' ').slice(0, 1).join(' ')}
                     </h3>
-                    <h4 style={{ color: banner2.title_color }}>
+                    <h4
+                      style={{
+                        color: banner2.title_color,
+                        fontSize: window.innerWidth ? '30px' : ' ',
+                      }}
+                    >
                       {banner2.title.split(' ').slice(1, 3).join(' ')}
                     </h4>
-                    <div className="shop">
+                    <div
+                      className="shop"
+                      style={{
+                        fontSize: window.innerWidth ? '20px' : ' ',
+                      }}
+                    >
                       <a href={banner1.url}>
                         shop now
                         <i className="fa fa-arrow-circle-right"></i>
@@ -179,14 +209,29 @@ const Collection_Banner = () => {
                   style={overlayStyle(hoveredBanner === 3)}
                 >
                   <div>
-                    <h6 style={{ color: banner3.title_color }}>
+                    <h6
+                      style={{
+                        color: banner3.title_color,
+                        fontSize: window.innerWidth ? '30px' : ' ',
+                      }}
+                    >
                       {banner3.title.split(' ').slice(0, 2).join(' ')}
                     </h6>
-                    <h4 style={{ color: banner3.title_color }}>
+                    <h4
+                      style={{
+                        color: banner3.title_color,
+                        fontSize: window.innerWidth ? '30px' : ' ',
+                      }}
+                    >
                       {banner3.title.split(' ').slice(2, 4).join(' ')}
                     </h4>
 
-                    <div className="shop">
+                    <div
+                      className="shop"
+                      style={{
+                        fontSize: window.innerWidth ? '20px' : ' ',
+                      }}
+                    >
                       <a href={banner1.url}>
                         shop now
                         <i className="fa fa-arrow-circle-right"></i>

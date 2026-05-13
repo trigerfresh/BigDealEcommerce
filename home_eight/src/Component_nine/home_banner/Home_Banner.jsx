@@ -88,7 +88,7 @@ const Home_Banner = () => {
                             backgroundPosition: '0% center', // center
                             backgroundRepeat: 'no-repeat',
                             width: '100%',
-                            height: isMobile ? '250px' : '380px',
+                            height: isMobile ? '230px' : '380px',
                           }}
                         >
                           <ul className={`layout4-slide-${index + 1}`}>

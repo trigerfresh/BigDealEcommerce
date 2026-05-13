@@ -173,7 +173,7 @@ const Hot_Deals = () => {
                       position: 'relative',
                     }}
                   >
-                    {selectedProduct.item_name}
+                    {selectedProduct.item_name.split(' ').slice(0, 2).join(' ')}
                   </h2>
                   <ul
                     className="rating d-flex ps-0 mb-2"
@@ -192,6 +192,7 @@ const Hot_Deals = () => {
                     className="mb-1"
                     style={{
                       textAlign: isMobile ? 'center' : 'left',
+                      fontSize: isMobile ? '20px' : ' ',
                     }}
                     dangerouslySetInnerHTML={{
                       __html: selectedProduct.product_description,

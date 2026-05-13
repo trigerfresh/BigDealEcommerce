@@ -97,10 +97,10 @@ const Banner2 = () => {
           <h2
             style={{
               color: '#fff',
-              fontSize: '45px',
               fontWeight: 'bold',
               lineHeight: '1.2',
               fontFamily: '"Balsamiq Sans", cursive',
+              fontSize: window.innerWidth < 576 ? '25px' : '45px',
             }}
           >
             {titleWords.slice(4, 6).join(' ')}
@@ -110,6 +110,7 @@ const Banner2 = () => {
               color: banner.title_color,
               margin: '10px 0',
               fontFamily: '"Balsamiq Sans", cursive',
+              fontSize: window.innerWidth < 576 ? '25px' : ' ',
             }}
           >
             {titleWords.slice(6).join(' ')}

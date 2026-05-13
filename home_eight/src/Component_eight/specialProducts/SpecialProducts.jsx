@@ -23,7 +23,7 @@ const SpecialProducts = () => {
   const getSlides = () => {
     const width = window.innerWidth
 
-    if (width < 576) return 2
+    if (width < 576) return 1
     if (width < 768) return 2
     if (width < 992) return 3
     return 5
@@ -210,7 +210,7 @@ const SpecialProducts = () => {
                               />
                             </Link>
                           </div>
-                          <div className="product-back">
+                          {/* <div className="product-back">
                             <Link to={`/special/${product.productid}`}>
                               <img
                                 src={product.image1 || defaultImg}
@@ -222,7 +222,7 @@ const SpecialProducts = () => {
                                 }}
                               />
                             </Link>
-                          </div>
+                          </div> */}
 
                           <div className="product-icon icon-inline">
                             <button
@@ -358,7 +358,8 @@ const SpecialProducts = () => {
                             {' '}
                             <h3
                               style={{
-                                fontSize: '16px',
+                                fontSize:
+                                  window.innerWidth < 576 ? '20px' : '16px',
                                 textTransform: 'capitalize',
                                 marginTop: '5px',
                                 fontWeight: '700',
@@ -371,7 +372,10 @@ const SpecialProducts = () => {
                                 textOverflow: 'ellipsis',
                               }}
                             >
-                              {product.item_name}
+                              {product.item_name
+                                .split(' ')
+                                .slice(0, 2)
+                                .join(' ')}
                             </h3>
                           </Link>
                           <Link to={`/special/${product.productid}`}>
@@ -379,7 +383,8 @@ const SpecialProducts = () => {
                               style={{
                                 fontWeight: '700',
                                 marginBottom: '0',
-                                fontSize: '16px',
+                                fontSize:
+                                  window.innerWidth < 576 ? '20px' : '16px',
                               }}
                             >
                               ₹{product.mrp_price}{' '}
@@ -390,7 +395,8 @@ const SpecialProducts = () => {
                                   marginLeft: '10px',
                                   fontWeight: '700',
                                   marginBottom: '0',
-                                  fontSize: '16px',
+                                  fontSize:
+                                    window.innerWidth < 576 ? '20px' : '16px',
                                 }}
                               >
                                 ₹{product.sale_price}

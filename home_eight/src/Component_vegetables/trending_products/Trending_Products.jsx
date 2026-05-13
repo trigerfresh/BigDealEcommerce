@@ -196,7 +196,13 @@ const Category_Products = () => {
                                     <Link
                                       to={`/category/${encodeURIComponent(activeCategory?.primary_categories_name || '')}`}
                                     >
-                                      <h6>
+                                      <h6
+                                        style={{
+                                          fontSize: window.innerWidth
+                                            ? '20px'
+                                            : ' ',
+                                        }}
+                                      >
                                         {
                                           activeCategory?.primary_categories_name
                                         }

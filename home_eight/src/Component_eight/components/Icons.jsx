@@ -181,7 +181,7 @@ function Icons() {
             (!user ? (
               <li
                 className="mobile-user onhover-dropdown"
-                style={{ position: 'relative', left: '10%' }}
+                style={{ position: 'relative', left: '-20%' }}
               >
                 <Link to="/login">
                   <svg
@@ -214,7 +214,7 @@ function Icons() {
                 to="/profile"
                 style={{
                   position: 'relative',
-                  left: '10%',
+                  left: '-20%',
                 }}
               >
                 <img

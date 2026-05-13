@@ -19,7 +19,7 @@ const Tab_Products = () => {
   const getSlides = () => {
     const width = window.innerWidth
 
-    if (width < 576) return 2
+    if (width < 576) return 1
     if (width < 768) return 2
     if (width < 992) return 3
     return 4
@@ -114,6 +114,7 @@ const Tab_Products = () => {
                         padding: '8px 12px',
                         margin: '10px',
                         boxShadow: '0px 10px 20px rgba(0, 0, 0, 0.2)',
+                        fontSize: window.innerWidth < 576 ? '16px' : ' ',
                       }}
                     >
                       {cat.primary_categories_name}

@@ -26,6 +26,10 @@ import productRoutes from './routes/productsRoutes.js'
 import checkoutRoutes from './routes/checkoutRoutes.js'
 import orderRoutes from './routes/orderRoutes.js'
 import searchRoute from './routes/searchRoutes.js'
+import footerRoute from './routes/footerRoutes.js'
+import aboutRoutes from './routes/aboutRoutes.js'
+import contactRoutes from './routes/contactRoutes.js'
+import blogRoutes from './routes/blogRoutes.js'
 
 dotenv.config()
 
@@ -101,6 +105,10 @@ app.use('/admin', categoryRoutes)
 app.use('/api', checkoutRoutes)
 app.use('/api', orderRoutes)
 app.use('/api', searchRoute)
+app.use('/api', footerRoute)
+app.use('/api', aboutRoutes)
+app.use('/api', contactRoutes)
+app.use('/api', blogRoutes)
 
 app.use((req, res) => {
   res.status(404).json({

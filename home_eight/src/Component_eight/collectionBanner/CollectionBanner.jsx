@@ -33,8 +33,22 @@ const CollectionBanner = () => {
       <div>
         {' '}
         {/* ✅ safe wrapper */}
-        <h3>{h3}</h3>
-        {h4 && <h4>{h4}</h4>}
+        <h3
+          style={{
+            fontSize: window.innerWidth < 576 ? '30px' : ' ',
+          }}
+        >
+          {h3}
+        </h3>
+        {h4 && (
+          <h4
+            style={{
+              fontSize: window.innerWidth < 576 ? '30px' : ' ',
+            }}
+          >
+            {h4}
+          </h4>
+        )}
       </div>
     )
   }
@@ -101,7 +115,12 @@ const CollectionBanner = () => {
                       className="collection-banner-contain"
                       style={overlayStyle(hoveredBanner === 1)}
                     >
-                      <div style={{ color: slide1.title_color }}>
+                      <div
+                        style={{
+                          color: slide1.title_color,
+                          fontSize: window.innerWidth < 576 ? '20px' : ' ',
+                        }}
+                      >
                         {renderTitle(slide1?.title)}
 
                         <a href={slide1.url} className="btn btn-rounded btn-xs">

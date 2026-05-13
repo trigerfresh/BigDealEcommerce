@@ -16,8 +16,8 @@ const Category = () => {
   const getSlides = () => {
     const width = window.innerWidth
 
-    if (width < 576) return 3
-    if (width < 768) return 5
+    if (width < 576) return 2
+    if (width < 768) return 2
     if (width < 992) return 5
     return 5
   }
@@ -153,7 +153,7 @@ const Category = () => {
                           style={{
                             color: cat.title_color,
                             textAlign: 'center',
-                            fontSize: window.innerWidth < 576 ? '12px' : '14px',
+                            fontSize: window.innerWidth < 576 ? '20px' : '14px',
                           }}
                         >
                           {cat.primary_categories_name}

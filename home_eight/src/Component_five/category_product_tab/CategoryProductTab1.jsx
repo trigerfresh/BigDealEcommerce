@@ -18,8 +18,8 @@ const CategoryProductTab1 = () => {
   const getSlides = () => {
     const width = window.innerWidth
 
-    if (width < 576) return 2
-    if (width < 768) return 3
+    if (width < 576) return 1
+    if (width < 768) return 2
     if (width < 992) return 3
     return 5
   }
@@ -103,7 +103,13 @@ const CategoryProductTab1 = () => {
                       onClick={() => setActiveTabId(item.id)}
                       style={{ cursor: 'pointer' }}
                     >
-                      <a href="#!" onClick={(e) => e.preventDefault()}>
+                      <a
+                        href="#!"
+                        onClick={(e) => e.preventDefault()}
+                        style={{
+                          fontSize: window.innerWidth < 576 ? '20px' : ' ',
+                        }}
+                      >
                         {item.primary_categories_name}
                       </a>
                     </li>
@@ -201,7 +207,8 @@ const CategoryProductTab1 = () => {
                           style={{
                             fontWeight: '700',
                             color: '#444444',
-                            fontSize: '15px ',
+                            fontSize:
+                              window.innerWidth < 576 ? '20px' : '15px ',
                           }}
                         >
                           {activeCategoryData.primary_categories_name}

@@ -18,8 +18,8 @@ const Category = () => {
   const getSlides = () => {
     const width = window.innerWidth
 
-    if (width < 576) return 3
-    if (width < 768) return 3
+    if (width < 576) return 2
+    if (width < 768) return 2
     if (width < 992) return 3
     return 5
   }
@@ -105,6 +105,9 @@ const Category = () => {
                       <Link
                         to={`/category/${encodeURIComponent(cat?.primary_categories_name)}`}
                         className="btn-rounded"
+                        style={{
+                          fontSize: window.innerWidth < 576 ? '20px' : ' ',
+                        }}
                       >
                         {cat.primary_categories_name}
                       </Link>

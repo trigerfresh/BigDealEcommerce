@@ -20,7 +20,7 @@ const Services = () => {
   const getSlides = () => {
     const width = window.innerWidth
 
-    if (width < 576) return 2
+    if (width < 576) return 1
     if (width < 768) return 2
     if (width < 992) return 3
     return 4
@@ -119,6 +119,7 @@ const Services = () => {
                                 height: '30px',
                                 objectFit: 'cover',
                                 flexShrink: 0,
+                                border: '1px solid #444444',
                               }}
                               onError={(e) => {
                                 e.currentTarget.src = download
@@ -128,7 +129,8 @@ const Services = () => {
                           <div className="media-body">
                             <h4
                               style={{
-                                fontSize: '16px',
+                                fontSize:
+                                  window.innerWidth < 576 ? '20px' : '16px',
                                 fontWeight: '700',
                                 color: '#777',
                                 margin: '0 0 2px 0',

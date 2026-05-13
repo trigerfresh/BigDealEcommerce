@@ -23,7 +23,7 @@ const CategoryProduct = () => {
   const getSlides = () => {
     const width = window.innerWidth
 
-    if (width < 576) return 2
+    if (width < 576) return 1
     if (width < 768) return 2
     if (width < 992) return 3
     return 4
@@ -189,7 +189,7 @@ const CategoryProduct = () => {
                     <p
                       style={{
                         margin: '0',
-                        fontSize: '14px',
+                        fontSize: window.innerWidth < 576 ? '20px' : '14px',
                         marginBottom: '0',
                         color: '#444444',
                         textTransform: 'capitalize',
@@ -218,7 +218,7 @@ const CategoryProduct = () => {
                     <p
                       style={{
                         margin: '0',
-                        fontSize: '14px',
+                        fontSize: window.innerWidth < 576 ? '20px' : '14px',
                         marginBottom: '0',
                         color: '#444444',
                         textTransform: 'capitalize',

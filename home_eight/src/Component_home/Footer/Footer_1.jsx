@@ -13,7 +13,7 @@ const Footer_1 = () => {
       .catch((err) => {
         console.error('Error fetching data : ', err)
       })
-  })
+  }, [])
   return (
     <>
       <div className="footer1">
@@ -30,6 +30,17 @@ const Footer_1 = () => {
                       <a href="#">
                         <img
                           src={contactData[0]?.site_logo}
+                          // style={{ maxWidth: '180px' }}
+                          onError={(e) => {
+                            console.log('Image failed to load')
+                            e.target.src = '/assets/images/logo.png'
+                          }}
+                          style={{
+                            width: '200px',
+                            height: 'auto',
+                            display: 'block',
+                            border: '2px solid blue',
+                          }}
                           className="img-fluid"
                           alt="logo"
                         />

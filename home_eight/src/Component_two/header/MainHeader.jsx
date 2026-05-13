@@ -461,7 +461,7 @@ const MainHeader = () => {
                     </ul>
                   </div>
                   <div className="brand-logo logo-sm-center">
-                    <a href="index.html">
+                    <a href="#">
                       <img
                         src={contactData[0]?.site_logo}
                         className="img-fluid "
@@ -784,7 +784,7 @@ const MainHeader = () => {
                                   cursor: 'pointer',
                                   position: 'relative',
                                   top: '5px',
-                                  left: '13px',
+                                  left: '40px',
                                 }}
                               />
                             </Link>

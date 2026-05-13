@@ -83,15 +83,30 @@ const Collection_Banner = () => {
                   style={overlayStyle(hoveredBanner === 1)} // Hover condition check
                 >
                   <div>
-                    <h3 style={{ color: banner1.title_color }}>
+                    <h3
+                      style={{
+                        color: banner1.title_color,
+                        fontSize: isMobile ? '30px' : ' ',
+                      }}
+                    >
                       {' '}
                       {/* Screenshot jaisa white text */}
                       {banner1.title.split(' ').slice(0, 1).join(' ')}
                     </h3>
-                    <h4 style={{ color: banner1.title_color }}>
+                    <h4
+                      style={{
+                        color: banner1.title_color,
+                        fontSize: isMobile ? '30px' : ' ',
+                      }}
+                    >
                       {banner1.title.split(' ').slice(1, 3).join(' ')}
                     </h4>
-                    <div className="shop">
+                    <div
+                      className="shop"
+                      style={{
+                        fontSize: isMobile ? '20px' : ' ',
+                      }}
+                    >
                       <a href={banner1.url}>
                         shop now
                         <i className="fa fa-arrow-circle-right"></i>
@@ -139,13 +154,28 @@ const Collection_Banner = () => {
                   style={overlayStyle(hoveredBanner === 2)} // Hover condition check
                 >
                   <div>
-                    <h3 style={{ color: banner2.title_color }}>
+                    <h3
+                      style={{
+                        color: banner2.title_color,
+                        fontSize: isMobile ? '30px' : '',
+                      }}
+                    >
                       {banner2.title.split(' ').slice(0, 1).join(' ')}
                     </h3>
-                    <h4 style={{ color: banner2.title_color }}>
+                    <h4
+                      style={{
+                        color: banner2.title_color,
+                        fontSize: isMobile ? '30px' : '',
+                      }}
+                    >
                       {banner2.title.split(' ').slice(1, 3).join(' ')}
                     </h4>
-                    <div className="shop">
+                    <div
+                      className="shop"
+                      style={{
+                        fontSize: isMobile ? '20px' : ' ',
+                      }}
+                    >
                       <a href={banner2.url}>
                         shop now
                         <i className="fa fa-arrow-circle-right"></i>
@@ -191,13 +221,30 @@ const Collection_Banner = () => {
                   style={overlayStyle(hoveredBanner === 3)} // Hover condition check
                 >
                   <div>
-                    <h6 style={{ color: banner3.title_color, margin: 0 }}>
+                    <h6
+                      style={{
+                        color: banner3.title_color,
+                        margin: 0,
+                        fontSize: isMobile ? '30px' : '',
+                      }}
+                    >
                       {banner3.title.split(' ').slice(0, 1).join(' ')}
                     </h6>
-                    <h4 style={{ color: banner3.title_color, margin: 0 }}>
+                    <h4
+                      style={{
+                        color: banner3.title_color,
+                        margin: 0,
+                        fontSize: isMobile ? '30px' : '',
+                      }}
+                    >
                       {banner3.title.split(' ').slice(1, 3).join(' ')}
                     </h4>
-                    <div className="shop">
+                    <div
+                      className="shop"
+                      style={{
+                        fontSize: isMobile ? '20px' : ' ',
+                      }}
+                    >
                       <a href={banner2.url}>
                         shop now
                         <i className="fa fa-arrow-circle-right"></i>

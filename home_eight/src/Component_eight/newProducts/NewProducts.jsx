@@ -23,7 +23,7 @@ const NewProducts = () => {
   const getSlides = () => {
     const width = window.innerWidth
 
-    if (width < 576) return 2
+    if (width < 576) return 1
     if (width < 768) return 2
     if (width < 992) return 3
     return 5
@@ -209,7 +209,7 @@ const NewProducts = () => {
                           </div>
 
                           {/* BACK IMAGE */}
-                          <div className="product-back">
+                          {/* <div className="product-back">
                             <Link to={`/newProduct/${product.productid}`}>
                               <img
                                 src={product.image1 || download} // Logic for null/empty strings
@@ -219,7 +219,7 @@ const NewProducts = () => {
                                 style={imageStyle}
                               />
                             </Link>
-                          </div>
+                          </div> */}
 
                           <div className="product-icon icon-inline">
                             <button
@@ -323,7 +323,8 @@ const NewProducts = () => {
                           <Link to={`/newProduct/${product.productid}`}>
                             <h3
                               style={{
-                                fontSize: '16px',
+                                fontSize:
+                                  window.innerWidth < 576 ? '20px' : '16px',
                                 textTransform: 'capitalize',
                                 marginTop: '5px',
                                 fontWeight: '700',
@@ -336,7 +337,10 @@ const NewProducts = () => {
                                 textOverflow: 'ellipsis',
                               }}
                             >
-                              {product.item_name}
+                              {product.item_name
+                                .split(' ')
+                                .slice(0, 2)
+                                .join(' ')}
                             </h3>
                           </Link>
                           <Link to={`/newProduct/${product.productid}`}>
@@ -344,7 +348,8 @@ const NewProducts = () => {
                               style={{
                                 fontWeight: '700',
                                 marginBottom: '0',
-                                fontSize: '16px',
+                                fontSize:
+                                  window.innerWidth < 576 ? '20px' : '16px',
                               }}
                             >
                               ₹{product.mrp_price}{' '}
@@ -355,7 +360,8 @@ const NewProducts = () => {
                                   marginLeft: '10px',
                                   fontWeight: '700',
                                   marginBottom: '0',
-                                  fontSize: '16px',
+                                  fontSize:
+                                    window.innerWidth < 576 ? '20px' : '16px',
                                 }}
                               >
                                 ₹{product.sale_price}

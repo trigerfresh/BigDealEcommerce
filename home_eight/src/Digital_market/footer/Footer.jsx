@@ -13,7 +13,7 @@ const Footer = () => {
       .catch((err) => {
         console.error('Error fetching data : ', err)
       })
-  })
+  }, [])
   return (
     <footer>
       <div className="footer1 section-mb-space">

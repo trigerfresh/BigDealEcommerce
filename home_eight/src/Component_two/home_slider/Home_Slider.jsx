@@ -85,7 +85,7 @@ const Home_Slider = () => {
                       style={{
                         position: 'absolute',
                         top: '50%',
-                        right: isSmallScreen ? '80px' : '80px', // ✅ responsive
+                        right: isSmallScreen ? '40px' : '80px', // ✅ responsive
                         transform: 'translateY(-50%)',
                         textAlign: 'left', // 👉 important for right alignment
                         zIndex: 999,
@@ -96,7 +96,7 @@ const Home_Slider = () => {
                     >
                       <h4
                         style={{
-                          fontSize: isSmallScreen ? '14px' : '24px',
+                          fontSize: isSmallScreen ? '18px' : '24px',
                           textTransform: 'capitalize',
                           lineHeight: '1',
                           paddingBottom: '8px',
@@ -109,7 +109,7 @@ const Home_Slider = () => {
                           lineHeight: '1',
                           paddingBottom: '12px',
                           fontWeight: '700',
-                          fontSize: isSmallScreen ? '14px' : '72px',
+                          fontSize: isSmallScreen ? '18px' : '72px',
                         }}
                       >
                         {item.title?.split(' ').slice(2, 9).join(' ')}

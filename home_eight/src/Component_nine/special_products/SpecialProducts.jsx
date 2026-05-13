@@ -55,7 +55,7 @@ const ProductCard = ({ data, handleAddToCart, handleAddToWishlist }) => {
           </Link>
         </div>
 
-        <div className="product-back">
+        {/* <div className="product-back">
           <Link to={`/special/${data.productid}`}>
             <img
               src={data.img || data.img || defaultImg}
@@ -74,7 +74,7 @@ const ProductCard = ({ data, handleAddToCart, handleAddToWishlist }) => {
               }}
             />
           </Link>
-        </div>
+        </div> */}
       </div>
 
       <div
@@ -124,7 +124,7 @@ const ProductCard = ({ data, handleAddToCart, handleAddToWishlist }) => {
                 fontFamily: '"PT Sans", sans-serif',
               }}
             >
-              {data.name}
+              {data.name.split(' ').slice(0, 2).join(' ')}
             </Link>
 
             <div className="price">
@@ -265,7 +265,7 @@ const CategoryProducts = () => {
   const getSlides = () => {
     const width = window.innerWidth
 
-    if (width < 576) return 2
+    if (width < 576) return 1
     if (width < 768) return 2
     if (width < 992) return 3
     return 5

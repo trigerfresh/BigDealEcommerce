@@ -183,7 +183,7 @@ function Icons() {
                 className="mobile-user onhover-dropdown"
                 style={{
                   position: 'relative',
-                  left: '10%',
+                  left: '-20%',
                 }}
               >
                 <Link to="/login">
@@ -217,7 +217,7 @@ function Icons() {
                 to="/profile"
                 style={{
                   position: 'relative',
-                  left: '10%',
+                  left: '-20%',
                 }}
               >
                 <img

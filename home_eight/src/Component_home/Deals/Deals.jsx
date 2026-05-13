@@ -1,14 +1,19 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Slider from 'react-slick'
 import defaultImg from './2.jpg'
 import { useCart } from '../../context/CartContext'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 
 const Deals = () => {
   const [products, setProducts] = useState([])
   const [loading, setLoading] = useState(true)
   const { fetchCart } = useCart()
   const navigate = useNavigate()
+  const location = useLocation()
+  const sliderRef = useRef(null)
+
+  const [sliderKey, setSliderKey] = useState(0)
+  const [slidesToShow, setSlidesToShow] = useState(2)
 
   useEffect(() => {
     const fetchProducts = async () => {
@@ -65,27 +70,46 @@ const Deals = () => {
     }
   }
 
+  const getSlides = () => {
+    const width = window.innerWidth
+
+    if (width < 576) return 1
+    if (width < 768) return 1
+    if (width < 992) return 2
+    return 2
+  }
+
+  useEffect(() => {
+    const handleResize = () => {
+      setSlidesToShow(getSlides())
+    }
+
+    handleResize() // initial
+    window.addEventListener('resize', handleResize)
+
+    return () => window.removeEventListener('resize', handleResize)
+  }, [])
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setSlidesToShow(getSlides()) // 🔥 FORCE CORRECT VALUE
+      setSliderKey((prev) => prev + 1)
+
+      if (sliderRef.current) {
+        sliderRef.current.slickGoTo(0, true)
+      }
+    }, 300)
+
+    return () => clearTimeout(timer)
+  }, [location.pathname])
+
   const settings = {
     dots: false,
     arrows: false,
-    infinite: true,
+    infinite: products.length > slidesToShow,
     speed: 500,
     slidesToShow: 2,
     slidesToScroll: 1,
-    responsive: [
-      {
-        breakpoint: 992,
-        settings: {
-          slidesToShow: 2,
-        },
-      },
-      {
-        breakpoint: 576,
-        settings: {
-          slidesToShow: 1,
-        },
-      },
-    ],
   }
 
   if (loading) {
@@ -108,7 +132,12 @@ const Deals = () => {
           <div className="row hotdeal-block2">
             <div className="col-12">
               {/* SAME CLASS NAME — just now it's a real slider */}
-              <Slider {...settings} className="hotdeal-slide3 no-arrow">
+              <Slider
+                key={sliderKey}
+                ref={sliderRef}
+                {...settings}
+                className="hotdeal-slide3 no-arrow"
+              >
                 {/* ITEM 1 */}
                 {products.map((product) => (
                   <div>
@@ -120,7 +149,8 @@ const Deals = () => {
                           className="bg-size border p-2"
                           style={{
                             backgroundImage: `url(${product.image1 || defaultImg})`,
-                            backgroundSize: 'cover',
+                            backgroundSize: 'contain',
+                            backgroundRepeat: 'no-repeat',
                             backgroundPosition: 'center center',
                             display: 'block',
                           }}
@@ -142,13 +172,23 @@ const Deals = () => {
                             to={`/deals/${product.productid}`}
                             key={product.productid}
                           >
-                            <h3>
+                            <h3
+                              style={{
+                                fontFamily: "'PT Sans', sans-serif",
+                                // fontSize: window.innerWidth < 992 ? '30px' : '',
+                              }}
+                            >
                               {product.item_name
                                 .split(' ')
-                                .slice(0, 3)
+                                .slice(0, 2)
                                 .join(' ')}
                             </h3>
-                            <h5>
+                            <h5
+                              style={{
+                                fontFamily: "'PT Sans', sans-serif",
+                                // fontSize: window.innerWidth < 992 ? '30px' : '',
+                              }}
+                            >
                               {product.mrp_price}{' '}
                               <span className="price">
                                 ₹{product.sale_price}
@@ -158,22 +198,26 @@ const Deals = () => {
                               style={{
                                 fontFamily: "'PT Sans', sans-serif",
                                 color: '#777',
+                                // fontSize: window.innerWidth < 992 ? '30px' : '',
                               }}
                             >
-                              <div
+                              {/* <div
                                 dangerouslySetInnerHTML={{
                                   __html: product.product_description
                                     .split(' ')
                                     .slice(0, 2)
                                     .join(' '),
                                 }}
-                              />
+                              /> */}
                             </p>
                           </Link>
                           <button
                             className="btn btn-solid btn-sm add-cartnoty"
                             onClick={() => handleAddToCart(product)}
-                            style={{ fontFamily: "'PT Sans', sans-serif" }}
+                            style={{
+                              fontFamily: "'PT Sans', sans-serif",
+                              // fontSize: window.innerWidth < 992 ? '30px' : '',
+                            }}
                           >
                             add to cart
                           </button>

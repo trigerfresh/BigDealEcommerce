@@ -15,7 +15,7 @@ const Blog = () => {
   const getSlides = () => {
     const width = window.innerWidth
 
-    if (width < 576) return 2
+    if (width < 576) return 1
     if (width < 768) return 2
     if (width < 992) return 2
     return 2
@@ -109,7 +109,7 @@ const Blog = () => {
                           </a>
                         </div>
                         <div className="blog-details">
-                          <a href="blog(left-sidebar).html">
+                          <a href="#">
                             <h4>{post.title}</h4>
                           </a>
                           <p>

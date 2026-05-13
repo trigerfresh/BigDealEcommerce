@@ -331,7 +331,15 @@ const Category_Products = () => {
                                       to={`/category/${encodeURIComponent(activeCategory?.primary_categories_name)}`}
                                       tabIndex="-1"
                                     >
-                                      <h6 className="price-title">
+                                      <h6
+                                        className="price-title p-1"
+                                        style={{
+                                          fontSize:
+                                            window.innerWidth < 576
+                                              ? '20px'
+                                              : ' ',
+                                        }}
+                                      >
                                         {
                                           activeCategory?.primary_categories_name
                                         }

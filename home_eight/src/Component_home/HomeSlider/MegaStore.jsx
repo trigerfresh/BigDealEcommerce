@@ -9,11 +9,11 @@ const MegaStore = () => {
   const [offerBanners, setOfferBanners] = useState([])
 
   const [hoveredBanner, setHoveredBanner] = useState(null)
-  const [isMobile, setIsMobile] = useState(window.innerWidth < 768)
+  const [isMobile, setIsMobile] = useState(window.innerWidth < 992)
 
   useEffect(() => {
     const handleResize = () => {
-      setIsMobile(window.innerWidth < 768)
+      setIsMobile(window.innerWidth < 992)
     }
 
     window.addEventListener('resize', handleResize)
@@ -330,6 +330,7 @@ const MegaStore = () => {
                             fontFamily: '"Days One", sans-serif',
                             textTransform: 'capitalize',
                             marginBottom: '11px',
+                            fontSize: window.innerWidth < 992 ? '20px' : '',
                           }}
                         >
                           {getOfferData(0).title}
@@ -337,6 +338,7 @@ const MegaStore = () => {
                         <h4
                           style={{
                             color: titleColor,
+                            fontSize: window.innerWidth < 992 ? '20px' : '',
                           }}
                         >
                           {getOfferData(0).subTitle || 'special offer'}
@@ -398,6 +400,7 @@ const MegaStore = () => {
                             fontFamily: '"Days One", sans-serif',
                             textTransform: 'capitalize',
                             marginBottom: '11px',
+                            fontSize: window.innerWidth < 992 ? '20px' : '',
                           }}
                         >
                           {getOfferData(1).title || 'image2'}
@@ -405,6 +408,7 @@ const MegaStore = () => {
                         <h4
                           style={{
                             color: titleColor,
+                            fontSize: window.innerWidth < 992 ? '20px' : '',
                           }}
                         >
                           {getOfferData(1).subTitle || 'weekend sale'}
@@ -470,6 +474,7 @@ const MegaStore = () => {
                             fontFamily: '"Days One", sans-serif',
                             textTransform: 'capitalize',
                             marginBottom: '11px',
+                            fontSize: window.innerWidth < 992 ? '20px' : '',
                           }}
                         >
                           {getOfferData(2).title}
@@ -477,6 +482,7 @@ const MegaStore = () => {
                         <h4
                           style={{
                             color: titleColor,
+                            fontSize: window.innerWidth < 992 ? '20px' : '',
                           }}
                         >
                           {getOfferData(2).subTitle || 'best choice'}
@@ -538,6 +544,7 @@ const MegaStore = () => {
                             fontFamily: '"Days One", sans-serif',
                             textTransform: 'capitalize',
                             marginBottom: '11px',
+                            fontSize: window.innerWidth < 992 ? '20px' : '',
                           }}
                         >
                           {getOfferData(4).title || 'Image2'}
@@ -545,6 +552,7 @@ const MegaStore = () => {
                         <h4
                           style={{
                             color: titleColor,
+                            fontSize: window.innerWidth < 992 ? '20px' : '',
                           }}
                         >
                           {getOfferData(4).subTitle || 'now 70% off'}
@@ -568,7 +576,7 @@ const MegaStore = () => {
                       position: 'relative',
                       overflow: 'hidden',
                     }} // Position relative zaroori hai
-                    onMouseEnter={() => setHoveredBanner(1)} // Jab mouse aaye
+                    onMouseEnter={() => setHoveredBanner(5)} // Jab mouse aaye
                     onMouseLeave={() => setHoveredBanner(null)}
                   >
                     <div
@@ -595,7 +603,7 @@ const MegaStore = () => {
                     </div>
                     <div
                       className="collection-banner-contain"
-                      style={overlayStyle(hoveredBanner === 1)}
+                      style={overlayStyle(hoveredBanner === 5)}
                     >
                       <div>
                         <h3
@@ -606,11 +614,17 @@ const MegaStore = () => {
                             fontFamily: '"Days One", sans-serif',
                             textTransform: 'capitalize',
                             marginBottom: '11px',
+                            fontSize: window.innerWidth < 992 ? '20px' : '',
                           }}
                         >
                           {getOfferData(5).title || 'Image5'}
                         </h3>
-                        <h4 style={{ color: titleColor }}>
+                        <h4
+                          style={{
+                            color: titleColor,
+                            fontSize: window.innerWidth < 992 ? '20px' : '',
+                          }}
+                        >
                           {getOfferData(5).subTitle || 'special offer'}
                         </h4>
                         <a

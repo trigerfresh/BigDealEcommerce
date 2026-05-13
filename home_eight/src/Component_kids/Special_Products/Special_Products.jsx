@@ -24,7 +24,7 @@ const Special_Products = () => {
   const getSlides = () => {
     const width = window.innerWidth
 
-    if (width < 576) return 2
+    if (width < 576) return 1
     if (width < 768) return 2
     if (width < 992) return 3
     return 4
@@ -311,6 +311,7 @@ const Special_Products = () => {
                         color: '#000',
                         fontWeight: 'bold',
                         fontFamily: '"Balsamiq Sans", cursive',
+                        fontSize: window.innerWidth < 576 ? '16px' : ' ',
                       }}
                     >
                       {(item.item_name || '').split(' ').slice(0, 2).join(' ')}

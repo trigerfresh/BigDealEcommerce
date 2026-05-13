@@ -24,7 +24,7 @@ const Trending_Products1 = () => {
   const getSlides = () => {
     const width = window.innerWidth
 
-    if (width < 576) return 2
+    if (width < 576) return 1
     if (width < 768) return 2
     if (width < 992) return 3
     return 5
@@ -200,7 +200,7 @@ const Trending_Products1 = () => {
                           </Link>
                         </div>
 
-                        <div className="product-back">
+                        {/* <div className="product-back">
                           <Link to={`/special/${product.productid}`}>
                             <img
                               src={product.image1 || defaultImg}
@@ -212,7 +212,7 @@ const Trending_Products1 = () => {
                               }}
                             />
                           </Link>
-                        </div>
+                        </div> */}
 
                         <div className="product-icon">
                           <Link
@@ -273,25 +273,66 @@ const Trending_Products1 = () => {
                       <div className="product-detail detail-center1">
                         <ul className="rating-star">
                           <li>
-                            <i className="fa fa-star"></i>
+                            <i
+                              className="fa fa-star"
+                              style={{
+                                fontSize:
+                                  window.innerWidth < 576 ? '20px' : ' ',
+                              }}
+                            ></i>
                           </li>
                           <li>
-                            <i className="fa fa-star"></i>
+                            <i
+                              className="fa fa-star"
+                              style={{
+                                fontSize:
+                                  window.innerWidth < 576 ? '20px' : ' ',
+                              }}
+                            ></i>
                           </li>
                           <li>
-                            <i className="fa fa-star"></i>
+                            <i
+                              className="fa fa-star"
+                              style={{
+                                fontSize:
+                                  window.innerWidth < 576 ? '20px' : ' ',
+                              }}
+                            ></i>
                           </li>
                           <li>
-                            <i className="fa fa-star"></i>
+                            <i
+                              className="fa fa-star"
+                              style={{
+                                fontSize:
+                                  window.innerWidth < 576 ? '20px' : ' ',
+                              }}
+                            ></i>
                           </li>
                           <li>
-                            <i className="fa fa-star"></i>
+                            <i
+                              className="fa fa-star"
+                              style={{
+                                fontSize:
+                                  window.innerWidth < 576 ? '20px' : ' ',
+                              }}
+                            ></i>
                           </li>
                         </ul>
-                        <a href="#" tabIndex="0">
-                          <h6>{product.item_name}</h6>
+                        <a tabIndex="0">
+                          <h6
+                            style={{
+                              fontSize: window.innerWidth < 576 ? '20px' : ' ',
+                            }}
+                          >
+                            {product.item_name.split(' ').slice(0, 2).join(' ')}
+                          </h6>
                         </a>
-                        <span className="detail-price">
+                        <span
+                          className="detail-price"
+                          style={{
+                            fontSize: window.innerWidth < 576 ? '20px' : ' ',
+                          }}
+                        >
                           ₹{product.sale_price}
                           <span>₹{product.mrp_price}</span>
                         </span>
@@ -316,7 +357,9 @@ const Trending_Products1 = () => {
                             padding: '8px',
                             color: '#ffff',
                             fontWeight: 'bold',
-                            fontSize: '15px',
+
+                            fontSize: window.innerWidth < 576 ? '20px' : ' ',
+
                             opacity:
                               Number(product.quantity || 0) <= 0 ? 0.3 : 1,
                             cursor:

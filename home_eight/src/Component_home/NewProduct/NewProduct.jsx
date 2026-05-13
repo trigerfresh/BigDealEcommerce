@@ -23,9 +23,9 @@ const NewProduct = () => {
   const getSlides = () => {
     const width = window.innerWidth
 
-    if (width < 576) return 2
-    if (width < 768) return 2
-    if (width < 992) return 3
+    if (width < 576) return 1
+    if (width < 768) return 1
+    if (width < 992) return 2
     return 5
   }
 
@@ -177,7 +177,7 @@ const NewProduct = () => {
   const imageStyle = {
     width: '100%',
     height: '280px', // Set a fixed height that fits your design
-    objectFit: 'cover', // This crops the image to fill the area without stretching
+    objectFit: 'contain', // This crops the image to fill the area without stretching
     display: 'block',
   }
 
@@ -211,8 +211,21 @@ const NewProduct = () => {
                           className="product-imgbox"
                           style={{ overflow: 'hidden' }}
                         >
-                          <Link to={`/newProduct/${product.productid}`}>
-                            <div className="product-front">
+                          {/* <Link to={`/newProduct/${product.productid}`}> */}
+                          <div className="product-front">
+                            <a>
+                              <img
+                                src={product.image1 || download}
+                                className="img-fluid border p-2"
+                                alt={product.title}
+                                style={imageStyle}
+                                onError={(e) => {
+                                  e.currentTarget.src = download // fallback if image fails to load
+                                }}
+                              />
+                            </a>
+                          </div>
+                          {/* <div className="product-back">
                               <a href="#">
                                 <img
                                   src={product.image1 || download}
@@ -224,21 +237,8 @@ const NewProduct = () => {
                                   }}
                                 />
                               </a>
-                            </div>
-                            <div className="product-back">
-                              <a href="#">
-                                <img
-                                  src={product.image1 || download}
-                                  className="img-fluid border p-2"
-                                  alt={product.title}
-                                  style={imageStyle}
-                                  onError={(e) => {
-                                    e.currentTarget.src = download // fallback if image fails to load
-                                  }}
-                                />
-                              </a>
-                            </div>
-                          </Link>
+                            </div> */}
+                          {/* </Link> */}
 
                           <div className="product-icon icon-inline">
                             <button
@@ -385,8 +385,10 @@ const NewProduct = () => {
                             <h3
                               style={{
                                 fontWeight: 700,
+                                // fontSize:
+                                //   'calc(14px + (16 - 14) * ((100vw - 320px) / (1920 - 320)))',
                                 fontSize:
-                                  'calc(14px + (16 - 14) * ((100vw - 320px) / (1920 - 320)))',
+                                  window.innerWidth < 992 ? '18px' : '15px',
                                 textTransform: 'capitalize',
                                 marginTop: '5px',
                                 marginBottom: '5px',
@@ -398,10 +400,18 @@ const NewProduct = () => {
                                 fontFamily: "'PT Sans', sans-serif",
                               }}
                             >
-                              {product.item_name}
+                              {product.item_name
+                                .split(' ')
+                                .slice(0, 2)
+                                .join(' ')}
                             </h3>
                           </Link>
-                          <h5>
+                          <h5
+                            style={{
+                              fontSize:
+                                window.innerWidth < 992 ? '18px' : '15px',
+                            }}
+                          >
                             {product.productDescription}
                             <span>₹{product.sale_price}</span> &nbsp; ₹
                             {product.mrp_price}

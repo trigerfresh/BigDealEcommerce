@@ -25,8 +25,20 @@ const CollectionBanner1 = () => {
 
     return (
       <>
-        <h3>{h3}</h3>
-        <h4>{h4}</h4>
+        <h3
+          style={{
+            fontSize: window.innerWidth < 576 ? '30px' : ' ',
+          }}
+        >
+          {h3}
+        </h3>
+        <h4
+          style={{
+            fontSize: window.innerWidth < 576 ? '30px' : ' ',
+          }}
+        >
+          {h4}
+        </h4>
       </>
     )
   }

@@ -24,7 +24,7 @@ const New_Products = () => {
   const getSlides = () => {
     const width = window.innerWidth
 
-    if (width < 576) return 2
+    if (width < 576) return 1
     if (width < 768) return 2
     if (width < 992) return 3
     return 5
@@ -231,8 +231,8 @@ const New_Products = () => {
                                 />
                               </a>
                             </div>
-                            <div className="product-back">
-                              <a href="#" tabIndex="-1">
+                            {/* <div className="product-back"> */}
+                            {/* <a href="#" tabIndex="-1">
                                 <img
                                   src={product.image1 || defaultImg}
                                   className="img-fluid  "
@@ -242,8 +242,8 @@ const New_Products = () => {
                                     e.target.src = defaultImg
                                   }}
                                 />
-                              </a>
-                            </div>
+                              </a> */}
+                            {/* </div> */}
                             <div className="product-icon  icon-inline ">
                               <button
                                 className="tooltip-top add-cartnoty"

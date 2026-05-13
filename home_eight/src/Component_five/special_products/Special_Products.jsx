@@ -25,8 +25,8 @@ const SpecialProducts = () => {
   const getSlides = () => {
     const width = window.innerWidth
 
-    if (width < 576) return 2
-    if (width < 768) return 2
+    if (width < 576) return 1
+    if (width < 768) return 1
     if (width < 992) return 3
     return 5
   }
@@ -185,7 +185,7 @@ const SpecialProducts = () => {
                   {/* Image Section */}
                   <div
                     className="position-relative d-flex align-items-center justify-content-center mb-3 border"
-                    style={{ height: '250px' }}
+                    style={{ height: '300px' }}
                   >
                     <Link to={`/special/${product.productid}`}>
                       <img
@@ -197,8 +197,8 @@ const SpecialProducts = () => {
                         alt={product.title}
                         className="img-fluid "
                         style={{
-                          minHeight: '240px',
-                          objectFit: 'cover',
+                          minHeight: '200px',
+                          objectFit: 'contain',
                           transition: '0.3s ease',
                         }}
                         onError={(e) => {
@@ -271,16 +271,28 @@ const SpecialProducts = () => {
                     <div>
                       <div className="text-warning small">
                         {[...Array(4)].map((_, i) => (
-                          <i key={i} className="fa fa-star me-1"></i>
+                          <i
+                            key={i}
+                            className="fa fa-star me-1"
+                            style={{
+                              fontSize: window.innerWidth < 576 ? '20px' : ' ',
+                            }}
+                          ></i>
                         ))}
-                        <i className="fa fa-star-o"></i>
+                        <i
+                          className="fa fa-star-o"
+                          style={{
+                            fontSize: window.innerWidth < 576 ? '20px' : ' ',
+                          }}
+                        ></i>
                       </div>
                       <h6
                         className="fw-semibold mb-1"
                         style={{
                           fontWeight: '700',
                           color: '#444444',
-                          fontSize: '15px ',
+
+                          fontSize: window.innerWidth < 576 ? '20px' : '15px',
                         }}
                       >
                         {(product.item_name || ' ')
@@ -291,13 +303,19 @@ const SpecialProducts = () => {
                     </div>
 
                     <div className="text-end">
-                      <div className="text-muted text-decoration-line-through small">
+                      <div
+                        className="text-muted text-decoration-line-through small"
+                        style={{
+                          fontSize: window.innerWidth < 576 ? '20px' : ' ',
+                        }}
+                      >
                         ₹{product.sale_price}
                       </div>
                       <div className="text-danger fw-bold fs-5">
                         <p
                           style={{
                             color: '#2690e4',
+                            fontSize: window.innerWidth < 576 ? '20px' : ' ',
                           }}
                         >
                           ₹{product.mrp_price}

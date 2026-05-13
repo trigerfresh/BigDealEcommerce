@@ -927,12 +927,13 @@ c16.96,0,33.472,6.784,45.312,18.656C313.353,62.72,319.977,78.816,319.977,96V128z
                           }}
                         >
                           <Link
-                            onClick={(e) => {
-                              e.preventDefault()
-                              if (typeof window.openAccount === 'function') {
-                                window.openAccount()
-                              }
-                            }}
+                            to={'/login'}
+                            // onClick={(e) => {
+                            //   e.preventDefault()
+                            //   if (typeof window.openAccount === 'function') {
+                            //     window.openAccount()
+                            //   }
+                            // }}
                           >
                             <svg
                               version="1.1"

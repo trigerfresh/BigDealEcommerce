@@ -87,11 +87,17 @@ const CollectionBanner = () => {
                           fontFamily: '"Days One", sans-serif',
                           textTransform: 'capitalize',
                           marginBottom: '11px',
+                          fontSize: window.innerWidth < 992 ? '30px' : '',
                         }}
                       >
                         {banner1.title.split(' ').slice(0, 2).join(' ')}
                       </h3>
-                      <h4 style={{ color: banner1.title_color }}>
+                      <h4
+                        style={{
+                          color: banner1.title_color,
+                          fontSize: window.innerWidth < 992 ? '30px' : '',
+                        }}
+                      >
                         {banner1.title.split(' ').slice(2).join(' ')}
                       </h4>
                       <a href={banner1.url} className="btn btn-rounded btn-xs">
@@ -148,11 +154,17 @@ const CollectionBanner = () => {
                               fontFamily: '"Days One", sans-serif',
                               textTransform: 'capitalize',
                               marginBottom: '11px',
+                              fontSize: window.innerWidth < 992 ? '30px' : '',
                             }}
                           >
                             {banner2.title.split(' ').slice(0, 2).join(' ')}
                           </h3>
-                          <h4 style={{ color: banner1.title_color }}>
+                          <h4
+                            style={{
+                              color: banner1.title_color,
+                              fontSize: window.innerWidth < 992 ? '30px' : '',
+                            }}
+                          >
                             {banner2.title.split(' ').slice(2).join(' ')}
                           </h4>
                           <a
@@ -208,11 +220,17 @@ const CollectionBanner = () => {
                               fontFamily: '"Days One", sans-serif',
                               textTransform: 'capitalize',
                               marginBottom: '11px',
+                              fontSize: window.innerWidth < 992 ? '30px' : '',
                             }}
                           >
                             {banner3.title.split(' ').slice(0, 2).join(' ')}
                           </h3>
-                          <h4 style={{ color: banner1.title_color }}>
+                          <h4
+                            style={{
+                              color: banner1.title_color,
+                              fontSize: window.innerWidth < 992 ? '30px' : '',
+                            }}
+                          >
                             {banner3.title.split(' ').slice(2).join(' ')}
                           </h4>
                           <a
@@ -270,11 +288,17 @@ const CollectionBanner = () => {
                           fontFamily: '"Days One", sans-serif',
                           textTransform: 'capitalize',
                           marginBottom: '11px',
+                          fontSize: window.innerWidth < 992 ? '30px' : '',
                         }}
                       >
                         {banner4.title}
                       </h3>
-                      <h4 style={{ color: banner1.title_color }}>
+                      <h4
+                        style={{
+                          color: banner1.title_color,
+                          fontSize: window.innerWidth < 992 ? '30px' : '',
+                        }}
+                      >
                         {banner4.title.split(' ').slice(2).join(' ')}
                       </h4>
                       <a href={banner4.url} className="btn btn-rounded btn-xs">

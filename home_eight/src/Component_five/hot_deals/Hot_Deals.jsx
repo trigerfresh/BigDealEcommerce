@@ -251,9 +251,13 @@ const Hot_Deals = () => {
                 >
                   <h3
                     className="mb-3"
-                    style={{ color: '#444', fontWeight: '700' }}
+                    style={{
+                      color: '#444',
+                      fontWeight: '700',
+                      fontSize: isMobile ? '30px' : ' ',
+                    }}
                   >
-                    {selectedProduct.item_name}
+                    {selectedProduct.item_name.split(' ').slice(0, 2).join(' ')}
                   </h3>
                   <ul
                     className="rating d-flex ps-0 mb-2"
@@ -272,16 +276,21 @@ const Hot_Deals = () => {
                     dangerouslySetInnerHTML={{
                       __html: selectedProduct.product_description,
                     }}
+                    style={{
+                      fontSize: isMobile ? '20px' : ' ',
+                    }}
                   />{' '}
                   <div>
                     <h6
                       style={{
                         color: '#444',
                         fontWeight: '700',
-                        fontSize: '16px',
+                        // fontSize: '16px',
                         lineHeight: '1',
                         marginBottom: '18px',
                         paddingTop: '10px',
+
+                        fontSize: isMobile ? '20px' : '16px',
                       }}
                     >
                       ₹{selectedProduct.mrp_price}{' '}
@@ -289,7 +298,7 @@ const Hot_Deals = () => {
                         style={{
                           color: '#C2C2C2',
                           fontWeight: '700',
-                          fontSize: '16px',
+                          fontSize: isMobile ? '20px' : '16px',
                           lineHeight: '1',
                           marginBottom: '18px',
                           textDecoration: 'line-through',
@@ -459,19 +468,25 @@ const Hot_Deals = () => {
                             <p
                               className="mb-0"
                               style={{
-                                fontSize: '13px',
+                                // fontSize: '13px',
                                 fontWeight: '500',
                                 color: '#000',
+                                fontSize: isMobile ? '20px' : '16px',
                               }}
                             >
-                              {(item.item_name || '').substring(0, 18)}...{' '}
+                              {item?.item_name
+                                ? item.item_name
+                                    .split(' ')
+                                    .slice(0, 2)
+                                    .join(' ')
+                                : 'No Name'}
                             </p>
                             <h6
                               className="mt-1"
                               style={{
-                                fontSize: '14px',
                                 color: '#000',
                                 fontWeight: '700',
+                                fontSize: isMobile ? '20px' : '16px',
                               }}
                             >
                               ₹{item.mrp_price}
@@ -481,6 +496,7 @@ const Hot_Deals = () => {
                                   fontWeight: '100',
                                   textDecoration: 'line-through',
                                   color: '#444',
+                                  fontSize: isMobile ? '20px' : '16px',
                                 }}
                               >
                                 ₹{item.sale_price}
@@ -503,7 +519,7 @@ const Hot_Deals = () => {
                   style={{
                     color: 'black',
                     fontWeight: 'bold',
-                    fontSize: '14px',
+                    fontSize: isMobile ? '20px' : '16px',
                   }}
                 >
                   View More

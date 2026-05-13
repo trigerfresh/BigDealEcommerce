@@ -92,10 +92,20 @@ const Banner1 = () => {
                         style={overlayStyle(hoveredIndex === i)}
                       >
                         <div>
-                          <h3 style={{ color: banner.title_color }}>
+                          <h3
+                            style={{
+                              color: banner.title_color,
+                              fontSize: window.innerWidth < 576 ? '20px' : ' ',
+                            }}
+                          >
                             {h3Title}
                           </h3>
-                          <h4 style={{ color: banner.title_color }}>
+                          <h4
+                            style={{
+                              color: banner.title_color,
+                              fontSize: window.innerWidth < 576 ? '20px' : ' ',
+                            }}
+                          >
                             {h4Title}
                           </h4>
                           <a
@@ -158,10 +168,20 @@ const Banner1 = () => {
                         style={overlayStyle(hoveredIndex === i)}
                       >
                         <div>
-                          <h3 style={{ color: banner.title_color }}>
+                          <h3
+                            style={{
+                              color: banner.title_color,
+                              fontSize: window.innerWidth < 576 ? '20px' : ' ',
+                            }}
+                          >
                             {h3Title}
                           </h3>
-                          <h4 style={{ color: banner.title_color }}>
+                          <h4
+                            style={{
+                              color: banner.title_color,
+                              fontSize: window.innerWidth < 576 ? '20px' : ' ',
+                            }}
+                          >
                             {h4Title}
                           </h4>
                           <a
@@ -213,10 +233,20 @@ const Banner1 = () => {
                         style={overlayStyle(hoveredIndex === currentIndex)}
                       >
                         <div>
-                          <h3 style={{ color: banner.title_color }}>
+                          <h3
+                            style={{
+                              color: banner.title_color,
+                              fontSize: window.innerWidth < 576 ? '20px' : ' ',
+                            }}
+                          >
                             {h3Title}
                           </h3>
-                          <h4 style={{ color: banner.title_color }}>
+                          <h4
+                            style={{
+                              color: banner.title_color,
+                              fontSize: window.innerWidth < 576 ? '20px' : ' ',
+                            }}
+                          >
                             {h4Title}
                           </h4>
                           <a

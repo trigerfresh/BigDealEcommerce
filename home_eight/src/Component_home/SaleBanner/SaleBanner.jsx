@@ -17,7 +17,7 @@ const SaleBanner = () => {
 
     if (width < 576) return 1
     if (width < 768) return 2
-    if (width < 992) return 3
+    if (width < 992) return 2
     return 4
   }
 
@@ -113,7 +113,12 @@ const SaleBanner = () => {
                       </Link>
 
                       <div className="category-detail">
-                        <h2 style={{ fontFamily: "'PT Sans', sans-serif" }}>
+                        <h2
+                          style={{
+                            fontFamily: "'PT Sans', sans-serif",
+                            fontSize: window.innerWidth < 992 ? '20px' : '15px',
+                          }}
+                        >
                           {cat.primary_categories_name}
                         </h2>
 

@@ -224,7 +224,13 @@ const Products = () => {
         {/* Heading */}
         <div className="media-banner-box">
           <div className="media-heading">
-            <h5>{title}</h5>
+            <h5
+              style={{
+                fontSize: isMobile ? '20px' : '',
+              }}
+            >
+              {title}
+            </h5>
           </div>
         </div>
 
@@ -287,13 +293,23 @@ const Products = () => {
                           <i className="fa fa-star-o"></i>
                         </li>
                       </ul>
-                      <p>
+                      <p
+                        style={{
+                          fontSize: isMobile ? '20px' : '',
+                        }}
+                      >
                         {(product.item_name || '')
                           .split(' ')
                           .slice(0, 2)
                           .join(' ')}
                       </p>
-                      <h6>${product.mrp_price || '0.00'}</h6>
+                      <h6
+                        style={{
+                          fontSize: isMobile ? '20px' : '',
+                        }}
+                      >
+                        ${product.mrp_price || '0.00'}
+                      </h6>
                     </div>
 
                     <div className="cart-info">
@@ -407,7 +423,7 @@ const Products = () => {
             <Link to={`/${type}`}>
               <h5
                 style={{
-                  fontSize: isMobile ? '16px' : '',
+                  fontSize: isMobile ? '20px' : '',
                   margin: 0,
                 }}
               >

@@ -84,10 +84,21 @@ const Collection_Banner1 = () => {
                           style={overlayStyle(hoveredBanner === 1)}
                         >
                           <div>
-                            <h5 style={{ color: banner4.title_color }}>
+                            <h5
+                              style={{
+                                color: banner4.title_color,
+                                fontSize: window.innerWidth ? '20px' : ' ',
+                              }}
+                            >
                               {banner1.title.split(' ').slice(0, 2).join(' ')}
                             </h5>
-                            <a href={banner1.url} className="btn-rounded">
+                            <a
+                              href={banner1.url}
+                              className="btn-rounded"
+                              style={{
+                                fontSize: window.innerWidth ? '20px' : ' ',
+                              }}
+                            >
                               shop now
                             </a>
                           </div>
@@ -128,10 +139,21 @@ const Collection_Banner1 = () => {
                           style={overlayStyle(hoveredBanner === 3)}
                         >
                           <div>
-                            <h5 style={{ color: banner4.title_color }}>
+                            <h5
+                              style={{
+                                color: banner4.title_color,
+                                fontSize: window.innerWidth ? '20px' : ' ',
+                              }}
+                            >
                               {banner2.title.split(' ').slice(0, 1).join(' ')}
                             </h5>
-                            <a href={banner2.url} className="btn-rounded">
+                            <a
+                              href={banner2.url}
+                              className="btn-rounded"
+                              style={{
+                                fontSize: window.innerWidth ? '20px' : ' ',
+                              }}
+                            >
                               shop now
                             </a>
                           </div>
@@ -177,10 +199,21 @@ const Collection_Banner1 = () => {
                     >
                       <div>
                         <div>
-                          <h5 style={{ color: banner4.title_color }}>
+                          <h5
+                            style={{
+                              color: banner4.title_color,
+                              fontSize: window.innerWidth ? '20px' : ' ',
+                            }}
+                          >
                             {banner3.title}
                           </h5>
-                          <a href={banner3.url} className="btn-rounded">
+                          <a
+                            href={banner3.url}
+                            className="btn-rounded"
+                            style={{
+                              fontSize: window.innerWidth ? '20px' : ' ',
+                            }}
+                          >
                             shop now
                           </a>
                         </div>
@@ -228,10 +261,21 @@ const Collection_Banner1 = () => {
                           style={overlayStyle(hoveredBanner === 4)}
                         >
                           <div>
-                            <h5 style={{ color: banner4.title_color }}>
+                            <h5
+                              style={{
+                                color: banner4.title_color,
+                                fontSize: window.innerWidth ? '20px' : ' ',
+                              }}
+                            >
                               {banner4.title.split(' ').slice(0, 1).join(' ')}
                             </h5>
-                            <a href={banner4.url} className="btn-rounded">
+                            <a
+                              href={banner4.url}
+                              className="btn-rounded"
+                              style={{
+                                fontSize: window.innerWidth ? '20px' : ' ',
+                              }}
+                            >
                               shop now
                             </a>
                           </div>
@@ -274,10 +318,21 @@ const Collection_Banner1 = () => {
                           style={overlayStyle(hoveredBanner === 5)}
                         >
                           <div>
-                            <h5 style={{ color: banner4.title_color }}>
+                            <h5
+                              style={{
+                                color: banner4.title_color,
+                                fontSize: window.innerWidth ? '20px' : ' ',
+                              }}
+                            >
                               {banner5.title.split(' ').slice(0, 2).join(' ')}
                             </h5>
-                            <a href={banner5.url} className="btn-rounded">
+                            <a
+                              href={banner5.url}
+                              className="btn-rounded"
+                              style={{
+                                fontSize: window.innerWidth ? '20px' : ' ',
+                              }}
+                            >
                               shop now
                             </a>
                           </div>
@@ -324,10 +379,21 @@ const Collection_Banner1 = () => {
                           {/* <h2>
                             {banner6.title.split(' ').slice(0, 3).join(' ')}
                           </h2> */}
-                          <h5 style={{ color: banner4.title_color }}>
+                          <h5
+                            style={{
+                              color: banner4.title_color,
+                              fontSize: window.innerWidth ? '20px' : ' ',
+                            }}
+                          >
                             {banner6.title.split(' ').slice(0, 3).join(' ')}
                           </h5>
-                          <a href={banner6.url} className="btn-rounded">
+                          <a
+                            href={banner6.url}
+                            className="btn-rounded"
+                            style={{
+                              fontSize: window.innerWidth ? '20px' : ' ',
+                            }}
+                          >
                             shop now
                           </a>
                         </div>

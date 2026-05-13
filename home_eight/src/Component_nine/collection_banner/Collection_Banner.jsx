@@ -86,6 +86,7 @@ const Collection_Banner = () => {
                       <h3
                         style={{
                           color: slide1?.title_color || '#000000',
+                          fontSize: window.innerWidth ? '20px' : ' ',
                           margin: 0,
                         }}
                       >
@@ -94,6 +95,7 @@ const Collection_Banner = () => {
                       <h4
                         style={{
                           color: slide1?.title_color || '#000000',
+                          fontSize: window.innerWidth ? '20px' : ' ',
                           margin: 0,
                         }}
                       >

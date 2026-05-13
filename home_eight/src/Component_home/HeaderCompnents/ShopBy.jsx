@@ -345,12 +345,13 @@ const ShopBy = ({ categoryOpen, toggleMenu }) => {
                         }}
                       >
                         <Link
-                          onClick={(e) => {
-                            e.preventDefault()
-                            if (typeof window.openAccount === 'function') {
-                              window.openAccount()
-                            }
-                          }}
+                          to={'/login'}
+                          // onClick={(e) => {
+                          //   e.preventDefault()
+                          //   if (typeof window.openAccount === 'function') {
+                          //     window.openAccount()
+                          //   }
+                          // }}
                         >
                           <svg
                             version="1.1"

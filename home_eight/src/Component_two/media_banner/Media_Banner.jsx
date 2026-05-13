@@ -329,7 +329,12 @@ const Media_Banner = () => {
                     >
                       <div className="media-banner">
                         <div className="media-banner-box">
-                          <div className="media-heading">
+                          <div
+                            className="media-heading"
+                            style={{
+                              fontSize: isMobile ? '30px' : '',
+                            }}
+                          >
                             <h5>on sale</h5>
                           </div>
                         </div>
@@ -369,31 +374,61 @@ const Media_Banner = () => {
                                   <div>
                                     <div className="product-detail">
                                       <ul className="rating">
-                                        <li>
+                                        <li
+                                          style={{
+                                            fontSize: isMobile ? '20px' : '',
+                                          }}
+                                        >
                                           <i className="fa fa-star"></i>
                                         </li>
-                                        <li>
+                                        <li
+                                          style={{
+                                            fontSize: isMobile ? '20px' : '',
+                                          }}
+                                        >
                                           <i className="fa fa-star"></i>
                                         </li>
-                                        <li>
+                                        <li
+                                          style={{
+                                            fontSize: isMobile ? '20px' : '',
+                                          }}
+                                        >
                                           <i className="fa fa-star"></i>
                                         </li>
-                                        <li>
+                                        <li
+                                          style={{
+                                            fontSize: isMobile ? '20px' : '',
+                                          }}
+                                        >
                                           <i className="fa fa-star"></i>
                                         </li>
-                                        <li>
+                                        <li
+                                          style={{
+                                            fontSize: isMobile ? '20px' : '',
+                                          }}
+                                        >
                                           <i className="fa fa-star-o"></i>
                                         </li>
                                       </ul>
                                       <a href="#" tabIndex="0">
-                                        <p>
+                                        <p
+                                          style={{
+                                            fontSize: isMobile ? '20px' : '',
+                                          }}
+                                        >
                                           {(product.item_name || '')
                                             .split(' ')
                                             .slice(0, 2)
                                             .join(' ')}
                                         </p>
                                       </a>
-                                      <h6>₹{product.mrp_price || '0.00'}</h6>
+                                      <h6
+                                        style={{
+                                          fontSize: isMobile ? '20px' : '',
+                                        }}
+                                      >
+                                        ₹{product.mrp_price || '0.00'}
+                                      </h6>
                                     </div>
 
                                     <div className="cart-info">
@@ -516,7 +551,7 @@ const Media_Banner = () => {
                             <Link to={'/deals'}>
                               <h5
                                 style={{
-                                  fontSize: isMobile ? '16px' : '',
+                                  fontSize: isMobile ? '20px' : '',
                                   margin: 0,
                                 }}
                               >
@@ -565,11 +600,30 @@ const Media_Banner = () => {
                 className="Jewellery-banner-contian"
                 style={overlayStyle(hoveredBanner === 1)}
               >
-                <h5 style={{ color: banner1.title_color }}>{banner1.title}</h5>
+                <h5
+                  style={{
+                    color: banner1.title_color,
+                    fontSize: isMobile ? '30px' : '',
+                  }}
+                >
+                  {banner1.title}
+                </h5>
 
-                <h6 style={{ color: banner1.title_color }}>Jewellery</h6>
+                <h6
+                  style={{
+                    color: banner1.title_color,
+                    fontSize: isMobile ? '30px' : '',
+                  }}
+                >
+                  Jewellery
+                </h6>
 
-                <div className="shop">
+                <div
+                  className="shop"
+                  style={{
+                    fontSize: isMobile ? '20px' : '',
+                  }}
+                >
                   <Link to={banner1.url || '#'}>
                     shop now <i className="fa fa-arrow-circle-right"></i>
                   </Link>
@@ -630,7 +684,7 @@ const Media_Banner = () => {
                             ? 'start'
                             : 'start',
                         position: 'relative',
-                        left: isTablet ? '0px' : '25px',
+                        left: isMobile ? '-1%' : isTablet ? '0px' : '25px',
                       }}
                     >
                       <div className="hotdeal-right-slick ">
@@ -638,7 +692,7 @@ const Media_Banner = () => {
                           style={{
                             color: '#000',
                             paddingBottom: '5px',
-                            fontSize: '16px',
+                            fontSize: isMobile ? '20px' : '16px',
                             marginBottom: '10px',
                           }}
                         >
@@ -666,6 +720,9 @@ const Media_Banner = () => {
 
                         <div
                           className="mb-1"
+                          style={{
+                            fontSize: isMobile ? '18px' : '',
+                          }}
                           dangerouslySetInnerHTML={{
                             __html: selectedProduct?.product_description,
                           }}

@@ -114,16 +114,32 @@ const Appliance_Slider = () => {
                               top: isMobile ? '' : '60px',
                             }}
                           >
-                            <h3 style={{ color: item.title_color }}>
+                            <h3
+                              style={{
+                                color: item.title_color,
+                                fontSize: isMobile ? '30px' : ' ',
+                              }}
+                            >
                               {item.title.split(' ').slice(0, 2).join(' ')}
                             </h3>
-                            <h1 style={{ color: item.title_color }}>
+                            <h1
+                              style={{
+                                color: item.title_color,
+                                fontSize: isMobile ? '30px' : ' ',
+                              }}
+                            >
                               {item.title.split(' ').slice(2, 4).join(' & ')}
                             </h1>
                             {/* <h2 style={{ color: item.title_color }}>
                               {item.title.split(' ').slice(4).join(' ')}
                             </h2> */}
-                            <a href={item.url} className="btn btn-normal p-3">
+                            <a
+                              href={item.url}
+                              className="btn btn-normal p-3"
+                              style={{
+                                fontSize: isMobile ? '20px' : ' ',
+                              }}
+                            >
                               shop now
                             </a>
                           </div>
