@@ -85,7 +85,7 @@ const Home_Slider = () => {
                       style={{
                         position: 'absolute',
                         top: '50%',
-                        right: isSmallScreen ? '40px' : '80px', // ✅ responsive
+                        right: isSmallScreen ? '10px' : '80px', // ✅ responsive
                         transform: 'translateY(-50%)',
                         textAlign: 'left', // 👉 important for right alignment
                         zIndex: 999,

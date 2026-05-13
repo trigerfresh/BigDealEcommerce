@@ -91,8 +91,8 @@ const Category = () => {
                               alt={cat.primary_categories_name}
                               className="img-fluid"
                               style={{
-                                width: '100px', // control size properly
-                                height: '100px',
+                                width: '60px', // control size properly
+                                height: '60px',
                                 objectFit: 'cover',
                               }}
                               onError={(e) => {
@@ -105,9 +105,9 @@ const Category = () => {
                       <Link
                         to={`/category/${encodeURIComponent(cat?.primary_categories_name)}`}
                         className="btn-rounded"
-                        style={{
-                          fontSize: window.innerWidth < 576 ? '20px' : ' ',
-                        }}
+                        // style={{
+                        //   fontSize: window.innerWidth < 576 ? '20px' : ' ',
+                        // }}
                       >
                         {cat.primary_categories_name}
                       </Link>
