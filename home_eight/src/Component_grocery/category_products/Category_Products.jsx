@@ -18,7 +18,7 @@ const Category_Products = () => {
   const getSlides = () => {
     const width = window.innerWidth
 
-    if (width < 576) return 2
+    if (width < 576) return 1
     if (width < 768) return 2
     if (width < 992) return 3
     return 4
@@ -147,7 +147,7 @@ const Category_Products = () => {
                   cursor: 'pointer',
                   padding: '20px 5px',
                   fontWeight: 'bold',
-                  fontSize: 'clamp(12px, 2vw, 15px)', // Font size screen ke hisab se adjust hoga
+                  fontSize: 'clamp(16px, 2vw, 15px)', // Font size screen ke hisab se adjust hoga
                   color: activeCategory?.id === cat.id ? '#ff6a00' : '#ff6a00',
                   borderBottom:
                     activeCategory?.id === cat.id
@@ -155,6 +155,7 @@ const Category_Products = () => {
                       : '3px solid transparent',
                   transition: 'all 0.3s ease',
                   textTransform: 'uppercase',
+                  // fontSize: window.innerWidth ? '16px' : ' ',
                 }}
               >
                 {cat.primary_categories_name}
@@ -213,6 +214,7 @@ const Category_Products = () => {
                         )}`}
                         style={{
                           color: '#000',
+                          fontSize: window.innerWidth ? '16px' : ' ',
                         }}
                       >
                         {item.primary_categories_name}

@@ -107,7 +107,7 @@ const CategoryProductTab1 = () => {
                         href="#!"
                         onClick={(e) => e.preventDefault()}
                         style={{
-                          fontSize: window.innerWidth < 576 ? '20px' : ' ',
+                          fontSize: window.innerWidth < 576 ? '18px' : ' ',
                         }}
                       >
                         {item.primary_categories_name}
@@ -208,7 +208,7 @@ const CategoryProductTab1 = () => {
                             fontWeight: '700',
                             color: '#444444',
                             fontSize:
-                              window.innerWidth < 576 ? '20px' : '15px ',
+                              window.innerWidth < 576 ? '18px' : '15px ',
                           }}
                         >
                           {activeCategoryData.primary_categories_name}

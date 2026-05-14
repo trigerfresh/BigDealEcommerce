@@ -121,8 +121,8 @@ const Category_Products = () => {
                       }}
                       style={{
                         display: 'inline-block',
-                        padding: '20px 50px',
-                        marginTop: '20px',
+                        padding: window.innerWidth < 576 ? '20px' : '20px 50px',
+                        marginTop: window.innerWidth < 576 ? '0px' : '20px',
                         color: '#1e9a05',
                         textTransform: 'uppercase',
                         fontWeight: 700,

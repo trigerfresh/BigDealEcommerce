@@ -97,7 +97,7 @@ const Home_Slider = () => {
               backgroundSize: 'cover',
               backgroundPosition: 'center center',
               display: 'block',
-              height: isMobile ? '260px' : '380px',
+              height: isMobile ? '230px' : '380px',
             }}
           >
             <img
@@ -142,7 +142,7 @@ const Home_Slider = () => {
                           className="btn btn-rounded p-3"
                           style={{
                             position: 'relative',
-                            right: '100%',
+                            right: isMobile ? '0px' : '100%',
                           }}
                         >
                           shop now

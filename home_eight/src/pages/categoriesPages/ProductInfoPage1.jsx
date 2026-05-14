@@ -3,6 +3,7 @@ import { useParams } from 'react-router-dom'
 import { useCart } from '../../context/CartContext'
 import RelatedProducts from '../RelatedProducts'
 import BottomProducts from './BottomProducts'
+import defaultImg from './download.jfif'
 
 const ProductInfoPage = () => {
   const { id } = useParams()
@@ -162,10 +163,13 @@ const ProductInfoPage = () => {
       <div className="row">
         <div className="col-md-5 text-center">
           <img
-            src={encodeURI(product.image) || '/assets/img/sof.png'}
+            src={encodeURI(product.image) || defaultImg}
             alt={product.item_name}
             className="img-fluid border p-2"
             style={{ maxHeight: '400px', objectFit: 'contain' }}
+            onError={(e) => {
+              e.currentTarget.src = defaultImg // fallback if image fails to load
+            }}
           />
         </div>
 

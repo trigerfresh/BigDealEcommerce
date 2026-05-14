@@ -84,7 +84,12 @@ const Product_Banner = () => {
                         style={overlayStyle(hoveredIndex === index)}
                       >
                         <div>
-                          <h3 style={{ color: banner.title_color }}>
+                          <h3
+                            style={{
+                              color: banner.title_color,
+                              fontSize: window.innerWidth ? '20px' : ' ',
+                            }}
+                          >
                             {banner.title}
                           </h3>
                           {/* <h4>special offer</h4> */}
@@ -147,7 +152,12 @@ const Product_Banner = () => {
                         style={overlayStyle(hoveredIndexes === index)}
                       >
                         <div>
-                          <h3 style={{ color: banner.title_color }}>
+                          <h3
+                            style={{
+                              color: banner.title_color,
+                              fontSize: window.innerWidth ? '20px' : ' ',
+                            }}
+                          >
                             {banner.title}
                           </h3>
                           {/* <h4>best offer</h4> */}

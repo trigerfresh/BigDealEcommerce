@@ -88,7 +88,7 @@ const Appliance_Slider = () => {
                             backgroundPosition: '0% center', // center
                             backgroundRepeat: 'no-repeat',
                             width: '100%',
-                            height: isMobile ? '250px' : '380px',
+                            height: isMobile ? '200px' : '380px',
                           }}
                         >
                           <ul className={`layout4-slide-${index + 1}`}>
@@ -137,7 +137,7 @@ const Appliance_Slider = () => {
                               href={item.url}
                               className="btn btn-normal p-3"
                               style={{
-                                fontSize: isMobile ? '20px' : ' ',
+                                fontSize: isMobile ? '12px' : ' ',
                               }}
                             >
                               shop now

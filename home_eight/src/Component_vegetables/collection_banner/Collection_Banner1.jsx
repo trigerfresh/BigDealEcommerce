@@ -96,7 +96,7 @@ const Collection_Banner1 = () => {
                               href={banner1.url}
                               className="btn-rounded"
                               style={{
-                                fontSize: window.innerWidth ? '20px' : ' ',
+                                fontSize: window.innerWidth ? '16px' : ' ',
                               }}
                             >
                               shop now
@@ -151,7 +151,7 @@ const Collection_Banner1 = () => {
                               href={banner2.url}
                               className="btn-rounded"
                               style={{
-                                fontSize: window.innerWidth ? '20px' : ' ',
+                                fontSize: window.innerWidth ? '16px' : ' ',
                               }}
                             >
                               shop now
@@ -211,7 +211,7 @@ const Collection_Banner1 = () => {
                             href={banner3.url}
                             className="btn-rounded"
                             style={{
-                              fontSize: window.innerWidth ? '20px' : ' ',
+                              fontSize: window.innerWidth ? '16px' : ' ',
                             }}
                           >
                             shop now
@@ -273,7 +273,7 @@ const Collection_Banner1 = () => {
                               href={banner4.url}
                               className="btn-rounded"
                               style={{
-                                fontSize: window.innerWidth ? '20px' : ' ',
+                                fontSize: window.innerWidth ? '16px' : ' ',
                               }}
                             >
                               shop now
@@ -330,7 +330,7 @@ const Collection_Banner1 = () => {
                               href={banner5.url}
                               className="btn-rounded"
                               style={{
-                                fontSize: window.innerWidth ? '20px' : ' ',
+                                fontSize: window.innerWidth ? '16px' : ' ',
                               }}
                             >
                               shop now
@@ -391,7 +391,7 @@ const Collection_Banner1 = () => {
                             href={banner6.url}
                             className="btn-rounded"
                             style={{
-                              fontSize: window.innerWidth ? '20px' : ' ',
+                              fontSize: window.innerWidth ? '16px' : ' ',
                             }}
                           >
                             shop now

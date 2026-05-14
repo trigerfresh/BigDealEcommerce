@@ -218,7 +218,7 @@ const CategoryProduct = () => {
                     <p
                       style={{
                         margin: '0',
-                        fontSize: window.innerWidth < 576 ? '20px' : '14px',
+                        fontSize: window.innerWidth < 576 ? '16px' : '14px',
                         marginBottom: '0',
                         color: '#444444',
                         textTransform: 'capitalize',

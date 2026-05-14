@@ -44,7 +44,7 @@ const CategoryItem = ({ cat }) => {
           src={cat.image || defaultImg}
           alt={cat.primary_categories_name}
           style={{
-            width: '40px',
+            width: isMobile ? '50px' : '40px',
             height: '25px',
             objectFit: 'cover',
             flexShrink: 0,
@@ -57,7 +57,7 @@ const CategoryItem = ({ cat }) => {
         />
         <span
           style={{
-            fontSize: isMobile ? '11px' : '14px',
+            fontSize: isMobile ? '16px' : '14px',
             whiteSpace: 'nowrap',
             overflow: 'hidden',
             textOverflow: 'ellipsis',
@@ -83,7 +83,7 @@ const Services = () => {
   const getSlides = () => {
     const width = window.innerWidth
 
-    if (width < 576) return 2
+    if (width < 576) return 1
     if (width < 768) return 2
     if (width < 992) return 3
     return 4

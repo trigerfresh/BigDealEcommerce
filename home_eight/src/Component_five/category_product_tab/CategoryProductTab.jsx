@@ -104,7 +104,7 @@ const Category = () => {
                           style={{
                             color: '#000',
                             textDecoration: 'none',
-                            fontSize: window.innerWidth < 576 ? '20px' : '',
+                            fontSize: window.innerWidth < 576 ? '16px' : '',
                           }}
                         >
                           {item.primary_categories_name}

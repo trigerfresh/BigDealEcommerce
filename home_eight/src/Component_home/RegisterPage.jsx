@@ -1,8 +1,21 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 
 const RegisterPage = () => {
   const navigate = useNavigate()
+
+  const [isMobile, setIsMobile] = useState(window.innerWidth <= 768)
+
+  useEffect(() => {
+    const handleResize = () => {
+      setIsMobile(window.innerWidth <= 768)
+    }
+
+    window.addEventListener('resize', handleResize)
+
+    return () => window.removeEventListener('resize', handleResize)
+  }, [])
+
   const [form, setForm] = useState({
     fullname: '',
     email: '',
@@ -10,6 +23,7 @@ const RegisterPage = () => {
     city: '',
     phone: '',
   })
+
   const [loading, setLoading] = useState(false)
 
   const handleChange = (e) => {
@@ -44,10 +58,15 @@ const RegisterPage = () => {
   }
 
   return (
-    <div style={styles.page}>
-      <div style={styles.left}>
+    <div
+      style={{
+        ...styles.page,
+        flexDirection: isMobile ? 'column' : 'row',
+      }}
+    >
+      {/* LEFT SIDE HIDE ON MOBILE */}
+      {!isMobile && (
         <div style={styles.left}>
-          {/* Breadcrumb */}
           <div style={styles.breadcrumb}>
             <Link to="/" style={styles.breadcrumbLink}>
               Home
@@ -57,32 +76,37 @@ const RegisterPage = () => {
 
             <span style={styles.breadcrumbCurrent}>Register</span>
           </div>
+
+          <h1 style={styles.title}>
+            Join{' '}
+            <span style={{ color: 'rgba(236, 167, 6, 0.5)' }}>BigDeal</span>
+          </h1>
+
+          <h4 style={{ paddingLeft: '10px' }}>
+            to unlock exclusive offers and the best shopping experience.
+          </h4>
+
+          <p style={styles.subtitle}>
+            Create an account to explore amazing products and deals. Start your
+            shopping journey today.
+          </p>
+
+          <img
+            src="https://cdn-icons-png.flaticon.com/512/891/891419.png"
+            alt="register"
+            style={{ width: '200px', marginTop: '20px' }}
+          />
         </div>
-        <h1 style={styles.title}>
-          Join <span style={{ color: ' rgba(236, 167, 6, 0.5)' }}>BigDeal</span>
-        </h1>
+      )}
 
-        <h4 style={{ paddingLeft: '10px' }}>
-          to unlock exclusive offers and the best shopping experience.
-        </h4>
-        <p style={styles.subtitle}>
-          Create an account to explore amazing products and deals. Start your
-          shopping journey today.
-        </p>
-
-        <img
-          src="https://cdn-icons-png.flaticon.com/512/891/891419.png"
-          alt="register"
-          style={{ width: '200px', marginTop: '20px' }}
-        />
-      </div>
-      {/*  */}
-      <div style={styles.card}>
-        <h2 style={styles.title}>Create an Account</h2>
-        {/* <p style={styles.subtitle}>
-          Join BigDeal to unlock exclusive offers and the best shopping
-          experience.
-        </p> */}
+      {/* REGISTER CARD */}
+      <div
+        style={{
+          ...styles.card,
+          width: isMobile ? '100%' : '400px',
+        }}
+      >
+        <h2 style={styles.cardTitle}>Create an Account</h2>
 
         <form onSubmit={handleRegister} style={styles.form}>
           <input
@@ -94,6 +118,7 @@ const RegisterPage = () => {
             style={styles.input}
             required
           />
+
           <input
             name="email"
             type="email"
@@ -103,6 +128,7 @@ const RegisterPage = () => {
             style={styles.input}
             required
           />
+
           <input
             name="password"
             type="password"
@@ -112,6 +138,7 @@ const RegisterPage = () => {
             style={styles.input}
             required
           />
+
           <input
             name="city"
             type="text"
@@ -120,6 +147,7 @@ const RegisterPage = () => {
             onChange={handleChange}
             style={styles.input}
           />
+
           <input
             name="phone"
             type="text"
@@ -136,7 +164,7 @@ const RegisterPage = () => {
 
         <p style={{ textAlign: 'center', marginTop: '15px' }}>
           Already have an account?{' '}
-          <Link to="/" style={{ color: '#007bff' }}>
+          <Link to="/login" style={{ color: '#007bff' }}>
             Login
           </Link>
         </p>
@@ -156,28 +184,70 @@ const styles = {
     justifyContent: 'center',
     background: 'linear-gradient(135deg,#f6f9fc,#eef2ff)',
     padding: '20px',
+    gap: '40px',
   },
+
+  left: {
+    maxWidth: '500px',
+  },
+
+  breadcrumb: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '6px',
+    fontSize: '14px',
+    marginBottom: '20px',
+  },
+
+  breadcrumbLink: {
+    textDecoration: 'none',
+    color: '#007bff',
+  },
+
+  breadcrumbSeparator: {
+    color: '#888',
+  },
+
+  breadcrumbCurrent: {
+    fontWeight: '500',
+  },
+
+  title: {
+    fontSize: '42px',
+    fontWeight: 'bold',
+    marginBottom: '10px',
+    paddingLeft: '10px',
+  },
+
+  cardTitle: {
+    fontSize: '28px',
+    fontWeight: 'bold',
+    marginBottom: '20px',
+    textAlign: 'center',
+  },
+
+  subtitle: {
+    fontSize: '14px',
+    color: '#555',
+    marginBottom: '20px',
+    paddingLeft: '10px',
+    lineHeight: '1.6',
+  },
+
   card: {
-    width: '400px',
     background: '#fff',
     borderRadius: '12px',
     padding: '30px 25px',
     boxShadow: '0 10px 30px rgba(0,0,0,0.1)',
     margin: '10px',
   },
-  title: {
-    fontSize: '28px',
-    fontWeight: 'bold',
-    marginBottom: '10px',
-    paddingLeft: '10px',
+
+  form: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '12px',
   },
-  subtitle: {
-    fontSize: '14px',
-    color: '#555',
-    marginBottom: '20px',
-    paddingLeft: '10px',
-  },
-  form: { display: 'flex', flexDirection: 'column', gap: '12px' },
+
   input: {
     padding: '15px',
     borderRadius: '6px',
@@ -185,6 +255,7 @@ const styles = {
     fontSize: '14px',
     outline: 'none',
   },
+
   button: {
     padding: '12px',
     background: '#007bff',
@@ -194,7 +265,6 @@ const styles = {
     fontSize: '16px',
     cursor: 'pointer',
     fontWeight: 'bold',
-    transition: '0.3s',
     marginTop: '10px',
   },
 }

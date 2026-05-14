@@ -107,7 +107,7 @@ const MegaStore = () => {
   const firstLine = words.length > 0 ? words.slice(0, 2).join(' ') : ''
   const secondLine = words.length > 3 ? words.slice(2).join(' ') : ''
 
-  const bannerHeight = isMobile ? '250px' : '460px'
+  const bannerHeight = isMobile ? '200px' : '460px'
 
   return (
     <>
@@ -164,14 +164,17 @@ const MegaStore = () => {
                             className="slide-contain"
                             style={{
                               position: 'absolute',
-                              top: isMobile ? '50%' : '80%', // 👈 yahan change
-                              left: '50%',
-                              transform: 'translate(-50%, -50%)',
+                              top: 0,
+                              left: 0,
+                              width: '100%',
+                              height: '100%', // ⭐ IMPORTANT FIX
+                              transform: 'none', // ⭐ remove translate on tablet issue
                               display: 'flex',
                               flexDirection: 'column',
                               alignItems: 'center',
+                              justifyContent: 'center',
                               opacity: hoveredBanner === 0 ? 1 : 0,
-                              width: isMobile ? '100%' : 'auto', // 👈 helpful for centering text
+                              transition: 'all 0.4s ease',
                               padding: isMobile ? '0 20px' : '0',
                             }}
                           >
@@ -241,15 +244,18 @@ const MegaStore = () => {
                             className="slide-contain"
                             style={{
                               position: 'absolute',
-                              top: isMobile ? '50%' : '80%',
-                              left: '50%',
-                              transform: 'translate(-50%, -50%)',
+                              top: 0,
+                              left: 0,
+                              width: '100%',
+                              height: '100%', // ⭐ IMPORTANT FIX
+                              transform: 'none', // ⭐ remove translate on tablet issue
                               display: 'flex',
                               flexDirection: 'column',
                               alignItems: 'center',
-                              width: isMobile ? '100%' : 'auto',
+                              justifyContent: 'center',
                               opacity: hoveredBanner === 1 ? 1 : 0,
-                              transition: 'all 0.5s ease', // 👈 IMPORTANT
+                              transition: 'all 0.4s ease',
+                              padding: isMobile ? '0 20px' : '0',
                             }}
                           >
                             <h2

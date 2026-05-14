@@ -49,7 +49,10 @@ const CollectionBanner = () => {
             >
               <div
                 className="collection-banner-main p-left  height-equal"
-                style={{ minHeight: '200px' }}
+                style={{
+                  minHeight: window.innerWidth < 576 ? '130px' : '200px',
+                  paddingBottom: window.innerWidth < 576 ? '20px' : ' ',
+                }}
               >
                 <div
                   className="collection-img bg-size"
@@ -127,6 +130,7 @@ const CollectionBanner = () => {
                     display: 'block',
                     backgroundRepeat: 'no-repeat',
                     backgroundColor: '#FFFFFF',
+                    height: window.innerWidth < 576 ? '180px' : '',
                   }}
                 >
                   {' '}

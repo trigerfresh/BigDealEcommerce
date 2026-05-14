@@ -88,7 +88,7 @@ const FurnitureSlider = () => {
                             backgroundPosition: '0% center', // center
                             backgroundRepeat: 'no-repeat',
                             width: '100%',
-                            height: isMobile ? '250px' : '380px',
+                            height: isMobile ? '200px' : '380px',
                           }}
                         >
                           <ul className={`layout4-slide-${index + 1}`}>
@@ -117,7 +117,7 @@ const FurnitureSlider = () => {
                             <h2
                               style={{
                                 color: item?.title_color || '#fff',
-                                fontSize: '40px',
+                                fontSize: isMobile ? '25px' : '40px',
                                 fontWeight: '700',
                                 fontFamily: '"Rubik", sans-serif',
                                 textTransform: 'capitalize',
@@ -145,7 +145,7 @@ const FurnitureSlider = () => {
                                 href={item?.url}
                                 className="btn btn-rounded btn-md"
                                 style={{
-                                  padding: '10px 30px',
+                                  // padding: '10px 30px',
                                   fontSize: '14px',
                                 }}
                               >

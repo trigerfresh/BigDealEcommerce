@@ -23,7 +23,7 @@ const TendingProducts = () => {
   const getSlides = () => {
     const width = window.innerWidth
 
-    if (width < 576) return 2
+    if (width < 576) return 1
     if (width < 768) return 2
     if (width < 992) return 3
     return 5
@@ -272,7 +272,8 @@ const TendingProducts = () => {
                       fontWeight: 'bold',
                       padding: '0 10px',
                       color: '#000',
-                      fontSize: '14px',
+                      fontSize: window.innerWidth ? '18px' : '14px',
+
                       // height: '40px',
                       overflow: 'hidden',
                     }}
@@ -280,7 +281,12 @@ const TendingProducts = () => {
                     {product.item_name.split(' ').slice(0, 2).join(' ')}
                   </div>
                 </Link>
-                <div style={{ marginTop: '5px' }}>
+                <div
+                  style={{
+                    marginTop: '5px',
+                    fontSize: window.innerWidth ? '18px' : ' ',
+                  }}
+                >
                   <span style={{ fontWeight: 'bold', color: '#ff6a00' }}>
                     ₹{product.mrp_price}
                   </span>
@@ -290,6 +296,7 @@ const TendingProducts = () => {
                       color: '#999',
                       marginLeft: '5px',
                       fontWeight: 'bold',
+                      fontSize: window.innerWidth ? '18px' : ' ',
                     }}
                   >
                     ₹{product.sale_price}

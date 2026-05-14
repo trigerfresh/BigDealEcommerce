@@ -91,7 +91,7 @@ const Collection_Banner = () => {
                     <div
                       className="shop"
                       style={{
-                        fontSize: window.innerWidth < 576 ? '20px' : ' ',
+                        fontSize: window.innerWidth < 576 ? '16px' : ' ',
                       }}
                     >
                       <a href={banner.url}>

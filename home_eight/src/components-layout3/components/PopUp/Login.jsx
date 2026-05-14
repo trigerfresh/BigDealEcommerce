@@ -1,11 +1,21 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import axios from 'axios'
-import HeaderWarper from '../Header/HeaderWarper'
-import Footer from '../Header/Footer'
 
 const Login = () => {
   const navigate = useNavigate()
+
+  const [isMobile, setIsMobile] = useState(window.innerWidth <= 768)
+
+  useEffect(() => {
+    const handleResize = () => {
+      setIsMobile(window.innerWidth <= 768)
+    }
+
+    window.addEventListener('resize', handleResize)
+
+    return () => window.removeEventListener('resize', handleResize)
+  }, [])
 
   const [form, setForm] = useState({
     email: '',
@@ -30,10 +40,12 @@ const Login = () => {
         },
         body: JSON.stringify(form),
       })
+
       const data = await res.json()
 
       if (res.ok) {
         localStorage.setItem('token', data.token)
+
         const profileRes = await axios.get(
           'http://localhost:2600/api/auth/profile',
           {
@@ -45,6 +57,7 @@ const Login = () => {
 
         localStorage.setItem('user', JSON.stringify(profileRes.data.user))
         window.dispatchEvent(new Event('authChange'))
+
         navigate('/')
         alert('Login successful')
       } else {
@@ -57,12 +70,18 @@ const Login = () => {
       setLoading(false)
     }
   }
+
   return (
-    <>
-      <div style={styles.container}>
-        {/* LEFT SIDE */}
+    <div
+      style={{
+        ...styles.container,
+        flexDirection: isMobile ? 'column' : 'row',
+        padding: isMobile ? '20px' : '40px',
+      }}
+    >
+      {/* LEFT SIDE HIDE ON MOBILE */}
+      {!isMobile && (
         <div style={styles.left}>
-          {/* Breadcrumb */}
           <div style={styles.breadcrumb}>
             <Link to="/layout3" style={styles.breadcrumbLink}>
               Home
@@ -91,54 +110,56 @@ const Login = () => {
             style={{ width: '200px', marginTop: '20px' }}
           />
         </div>
+      )}
 
-        {/* RIGHT SIDE */}
-        <div style={styles.formCard}>
-          <h2 style={{ marginBottom: '20px' }}>Login</h2>
+      {/* RIGHT SIDE */}
+      <div
+        style={{
+          ...styles.formCard,
+          width: isMobile ? '100%' : '420px',
+        }}
+      >
+        <h2 style={{ marginBottom: '20px' }}>Login</h2>
 
-          <form onSubmit={handleLogin} style={styles.form}>
-            <input
-              name="email"
-              type="email"
-              placeholder="Email Address"
-              style={styles.input}
-              value={form.email}
-              onChange={handleChange}
-            />
+        <form onSubmit={handleLogin} style={styles.form}>
+          <input
+            name="email"
+            type="email"
+            placeholder="Email Address"
+            style={styles.input}
+            value={form.email}
+            onChange={handleChange}
+          />
 
-            <input
-              name="password"
-              type="password"
-              placeholder="Password"
-              style={styles.input}
-              value={form.password}
-              onChange={handleChange}
-            />
+          <input
+            name="password"
+            type="password"
+            placeholder="Password"
+            style={styles.input}
+            value={form.password}
+            onChange={handleChange}
+          />
 
-            <button type="submit" style={styles.button} disabled={loading}>
-              Login
-            </button>
-          </form>
+          <button type="submit" style={styles.button} disabled={loading}>
+            {loading ? 'Loading...' : 'Login'}
+          </button>
+        </form>
 
-          <p style={{ marginTop: '15px', textAlign: 'center' }}>
-            Forgot password?{' '}
-            <Link to="/layout3/forgot-password" style={{ color: '#007bff' }}>
-              Click here
-            </Link>
-          </p>
+        <p style={{ marginTop: '15px', textAlign: 'center' }}>
+          Forgot password?{' '}
+          <Link to="/layout3/forgot-password" style={{ color: '#007bff' }}>
+            Click here
+          </Link>
+        </p>
 
-          <p style={{ marginTop: '10px', textAlign: 'center' }}>
-            Don't have an account?{' '}
-            <Link
-              to="/layout3/register"
-              style={{ color: '#007bff', fontWeight: 'bold' }}
-            >
-              Register
-            </Link>
-          </p>
-        </div>
+        <p style={{ marginTop: '10px', textAlign: 'center' }}>
+          Don't have an account?{' '}
+          <Link to="/register" style={{ color: '#007bff', fontWeight: 'bold' }}>
+            Register
+          </Link>
+        </p>
       </div>
-    </>
+    </div>
   )
 }
 

@@ -406,6 +406,7 @@ const HotDealSection = () => {
                     <h5
                       style={{
                         fontSize: isMobile ? '16px' : '',
+                        paddingBottom: isMobile ? '20px' : ' ',
                         margin: 0,
                       }}
                     >
@@ -775,6 +776,7 @@ const HotDealSection = () => {
                     <h5
                       style={{
                         fontSize: isMobile ? '16px' : '',
+                        paddingBottom: isMobile ? '20px' : ' ',
                         margin: 0,
                       }}
                     >

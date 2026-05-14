@@ -12,12 +12,25 @@ const MainHeader = ({ toggleMenu }) => {
   const [showSearchBar, setShowSearchBar] = useState(false)
   const [wishlist, setWishlist] = useState([])
   const [isMobile, setIsMobile] = useState(window.innerWidth < 768)
+  const [isTablet, setIsTablet] = useState(window.innerWidth)
+  const [screenSize, setScreenSize] = useState(window.innerWidth)
+
   const [contactData, setContactData] = useState([])
 
   const navigate = useNavigate()
   const location = useLocation()
 
   const { cartItems, setCartItems, fetchCart } = useCart()
+
+  useEffect(() => {
+    const handleResize = () => {
+      setScreenSize(window.innerWidth)
+    }
+    window.addEventListener('resize', handleResize)
+    return () => window.removeEventListener('resize', handleResize)
+  }, [])
+
+  // const isTablet = screenSize <= 1024
 
   useEffect(() => {
     axios
@@ -843,7 +856,7 @@ const MainHeader = ({ toggleMenu }) => {
                         cursor: 'pointer',
                         listStyle: 'none',
                         position: 'relative',
-                        right: '40%',
+                        right: isMobile ? '40%' : '0%',
                       }}
                     >
                       <svg

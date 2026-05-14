@@ -193,7 +193,7 @@ const Icons = () => {
               onClick={() => navigate('/login')}
               style={{
                 position: 'relative',
-                left: '6%',
+                left: '-25%',
               }}
             >
               <svg
@@ -223,7 +223,7 @@ const Icons = () => {
               to="/profile"
               style={{
                 position: 'relative',
-                left: '6%',
+                left: '-25%',
               }}
             >
               <img

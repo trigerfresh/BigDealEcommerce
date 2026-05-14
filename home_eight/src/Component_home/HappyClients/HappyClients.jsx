@@ -9,7 +9,7 @@ const HappyClients = () => {
   const [testimonials, setTestimonials] = useState([])
 
   const [sliderKey, setSliderKey] = useState(0)
-  const [slidesToShow, setSlidesToShow] = useState(4)
+  const [slidesToShow, setSlidesToShow] = useState(3)
 
   const location = useLocation()
   const sliderRef = useRef(null)
@@ -20,8 +20,8 @@ const HappyClients = () => {
 
     if (width < 576) return 1
     if (width < 768) return 2
-    if (width < 992) return 3
-    return 2
+    if (width < 1024) return 3
+    return 3
   }
 
   useEffect(() => {
@@ -101,7 +101,7 @@ const HappyClients = () => {
                       <div
                         className="testimonial-box"
                         style={{
-                          height: window.innerWidth < 992 ? '360px' : '300px',
+                          height: window.innerWidth < 992 ? '400px' : '300px',
                         }}
                       >
                         <div className="testimonial-detail">
@@ -109,7 +109,7 @@ const HappyClients = () => {
                           <p
                             style={{
                               fontSize:
-                                window.innerWidth < 992 ? '18px' : '14px',
+                                window.innerWidth < 992 ? '15px' : '14px',
                               color: '#555',
                               lineHeight: '1.5',
                               margin: '5px 0',

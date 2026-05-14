@@ -153,7 +153,7 @@ const Category = () => {
                           style={{
                             color: cat.title_color,
                             textAlign: 'center',
-                            fontSize: window.innerWidth < 576 ? '20px' : '14px',
+                            fontSize: window.innerWidth < 576 ? '16px' : '14px',
                           }}
                         >
                           {cat.primary_categories_name}

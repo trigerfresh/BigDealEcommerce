@@ -88,7 +88,7 @@ const Home_Slider = () => {
                             backgroundPosition: '0% center', // center
                             backgroundRepeat: 'no-repeat',
                             width: '100%',
-                            height: isMobile ? '250px' : '450px',
+                            height: isMobile ? '200px' : '450px',
                           }}
                         >
                           <ul className={`layout4-slide-${index + 1}`}>
@@ -116,7 +116,7 @@ const Home_Slider = () => {
                                 color,
                                 fontFamily: "'PT Sans', sans-serif",
                                 fontWeight: 'bold',
-                                fontSize: isMobile ? '15px' : '15px',
+                                fontSize: isMobile ? '20px' : '15px',
                               }}
                             >
                               {item.title.split(' ').slice(0, 2).join(' ')}

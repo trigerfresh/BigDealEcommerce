@@ -605,7 +605,7 @@ const HotDealSection = () => {
                                           width: '200px',
                                           margin: '0',
                                           position: 'relative',
-                                          left: isMobile ? '100px' : '-50px',
+                                          left: isMobile ? '5px' : '-50px',
                                         }}
                                       ></div>
                                     </div>

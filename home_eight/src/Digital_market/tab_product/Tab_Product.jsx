@@ -17,7 +17,7 @@ const Tab_Product = () => {
   const getSlides = () => {
     const width = window.innerWidth
 
-    if (width < 576) return 2
+    if (width < 576) return 1
     if (width < 768) return 2
     if (width < 992) return 3
     return 5
@@ -182,7 +182,7 @@ const Tab_Product = () => {
                   className="digipro-box"
                   style={{
                     boxShadow: '0px 10px 20px rgba(0, 0, 0, 0.2)',
-                    width: '150%',
+                    width: '200%',
                     maxWidth: window.innerWidth < 576 ? '220px' : '200px',
                     margin: '0 auto',
                     overflow: 'hidden',

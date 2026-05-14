@@ -96,7 +96,7 @@ const Collection_Banner = () => {
                     <div
                       className="shop"
                       style={{
-                        fontSize: window.innerWidth ? '20px' : ' ',
+                        fontSize: window.innerWidth ? '18px' : ' ',
                       }}
                     >
                       <a href={banner1.url}>
@@ -163,7 +163,7 @@ const Collection_Banner = () => {
                     <div
                       className="shop"
                       style={{
-                        fontSize: window.innerWidth ? '20px' : ' ',
+                        fontSize: window.innerWidth ? '18px' : ' ',
                       }}
                     >
                       <a href={banner1.url}>
@@ -229,7 +229,7 @@ const Collection_Banner = () => {
                     <div
                       className="shop"
                       style={{
-                        fontSize: window.innerWidth ? '20px' : ' ',
+                        fontSize: window.innerWidth ? '18px' : ' ',
                       }}
                     >
                       <a href={banner1.url}>

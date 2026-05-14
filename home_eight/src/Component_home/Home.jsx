@@ -14,19 +14,32 @@ const Header = () => {
   const [categoryOpen, setCategoryOpen] = useState(false)
   const location = useLocation()
 
-  const [isMobile, setIsMobile] = useState(window.innerWidth < 768)
+  const [screenSize, setScreenSize] = useState(window.innerWidth)
+
+  // useEffect(() => {
+  //   const handleResize = () => {
+  //     setIsMobile(window.innerWidth < 768)
+  //   }
+
+  //   window.addEventListener('resize', handleResize)
+  //   return () => window.removeEventListener('resize', handleResize)
+  // }, [])
 
   useEffect(() => {
     const handleResize = () => {
-      setIsMobile(window.innerWidth < 768)
+      setScreenSize(window.innerWidth)
     }
 
     window.addEventListener('resize', handleResize)
+
     return () => window.removeEventListener('resize', handleResize)
   }, [])
 
+  const isMobile = screenSize <= 768
+  const isTablet = screenSize <= 1024
+
   useEffect(() => {
-    if (!isMobile) {
+    if (!isMobile && !isTablet) {
       // ✅ Desktop pe hi auto open logic chalega
       if (location.pathname === '/') {
         setCategoryOpen(true)

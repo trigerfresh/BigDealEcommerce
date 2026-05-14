@@ -21,7 +21,7 @@ const SpecialProducts = () => {
   const getSlides = () => {
     const width = window.innerWidth
 
-    if (width < 576) return 2
+    if (width < 576) return 1
     if (width < 768) return 2
     if (width < 992) return 3
     return 5
@@ -345,18 +345,31 @@ const SpecialProducts = () => {
                 <div style={{ color: '#ffb400', fontSize: '18px' }}>
                   ★ ★ ★ ★ ★
                 </div>
-                <div style={{ fontWeight: '600', color: '#444444' }}>
+                <div
+                  style={{
+                    fontWeight: '600',
+                    color: '#444444',
+                    fontSize: window.innerWidth < 576 ? '16px' : ' ',
+                  }}
+                >
                   {(product.item_name || ' ').split(' ').slice(0, 2).join(' ')}
                 </div>
 
                 <div style={{ marginTop: '5px' }}>
-                  <span style={{ color: '#ff6a00', fontWeight: 'bold' }}>
+                  <span
+                    style={{
+                      color: '#ff6a00',
+                      fontWeight: 'bold',
+                      fontSize: window.innerWidth < 576 ? '16px' : ' ',
+                    }}
+                  >
                     ₹{product.mrp_price}
                   </span>
                   <span
                     style={{
                       marginLeft: '5px',
                       textDecoration: 'line-through',
+                      fontSize: window.innerWidth < 576 ? '16px' : ' ',
                     }}
                   >
                     ₹{product.sale_price}

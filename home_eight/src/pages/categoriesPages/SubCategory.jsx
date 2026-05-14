@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import NewProduct from '../../Component_home/NewProduct/NewProduct'
 import BottomProducts from './BottomProducts'
+import defaultImg from './download.jfif'
 
 const SubCategory = () => {
   const { subcategory_name } = useParams()
@@ -161,17 +162,20 @@ const SubCategory = () => {
       ) : (
         <div className="row">
           {items.map((item) => (
-            <div className="col-6 col-md-3 mb-4" key={item.productid}>
+            <div className="col-12 col-sm-6 col-lg-3 mb-4" key={item.productid}>
               <Link
                 to={`/product-details/${item.productid}`}
                 style={{ textDecoration: 'none', color: 'inherit' }}
               >
                 <div className="card text-center p-2 h-100 position-relative">
                   <img
-                    src={item.image || '/assets/img/sof.png'}
+                    src={item.image || defaultImg}
                     alt={item.item_name}
                     className="img-fluid"
                     style={{ height: '200px', objectFit: 'cover' }}
+                    onError={(e) => {
+                      e.currentTarget.src = defaultImg
+                    }}
                   />
                   <h5 className="mt-2">{item.item_name}</h5>
                   <p>MRP: {item.mrp || 'N/A'}</p>

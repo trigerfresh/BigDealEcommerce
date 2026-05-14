@@ -142,7 +142,7 @@ const Home_Banner = () => {
                               href={item.url}
                               className="btn btn-solid"
                               style={{
-                                fontSize: '20px',
+                                fontSize: isMobile ? '16px' : '20px',
                               }}
                             >
                               shop now

@@ -24,7 +24,7 @@ const Special_Products = () => {
   const getSlides = () => {
     const width = window.innerWidth
 
-    if (width < 576) return 2
+    if (width < 576) return 1
     if (width < 768) return 2
     if (width < 992) return 3
     return 5
@@ -419,7 +419,14 @@ const Special_Products = () => {
                                       <i className="fa fa-star"></i>
                                     </div>
                                     <a href="#" tabIndex="-1">
-                                      <h6 className="price-title">
+                                      <h6
+                                        className="price-title"
+                                        style={{
+                                          fontSize: window.innerWidth
+                                            ? '16px'
+                                            : ' ',
+                                        }}
+                                      >
                                         {cleanText
                                           .split(' ')
                                           .slice(0, 2)
@@ -428,11 +435,25 @@ const Special_Products = () => {
                                     </a>
                                   </div>
                                   <div className="detail-right">
-                                    <div className="check-price">
+                                    <div
+                                      className="check-price"
+                                      style={{
+                                        fontSize: window.innerWidth
+                                          ? '16px'
+                                          : ' ',
+                                      }}
+                                    >
                                       ₹ {product.mrp_price}
                                     </div>
                                     <div className="price">
-                                      <div className="price">
+                                      <div
+                                        className="price"
+                                        style={{
+                                          fontSize: window.innerWidth
+                                            ? '16px'
+                                            : ' ',
+                                        }}
+                                      >
                                         ₹{product.sale_price}
                                       </div>
                                     </div>

@@ -91,9 +91,17 @@ const Category = () => {
                               alt={cat.primary_categories_name}
                               className="img-fluid"
                               style={{
-                                width: '60px', // control size properly
-                                height: '60px',
+                                width: '100%',
+                                maxWidth:
+                                  window.innerWidth <= 768 ? '100px' : '120px',
+                                aspectRatio: '1 / 1',
                                 objectFit: 'cover',
+                                borderRadius: '50%',
+                                border: '3px solid #eee',
+                                padding: '5px',
+                                background: '#fff',
+                                boxSizing: 'border-box',
+                                display: 'block',
                               }}
                               onError={(e) => {
                                 e.currentTarget.src = defaultImg

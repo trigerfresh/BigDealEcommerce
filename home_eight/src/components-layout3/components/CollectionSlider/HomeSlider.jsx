@@ -88,7 +88,7 @@ const HomeSlider = () => {
                             backgroundPosition: '0% center', // center
                             backgroundRepeat: 'no-repeat',
                             width: '100%',
-                            height: isMobile ? '250px' : '450px',
+                            height: isMobile ? '200px' : '450px',
                           }}
                         >
                           <ul className={`layout4-slide-${index + 1}`}>
@@ -117,7 +117,7 @@ const HomeSlider = () => {
                             <h3
                               style={{
                                 color: item.title_color,
-                                fontSize: isMobile ? '18px' : '24px',
+                                fontSize: isMobile ? '20px' : '24px',
                                 paddingBottom: '5px',
                               }}
                             >
@@ -126,7 +126,7 @@ const HomeSlider = () => {
                             <h1
                               style={{
                                 color: item.title_color,
-                                fontSize: isMobile ? '18px' : '60px',
+                                fontSize: isMobile ? '20px' : '60px',
                                 fontWeight: '700',
                                 lineHeight: '1',
                               }}

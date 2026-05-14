@@ -275,14 +275,14 @@ const SpecialProducts = () => {
                             key={i}
                             className="fa fa-star me-1"
                             style={{
-                              fontSize: window.innerWidth < 576 ? '20px' : ' ',
+                              fontSize: window.innerWidth < 576 ? '16px' : ' ',
                             }}
                           ></i>
                         ))}
                         <i
                           className="fa fa-star-o"
                           style={{
-                            fontSize: window.innerWidth < 576 ? '20px' : ' ',
+                            fontSize: window.innerWidth < 576 ? '16px' : ' ',
                           }}
                         ></i>
                       </div>
@@ -292,7 +292,7 @@ const SpecialProducts = () => {
                           fontWeight: '700',
                           color: '#444444',
 
-                          fontSize: window.innerWidth < 576 ? '20px' : '15px',
+                          fontSize: window.innerWidth < 576 ? '16px' : '15px',
                         }}
                       >
                         {(product.item_name || ' ')
@@ -306,7 +306,7 @@ const SpecialProducts = () => {
                       <div
                         className="text-muted text-decoration-line-through small"
                         style={{
-                          fontSize: window.innerWidth < 576 ? '20px' : ' ',
+                          fontSize: window.innerWidth < 576 ? '15px' : ' ',
                         }}
                       >
                         ₹{product.sale_price}
@@ -315,7 +315,7 @@ const SpecialProducts = () => {
                         <p
                           style={{
                             color: '#2690e4',
-                            fontSize: window.innerWidth < 576 ? '20px' : ' ',
+                            fontSize: window.innerWidth < 576 ? '15px' : ' ',
                           }}
                         >
                           ₹{product.mrp_price}

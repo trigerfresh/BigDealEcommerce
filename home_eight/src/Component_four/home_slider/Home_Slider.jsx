@@ -88,7 +88,7 @@ const Home_Slider = () => {
                             backgroundPosition: '0% center', // center
                             backgroundRepeat: 'no-repeat',
                             width: '100%',
-                            height: isMobile ? '250px' : '450px',
+                            height: isMobile ? '210px' : '450px',
                           }}
                         >
                           <ul className={`layout4-slide-${index + 1}`}>
@@ -115,6 +115,7 @@ const Home_Slider = () => {
                               style={{
                                 color,
                                 fontFamily: "'PT Sans', sans-serif",
+                                fontSize: isMobile ? '20px' : ' ',
                               }}
                             >
                               {item.title.split(' ').slice(0, 2).join(' ')}
@@ -124,6 +125,7 @@ const Home_Slider = () => {
                               style={{
                                 color,
                                 fontFamily: "'PT Sans', sans-serif",
+                                fontSize: isMobile ? '20px' : ' ',
                               }}
                             >
                               {item.title.split(' ').slice(2, 5).join(' ')}

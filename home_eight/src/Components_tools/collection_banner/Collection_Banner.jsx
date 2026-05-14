@@ -73,10 +73,20 @@ const Collection_Banner = () => {
                   style={overlayStyle(hoveredIndex === index)}
                 >
                   <div>
-                    <h3 style={{ color: banner.title_color }}>
+                    <h3
+                      style={{
+                        color: banner.title_color,
+                        fontSize: window.innerWidth < 576 ? '18px' : ' ',
+                      }}
+                    >
                       {banner.title || 'Special Offer'}
                     </h3>
-                    <h4 style={{ color: banner.title_color }}>
+                    <h4
+                      style={{
+                        color: banner.title_color,
+                        fontSize: window.innerWidth < 576 ? '18spx' : ' ',
+                      }}
+                    >
                       {banner.subtitle || 'Power Tools'}
                     </h4>
                     <a href={banner.url} className="btn btn-rounded btn-sm">

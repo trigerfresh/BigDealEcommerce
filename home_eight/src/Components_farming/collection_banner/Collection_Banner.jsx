@@ -79,10 +79,20 @@ const Collection_Banner = () => {
                   style={overlayStyle(hoveredBanner === 1)}
                 >
                   <div>
-                    <h3 style={{ color: banner1.title_color }}>
+                    <h3
+                      style={{
+                        color: banner1.title_color,
+                        fontSize: window.innerWidth ? '20px' : ' ',
+                      }}
+                    >
                       {banner1.title.split(' ').slice(0, 2).join(' ')}
                     </h3>
-                    <h4 style={{ color: banner1.title_color }}>
+                    <h4
+                      style={{
+                        color: banner1.title_color,
+                        fontSize: window.innerWidth ? '20px' : ' ',
+                      }}
+                    >
                       {banner1.title.split(' ').slice(2).join(' ')}
                     </h4>
                     <a href={banner1.url} className="btn btn-rounded btn-sm">
